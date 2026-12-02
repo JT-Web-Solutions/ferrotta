@@ -32,6 +32,8 @@ pub fn configure() -> ApplicationBuilder {
             ("QUEUE_CONNECTION", "sync"),
             ("SEARCH_ENGINE", "database"),
             ("SESSION_DRIVER", "memory"),
+            // Tests expect the site in English, whatever `.env` says.
+            ("SITE_LOCALE", "en"),
             ("SMS_SENDER", "log"),
             ("WORKFLOW_STORE", "memory"),
         ])

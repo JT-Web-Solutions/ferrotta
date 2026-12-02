@@ -10,7 +10,7 @@
     {% elif field.type == "textarea" %}
         <p class="lead">{{ field.value }}</p>
     {% elif field.type == "image" %}
-        {% if field.value %}<img src="{{ image(field.value, width=1600) }}" alt="{{ field.value.alt }}">{% endif %}
+        {{ picture(field.value, width=1600, sizes="(min-width: 47rem) 44rem, 100vw", loading="eager") }}
     {% elif field.type == "select" %}
         {{ field.value.label or field.value.value }}
     {% elif field.type == "toggle" %}

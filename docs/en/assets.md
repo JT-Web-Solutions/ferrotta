@@ -294,7 +294,7 @@ The command looks through every container, adds each accepted file that isn't li
 
 - Different crops of one picture for different places, and rotating or mirroring a picture.
 - Changing the uploaded file itself. A crop is applied to the copies your site shows.
-- Smaller copies of SVG files and GIFs, and WebP copies with reduced quality.
+- Smaller copies of SVG files and GIFs, and copies in the AVIF format.
 - Describing pictures without being asked, such as on upload or for many pictures at once. A description is suggested for one picture at a time.
 - Other file types, such as Word documents or audio.
 - A field that holds a PDF, a video, or several pictures. An **Image** field holds one picture.

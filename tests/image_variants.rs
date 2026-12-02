@@ -5,6 +5,7 @@ use app::models::{Asset, Entry, User};
 use laravel::http::client::Attachment;
 use laravel::storage;
 use laravel::testing::prelude::*;
+use laravel::view::minijinja::{Environment, context};
 use serde_json::json;
 
 /// An application whose only collection has an image field and pages on the site.
@@ -196,6 +197,7 @@ async fn templates_ask_for_variants(app: Application) -> laravel::Result<()> {
 
     let mut variant = photo.variant().unwrap();
     variant.width = Some(1600);
+    variant.format = Format::Webp;
 
     assert_eq!(variant.focus, (10, 90));
 
@@ -288,6 +290,144 @@ async fn a_picture_can_be_cropped(app: Application) -> laravel::Result<()> {
     save("0,0,64,48").await.assert_session_has("status", "assets.updated");
     assert_eq!(Asset::find(id).await?.unwrap().crop(), None);
     kept.assert_missing(&path).await;
+
+    Ok(())
+}
+
+/// The value of an image field as templates get it.
+#[derive(Clone, serde::Serialize)]
+struct Shown {
+    id: i64,
+    url: &'static str,
+    r#type: &'static str,
+    alt: &'static str,
+    width: Option<u32>,
+    height: Option<u32>,
+    crop: Option<[u32; 4]>,
+    focus_x: u8,
+    focus_y: u8,
+}
+
+/// Renders a line of a template the way the site's templates see a picture.
+fn rendered(template: &str, picture: Option<Shown>) -> String {
+    let mut environment = Environment::new();
+
+    environment.add_function("srcset", images::srcset_for_template);
+    environment.add_function("picture", images::tag_for_template);
+
+    environment.render_str(template, context! { photo => picture }).unwrap()
+}
+
+#[laravel::test(app = app_with_pictures)]
+async fn the_stock_page_offers_a_copy_for_every_screen(app: Application) -> laravel::Result<()> {
+    let photo = Asset::factory()
+        .state(|asset, _| {
+            asset
+                .width(Some(3000))
+                .height(Some(2000))
+                .alt(Some("A \"red\" balloon".to_owned()))
+        })
+        .create()
+        .await?;
+
+    Entry::factory()
+        .state(move |entry, _| {
+            entry
+                .collection("stories")
+                .slug("photo")
+                .published(true)
+                .data(json!({ "cover": photo.id }))
+        })
+        .create()
+        .await?;
+
+    let page = app.get("/stories/photo").await;
+
+    page.assert_ok();
+
+    for part in [
+        "/w320-f50x50-q82.webp 320w",
+        "/w1600-f50x50-q82.webp 1600w",
+        "width=\"1600\" height=\"1067\"",
+        "alt=\"A &quot;red&quot; balloon\"",
+        "sizes=\"",
+    ] {
+        page.assert_see_html(part);
+    }
+
+    // The stock page never shows a picture wider than 1600 pixels.
+    page.assert_dont_see("1920w");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn copies_fit_the_picture_and_the_shape_asked_for(_app: Application) -> laravel::Result<()> {
+    let photo = Some(Shown {
+        id: 7,
+        url: "/storage/uploads/photo.jpg",
+        r#type: "image/jpeg",
+        alt: "A balloon",
+        width: Some(1000),
+        height: Some(1000),
+        crop: Some([100, 0, 1000, 1000]),
+        focus_x: 20,
+        focus_y: 80,
+    });
+
+    // No copy is wider than the picture, and the picture's own width closes the list.
+    let srcset = rendered("{{ srcset(photo) }}", photo.clone());
+    let widths: Vec<&str> = srcset
+        .split(", ")
+        .map(|copy| copy.rsplit(' ').next().unwrap())
+        .collect();
+
+    assert_eq!(widths, ["320w", "480w", "640w", "800w", "1000w"]);
+    assert!(srcset.contains("/c100_0_1000_1000-w320-f20x80-q82.webp 320w"));
+
+    // A shape crops every copy, and a wide shape of a square picture is as wide as the picture.
+    let wide = rendered(
+        "{{ srcset(photo, ratio=\"2:1\", widths=[400, 3000], format=\"jpg\", quality=60) }}",
+        photo.clone(),
+    );
+
+    assert!(wide.contains("-w400-h200-f20x80-q60.jpg 400w"));
+    assert!(wide.contains("-w1000-h500-f20x80-q60.jpg 1000w"));
+    assert!(!wide.contains("3000w"));
+
+    // A tall shape can't be wider than the picture's height allows.
+    let tall = rendered("{{ srcset(photo, ratio=\"1:2\") }}", photo.clone());
+
+    assert!(tall.ends_with("-w500-h1000-f20x80-q82.webp 500w"));
+
+    let tag = rendered(
+        "{{ picture(photo, ratio=\"1:1\", width=600, sizes=\"50vw\", class=\"cover\") }}",
+        photo,
+    );
+
+    assert!(tag.starts_with("<img src=\"/img/7/"));
+    assert!(tag.contains("-w600-h600-f20x80-q82.webp 600w\" sizes=\"50vw\" width=\"600\" height=\"600\""));
+    assert!(tag.ends_with("alt=\"A balloon\" class=\"cover\" loading=\"lazy\" decoding=\"async\">"));
+
+    // An SVG has no copies, so its tag shows the file itself; no picture is no tag.
+    let drawing = Some(Shown {
+        id: 8,
+        url: "/storage/uploads/drawing.svg",
+        r#type: "image/svg+xml",
+        alt: "",
+        width: None,
+        height: None,
+        crop: None,
+        focus_x: 50,
+        focus_y: 50,
+    });
+
+    assert_eq!(rendered("{{ srcset(photo) }}", drawing.clone()), "");
+    assert_eq!(
+        rendered("{{ picture(photo) }}", drawing),
+        "<img src=\"/storage/uploads/drawing.svg\" alt=\"\" loading=\"lazy\" decoding=\"async\">"
+    );
+    assert_eq!(rendered("{{ picture(photo) }}", None), "");
 
     Ok(())
 }

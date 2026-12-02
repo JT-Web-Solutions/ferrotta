@@ -41,6 +41,8 @@ pub fn configure() -> ApplicationBuilder {
             views.minijinja(|environment| {
                 environment.add_function("trans", |key: &str, locale: &str| locale::translate(locale, key));
                 environment.add_function("image", images::for_template);
+                environment.add_function("srcset", images::srcset_for_template);
+                environment.add_function("picture", images::tag_for_template);
             });
         })
         .with_middleware(|middleware, _| {

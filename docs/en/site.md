@@ -216,7 +216,7 @@ A photo from a camera is far larger than a page needs. The `image` function give
 | `height` | The copy's height in pixels, up to 4000. The width follows the picture's shape |
 | `width` and `height` | The picture is cropped to exactly this shape, around its [focal point](assets.md#set-a-pictures-focal-point) |
 | `format` | `"jpg"`, `"png"`, or `"webp"`. Without it, a JPEG stays a JPEG, a WebP stays a WebP, and everything else becomes a PNG |
-| `quality` | How much detail a JPEG keeps, from 1 to 100. The default is 82 |
+| `quality` | How much detail a JPEG or WebP copy keeps, from 1 to 100. The default is 82 |
 
 A picture that was [cropped under **Assets**](assets.md#crop-a-picture) is cropped in every copy, and `width` and `height` then size that crop. Without any option, `image(entry.photo)` gives the crop at its full size, or the file's own address when the picture isn't cropped. So use `image(…)` rather than `url` wherever a crop should show.
 
@@ -226,26 +226,56 @@ A square teaser cropped around the focal point, as a JPEG:
 <img src="{{ image(entry.photo, width=400, height=400, format="jpg") }}" alt="{{ entry.photo.alt }}">
 ```
 
-Several sizes, so each screen loads the one it needs:
+### The right size for every screen
+
+A phone needs a far smaller picture than a large monitor. The `picture` function writes a whole `<img>` tag that offers the picture in several widths, and each visitor's browser loads the smallest one that still looks sharp on its screen:
+
+```html
+{{ picture(entry.photo, sizes="(min-width: 60rem) 50vw, 100vw") }}
+```
+
+The tag carries the picture's description as `alt`, its `width` and `height` so the page doesn't jump while it loads, and `loading="lazy"`, so pictures further down the page are only loaded when the visitor scrolls to them. The copies are WebP files, which are much smaller than JPEG or PNG files and shown by every current browser.
+
+| Option | What it does |
+| --- | --- |
+| `sizes` | How wide the picture is shown on the page, in the words of HTML's `sizes` attribute. Without it, `100vw`: the full width of the screen. The closer this is to the truth, the less is loaded |
+| `width` | The widest copy in pixels, up to 4000. Without it, the picture's own width |
+| `ratio` | A shape every copy is cropped to, around the [focal point](assets.md#set-a-pictures-focal-point), such as `"16:9"` or `"1:1"` |
+| `widths` | Your own list of widths in pixels, such as `[400, 800, 1200]`. Without it: 320, 480, 640, 800, 1024, 1280, 1600, 1920, and 2560 |
+| `format` | `"webp"` unless you ask for `"jpg"` or `"png"` |
+| `quality` | How much detail a copy keeps, from 1 to 100. The default is 82 |
+| `class` | The tag's `class` attribute |
+| `loading` | `"lazy"` unless you set `"eager"`. Use `"eager"` for the large picture at the top of a page |
+| `alt` | Another description than the one from **Assets** |
+
+A wide teaser at the top of a page, cropped to 16:9:
+
+```html
+{{ picture(entry.photo, ratio="16:9", sizes="100vw", loading="eager", class="teaser") }}
+```
+
+When you'd rather write the tag yourself, `srcset` gives you just the list of copies. It takes `width`, `widths`, `ratio`, `format`, and `quality`:
 
 ```html
 <img
-    src="{{ image(entry.photo, width=800) }}"
-    srcset="{{ image(entry.photo, width=800) }} 800w, {{ image(entry.photo, width=1600) }} 1600w"
+    src="{{ image(entry.photo, width=800, format="webp") }}"
+    srcset="{{ srcset(entry.photo) }}"
     sizes="(min-width: 60rem) 50vw, 100vw"
     alt="{{ entry.photo.alt }}">
 ```
+
+No copy is wider than the picture itself, and the picture's own width closes the list. An SVG or a GIF gets a plain tag with the file itself, and a field without a picture gets no tag at all, so `picture` needs no `if` around it.
 
 Good to know:
 
 - A copy is made the first time a visitor's browser asks for it, and kept in `storage/app/private/asset-variants` from then on. That folder can be emptied at any time; the copies are made again when needed.
 - A picture is never made larger than it is. Asking for 1600 pixels of a picture 1000 pixels wide gives 1000.
 - SVG files and GIFs get no copies. `image` answers with the file's own address, so one template works for every picture.
-- WebP copies are saved without loss, which suits drawings and screenshots. For photos, `"jpg"` gives smaller files.
+- WebP copies give up some detail for a much smaller file, like JPEG files do, and keep transparency. Raise `quality` if a drawing or a screenshot looks smudged, or ask for `"png"`.
 - The addresses are signed with `APP_KEY`. Changing that key changes every address; the pages pick up the new ones on their own.
 - When you crop with CSS instead, `object-position: {{ entry.photo.focus }}` keeps the focal point in view.
 
-The stock template `site/entry.html` shows pictures 1600 pixels wide.
+The stock template `site/entry.html` uses `picture` with copies up to 1600 pixels wide.
 
 ## Colors, fonts, and scripts
 

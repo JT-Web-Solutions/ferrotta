@@ -63,7 +63,7 @@ A collection with an address such as `/blog/{slug}` shows its published entries 
 
 Menus are built under **Navigation** and stored as YAML files in `content/navigation`. Templates read them as `nav.{handle}`; the stock layout shows `nav.main`. See [Navigation](docs/en/navigation.md).
 
-Pictures, videos, and PDFs are managed under **Assets**, sorted into folders and tagged. Containers decide where files are kept: `storage/app/public/uploads` by default, or an S3-compatible bucket; each container is a YAML file in `content/assets`. Templates ask for resized or cropped copies with `image(entry.photo, width=800)`, cropped around the focal point set in the admin. With `AI_API_URL`, `AI_API_KEY`, and `AI_MODEL` set to any OpenAI-compatible service, the admin suggests descriptions of pictures. `ASSETS_MAX_UPLOAD_MB` sets the largest upload, and `cargo run -- assets:import` adds files that are already on a disk. See [Assets](docs/en/assets.md).
+Pictures, videos, and PDFs are managed under **Assets**, sorted into folders and tagged. Containers decide where files are kept: `storage/app/public/uploads` by default, or an S3-compatible bucket; each container is a YAML file in `content/assets`. Templates ask for resized or cropped copies with `image(entry.photo, width=800)`, cropped around the focal point set in the admin, and `picture(entry.photo)` writes an `<img>` tag with WebP copies for every screen size. Copies are made on first request and cached. With `AI_API_URL`, `AI_API_KEY`, and `AI_MODEL` set to any OpenAI-compatible service, the admin suggests descriptions of pictures. `ASSETS_MAX_UPLOAD_MB` sets the largest upload, and `cargo run -- assets:import` adds files that are already on a disk. See [Assets](docs/en/assets.md).
 
 ## Languages
 

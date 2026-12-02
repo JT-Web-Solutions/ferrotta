@@ -31,6 +31,7 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png",
 hmac = "0.13"
 sha2 = "0.11"
 base64 = "0.23.1"
+webp = { version = "0.3.1", default-features = false }
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]

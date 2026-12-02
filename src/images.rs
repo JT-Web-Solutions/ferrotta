@@ -80,7 +80,7 @@ pub struct Variant {
     /// the top left of the part the variant is made of.
     pub focus: (u8, u8),
     pub format: Format,
-    /// How much detail a JPEG keeps, from 1 to 100.
+    /// How much detail a JPEG or WebP file keeps, from 1 to 100.
     pub quality: u8,
 }
 
@@ -199,9 +199,19 @@ impl Variant {
                 .write_with_encoder(JpegEncoder::new_with_quality(&mut file, self.quality))
                 .map_err(failed)?,
             Format::Png => sized.write_to(&mut file, ImageFormat::Png).map_err(failed)?,
-            Format::Webp => DynamicImage::ImageRgba8(sized.to_rgba8())
-                .write_to(&mut file, ImageFormat::WebP)
-                .map_err(failed)?,
+            Format::Webp => {
+                let encoded = if sized.color().has_alpha() {
+                    let pixels = sized.to_rgba8();
+
+                    webp::Encoder::from_rgba(&pixels, width, height).encode(f32::from(self.quality))
+                } else {
+                    let pixels = sized.to_rgb8();
+
+                    webp::Encoder::from_rgb(&pixels, width, height).encode(f32::from(self.quality))
+                };
+
+                return Ok(encoded.to_vec());
+            }
         }
 
         Ok(file.into_inner())
@@ -274,98 +284,339 @@ fn crop_around(
     )
 }
 
+/// The widths a picture is offered in when a template doesn't name its own, in pixels: enough
+/// steps that no screen loads much more than it shows.
+const WIDTHS: [u32; 9] = [320, 480, 640, 800, 1024, 1280, 1600, 1920, 2560];
+
+/// The width of the one copy of a picture whose size isn't known, unless the template names one.
+const UNMEASURED_WIDTH: u32 = 1600;
+
+fn wrong(message: impl Into<String>) -> Error {
+    Error::new(ErrorKind::InvalidOperation, message.into())
+}
+
+/// A picture as a template hands it over: the value of an image field.
+struct Shown {
+    /// The address of the file itself.
+    own: String,
+    alt: String,
+    /// The asset and the format of its file, if variants can be made of it.
+    source: Option<(i64, Format)>,
+    crop: Option<[u32; 4]>,
+    focus: (u8, u8),
+    /// The size the picture is shown in: its crop's, or else its own.
+    size: Option<(u32, u32)>,
+}
+
+impl Shown {
+    fn of(picture: &Value) -> Self {
+        let text = |name: &str| {
+            picture
+                .get_attr(name)
+                .ok()
+                .and_then(|value| value.as_str().map(str::to_owned))
+        };
+        let number = |name: &str| picture.get_attr(name).ok().and_then(|value| i64::try_from(value).ok());
+        let side = |name: &str| {
+            number(name)
+                .and_then(|side| u32::try_from(side).ok())
+                .filter(|side| *side > 0)
+        };
+        let percent = |name: &str| {
+            number(name)
+                .and_then(|percent| u8::try_from(percent).ok())
+                .unwrap_or(50)
+                .min(100)
+        };
+
+        Self {
+            own: text("url").unwrap_or_default(),
+            alt: text("alt").unwrap_or_default(),
+            source: number("id").zip(text("type").as_deref().and_then(Format::of)),
+            crop: picture
+                .get_attr("crop")
+                .ok()
+                .and_then(|crop| crop.try_iter().ok())
+                .and_then(|sides| sides.map(|side| u32::try_from(side).ok()).collect::<Option<Vec<u32>>>())
+                .and_then(|sides| <[u32; 4]>::try_from(sides).ok()),
+            focus: (percent("focus_x"), percent("focus_y")),
+            size: side("width").zip(side("height")),
+        }
+    }
+
+    fn variant(&self, format: Format, quality: Option<u8>) -> Variant {
+        let mut variant = Variant::new(format);
+
+        variant.crop = self.crop;
+        variant.focus = self.focus;
+        variant.quality = quality.unwrap_or(variant.quality);
+
+        variant
+    }
+
+    /// The copies a page offers its visitors' browsers to choose from, as their addresses with
+    /// the width and height each one has, smallest first.
+    ///
+    /// Nothing is offered for a picture no variant can be made of or whose size isn't known.
+    fn candidates(&self, sizes: &Sizes) -> Result<Vec<(String, u32, u32)>, Error> {
+        let (Some((asset, source)), Some((width, height))) = (self.source, self.size) else {
+            return Ok(Vec::new());
+        };
+
+        // A picture is never made larger than it is, so no copy is wider than the picture allows.
+        let widest = match sizes.ratio {
+            Some((across, down)) => {
+                let fitting = u64::from(height) * u64::from(across) / u64::from(down);
+
+                width.min(u32::try_from(fitting).unwrap_or(width).max(1))
+            }
+            None => width,
+        };
+        let widest = widest.min(sizes.width.unwrap_or(MAX_SIDE)).min(MAX_SIDE);
+
+        let mut widths: Vec<u32> = match &sizes.widths {
+            Some(widths) => widths.clone(),
+            None => WIDTHS.to_vec(),
+        };
+
+        widths.retain(|candidate| *candidate < widest);
+        widths.push(widest);
+        widths.sort_unstable();
+        widths.dedup();
+
+        widths
+            .into_iter()
+            .map(|candidate| {
+                let mut variant = self.variant(sizes.format.unwrap_or(source), sizes.quality);
+                let tall = |across: u32, down: u32| {
+                    u32::try_from((u64::from(candidate) * u64::from(down)).div_ceil(u64::from(across)))
+                        .unwrap_or(u32::MAX)
+                        .max(1)
+                };
+
+                variant.width = Some(candidate);
+                variant.height = sizes.ratio.map(|(across, down)| tall(across, down).min(height));
+
+                let shown_height = variant.height.unwrap_or_else(|| tall(width, height));
+
+                Ok((
+                    variant.url(asset).map_err(|error| wrong(error.to_string()))?,
+                    candidate,
+                    shown_height,
+                ))
+            })
+            .collect()
+    }
+}
+
+/// What `srcset()` and `picture()` are told about the copies they offer.
+struct Sizes {
+    /// The widest copy, in pixels.
+    width: Option<u32>,
+    widths: Option<Vec<u32>>,
+    /// The shape every copy is cropped to, as its width to its height.
+    ratio: Option<(u32, u32)>,
+    format: Option<Format>,
+    quality: Option<u8>,
+}
+
+impl Sizes {
+    /// Reads the options of `function`. Copies for a choice of screens are WebP files unless the
+    /// template asks otherwise: far smaller than a JPEG or PNG, and every current browser shows them.
+    fn of(function: &str, options: &Kwargs) -> Result<Self, Error> {
+        let width = asked_side(function, "width", options)?;
+        let widths = options.get::<Option<Vec<u32>>>("widths")?;
+
+        if let Some(widths) = &widths
+            && widths.iter().any(|width| !(1..=MAX_SIDE).contains(width))
+        {
+            return Err(wrong(format!("{function}(): `widths` are between 1 and {MAX_SIDE}")));
+        }
+
+        let ratio = match options.get::<Option<String>>("ratio")? {
+            Some(ratio) => Some(
+                ratio
+                    .split_once([':', '/'])
+                    .and_then(|(across, down)| Some((across.trim().parse().ok()?, down.trim().parse().ok()?)))
+                    .filter(|(across, down): &(u32, u32)| {
+                        (1..=MAX_SIDE).contains(across) && (1..=MAX_SIDE).contains(down)
+                    })
+                    .ok_or_else(|| wrong(format!("{function}(): `ratio` is a shape such as \"16:9\"")))?,
+            ),
+            None => None,
+        };
+
+        Ok(Self {
+            width,
+            widths,
+            ratio,
+            format: Some(asked_format(function, options)?.unwrap_or(Format::Webp)),
+            quality: asked_quality(function, options)?,
+        })
+    }
+}
+
+fn asked_side(function: &str, name: &'static str, options: &Kwargs) -> Result<Option<u32>, Error> {
+    match options.get::<Option<u32>>(name)? {
+        Some(side) if !(1..=MAX_SIDE).contains(&side) => {
+            Err(wrong(format!("{function}(): `{name}` is between 1 and {MAX_SIDE}")))
+        }
+        side => Ok(side),
+    }
+}
+
+fn asked_format(function: &str, options: &Kwargs) -> Result<Option<Format>, Error> {
+    match options.get::<Option<String>>("format")? {
+        Some(name) => Format::named(&name)
+            .map(Some)
+            .ok_or_else(|| wrong(format!("{function}(): `format` is \"jpg\", \"png\", or \"webp\""))),
+        None => Ok(None),
+    }
+}
+
+fn asked_quality(function: &str, options: &Kwargs) -> Result<Option<u8>, Error> {
+    match options.get::<Option<u8>>("quality")? {
+        Some(quality) if !(1..=100).contains(&quality) => {
+            Err(wrong(format!("{function}(): `quality` is between 1 and 100")))
+        }
+        quality => Ok(quality),
+    }
+}
+
 /// The `image(picture, width=…, height=…, format=…, quality=…)` function of the site's templates:
 /// the address of a variant of a picture from an image field.
 ///
 /// A picture no variant can be made of, such as an SVG, answers with its own address, so
 /// templates don't need to tell them apart.
 pub fn for_template(picture: Value, options: Kwargs) -> Result<String, Error> {
-    let wrong = |message: String| Error::new(ErrorKind::InvalidOperation, message);
-    let side = |name: &'static str| -> Result<Option<u32>, Error> {
-        match options.get::<Option<u32>>(name)? {
-            Some(side) if !(1..=MAX_SIDE).contains(&side) => {
-                Err(wrong(format!("image(): `{name}` is between 1 and {MAX_SIDE}")))
-            }
-            side => Ok(side),
-        }
-    };
-
-    let width = side("width")?;
-    let height = side("height")?;
-    let format = options.get::<Option<String>>("format")?;
-    let quality = options.get::<Option<u8>>("quality")?;
+    let width = asked_side("image", "width", &options)?;
+    let height = asked_side("image", "height", &options)?;
+    let format = asked_format("image", &options)?;
+    let quality = asked_quality("image", &options)?;
 
     options.assert_all_used()?;
 
-    let own = picture
-        .get_attr("url")
-        .ok()
-        .and_then(|url| url.as_str().map(str::to_owned))
-        .unwrap_or_default();
-    let text = |name: &str| {
-        picture
-            .get_attr(name)
-            .ok()
-            .and_then(|value| value.as_str().map(str::to_owned))
-    };
-    let number = |name: &str| picture.get_attr(name).ok().and_then(|value| i64::try_from(value).ok());
+    let shown = Shown::of(&picture);
 
-    let (Some(asset), Some(source)) = (number("id"), text("type").as_deref().and_then(Format::of)) else {
-        return Ok(own);
+    let Some((asset, source)) = shown.source else {
+        return Ok(shown.own);
     };
-
-    let cropped = picture
-        .get_attr("crop")
-        .is_ok_and(|crop| !crop.is_none() && !crop.is_undefined());
 
     // The file itself does as long as nothing about it is to change.
-    if width.is_none() && height.is_none() && format.is_none() && !cropped {
-        return Ok(own);
+    if width.is_none() && height.is_none() && format.is_none() && shown.crop.is_none() {
+        return Ok(shown.own);
     }
 
-    let mut variant = Variant::new(match format.as_deref() {
-        Some(name) => {
-            Format::named(name).ok_or_else(|| wrong("image(): `format` is \"jpg\", \"png\", or \"webp\"".to_owned()))?
-        }
-        None => source,
-    });
-    let percent = |name: &str| {
-        number(name)
-            .and_then(|percent| u8::try_from(percent).ok())
-            .unwrap_or(50)
-            .min(100)
-    };
+    let mut variant = shown.variant(format.unwrap_or(source), quality);
 
-    variant.crop = picture
-        .get_attr("crop")
-        .ok()
-        .and_then(|crop| crop.try_iter().ok())
-        .and_then(|sides| sides.map(|side| u32::try_from(side).ok()).collect::<Option<Vec<u32>>>())
-        .and_then(|sides| <[u32; 4]>::try_from(sides).ok());
     variant.width = width;
     variant.height = height;
-    variant.focus = (percent("focus_x"), percent("focus_y"));
-
-    if let Some(quality) = quality {
-        if !(1..=100).contains(&quality) {
-            return Err(wrong("image(): `quality` is between 1 and 100".to_owned()));
-        }
-
-        variant.quality = quality;
-    }
 
     // Without a width or a height the picture keeps its size and only changes its format.
     if variant.width.is_none() && variant.height.is_none() {
-        variant.width = number("width")
-            .and_then(|width| u32::try_from(width).ok())
-            .map(|width| width.clamp(1, MAX_SIDE));
+        variant.width = shown.size.map(|(width, _)| width.clamp(1, MAX_SIDE));
     }
 
     if variant.width.is_none() && variant.height.is_none() {
-        return Ok(own);
+        return Ok(shown.own);
     }
 
     variant.url(asset).map_err(|error| wrong(error.to_string()))
+}
+
+/// The `srcset(picture, width=…, widths=[…], ratio=…, format=…, quality=…)` function of the
+/// site's templates: the copies of a picture a browser may choose from, for an `srcset` attribute.
+///
+/// A picture no variant can be made of answers with nothing, which leaves the `src` in charge.
+pub fn srcset_for_template(picture: Value, options: Kwargs) -> Result<String, Error> {
+    let sizes = Sizes::of("srcset", &options)?;
+
+    options.assert_all_used()?;
+
+    Ok(srcset(&Shown::of(&picture).candidates(&sizes)?))
+}
+
+fn srcset(candidates: &[(String, u32, u32)]) -> String {
+    candidates
+        .iter()
+        .map(|(url, width, _)| format!("{url} {width}w"))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// The `picture(picture, sizes=…, width=…, widths=[…], ratio=…, format=…, quality=…, class=…,
+/// loading=…, alt=…)` function of the site's templates: a whole `<img>` tag that lets each
+/// visitor's browser load the copy that fits its screen.
+pub fn tag_for_template(picture: Value, options: Kwargs) -> Result<Value, Error> {
+    let sizes = Sizes::of("picture", &options)?;
+    let shown_at = options.get::<Option<String>>("sizes")?;
+    let class = options.get::<Option<String>>("class")?;
+    let loading = options.get::<Option<String>>("loading")?;
+    let alt = options.get::<Option<String>>("alt")?;
+
+    options.assert_all_used()?;
+
+    if picture.is_none() || picture.is_undefined() {
+        return Ok(Value::from_safe_string(String::new()));
+    }
+
+    let shown = Shown::of(&picture);
+    let candidates = shown.candidates(&sizes)?;
+    let mut attributes: Vec<(&str, String)> = Vec::new();
+
+    match candidates.last() {
+        Some((url, width, height)) => {
+            attributes.push(("src", url.clone()));
+            attributes.push(("srcset", srcset(&candidates)));
+            attributes.push(("sizes", shown_at.unwrap_or_else(|| "100vw".to_owned())));
+            // The size tells the browser the picture's shape before it has loaded, so the page doesn't jump.
+            attributes.push(("width", width.to_string()));
+            attributes.push(("height", height.to_string()));
+        }
+        None => {
+            // A picture that was never measured still gets one smaller copy, as wide as asked for.
+            let copy = match (shown.source, shown.size) {
+                (Some((asset, source)), None) => {
+                    let mut variant = shown.variant(sizes.format.unwrap_or(source), sizes.quality);
+
+                    variant.width = Some(sizes.width.unwrap_or(UNMEASURED_WIDTH));
+
+                    Some(variant.url(asset).map_err(|error| wrong(error.to_string()))?)
+                }
+                _ => None,
+            };
+
+            attributes.push(("src", copy.unwrap_or_else(|| shown.own.clone())));
+
+            if let Some((width, height)) = shown.size {
+                attributes.push(("width", width.to_string()));
+                attributes.push(("height", height.to_string()));
+            }
+        }
+    }
+
+    attributes.push(("alt", alt.unwrap_or(shown.alt)));
+
+    if let Some(class) = class {
+        attributes.push(("class", class));
+    }
+
+    attributes.push(("loading", loading.unwrap_or_else(|| "lazy".to_owned())));
+    attributes.push(("decoding", "async".to_owned()));
+
+    let attributes: String = attributes
+        .iter()
+        .map(|(name, value)| format!(" {name}=\"{}\"", escaped(value)))
+        .collect();
+
+    Ok(Value::from_safe_string(format!("<img{attributes}>")))
+}
+
+fn escaped(text: &str) -> String {
+    text.replace('&', "&amp;")
+        .replace('"', "&quot;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
 }
 
 /// A picture's width and height in pixels, if the file is a picture this module can read.
@@ -435,6 +686,31 @@ fn failed(error: impl std::fmt::Display) -> laravel::Error {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_webp_copy_gives_up_detail_for_size() {
+        // Noise is the worst case for a file's size, and what a photo is closest to.
+        let noise = image::RgbImage::from_fn(200, 100, |x, y| {
+            image::Rgb([(x * 37 + y * 91) as u8, ((x * 53) ^ (y * 17)) as u8, (x * y) as u8])
+        });
+        let mut picture = Cursor::new(Vec::new());
+
+        DynamicImage::ImageRgb8(noise)
+            .write_to(&mut picture, ImageFormat::Png)
+            .unwrap();
+
+        let mut variant = Variant::new(Format::Webp);
+        variant.width = Some(100);
+
+        let fine = variant.render(picture.get_ref()).unwrap();
+
+        variant.quality = 10;
+
+        let rough = variant.render(picture.get_ref()).unwrap();
+
+        assert_eq!(dimensions(&fine), Some((100, 50)));
+        assert!(rough.len() < fine.len());
+    }
 
     #[test]
     fn a_variant_is_read_back_from_its_name() {

@@ -10,7 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
 import { useTranslation } from '@/lib/i18n';
-import { pageUrl } from '@/lib/site';
+import { isHome, pageUrl } from '@/lib/site';
 import type { Collection, Entry, Paginator } from '@/types';
 
 interface Props {
@@ -116,6 +116,11 @@ export default function Index({ collection, entries, search }: Props) {
                                                 >
                                                     {entry.title}
                                                 </Link>
+                                                {isHome(collection, entry) && (
+                                                    <Badge variant="secondary" className="ml-3">
+                                                        {t('entries.home')}
+                                                    </Badge>
+                                                )}
                                             </TableCell>
                                             <TableCell className="font-mono text-muted-foreground">
                                                 {entry.slug}

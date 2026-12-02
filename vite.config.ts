@@ -14,7 +14,8 @@ export default defineConfig({
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        ignorePatterns: ['**/*.md', 'resources/views/**'],
+        // The admin writes the files in `content`, so their layout is its business.
+        ignorePatterns: ['**/*.md', 'resources/views/**', 'content/**'],
     },
     plugins: lazyPlugins(() => [
         laravel({

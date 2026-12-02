@@ -11,6 +11,7 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { Switch } from '@/components/ui/switch';
 import { emptyValue } from '@/lib/field-types';
 import { useTranslation } from '@/lib/i18n';
+import { hasHome, homeSlug, isHome } from '@/lib/site';
 import type { Collection, Entry, FieldValue } from '@/types';
 import { cn } from 'cn';
 
@@ -54,6 +55,19 @@ export function EntryForm({ collection, entry, templates, actions }: Props) {
                 .map((field) => [field.handle, entry?.data[field.handle] ?? emptyValue(field)]),
         ) as Record<string, FieldValue>,
     });
+
+    const home = isHome(collection, form.data);
+    /** The slug the entry had before it became the home page, to go back to. */
+    const [ownSlug, setOwnSlug] = useState(entry && !isHome(collection, entry) ? entry.slug : '');
+
+    // The home page is the entry with the slug `home`, so the switch sets and frees that slug.
+    function makeHome(wanted: boolean) {
+        if (wanted) {
+            setOwnSlug(form.data.slug);
+        }
+
+        form.setData('slug', wanted ? homeSlug : ownSlug);
+    }
 
     // Field errors arrive under `data.{handle}`, which the form's own types don't describe.
     const errors = form.errors as Record<string, string | undefined>;
@@ -185,9 +199,29 @@ export function EntryForm({ collection, entry, templates, actions }: Props) {
                                 value={form.data.slug}
                                 onChange={(event) => form.setData('slug', event.target.value)}
                                 error={errors.slug}
+                                readOnly={home}
                             />
-                            <p className="text-sm text-muted-foreground">{t('entries.slug.description')}</p>
+                            <p className="text-sm text-muted-foreground">
+                                {t(home ? 'entries.home.slug' : 'entries.slug.description')}
+                            </p>
                         </div>
+
+                        {hasHome(collection) && (
+                            <div className="flex flex-col gap-2">
+                                <div className="flex h-10 items-center gap-3">
+                                    <Switch
+                                        id="home"
+                                        checked={home}
+                                        onCheckedChange={makeHome}
+                                        aria-describedby="home-description"
+                                    />
+                                    <Label htmlFor="home">{t('entries.home')}</Label>
+                                </div>
+                                <p id="home-description" className="text-sm text-muted-foreground">
+                                    {t('entries.home.description')}
+                                </p>
+                            </div>
+                        )}
 
                         {collection.route && (
                             <div className="flex flex-col gap-2">

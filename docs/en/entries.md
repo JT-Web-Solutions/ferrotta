@@ -93,6 +93,8 @@ Only published entries appear on [your website](site.md), and only when their co
 
 ### The template of an entry's page
 
+In a collection with the address `/{slug}`, **Home page** under **Settings** shows the entry at the top address of your site. See [The home page](site.md#the-home-page).
+
 In a collection whose entries have pages on your website, **Template** under **Settings** decides what this entry's page looks like. Leave it at **The collection's template** unless this entry needs a look of its own. [Your website](site.md#a-template-for-one-entry) explains where the templates in the list come from.
 
 ## Edit an entry

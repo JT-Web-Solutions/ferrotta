@@ -33,7 +33,17 @@ CRUST refuses an address with one of these messages:
 
 ### The home page
 
-In a collection with the address `/{slug}`, the entry with the slug `home` is your home page: it appears at `/` instead of `/home`.
+A collection with the address `/{slug}` can hold your home page, which appears at `/`.
+
+1. Open the entry that should be the home page.
+2. Under **Settings**, turn on **Home page**. The entry's slug changes to `home` and can't be edited while the switch is on.
+3. Select **Save**, and publish the entry if it isn't yet.
+
+The home page is simply the entry with the slug `home`, so typing `home` into **Slug** does the same. In the collection's list of entries it carries the mark **Home page**.
+
+- Only one entry can be the home page. If another entry already is, saving answers with **Another entry in this collection already uses this slug.** Turn the switch off on the other entry first.
+- Turning the switch off gives the entry its earlier slug back, or one made from its title.
+- The switch only appears in collections with the address `/{slug}`.
 
 Until such an entry is published, `/` shows the welcome page CRUST comes with.
 

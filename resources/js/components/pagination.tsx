@@ -39,7 +39,7 @@ function PageLink({ href, children }: { href: string | null; children: string })
     }
 
     return (
-        <Button variant="outline" render={<Link href={href} preserveScroll />}>
+        <Button variant="outline" nativeButton={false} render={<Link href={href} preserveScroll />}>
             {children}
         </Button>
     );

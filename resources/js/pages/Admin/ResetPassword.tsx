@@ -18,7 +18,7 @@ export default function ResetPassword({ token, email, expired }: Props) {
     if (expired) {
         return (
             <GuestLayout title={t('passwords.reset.title')} description={t('passwords.token')}>
-                <Button render={<Link href="/admin/forgot-password" />} nativeButton={false}>
+                <Button nativeButton={false} render={<Link href="/admin/forgot-password" />}>
                     {t('passwords.request_new')}
                 </Button>
             </GuestLayout>

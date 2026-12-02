@@ -306,7 +306,11 @@ export function BlueprintEditor({ collection, collections, actions }: Props) {
                     {t('common.save')}
                     <ShortcutHint shortcut="s" />
                 </Button>
-                <Button variant="outline" render={<Link href={`/admin/collections/${collection.handle}/entries`} />}>
+                <Button
+                    variant="outline"
+                    nativeButton={false}
+                    render={<Link href={`/admin/collections/${collection.handle}/entries`} />}
+                >
                     {t('collections.show_entries')}
                 </Button>
                 {actions && <div className="ml-auto">{actions}</div>}

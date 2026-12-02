@@ -76,7 +76,7 @@ export default function Create() {
                                 {t('collections.create.submit')}
                                 <ShortcutHint shortcut="s" />
                             </Button>
-                            <Button variant="outline" render={<Link href="/admin/collections" />}>
+                            <Button variant="outline" nativeButton={false} render={<Link href="/admin/collections" />}>
                                 {t('common.cancel')}
                             </Button>
                         </div>

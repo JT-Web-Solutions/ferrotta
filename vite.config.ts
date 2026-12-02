@@ -30,7 +30,7 @@ export default defineConfig({
     ]),
     server: {
         host: 'crust.test',
-        // The app writes to storage/ and Cargo to target/: neither is a change to the frontend.
-        watch: { ignored: ['**/storage/**', '**/target/**'] },
+        // The app writes to storage/ and content/, and Cargo to target/: none is a change to the frontend.
+        watch: { ignored: ['**/storage/**', '**/content/**', '**/target/**'] },
     },
 });

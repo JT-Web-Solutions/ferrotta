@@ -22,7 +22,7 @@ export default function Index({ collections }: Props) {
     );
 
     const createButton = (
-        <Button render={<Link href="/admin/collections/create" />}>
+        <Button nativeButton={false} render={<Link href="/admin/collections/create" />}>
             <PlusIcon />
             {t('collections.create')}
         </Button>

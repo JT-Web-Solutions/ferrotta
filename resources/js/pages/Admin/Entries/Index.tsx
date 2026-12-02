@@ -54,11 +54,15 @@ export default function Index({ collection, entries, search }: Props) {
                     </p>
                 </div>
                 <div className="flex gap-3">
-                    <Button variant="outline" render={<Link href={`/admin/collections/${collection.handle}/edit`} />}>
+                    <Button
+                        variant="outline"
+                        nativeButton={false}
+                        render={<Link href={`/admin/collections/${collection.handle}/edit`} />}
+                    >
                         <SlidersHorizontalIcon />
                         {t('collections.edit')}
                     </Button>
-                    <Button render={<Link href={`${entriesUrl}/create`} />}>
+                    <Button nativeButton={false} render={<Link href={`${entriesUrl}/create`} />}>
                         <PlusIcon />
                         {t('entries.create')}
                     </Button>

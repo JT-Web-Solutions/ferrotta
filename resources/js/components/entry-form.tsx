@@ -192,7 +192,7 @@ export function EntryForm({ collection, entry, actions }: Props) {
                     {t('common.save')}
                     <ShortcutHint shortcut="s" />
                 </Button>
-                <Button variant="outline" render={<Link href={entriesUrl} />}>
+                <Button variant="outline" nativeButton={false} render={<Link href={entriesUrl} />}>
                     {t('common.cancel')}
                 </Button>
                 {actions && <div className="ml-auto">{actions}</div>}

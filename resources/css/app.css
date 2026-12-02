@@ -7,6 +7,8 @@
 
 @source '../js';
 
+/* Content is written by the admin while it runs; scanning it would reload the page on every save. */
+@source not '../../content';
 @source not '../../src';
 @source not '../../storage';
 @source not '../../target';

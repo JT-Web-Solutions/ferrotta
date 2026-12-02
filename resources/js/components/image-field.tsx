@@ -1,6 +1,7 @@
-import { ImageIcon, Trash2Icon, UploadIcon } from 'lucide-react';
+import { ImageIcon, ImagesIcon, Trash2Icon, UploadIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 
+import { AssetPicker } from '@/components/asset-picker';
 import { Button } from '@/components/ui/button';
 import { jsonHeaders } from '@/lib/http';
 import { useTranslation } from '@/lib/i18n';
@@ -14,12 +15,13 @@ interface Props {
     onChange: (path: string) => void;
 }
 
-/** Uploads one image and shows it. */
+/** Holds one image: a new upload, or a picture from the asset library. */
 export function ImageField({ id, value, invalid = false, onChange }: Props) {
     const { t, message } = useTranslation();
     const input = useRef<HTMLInputElement>(null);
     const [uploading, setUploading] = useState(false);
     const [problem, setProblem] = useState<string | null>(null);
+    const [choosing, setChoosing] = useState(false);
 
     async function upload(file: File) {
         const body = new FormData();
@@ -78,6 +80,10 @@ export function ImageField({ id, value, invalid = false, onChange }: Props) {
                                       : 'entries.image.upload',
                             )}
                         </Button>
+                        <Button type="button" variant="outline" onClick={() => setChoosing(true)}>
+                            <ImagesIcon />
+                            {t('entries.image.choose')}
+                        </Button>
                         {value && (
                             <Button type="button" variant="ghost" onClick={() => onChange('')}>
                                 <Trash2Icon />
@@ -103,6 +109,15 @@ export function ImageField({ id, value, invalid = false, onChange }: Props) {
 
                     // Choosing the same file again should upload it again.
                     event.target.value = '';
+                }}
+            />
+
+            <AssetPicker
+                open={choosing}
+                onOpenChange={setChoosing}
+                onChoose={(asset) => {
+                    setProblem(null);
+                    onChange(asset.path);
                 }}
             />
 

@@ -50,7 +50,7 @@ Nothing changes for editors until you save. To throw away what you changed, leav
 | **Date** | A date picker | A date such as `2026-10-05` |
 | **Select** | A dropdown with the options you define | The stored value of the chosen option |
 | **Entries** | A search box to link entries of a collection you choose | The linked entries, in the order they were picked |
-| **Image** | A button to upload one picture, with a preview | Where the uploaded file is kept |
+| **Image** | Buttons to upload one picture or choose one from the assets, with a preview | Where the uploaded file is kept |
 | **Repeating group** | Rows that each hold the same fields, such as a list of downloads with a label and a file size | The rows, in their order |
 | **Section** | A heading, with optional text below it, that divides the form | Nothing |
 
@@ -244,7 +244,7 @@ The server must be allowed to write to this folder, or creating and saving colle
 
 Pictures uploaded through an **Image** field are stored in `storage/app/public/uploads` and served under `/storage/uploads/`. Include this folder in your backups.
 
-Removing a picture from an entry, replacing it, or deleting the entry doesn't delete the file. There is no media library to browse or reuse uploads yet.
+Removing a picture from an entry, replacing it, or deleting the entry doesn't delete the file. You browse, reuse, and delete uploads under [Assets](assets.md).
 
 ### When a file has a mistake
 
@@ -260,7 +260,6 @@ CRUST writes this message to its log. While `APP_DEBUG=true` is set in `.env`, t
 
 ## What isn't possible yet
 
-- A media library: uploads can't be browsed, reused, or deleted in the admin, and an **Image** field holds one picture.
-- Other files than pictures, such as PDFs.
+- Fields for several pictures or for other files, such as PDFs. An **Image** field holds one picture.
 - Groups inside groups, and dragging a field onto another tab instead of choosing the tab in its settings.
 - Changing a collection's handle, a saved field's handle, or a field's type.

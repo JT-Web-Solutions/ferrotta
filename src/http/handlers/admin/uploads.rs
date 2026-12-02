@@ -1,9 +1,8 @@
 use laravel::http::UploadedFile;
 use laravel::prelude::*;
-use laravel::storage;
 use serde::Serialize;
 
-use crate::content::UPLOADS;
+use crate::models::Asset;
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -23,10 +22,10 @@ pub struct Upload {
     url: String,
 }
 
-/// Stores an image for an entry's image field.
+/// Stores an image for an entry's image field. It joins the other assets.
 pub async fn store(Valid(form): Valid<StoreUpload>) -> laravel::Result<Json<Upload>> {
-    let path = form.image.store(UPLOADS).disk("public").await?;
-    let url = storage::disk("public")?.url(&path).await?;
+    let asset = Asset::keep(&form.image).await?;
+    let url = asset.url().await?;
 
-    Ok(Json(Upload { path, url }))
+    Ok(Json(Upload { path: asset.path, url }))
 }

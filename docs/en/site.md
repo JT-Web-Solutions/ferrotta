@@ -180,7 +180,7 @@ What a field's value is depends on its type:
 | **Toggle** | `true` or `false` | `{% if entry.featured %}…{% endif %}` |
 | **Date** | The date as `2026-12-02`, or nothing | `{{ entry.published_on\|date }}` |
 | **Select** | The option's stored `value` and its `label` | `{{ entry.category.label }}` |
-| **Image** | The picture's `url`, or nothing when there is none | `{% if entry.photo %}<img src="{{ entry.photo.url }}" alt="">{% endif %}` |
+| **Image** | The picture's `url` and its `alt`, the [description](assets.md#rename-a-file-and-describe-a-picture) it was given under **Assets**; nothing when there is no picture | `{% if entry.photo %}<img src="{{ entry.photo.url }}" alt="{{ entry.photo.alt }}">{% endif %}` |
 | **Entries** | A list of the linked entries, each with `title`, `slug`, and `url` | `{% for item in entry.related %}…{% endfor %}` |
 | **Repeating group** | A list of rows; each row holds its fields by handle | `{% for step in entry.steps %}{{ step.name }}{% endfor %}` |
 

@@ -7,7 +7,7 @@ use markdown::Options;
 use serde_json::{Map, Value, json};
 
 use crate::content::{Collection, Field, FieldType, UPLOADS};
-use crate::models::Entry;
+use crate::models::{Asset, Entry};
 use crate::navigation::{Item, Navigation};
 
 /// The template that frames every page, which is no page of its own.
@@ -232,6 +232,8 @@ struct Site<'a> {
     linked: HashMap<i64, Value>,
     /// The address the uploads folder is served under.
     uploads: String,
+    /// What the pictures in image fields show, by path, for those that have a description.
+    alts: HashMap<String, String>,
 }
 
 impl<'a> Site<'a> {
@@ -243,14 +245,26 @@ impl<'a> Site<'a> {
         locale: &'a str,
     ) -> laravel::Result<Self> {
         let mut ids = Vec::new();
+        let mut images = Vec::new();
 
         for entry in entries {
             if let Some(data) = entry.data.as_object() {
                 linked_ids(fields, data, &mut ids);
+                image_paths(fields, data, &mut images);
             }
         }
 
+        let described = if images.is_empty() {
+            Vec::new()
+        } else {
+            Asset::query().filter(Asset::path.is_in(images)).get().await?
+        };
+
         Ok(Self {
+            alts: described
+                .into_iter()
+                .filter_map(|asset| Some((asset.path, asset.alt?)))
+                .collect(),
             locale,
             linked: linked_entries(collections, ids).await?,
             uploads: storage::disk("public")?.url(UPLOADS).await?,
@@ -288,6 +302,7 @@ impl<'a> Site<'a> {
             }),
             FieldType::Image if !text.is_empty() => json!({
                 "path": text,
+                "alt": self.alts.get(text).map(String::as_str).unwrap_or_default(),
                 "url": format!("{}{}", self.uploads, text.strip_prefix(UPLOADS).unwrap_or(text)),
             }),
             FieldType::Image => Value::Null,
@@ -338,6 +353,24 @@ fn linked_ids(fields: &[&Field], data: &Map<String, Value>, ids: &mut Vec<i64>) 
 
                 for row in rows_in(stored) {
                     linked_ids(&fields, row, ids);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn image_paths(fields: &[&Field], data: &Map<String, Value>, paths: &mut Vec<String>) {
+    for field in fields {
+        let stored = data.get(&field.handle);
+
+        match field.kind {
+            FieldType::Image => paths.extend(stored.and_then(Value::as_str).map(str::to_owned)),
+            FieldType::Group => {
+                let fields: Vec<&Field> = field.fields.iter().collect();
+
+                for row in rows_in(stored) {
+                    image_paths(&fields, row, paths);
                 }
             }
             _ => {}

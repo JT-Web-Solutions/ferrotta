@@ -100,6 +100,23 @@ export interface Entry {
     updated_at: string;
 }
 
+/** A file in the asset library. */
+export interface Asset {
+    id: number;
+    name: string;
+    /** The file's place on the public disk, which an image field stores. */
+    path: string;
+    url: string;
+    mime: string;
+    /** The size in bytes. */
+    size: number;
+    /** Whether the file is a picture that can be shown. */
+    image: boolean;
+    /** What a picture shows, for visitors who can't see it. */
+    alt: string;
+    created_at: string;
+}
+
 export interface Paginator<T> {
     data: T[];
     from: number | null;

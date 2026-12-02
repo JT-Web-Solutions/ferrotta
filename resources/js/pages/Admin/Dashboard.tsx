@@ -19,7 +19,7 @@ const sections: { title: TranslationKey; description: TranslationKey; icon: Luci
         icon: FileTextIcon,
         href: '/admin/collections',
     },
-    { title: 'nav.assets', description: 'dashboard.assets.description', icon: ImageIcon },
+    { title: 'nav.assets', description: 'dashboard.assets.description', icon: ImageIcon, href: '/admin/assets' },
     { title: 'nav.users', description: 'dashboard.users.description', icon: UsersIcon },
 ];
 

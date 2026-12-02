@@ -34,6 +34,13 @@ pub fn routes(route: &mut Router) {
             route.get("/docs/{page}", admin::docs::show);
             route.post("/uploads", admin::uploads::store);
 
+            route.get("/assets", admin::assets::index);
+            route.post("/assets", admin::assets::store);
+            route.get("/assets/{asset}/edit", admin::assets::edit);
+            route.put("/assets/{asset}", admin::assets::update);
+            route.delete("/assets/{asset}", admin::assets::destroy);
+            route.get("/asset-options", admin::asset_options::index);
+
             route.get("/collections", admin::collections::index);
             route.get("/collections/create", admin::collections::create);
             route.post("/collections", admin::collections::store);

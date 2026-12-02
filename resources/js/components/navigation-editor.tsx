@@ -412,7 +412,7 @@ interface RowProps {
 }
 
 function ItemRow({ item, depth, errors, open, canIndent, onToggle, onChange, onLevel, onRemove }: RowProps) {
-    const { t } = useTranslation();
+    const { t, message } = useTranslation();
     const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
         id: item.key,
     });
@@ -539,7 +539,9 @@ function ItemRow({ item, depth, errors, open, canIndent, onToggle, onChange, onL
                         )}
                     </div>
                     {(errors.entry || errors.collection) && (
-                        <p className="text-sm text-destructive sm:col-span-2">{errors.entry ?? errors.collection}</p>
+                        <p className="text-sm text-destructive sm:col-span-2">
+                            {message(errors.entry ?? errors.collection)}
+                        </p>
                     )}
                     {isLink && (
                         <div className="flex flex-col gap-2">

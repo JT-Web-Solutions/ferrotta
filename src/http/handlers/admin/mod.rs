@@ -1,3 +1,5 @@
+pub mod asset_options;
+pub mod assets;
 pub mod collections;
 pub mod dashboard;
 pub mod docs;

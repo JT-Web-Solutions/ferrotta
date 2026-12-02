@@ -1,3 +1,4 @@
+mod assets;
 mod inspire;
 mod mail;
 mod users;

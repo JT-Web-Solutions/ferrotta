@@ -52,7 +52,7 @@ function toSaved(field: EditorField): object {
 
 /** Edits a collection's name, tabs, and fields; fields are reordered by dragging. */
 export function BlueprintEditor({ collection, collections, actions }: Props) {
-    const { t, locale } = useTranslation();
+    const { t, locale, message } = useTranslation();
     const { locales } = usePage<SharedProps>().props;
 
     // Fields nest inside groups, which Inertia's form helper can't describe, so the editor keeps its own state.
@@ -210,7 +210,7 @@ export function BlueprintEditor({ collection, collections, actions }: Props) {
                                 ? t('collections.list.unavailable')
                                 : t('collections.list.description', { url: listUrl })}
                         </p>
-                        {errors.list && <p className="text-sm text-destructive">{errors.list}</p>}
+                        {errors.list && <p className="text-sm text-destructive">{message(errors.list)}</p>}
                     </div>
                 </CardContent>
             </Card>

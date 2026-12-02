@@ -64,7 +64,7 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
         items: [
             { title: 'nav.collections', icon: FileTextIcon, href: '/admin/collections' },
             { title: 'nav.navigation', icon: NavigationIcon, href: '/admin/navigation' },
-            { title: 'nav.assets', icon: ImageIcon },
+            { title: 'nav.assets', icon: ImageIcon, href: '/admin/assets' },
         ],
     },
     {
@@ -91,6 +91,10 @@ function docsPageFor(component: string) {
 
     if (component.startsWith('Admin/Entries/')) {
         return 'entries';
+    }
+
+    if (component.startsWith('Admin/Assets/')) {
+        return 'assets';
     }
 
     if (component.startsWith('Admin/Navigation/')) {

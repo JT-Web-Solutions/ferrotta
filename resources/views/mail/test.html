@@ -1,0 +1,6 @@
+{% extends "laravel::mail.message" %}
+
+{% block content %}
+    <h1>{{ trans("mail.test.heading", locale) }}</h1>
+    <p>{{ trans("mail.test.body", locale)|replace(":name", app_name) }}</p>
+{% endblock %}

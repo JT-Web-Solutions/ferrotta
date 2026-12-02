@@ -1,0 +1,57 @@
+use laravel::config::mail::MailerConfig;
+use laravel::foundation::ApplicationBuilder;
+use laravel::{Application, inertia, model};
+
+use crate::config::services::{Mailgun, Smtp};
+use crate::http::middleware::{HandleInertiaRequests, example_middleware};
+use crate::locale;
+use crate::mail::mailgun::MailgunTransport;
+use crate::mail::smtp::SmtpTransport;
+use crate::models::User;
+use crate::routes;
+
+pub fn configure() -> ApplicationBuilder {
+    Application::configure()
+        .with_migrations(laravel::db::migrations!("database/migrations"))
+        .with_schema(laravel::db::schema!("database/schema"))
+        .with_auth(|auth, _| {
+            auth.session::<model::Users<User>>();
+        })
+        .with_routing(|routing, _| {
+            routing
+                .web(routes::web::routes)
+                .api(routes::api::routes)
+                .channels(routes::channels::routes)
+                .health("/up");
+        })
+        .with_config(|config, _| {
+            config.mail.add_mailer("mailgun", MailerConfig::custom("mailgun"));
+            config.mail.add_mailer("smtp", MailerConfig::custom("smtp"));
+        })
+        .with_services(|app| {
+            app.mail().extend("mailgun", async |app, _| {
+                Ok(MailgunTransport::new(app.config().section::<Mailgun>().clone()))
+            });
+            app.mail().extend("smtp", async |app, _| {
+                SmtpTransport::new(app.config().section::<Smtp>())
+            });
+        })
+        .with_views(|views, _| {
+            views.minijinja(|environment| {
+                environment.add_function("trans", |key: &str, locale: &str| locale::translate(locale, key));
+            });
+        })
+        .with_middleware(|middleware, _| {
+            // A reverse proxy on the same machine usually terminates TLS, so redirects must keep its `https://`.
+            middleware.trust_proxies(["127.0.0.1", "::1"]);
+
+            middleware.web(|web| {
+                web.append(inertia::middleware(HandleInertiaRequests))
+                    .append(example_middleware);
+            });
+        })
+}
+
+pub fn create() -> Application {
+    configure().create()
+}

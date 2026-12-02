@@ -1,0 +1,73 @@
+# CRUST
+
+CRUST (Content for Rust) is an open-source CMS built on [Laravel for Rust](https://laravel.com/rust/docs). The admin is an Inertia + React app using shadcn/ui, content is stored in SQLite, and the site frontend will be rendered with MiniJinja templates.
+
+> [!NOTE]
+> CRUST is at an early feasibility stage. So far it has the admin shell, sign-in, password changes and resets, and English and German translations. Collections, assets, and the site frontend are not built yet.
+
+## Requirements
+
+- Rust 1.99 or later
+- Node.js 22.18 or later
+
+No database server is needed. CRUST keeps its data in a single SQLite file at `storage/app/database.sqlite`.
+
+## Getting started
+
+Install the frontend dependencies and create your environment file:
+
+```sh
+npm install
+cp .env.example .env
+cargo run -- key:generate
+```
+
+Create the database tables:
+
+```sh
+cargo run -- migrate
+```
+
+### Creating the first user
+
+CRUST has no public registration. Create the first user from the command line; the command asks for a name, an email address, and a password:
+
+```sh
+cargo run -- user:create
+```
+
+Run it again whenever you need another user.
+
+### Running the app
+
+Build the frontend assets and start the server:
+
+```sh
+npm run build
+cargo run
+```
+
+Then open <http://localhost:8000/admin> and sign in with the user you created.
+
+While developing, `npm run dev` runs the server, the queue worker, and Vite with hot reloading instead. Vite is configured for the hostname `crust.test`, so that name must resolve to your machine (for example through Laravel Herd or an `/etc/hosts` entry).
+
+## Documentation
+
+The user documentation lives in [`docs/`](docs/README.md), starting at [docs/en/index.md](docs/en/index.md). It covers installation, signing in, passwords, the admin, users, and email. English is the source language; German will follow.
+
+## Languages
+
+The admin ships in English and German. It follows the language chosen in the language menu, then the browser's language, and falls back to English.
+
+Translations live in `resources/lang/en.json` and `resources/lang/de.json`. Every key must exist in both files; `npm run types:check` fails when the German file is missing one.
+
+## Development
+
+```sh
+cargo test                  # Run the tests
+cargo clippy --all-targets  # Lint Rust
+cargo fmt                   # Format Rust
+npm run types:check         # Typecheck the frontend
+npm run check               # Lint and format-check the frontend
+npm run build               # Build the frontend assets
+```

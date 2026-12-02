@@ -1,0 +1,59 @@
+pub mod mailgun;
+pub mod smtp;
+
+use laravel::mail::{Email, Mailable};
+
+use crate::locale;
+
+/// How long the framework keeps a password reset token valid.
+const RESET_LINK_MINUTES: u32 = 60;
+
+/// The password reset link, written in the language the person requested it in.
+#[derive(Mailable)]
+#[mail(subject = "{subject}", view = "mail.reset-password")]
+pub struct ResetPassword {
+    pub subject: String,
+    pub locale: &'static str,
+    pub url: String,
+    pub minutes: u32,
+}
+
+impl ResetPassword {
+    pub fn new(locale: &'static str, url: String) -> Self {
+        Self {
+            subject: locale::translate(locale, "mail.reset.subject"),
+            locale,
+            url,
+            minutes: RESET_LINK_MINUTES,
+        }
+    }
+}
+
+/// A message that proves the mail settings work, sent by `mail:test`.
+#[derive(Mailable)]
+#[mail(subject = "{subject}", view = "mail.test")]
+pub struct TestEmail {
+    pub subject: String,
+    pub locale: &'static str,
+}
+
+impl TestEmail {
+    pub fn new(locale: &'static str) -> Self {
+        let name = &laravel::config().app.name;
+
+        Self {
+            subject: locale::translate(locale, "mail.test.subject").replace(":name", name),
+            locale,
+        }
+    }
+}
+
+/// Everyone the email is delivered to, including blind copies.
+fn recipients(email: &Email) -> impl Iterator<Item = &str> {
+    email
+        .to()
+        .iter()
+        .chain(email.cc())
+        .chain(email.bcc())
+        .map(|address| address.email())
+}

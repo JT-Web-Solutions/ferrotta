@@ -15,6 +15,9 @@ use crate::models::Asset;
 /// cheaper to send than a photo from a camera.
 const SHOWN_WIDTH: u32 = 1024;
 
+/// What's said when the service answered, but with nothing that can be used.
+const FAILED: &str = "assets.alt.suggest.failed";
+
 /// The longest description that's kept, like one typed by hand.
 const MAX_LENGTH: usize = 255;
 
@@ -43,10 +46,10 @@ pub async fn store(Params(asset): Params<i64>) -> laravel::Result<Json<Value>> {
         .map_err(|error| laravel::Error::msg(error.to_string()))??;
 
     match describe(ai, &copy).await {
-        Some(alt) => Ok(Json(json!({ "alt": alt }))),
-        None => {
+        Ok(alt) => Ok(Json(json!({ "alt": alt }))),
+        Err(problem) => {
             let mut invalid = InvalidInput::new();
-            invalid.add("alt", "assets.alt.suggest.failed");
+            invalid.add("alt", problem);
 
             Err(invalid.into())
         }
@@ -54,7 +57,7 @@ pub async fn store(Params(asset): Params<i64>) -> laravel::Result<Json<Value>> {
 }
 
 /// Sends the picture to the service's chat API and reads the description from its answer.
-async fn describe(ai: &Ai, picture: &[u8]) -> Option<String> {
+async fn describe(ai: &Ai, picture: &[u8]) -> Result<String, &'static str> {
     let language = match laravel::config().section::<Site>().locale.as_str() {
         "de" => "German".to_owned(),
         "en" => "English".to_owned(),
@@ -68,7 +71,7 @@ async fn describe(ai: &Ai, picture: &[u8]) -> Option<String> {
 
     // Only what every OpenAI-compatible service understands is sent, so that any of them answers.
     let mut request = client::post(format!("{}/chat/completions", ai.url.trim().trim_end_matches('/')))
-        .timeout(60.seconds())
+        .timeout(ai.timeout.max(1).seconds())
         .json(json!({
             "model": ai.model.trim(),
             "messages": [{
@@ -91,16 +94,20 @@ async fn describe(ai: &Ai, picture: &[u8]) -> Option<String> {
         Ok(response) => {
             tracing::warn!(status = %response.status(), answer = %response.text(), "The AI service turned the picture down");
 
-            return None;
+            return Err(match response.status().as_u16() {
+                401 | 403 => "assets.alt.suggest.unauthorized",
+                429 => "assets.alt.suggest.busy",
+                _ => "assets.alt.suggest.rejected",
+            });
         }
         Err(error) => {
             tracing::warn!(%error, "The AI service couldn't be reached");
 
-            return None;
+            return Err("assets.alt.suggest.unreachable");
         }
     };
 
-    let answer: Value = response.json().ok()?;
+    let answer: Value = response.json().map_err(|_| FAILED)?;
     let content = &answer["choices"][0]["message"]["content"];
 
     // Most services answer with text; some split it into parts.
@@ -111,10 +118,10 @@ async fn describe(ai: &Ai, picture: &[u8]) -> Option<String> {
             .filter_map(|part| part["text"].as_str())
             .collect::<Vec<_>>()
             .join(" "),
-        _ => return None,
+        _ => return Err(FAILED),
     };
 
-    tidy(&text)
+    tidy(&text).ok_or(FAILED)
 }
 
 /// A description as it's kept: one line, without the quotes some models wrap it in.

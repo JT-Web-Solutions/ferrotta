@@ -87,7 +87,7 @@ async fn a_service_that_fails_is_reported(app: Application) -> laravel::Result<(
         .header("accept", "application/json")
         .await
         .assert_unprocessable()
-        .assert_json_path("errors.alt.0", "assets.alt.suggest.failed");
+        .assert_json_path("errors.alt.0", "assets.alt.suggest.rejected");
 
     Ok(())
 }

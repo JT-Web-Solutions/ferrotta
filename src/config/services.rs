@@ -71,6 +71,9 @@ pub struct Ai {
     /// A model that can look at pictures, such as `gpt-4o-mini`.
     #[env("AI_MODEL", default = "")]
     pub model: String,
+    /// How many seconds the service gets to answer.
+    #[env("AI_TIMEOUT", default = 120)]
+    pub timeout: i64,
 }
 
 impl Ai {

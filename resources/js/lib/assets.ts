@@ -45,9 +45,11 @@ interface Destination {
 export async function suggestAlt(asset: number): Promise<{ alt: string } | { problem: string }> {
     try {
         const response = await fetch(`/admin/assets/${asset}/alt-text`, { method: 'POST', headers: jsonHeaders() });
-        const answer = (await response.json()) as { alt?: string };
+        const answer = (await response.json()) as { alt?: string; errors?: Record<string, string[]> };
 
-        return response.ok && answer.alt ? { alt: answer.alt } : { problem: 'assets.alt.suggest.failed' };
+        return response.ok && answer.alt
+            ? { alt: answer.alt }
+            : { problem: answer.errors?.alt?.[0] ?? 'assets.alt.suggest.failed' };
     } catch {
         return { problem: 'assets.alt.suggest.failed' };
     }

@@ -89,7 +89,7 @@ If an AI service is set up, **Suggest a description** appears below the descript
 2. Read the suggestion in **Description of the picture** and correct it where it's wrong or vague. The service sees the picture, but it doesn't know who or what matters in it.
 3. Select **Save**. Until then nothing is kept.
 
-The suggestion is written in your site's language (`SITE_LOCALE`) and replaces what was in the field. If **No description could be suggested** appears, the service didn't answer or turned the request down; CRUST's log says why.
+The suggestion is written in your site's language (`SITE_LOCALE`) and replaces what was in the field. If no suggestion can be made, a message below the field says why: the service didn't accept the key, is busy, turned the request down, or didn't answer in time. CRUST's log holds the service's own answer; with `LOG_CHANNEL=stderr` that's the window in which CRUST runs.
 
 The button is missing until a service is set up; see [Set up the AI service](#set-up-the-ai-service).
 
@@ -262,6 +262,7 @@ AI_MODEL=gpt-4o-mini
 | `AI_API_URL` | The address of the service's API up to its version, without `/chat/completions` |
 | `AI_API_KEY` | The key the service gave you. Leave it empty for a service that needs none, such as a model on your own computer |
 | `AI_MODEL` | The name of a model that understands pictures |
+| `AI_TIMEOUT` | How many seconds the service gets to answer; 120 unless you set it |
 
 Some addresses to start from; your provider's documentation lists the current address and the models that understand pictures:
 

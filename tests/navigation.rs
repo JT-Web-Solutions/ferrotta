@@ -185,7 +185,7 @@ async fn pages_are_given_the_menus_visitors_may_see(app: Application) -> laravel
                 { "entry": about.id, "title": "About", "children": [{ "entry": team.id }] },
                 { "entry": draft.id, "children": [{ "entry": hidden.id }] },
                 { "entry": note.id },
-                { "title": "GitHub", "url": "https://github.com" },
+                { "title": "GitHub", "url": "https://github.com", "new_tab": true },
             ],
         }))
         .await;
@@ -202,6 +202,9 @@ async fn pages_are_given_the_menus_visitors_may_see(app: Application) -> laravel
         // The draft, what's below it, and the entry without a page are left out.
         .assert_view_has("nav.main.1.title", "GitHub")
         .assert_view_has("nav.main.1.external", true)
+        .assert_view_has("nav.main.1.new_tab", true)
+        .assert_view_has("nav.main.0.new_tab", false)
+        .assert_see_html("target=\"_blank\"")
         .assert_view_missing("nav.main.2")
         .assert_see("GitHub");
 
@@ -240,4 +243,58 @@ fn a_menu_file_with_a_mistake_says_what_is_wrong() {
     ] {
         assert!(Navigation::parse("main", yaml).is_err(), "{yaml}");
     }
+}
+
+#[laravel::test(app = app_with_own_content)]
+async fn an_item_can_lead_to_a_collections_list(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let content = app::content::folder("collections");
+
+    std::fs::write(
+        content.join("blog.yaml"),
+        "title:\n  en: Blog\nroute: /blog/{slug}\nlist: true\n",
+    )
+    .unwrap();
+
+    page("about", "About us", true).await?;
+
+    app.post("/admin/navigation")
+        .acting_as(&user)
+        .json(json!({ "handle": "main", "title": { "en": "Main" } }))
+        .await;
+
+    let save = |items: serde_json::Value| {
+        app.put("/admin/navigation/main")
+            .acting_as(&user)
+            .json(json!({ "title": { "en": "Main" }, "items": items }))
+            .header("x-inertia", "true")
+    };
+
+    save(json!([{ "collection": "gone" }]))
+        .await
+        .assert_invalid_messages(&[("items.0.collection", "validation.collection_missing")]);
+
+    // Notes have no list, so the item that leads there stays hidden.
+    save(json!([{ "collection": "blog" }, { "collection": "blog", "title": "News" }, { "collection": "notes" }]))
+        .await
+        .assert_session_has("status", "navigation.updated");
+
+    app.get("/admin/navigation/main/edit")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("menu.items.0.collection", "blog")
+        .equals("menu.items.0.listed.url", "/blog")
+        .equals("menu.items.2.listed.url", json!(null));
+
+    app.get("/blog")
+        .await
+        .assert_ok()
+        .assert_view_has("nav.main.0.title", "Blog")
+        .assert_view_has("nav.main.0.url", "/blog")
+        .assert_view_has("nav.main.0.active", true)
+        .assert_view_has("nav.main.1.title", "News")
+        .assert_view_missing("nav.main.2");
+
+    Ok(())
 }

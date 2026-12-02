@@ -249,3 +249,81 @@ async fn a_page_falls_back_when_its_template_is_gone(app: Application) -> larave
 
     Ok(())
 }
+
+async fn article(number: u32, published: bool) -> laravel::Result<Entry> {
+    let at: Timestamp = format!("2026-01-{number:02}T09:00:00Z").parse().unwrap();
+
+    Entry::factory()
+        .state(move |entry, _| {
+            entry
+                .collection("articles")
+                .title(format!("Article {number}"))
+                .slug(format!("article-{number}"))
+                .published(published)
+                .publish_at(Some(at))
+                .data(json!({ "category": "news" }))
+        })
+        .create()
+        .await
+}
+
+#[laravel::test]
+async fn a_collection_lists_its_published_entries_newest_first(app: Application) -> laravel::Result<()> {
+    for number in 1..=12 {
+        article(number, true).await?;
+    }
+
+    article(13, false).await?;
+
+    app.get("/articles")
+        .await
+        .assert_ok()
+        .assert_view_is("site.list")
+        .assert_view_has("collection.url", "/articles")
+        .assert_view_has("entries.0.title", "Article 12")
+        .assert_view_has("entries.0.url", "/articles/article-12")
+        .assert_view_has("entries.0.category.label", "News")
+        .assert_view_has("entries.9.title", "Article 3")
+        .assert_view_missing("entries.10")
+        .assert_view_has("pagination.page", 1)
+        .assert_view_has("pagination.pages", 2)
+        .assert_view_has("pagination.total", 12)
+        .assert_see("Article 12")
+        .assert_dont_see("Article 13");
+
+    app.get("/articles/?page=2")
+        .await
+        .assert_ok()
+        .assert_view_has("entries.0.title", "Article 2")
+        .assert_view_has("entries.1.title", "Article 1")
+        .assert_view_missing("entries.2");
+
+    app.get("/articles?page=3").await.assert_not_found();
+
+    // An entry's page knows the way back to the list.
+    app.get("/articles/article-1")
+        .await
+        .assert_ok()
+        .assert_view_has("collection.url", "/articles")
+        .assert_see_html("href=\"/articles\"");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_list_without_entries_is_still_a_page(app: Application) -> laravel::Result<()> {
+    app.get("/articles")
+        .await
+        .assert_ok()
+        .assert_view_is("site.list")
+        .assert_view_has("pagination.total", 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_list_templates_are_no_choice_for_an_entry(_app: Application) -> laravel::Result<()> {
+    assert!(!app::site::templates().await?.iter().any(|name| name == "list"));
+
+    Ok(())
+}

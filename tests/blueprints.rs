@@ -371,6 +371,34 @@ async fn a_collection_can_be_given_an_address_on_the_site(app: Application) -> l
         .await
         .assert_invalid_messages(&[("route", "validation.route_taken")]);
 
+    // The list of a collection's entries lives at the address's folder, so it needs one.
+    let list = |route: serde_json::Value| {
+        app.put("/admin/collections/articles")
+            .acting_as(&user)
+            .json(json!({ "title": { "en": "Articles" }, "route": route, "list": true }))
+            .header("x-inertia", "true")
+    };
+
+    list(json!("/blog/{slug}"))
+        .await
+        .assert_session_has("status", "collections.updated");
+
+    let saved = Collection::find("articles").await?.unwrap();
+
+    assert_eq!(saved.list_path(), Some("/blog"));
+
+    app.get("/admin/collections/articles/entries")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("collection.list_url", "/blog");
+
+    for route in [json!("/{slug}"), json!(null)] {
+        list(route)
+            .await
+            .assert_invalid_messages(&[("list", "validation.list_route")]);
+    }
+
     // An address left empty takes the pages away again.
     save("articles", json!(null))
         .await

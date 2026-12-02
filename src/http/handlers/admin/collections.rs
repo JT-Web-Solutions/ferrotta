@@ -22,6 +22,8 @@ pub struct SaveCollection {
     title: Option<Texts>,
     /// Where the entries' pages live on the site, such as `/blog/{slug}`. Empty for no pages.
     route: Option<String>,
+    /// Whether the site lists the entries at the address's folder.
+    list: Option<bool>,
     tabs: Option<Vec<TabInput>>,
 }
 
@@ -233,8 +235,16 @@ async fn targets(locale: &str) -> laravel::Result<Vec<Target>> {
 /// Reports a route that isn't one, or that would hide or be hidden by another collection's pages.
 async fn check_route(handle: &str, form: &SaveCollection, errors: &mut InvalidInput) -> laravel::Result<()> {
     let Some(route) = form.route.as_deref().map(str::trim) else {
+        if form.list == Some(true) {
+            errors.add("list", "validation.list_route");
+        }
+
         return Ok(());
     };
+
+    if form.list == Some(true) && Collection::is_route(route) && Collection::folder_of(route).is_none() {
+        errors.add("list", "validation.list_route");
+    }
 
     if !Collection::is_route(route) {
         errors.add("route", "validation.route");
@@ -310,6 +320,7 @@ fn blueprint(handle: String, form: &SaveCollection, mut errors: InvalidInput) ->
         handle,
         title: title.unwrap_or_else(|| Label::Plain(String::new())),
         route: form.route.as_deref().map(|route| route.trim().to_owned()),
+        list: form.list.unwrap_or_default(),
         fields,
         tabs,
     })

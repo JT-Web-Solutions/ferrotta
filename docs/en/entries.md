@@ -89,7 +89,7 @@ An entry with a publication date in the future is **scheduled**: the list and th
 > [!IMPORTANT]
 > Scheduled entries are published by CRUST's queue worker, the same background process that [sends email](email.md#keep-the-queue-worker-running). If it isn't running at the scheduled time, the entry stays scheduled and is published as soon as the worker starts again.
 
-Only published entries appear on [your website](site.md), and only when their collection has an address there. Drafts and scheduled entries stay hidden from visitors. Once an entry is published, **Show in frontend** opens its page in a new tab. You find the button next to the entry in the list and at the top right of the entry itself.
+Only published entries appear on [your website](site.md), and only when their collection has an address there. Drafts and scheduled entries stay hidden from visitors. Once an entry is published, **Show in frontend** opens its page in a new tab. You find the button next to the entry in the list and at the top right of the entry itself. When the collection has an [overview page](site.md#list-a-collections-entries), **Show overview in frontend** above the list opens it.
 
 ### The template of an entry's page
 

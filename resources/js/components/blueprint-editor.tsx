@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { Switch } from '@/components/ui/switch';
 import { useTranslation } from '@/lib/i18n';
 import type { Blueprint, SharedProps, Texts } from '@/types';
 import { cn } from 'cn';
@@ -57,6 +58,9 @@ export function BlueprintEditor({ collection, collections, actions }: Props) {
     // Fields nest inside groups, which Inertia's form helper can't describe, so the editor keeps its own state.
     const [title, setTitle] = useState(collection.title);
     const [route, setRoute] = useState(collection.route ?? '');
+    const [list, setList] = useState(collection.list);
+    // A list lives at the address's folder, which `/{slug}` doesn't have.
+    const listUrl = /^\/.+\/\{slug\}$/.test(route.trim()) ? route.trim().replace(/\/\{slug\}$/, '') : null;
     const [tabs, setTabs] = useState<EditorTab[]>(() =>
         collection.tabs.map((tab) => ({
             key: crypto.randomUUID(),
@@ -139,6 +143,7 @@ export function BlueprintEditor({ collection, collections, actions }: Props) {
         const blueprint = {
             title,
             route,
+            list: list && listUrl !== null,
             tabs: tabs.map((tab) => ({ title: tab.title, fields: tab.fields.map(toSaved) })),
         };
 
@@ -188,6 +193,24 @@ export function BlueprintEditor({ collection, collections, actions }: Props) {
                             error={errors.route}
                         />
                         <p className="text-sm text-muted-foreground">{t('collections.route.description')}</p>
+                    </div>
+                    <div className="flex flex-col gap-2 sm:col-span-3">
+                        <div className="flex h-10 items-center gap-3">
+                            <Switch
+                                id="list"
+                                checked={list && listUrl !== null}
+                                disabled={listUrl === null}
+                                onCheckedChange={setList}
+                                aria-describedby="list-description"
+                            />
+                            <Label htmlFor="list">{t('collections.list')}</Label>
+                        </div>
+                        <p id="list-description" className="text-sm text-muted-foreground">
+                            {listUrl === null
+                                ? t('collections.list.unavailable')
+                                : t('collections.list.description', { url: listUrl })}
+                        </p>
+                        {errors.list && <p className="text-sm text-destructive">{errors.list}</p>}
                     </div>
                 </CardContent>
             </Card>

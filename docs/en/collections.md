@@ -154,6 +154,8 @@ The field disappears from the entry form. Each entry keeps the field's value unt
 
 Open the blueprint, fill in **Address on the site** with a pattern such as `/blog/{slug}`, and select **Save**. Each published entry then has a page at that address, with `{slug}` replaced by the entry's slug. Leave the field empty for a collection whose entries need no pages of their own. [Your website](site.md) explains addresses and templates.
 
+With an address that has a folder, such as `/blog/{slug}`, you can also turn on **Overview page**. Your site then lists the collection's published entries at `/blog`, the newest first. See [List a collection's entries](site.md#list-a-collections-entries).
+
 ## Rename a collection
 
 Open the blueprint, change the **Name** in English or German, and select **Save**. The handle stays the same.
@@ -176,6 +178,7 @@ title:
   en: Articles
   de: Artikel
 route: /articles/{slug}
+list: true
 fields:
   - handle: summary
     type: textarea
@@ -198,6 +201,7 @@ fields:
 - The types are written `text`, `textarea`, `richtext`, `markdown`, `number`, `toggle`, `date`, and `select`.
 - The types are completed by `entries`, `image`, `group`, and `section`.
 - `route` is the collection's [address on the site](site.md#give-a-collection-an-address). Leave the line out for a collection without pages.
+- `list: true` turns on the [overview page](site.md#list-a-collections-entries) at the address's folder, here `/articles`. It needs a `route` with a folder.
 - A text is written either once, for every language, or as one text per language under `en` and `de`.
 - A field's `width` is a number: `25`, `33`, `50`, `66`, `75`, or `100`.
 - An `entries` field names its `collection` and may set `max`. A `group` field lists the fields of its rows under `fields` and may set `max`.

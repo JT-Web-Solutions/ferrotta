@@ -8,6 +8,7 @@ import {
     IndentDecreaseIcon,
     IndentIncreaseIcon,
     LinkIcon,
+    ListIcon,
     PlusIcon,
     Trash2Icon,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { Switch } from '@/components/ui/switch';
 import { jsonHeaders } from '@/lib/http';
 import { useTranslation } from '@/lib/i18n';
 import type { SharedProps, Texts } from '@/types';
@@ -37,11 +39,24 @@ interface Linked {
     page: boolean;
 }
 
+/** What the editor knows about the collection whose overview page an item leads to. */
+interface Listed {
+    title: string;
+    /** The overview page's address, or nothing while the collection has none. */
+    url: string | null;
+}
+
 interface SavedItem {
-    /** The id of the entry the item leads to, or nothing for a link written by hand. */
+    /** The id of the entry the item leads to, if it leads to one. */
     entry: number | null;
+    /** The handle of the collection whose overview page the item leads to, if it leads to one. */
+    collection: string | null;
+    /** Nothing when the collection was deleted since the item was added. */
+    listed: Listed | null;
     title: string;
     url: string;
+    /** Whether the item opens in a new browser tab. */
+    new_tab: boolean;
     /** Nothing when the entry was deleted since the item was added. */
     linked: Linked | null;
 }
@@ -56,6 +71,8 @@ export interface Target {
     handle: string;
     title: string;
     page: boolean;
+    /** The collection's overview page on the site, if it has one. */
+    list_url: string | null;
 }
 
 /** An item while it's being edited. The menu is kept as a flat list, where `depth` says what's below what. */
@@ -67,6 +84,17 @@ interface EditorItem extends SavedItem {
 
 /** How far a row moves to the right per level, and so how far to drag one to put it below another. */
 const INDENT = 32;
+
+/** An item that leads nowhere yet. */
+const blank: SavedItem = {
+    entry: null,
+    collection: null,
+    listed: null,
+    title: '',
+    url: '',
+    new_tab: false,
+    linked: null,
+};
 
 let nextKey = 0;
 const newKey = () => `item-${nextKey++}`;
@@ -111,10 +139,16 @@ function paths(items: EditorItem[]): Record<string, string> {
 }
 
 function toSaved(items: EditorItem[]) {
-    const saved: { entry: number | null; title: string; url: string; children: object[] }[] = [];
+    const saved: { children: object[] }[] = [];
 
     for (const item of items) {
-        const described = { entry: item.entry, title: item.title, url: item.entry === null ? item.url : '' };
+        const described = {
+            entry: item.entry,
+            collection: item.collection,
+            title: item.title,
+            url: item.entry === null && item.collection === null ? item.url : '',
+            new_tab: item.new_tab,
+        };
 
         if (item.depth === 0 || saved.length === 0) {
             saved.push({ ...described, children: [] });
@@ -250,7 +284,8 @@ export function NavigationEditor({ menu, collections, actions }: Props) {
                 <CardHeader>
                     <CardTitle>{t('navigation.settings')}</CardTitle>
                     <CardDescription>
-                        {t('navigation.settings.description')} <code className="font-mono">nav.{menu.handle}</code>
+                        {t('navigation.settings.description')} <code className="font-mono">nav.{menu.handle}</code>.{' '}
+                        {t(menu.handle === 'main' ? 'navigation.settings.shown' : 'navigation.settings.not_shown')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4 sm:grid-cols-3">
@@ -341,8 +376,9 @@ export function NavigationEditor({ menu, collections, actions }: Props) {
 
                     <AddItem
                         collections={collections}
-                        onAddEntry={(entry, linked) => add({ entry, title: '', url: '', linked }, false)}
-                        onAddLink={() => add({ entry: null, title: '', url: '', linked: null }, true)}
+                        onAddEntry={(entry, linked) => add({ ...blank, entry, linked }, false)}
+                        onAddList={(collection, listed) => add({ ...blank, collection, listed }, false)}
+                        onAddLink={() => add(blank, true)}
                     />
                 </CardContent>
             </Card>
@@ -382,21 +418,37 @@ function ItemRow({ item, depth, errors, open, canIndent, onToggle, onChange, onL
     });
 
     const isEntry = item.entry !== null;
-    const name = item.title || item.linked?.title || (isEntry ? `#${item.entry}` : t('navigation.item.unnamed'));
+    const isList = item.collection !== null;
+    const isLink = !isEntry && !isList;
+    const name =
+        item.title ||
+        item.linked?.title ||
+        item.listed?.title ||
+        (isEntry ? `#${item.entry}` : (item.collection ?? t('navigation.item.unnamed')));
     const hasErrors = Object.values(errors).some((error) => error !== undefined);
-    const Icon = isEntry ? FileTextIcon : LinkIcon;
+    const Icon = isEntry ? FileTextIcon : isList ? ListIcon : LinkIcon;
     const id = (part: string) => `${item.key}-${part}`;
 
     // Why a visitor won't see the item, if they won't.
-    const hidden = !isEntry
-        ? null
-        : item.linked === null
-          ? t('navigation.item.missing')
-          : !item.linked.page
-            ? t('navigation.item.no_page')
-            : !item.linked.published
-              ? t('navigation.item.draft')
-              : null;
+    let hidden: string | null = null;
+
+    if (isEntry) {
+        hidden =
+            item.linked === null
+                ? t('navigation.item.missing')
+                : !item.linked.page
+                  ? t('navigation.item.no_page')
+                  : !item.linked.published
+                    ? t('navigation.item.draft')
+                    : null;
+    } else if (isList) {
+        hidden =
+            item.listed === null
+                ? t('navigation.item.collection_missing')
+                : item.listed.url === null
+                  ? t('navigation.item.no_list')
+                  : null;
+    }
 
     return (
         <li
@@ -421,7 +473,7 @@ function ItemRow({ item, depth, errors, open, canIndent, onToggle, onChange, onL
                     <Icon className="size-4 shrink-0 text-muted-foreground" />
                     <span className="min-w-0 truncate font-medium">{name}</span>
                     <span className="hidden min-w-0 truncate text-sm text-muted-foreground sm:inline">
-                        {isEntry ? item.linked?.collection : item.url}
+                        {isEntry ? item.linked?.collection : isList ? item.listed?.url : item.url}
                     </span>
                     {hidden && <Badge variant="secondary">{hidden}</Badge>}
                     <ChevronDownIcon
@@ -469,10 +521,10 @@ function ItemRow({ item, depth, errors, open, canIndent, onToggle, onChange, onL
                 <div className="grid gap-4 border-t p-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-2">
                         <FormField
-                            label={t(isEntry ? 'navigation.item.title' : 'navigation.item.link_title')}
+                            label={t(isLink ? 'navigation.item.link_title' : 'navigation.item.title')}
                             name={id('title')}
-                            required={!isEntry}
-                            placeholder={item.linked?.title}
+                            required={isLink}
+                            placeholder={item.linked?.title ?? item.listed?.title}
                             value={item.title}
                             onChange={(event) => onChange({ title: event.target.value })}
                             error={errors.title}
@@ -480,12 +532,16 @@ function ItemRow({ item, depth, errors, open, canIndent, onToggle, onChange, onL
                         {isEntry && (
                             <p className="text-sm text-muted-foreground">{t('navigation.item.title.description')}</p>
                         )}
+                        {isList && (
+                            <p className="text-sm text-muted-foreground">
+                                {t('navigation.item.title.list_description')}
+                            </p>
+                        )}
                     </div>
-                    {isEntry ? (
-                        errors.entry && (
-                            <p className="text-sm text-destructive sm:col-span-2">{t('validation.entry_missing')}</p>
-                        )
-                    ) : (
+                    {(errors.entry || errors.collection) && (
+                        <p className="text-sm text-destructive sm:col-span-2">{errors.entry ?? errors.collection}</p>
+                    )}
+                    {isLink && (
                         <div className="flex flex-col gap-2">
                             <FormField
                                 label={t('navigation.item.url')}
@@ -500,6 +556,14 @@ function ItemRow({ item, depth, errors, open, canIndent, onToggle, onChange, onL
                             <p className="text-sm text-muted-foreground">{t('navigation.item.url.description')}</p>
                         </div>
                     )}
+                    <div className="flex h-10 items-center gap-3 sm:col-span-2">
+                        <Switch
+                            id={id('new_tab')}
+                            checked={item.new_tab}
+                            onCheckedChange={(checked) => onChange({ new_tab: checked })}
+                        />
+                        <Label htmlFor={id('new_tab')}>{t('navigation.item.new_tab')}</Label>
+                    </div>
                 </div>
             )}
         </li>
@@ -515,11 +579,12 @@ interface Option {
 interface AddProps {
     collections: Target[];
     onAddEntry: (id: number, linked: Linked) => void;
+    onAddList: (collection: string, listed: Listed) => void;
     onAddLink: () => void;
 }
 
-/** Adds items: an entry found by its title, or a link to write by hand. */
-function AddItem({ collections, onAddEntry, onAddLink }: AddProps) {
+/** Adds items: an entry found by its title, a collection's overview page, or a link to write by hand. */
+function AddItem({ collections, onAddEntry, onAddList, onAddLink }: AddProps) {
     const { t } = useTranslation();
     // Collections whose entries have pages come first, because only those show up in a menu.
     const targets = [...collections].sort((a, b) => Number(b.page) - Number(a.page));
@@ -590,6 +655,29 @@ function AddItem({ collections, onAddEntry, onAddLink }: AddProps) {
                             />
                             {results !== null && (
                                 <ul className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border bg-popover p-1 text-sm shadow-md">
+                                    {target?.list_url && (
+                                        <li>
+                                            <button
+                                                type="button"
+                                                onMouseDown={(event) => event.preventDefault()}
+                                                onClick={() =>
+                                                    onAddList(target.handle, {
+                                                        title: target.title,
+                                                        url: target.list_url,
+                                                    })
+                                                }
+                                                className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left outline-none hover:bg-muted focus-visible:bg-muted"
+                                            >
+                                                <ListIcon className="size-4 shrink-0 text-muted-foreground" />
+                                                <span className="min-w-0 flex-1 truncate">
+                                                    {t('navigation.add.list', { title: target.title })}
+                                                </span>
+                                                <span className="font-mono text-muted-foreground">
+                                                    {target.list_url}
+                                                </span>
+                                            </button>
+                                        </li>
+                                    )}
                                     {results.length === 0 && (
                                         <li className="px-3 py-2 text-muted-foreground">{t('entries.link.empty')}</li>
                                     )}

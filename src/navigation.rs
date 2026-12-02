@@ -21,19 +21,27 @@ pub struct Navigation {
     pub items: Vec<Item>,
 }
 
-/// One line of a menu: a link to an entry, or to an address written by hand.
+/// One line of a menu: a link to an entry, to the list of a collection's entries, or to an address
+/// written by hand.
 #[derive(Debug, Clone, Default, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Item {
     /// The id of the entry the item leads to, which gives it its address and, by default, its text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub entry: Option<i64>,
+    /// The handle of the collection whose list of entries the item leads to. Its text is the
+    /// collection's name by default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub collection: Option<String>,
     /// The item's text. An item that leads to an entry may leave it out to show the entry's title.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub title: Option<String>,
-    /// Where an item without an entry leads.
+    /// Where an item leads that has neither an entry nor a collection.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub url: Option<String>,
+    /// Whether the item opens in a new browser tab.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub new_tab: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub children: Vec<Item>,
 }
@@ -147,16 +155,20 @@ impl Navigation {
 
 fn check_items(items: &[Item], level: usize) -> Result<(), String> {
     for item in items {
-        match (&item.entry, item.url.as_deref()) {
-            (Some(_), Some(_)) => return Err("an item leads to an `entry` or to a `url`, not both".to_owned()),
-            (None, None) => return Err("an item needs an `entry` or a `url`".to_owned()),
-            (None, Some(url)) if !Navigation::is_url(url) => {
+        let targets = [item.entry.is_some(), item.collection.is_some(), item.url.is_some()];
+
+        if targets.into_iter().filter(|given| *given).count() != 1 {
+            return Err("an item leads to exactly one of `entry`, `collection`, and `url`".to_owned());
+        }
+
+        if let Some(url) = item.url.as_deref() {
+            if !Navigation::is_url(url) {
                 return Err(format!("`{url}` is no address a menu can link to"));
             }
-            (None, Some(_)) if item.title.as_deref().is_none_or(str::is_empty) => {
+
+            if item.title.as_deref().is_none_or(str::is_empty) {
                 return Err("an item with a `url` needs a `title`".to_owned());
             }
-            _ => {}
         }
 
         if !item.children.is_empty() && level == LEVELS {

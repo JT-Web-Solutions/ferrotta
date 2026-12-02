@@ -12,6 +12,9 @@ use crate::navigation::{Item, Navigation};
 
 /// The template that frames every page, which is no page of its own.
 const LAYOUT: &str = "layout";
+/// The stock template that lists a collection's entries; a collection's own one ends in the suffix.
+const LIST: &str = "list";
+const LIST_SUFFIX: &str = "-list";
 
 /// The view of an entry's page: the template the entry chose, else `site/{handle}.html` if the
 /// site has one for its collection, else the stock page.
@@ -24,6 +27,17 @@ pub fn template(collection: &Collection, entry: &Entry) -> String {
         .map(|name| format!("site.{name}"))
         .find(|view| laravel::view::exists(view))
         .unwrap_or_else(|| "site.entry".to_owned())
+}
+
+/// The view that lists a collection's entries: the collection's own one if it exists, or the stock list.
+pub fn list_template(collection: &Collection) -> String {
+    let own = format!("site.{}{LIST_SUFFIX}", collection.handle);
+
+    if laravel::view::exists(&own) {
+        own
+    } else {
+        format!("site.{LIST}")
+    }
 }
 
 /// The templates an entry may choose: the HTML files in `resources/views/site`, by name.
@@ -54,6 +68,8 @@ pub async fn templates() -> laravel::Result<Vec<String>> {
 /// Whether a name can be a page's template. Names come from forms, so they must stay inside the folder.
 fn is_template(name: &str) -> bool {
     name != LAYOUT
+        && name != LIST
+        && !name.ends_with(LIST_SUFFIX)
         && !name.starts_with('_')
         && !name.is_empty()
         && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
@@ -67,72 +83,115 @@ pub async fn page(
     locale: &str,
 ) -> laravel::Result<Value> {
     let nav = menus(collections, collection.url_for(&entry.slug).as_deref()).await?;
-
     let fields: Vec<&Field> = collection.all_fields().collect();
-    let data = entry.data.as_object().cloned().unwrap_or_default();
-
-    let mut ids = Vec::new();
-    linked_ids(&fields, &data, &mut ids);
-
-    let site = Site {
-        locale,
-        linked: linked_entries(collections, ids).await?,
-        uploads: storage::disk("public")?.url(UPLOADS).await?,
-    };
-
-    let values = site.values(&fields, &data);
-
-    let listed = listed(&fields, &values, locale);
-
-    // What every entry has comes last, so no field can stand in for it.
-    let mut shown = values;
-    shown.extend(summary(collection, entry));
-    shown.insert("published_at".to_owned(), json!(entry.publish_at));
+    let site = Site::showing(collections, &fields, std::slice::from_ref(entry), locale).await?;
+    let shown = site.entry(collection, &fields, entry);
 
     Ok(json!({
+        "fields": listed(&fields, &shown, locale),
         "entry": shown,
-        "fields": listed,
-        "collection": { "handle": collection.handle, "title": collection.title.in_locale(locale) },
+        "collection": described(collection, locale),
         "site": { "name": laravel::config().app.name, "locale": locale },
         "nav": nav,
     }))
 }
 
+/// Everything a template is given to list a collection's entries. `pagination` says which part
+/// of the list `entries` are.
+pub async fn listing(
+    collections: &[Collection],
+    collection: &Collection,
+    entries: &[Entry],
+    pagination: Value,
+    locale: &str,
+) -> laravel::Result<Value> {
+    let nav = menus(collections, collection.list_path()).await?;
+    let fields: Vec<&Field> = collection.all_fields().collect();
+    let site = Site::showing(collections, &fields, entries, locale).await?;
+    let shown: Vec<Map<String, Value>> = entries
+        .iter()
+        .map(|entry| site.entry(collection, &fields, entry))
+        .collect();
+
+    Ok(json!({
+        "entries": shown,
+        "pagination": pagination,
+        "collection": described(collection, locale),
+        "site": { "name": laravel::config().app.name, "locale": locale },
+        "nav": nav,
+    }))
+}
+
+fn described(collection: &Collection, locale: &str) -> Value {
+    json!({
+        "handle": collection.handle,
+        "title": collection.title.in_locale(locale),
+        // Where the collection's entries are listed, or nothing without such a page.
+        "url": collection.list_path(),
+    })
+}
+
 /// The site's menus as templates show them, by handle. `current` is the address of the page being shown.
 ///
-/// Items that lead to a draft, a scheduled entry, or an entry without a page are left out, along
-/// with the items below them.
+/// Items that lead to a draft, a scheduled entry, an entry without a page, or a collection without
+/// a list are left out, along with the items below them.
 pub async fn menus(collections: &[Collection], current: Option<&str>) -> laravel::Result<Map<String, Value>> {
     let menus = Navigation::all().await?;
     let ids: Vec<i64> = menus.iter().flat_map(Navigation::entry_ids).collect();
     let pages = linked_entries(collections, ids).await?;
 
+    let locale = laravel::config()
+        .section::<crate::config::services::Site>()
+        .locale
+        .clone();
+    let targets = Targets {
+        pages,
+        collections,
+        locale: &locale,
+    };
+
     Ok(menus
         .into_iter()
         .map(|menu| {
-            let items = menu.items.iter().filter_map(|item| menu_item(item, &pages, current));
+            let items = menu.items.iter().filter_map(|item| menu_item(item, &targets, current));
 
             (menu.handle, items.collect())
         })
         .collect())
 }
 
-fn menu_item(item: &Item, pages: &HashMap<i64, Value>, current: Option<&str>) -> Option<Value> {
-    let page = item.entry.map(|id| pages.get(&id));
+/// What menu items can lead to on the site.
+struct Targets<'a> {
+    /// The published entries the menus lead to, as templates see them.
+    pages: HashMap<i64, Value>,
+    collections: &'a [Collection],
+    locale: &'a str,
+}
 
-    let (title, url) = match page {
-        Some(page) => {
-            let page = page?;
+fn menu_item(item: &Item, targets: &Targets<'_>, current: Option<&str>) -> Option<Value> {
+    let listed;
 
-            (item.title.as_deref().or(page["title"].as_str())?, page["url"].as_str()?)
-        }
-        None => (item.title.as_deref()?, item.url.as_deref()?),
+    let (title, url) = if let Some(id) = item.entry {
+        let page = targets.pages.get(&id)?;
+
+        (item.title.as_deref().or(page["title"].as_str())?, page["url"].as_str()?)
+    } else if let Some(handle) = item.collection.as_deref() {
+        let collection = targets
+            .collections
+            .iter()
+            .find(|collection| collection.handle == handle)?;
+
+        listed = collection.title.in_locale(targets.locale);
+
+        (item.title.as_deref().unwrap_or(&listed), collection.list_path()?)
+    } else {
+        (item.title.as_deref()?, item.url.as_deref()?)
     };
 
     let children: Vec<Value> = item
         .children
         .iter()
-        .filter_map(|child| menu_item(child, pages, current))
+        .filter_map(|child| menu_item(child, targets, current))
         .collect();
 
     Some(json!({
@@ -142,6 +201,7 @@ fn menu_item(item: &Item, pages: &HashMap<i64, Value>, current: Option<&str>) ->
         // Whether the page being shown is one of the items below this one.
         "open": children.iter().any(|child| child["active"] == true),
         "external": url.starts_with("http://") || url.starts_with("https://"),
+        "new_tab": item.new_tab,
         "children": children,
     }))
 }
@@ -174,7 +234,41 @@ struct Site<'a> {
     uploads: String,
 }
 
-impl Site<'_> {
+impl<'a> Site<'a> {
+    /// Prepares showing these entries, looking up everything their fields link to at once.
+    async fn showing(
+        collections: &[Collection],
+        fields: &[&Field],
+        entries: &[Entry],
+        locale: &'a str,
+    ) -> laravel::Result<Self> {
+        let mut ids = Vec::new();
+
+        for entry in entries {
+            if let Some(data) = entry.data.as_object() {
+                linked_ids(fields, data, &mut ids);
+            }
+        }
+
+        Ok(Self {
+            locale,
+            linked: linked_entries(collections, ids).await?,
+            uploads: storage::disk("public")?.url(UPLOADS).await?,
+        })
+    }
+
+    /// An entry as templates see it: its fields' values and what every entry has.
+    fn entry(&self, collection: &Collection, fields: &[&Field], entry: &Entry) -> Map<String, Value> {
+        let data = entry.data.as_object().cloned().unwrap_or_default();
+
+        // What every entry has comes last, so no field can stand in for it.
+        let mut shown = self.values(fields, &data);
+        shown.extend(summary(collection, entry));
+        shown.insert("published_at".to_owned(), json!(entry.publish_at));
+
+        shown
+    }
+
     fn values(&self, fields: &[&Field], data: &Map<String, Value>) -> Map<String, Value> {
         fields
             .iter()

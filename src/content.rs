@@ -36,6 +36,9 @@ pub struct Collection {
     /// its entries have no pages of their own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub route: Option<String>,
+    /// Whether the site lists the collection's entries at the route's folder, such as `/blog`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub list: bool,
     /// The fields of a collection whose form has a single page.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fields: Vec<Field>,
@@ -268,6 +271,19 @@ impl Collection {
         })
     }
 
+    /// Where a list of this route's entries would live: `/blog` for `/blog/{slug}`, nowhere for `/{slug}`.
+    pub fn folder_of(route: &str) -> Option<&str> {
+        route
+            .strip_suffix(SLUG)
+            .map(|folder| folder.trim_end_matches('/'))
+            .filter(|folder| !folder.is_empty())
+    }
+
+    /// The path of the page that lists the collection's entries, when it has one.
+    pub fn list_path(&self) -> Option<&str> {
+        self.route.as_deref().filter(|_| self.list).and_then(Self::folder_of)
+    }
+
     /// The slug of the entry a path asks for, when the path fits the collection's route.
     pub fn slug_for<'a>(&self, path: &'a str) -> Option<&'a str> {
         let folder = self.route.as_deref()?.strip_suffix(SLUG)?;
@@ -359,6 +375,12 @@ impl Collection {
             ));
         }
 
+        if self.list && self.list_path().is_none() {
+            return Err(format!(
+                "`list` needs a route with a folder, such as `/blog/{SLUG}`, where the list can live"
+            ));
+        }
+
         let fields: Vec<&Field> = self.all_fields().collect();
 
         check_fields(&fields, true)
@@ -396,6 +418,7 @@ impl Collection {
             "handle": self.handle,
             "title": self.title.texts(),
             "route": self.route,
+            "list": self.list,
             "tabs": tabs,
         })
     }
@@ -421,6 +444,7 @@ impl Collection {
         serde_json::json!({
             "handle": self.handle,
             "route": self.route,
+            "list_url": self.list_path(),
             "title": self.title.in_locale(locale),
             "tabs": tabs,
         })

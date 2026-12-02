@@ -54,7 +54,17 @@ export default function Index({ collection, entries, search }: Props) {
                         {t('collections.entries_count', { count: entries.total })}
                     </p>
                 </div>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
+                    {collection.list_url && (
+                        <Button
+                            variant="outline"
+                            nativeButton={false}
+                            render={<a href={collection.list_url} target="_blank" rel="noreferrer" />}
+                        >
+                            <ExternalLinkIcon />
+                            {t('entries.view_list')}
+                        </Button>
+                    )}
                     <Button
                         variant="outline"
                         nativeButton={false}

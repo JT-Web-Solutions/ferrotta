@@ -29,8 +29,10 @@ pub struct SaveNavigation {
 #[laravel::input]
 pub struct ItemInput {
     entry: Option<i64>,
+    collection: Option<String>,
     title: Option<String>,
     url: Option<String>,
+    new_tab: Option<bool>,
     children: Option<Vec<ChildInput>>,
 }
 
@@ -38,8 +40,10 @@ pub struct ItemInput {
 #[laravel::input]
 pub struct ChildInput {
     entry: Option<i64>,
+    collection: Option<String>,
     title: Option<String>,
     url: Option<String>,
+    new_tab: Option<bool>,
 }
 
 #[derive(Serialize)]
@@ -94,10 +98,20 @@ pub async fn edit(Params(menu): Params<String>, request: Request) -> laravel::Re
     let linked = linked(&collections, menu.entry_ids().collect(), locale).await?;
 
     let describe = |item: &Item| {
+        let listed = item.collection.as_deref().and_then(|handle| {
+            let collection = collections.iter().find(|collection| collection.handle == handle)?;
+
+            Some(json!({ "title": collection.title.in_locale(locale), "url": collection.list_path() }))
+        });
+
         json!({
             "entry": item.entry,
+            "collection": item.collection,
+            // Nothing for a collection that was deleted since the item was added.
+            "listed": listed,
             "title": item.title.clone().unwrap_or_default(),
             "url": item.url.clone().unwrap_or_default(),
+            "new_tab": item.new_tab,
             // Nothing for an entry that was deleted since the item was added.
             "linked": item.entry.and_then(|id| linked.get(&id)),
         })
@@ -116,7 +130,7 @@ pub async fn edit(Params(menu): Params<String>, request: Request) -> laravel::Re
 
     let targets: Vec<Value> = collections
         .iter()
-        .map(|collection| json!({ "handle": collection.handle, "title": collection.title.in_locale(locale), "page": collection.route.is_some() }))
+        .map(|collection| json!({ "handle": collection.handle, "title": collection.title.in_locale(locale), "page": collection.route.is_some(), "list_url": collection.list_path() }))
         .collect();
 
     Ok(inertia::render(
@@ -199,23 +213,32 @@ async fn build(handle: String, form: &SaveNavigation, mut errors: InvalidInput) 
         entries.into_iter().map(|entry| entry.id).collect()
     };
 
+    let collections = Collection::all().await?;
+    let known = Known {
+        entries: existing,
+        collections: collections
+            .iter()
+            .map(|collection| collection.handle.as_str())
+            .collect(),
+    };
+
     let mut items = Vec::new();
 
     for (position, input) in inputs.iter().enumerate() {
         let path = format!("items.{position}");
-        let mut item = build_item(input.entry, &input.title, &input.url, &path, &existing, &mut errors);
+        let target = (input.entry, input.collection.as_deref(), input.url.as_deref());
+        let mut item = build_item(target, &input.title, &path, &known, &mut errors);
+
+        item.new_tab = input.new_tab.unwrap_or_default();
 
         for (index, child) in input.children.iter().flatten().enumerate() {
             let path = format!("{path}.children.{index}");
 
-            item.children.push(build_item(
-                child.entry,
-                &child.title,
-                &child.url,
-                &path,
-                &existing,
-                &mut errors,
-            ));
+            let target = (child.entry, child.collection.as_deref(), child.url.as_deref());
+            let mut below = build_item(target, &child.title, &path, &known, &mut errors);
+
+            below.new_tab = child.new_tab.unwrap_or_default();
+            item.children.push(below);
         }
 
         items.push(item);
@@ -232,50 +255,60 @@ async fn build(handle: String, form: &SaveNavigation, mut errors: InvalidInput) 
     })
 }
 
-/// Builds one item, reporting its problems under `path`.
+/// What an item may lead to.
+struct Known<'a> {
+    entries: Vec<i64>,
+    collections: Vec<&'a str>,
+}
+
+/// Builds one item, reporting its problems under `path`. The target is its entry, its collection,
+/// or its address, in that order of precedence.
 fn build_item(
-    entry: Option<i64>,
+    (entry, collection, url): (Option<i64>, Option<&str>, Option<&str>),
     title: &Option<String>,
-    url: &Option<String>,
     path: &str,
-    existing: &[i64],
+    known: &Known<'_>,
     errors: &mut InvalidInput,
 ) -> Item {
     let title = title.as_deref().map(str::trim).filter(|title| !title.is_empty());
+    let collection = collection.filter(|_| entry.is_none());
 
     if title.is_some_and(|title| title.chars().count() > MAX_LENGTH) {
         errors.add(format!("{path}.title"), "validation.too_long");
     }
 
-    let url = match entry {
-        Some(id) => {
-            if !existing.contains(&id) {
-                errors.add(format!("{path}.entry"), "validation.entry_missing");
-            }
+    if entry.is_some_and(|id| !known.entries.contains(&id)) {
+        errors.add(format!("{path}.entry"), "validation.entry_missing");
+    }
 
-            None
+    if collection.is_some_and(|handle| !known.collections.contains(&handle)) {
+        errors.add(format!("{path}.collection"), "validation.collection_missing");
+    }
+
+    let url = if entry.is_some() || collection.is_some() {
+        None
+    } else {
+        let url = url.map(str::trim).unwrap_or_default();
+
+        if title.is_none() {
+            errors.add(format!("{path}.title"), "validation.required");
         }
-        None => {
-            let url = url.as_deref().map(str::trim).unwrap_or_default();
 
-            if title.is_none() {
-                errors.add(format!("{path}.title"), "validation.required");
-            }
-
-            if url.is_empty() {
-                errors.add(format!("{path}.url"), "validation.required");
-            } else if url.len() > 2048 || !Navigation::is_url(url) {
-                errors.add(format!("{path}.url"), "validation.navigation_url");
-            }
-
-            Some(url.to_owned())
+        if url.is_empty() {
+            errors.add(format!("{path}.url"), "validation.required");
+        } else if url.len() > 2048 || !Navigation::is_url(url) {
+            errors.add(format!("{path}.url"), "validation.navigation_url");
         }
+
+        Some(url.to_owned())
     };
 
     Item {
         entry,
+        collection: collection.map(str::to_owned),
         title: title.map(str::to_owned),
         url,
+        new_tab: false,
         children: Vec::new(),
     }
 }

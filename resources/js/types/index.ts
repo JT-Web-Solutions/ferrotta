@@ -47,6 +47,8 @@ export interface Collection {
     title: string;
     /** Where the entries' pages live on the site, such as `/blog/{slug}`, if they have any. */
     route: string | null;
+    /** The page on the site that lists the entries, such as `/blog`, if the collection has one. */
+    list_url: string | null;
     /** The pages of the entry form. A form with a single page has one tab without a title. */
     tabs: { title: string; fields: Field[] }[];
 }
@@ -73,6 +75,8 @@ export interface Blueprint {
     title: Texts;
     /** Where the entries' pages live on the site, such as `/blog/{slug}`. */
     route: string | null;
+    /** Whether the site lists the entries at the address's folder, such as `/blog`. */
+    list: boolean;
     tabs: { title: Texts; fields: BlueprintField[] }[];
 }
 

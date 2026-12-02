@@ -180,3 +180,53 @@ td {
 .lead {
     white-space: pre-line;
 }
+
+.back {
+    margin: 0 0 1rem;
+    font-size: 0.875rem;
+}
+
+.entry-list {
+    margin: 2rem 0;
+    padding: 0;
+    list-style: none;
+}
+
+.entry-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    padding-block: 1rem;
+    border-top: 1px solid var(--color-line);
+}
+
+.entry-list li:last-child {
+    border-bottom: 1px solid var(--color-line);
+}
+
+.entry-list a {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.entry-list time {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--color-muted);
+}
+
+.pagination a {
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+    text-decoration: none;
+}

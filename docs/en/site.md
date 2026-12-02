@@ -3,7 +3,7 @@
 CRUST shows published entries as pages of your website. This page explains how an entry gets an address, what visitors can see, and how to change what a page looks like with templates.
 
 > [!NOTE]
-> The website is at an early stage. Every entry gets a page of its own and pages share [menus](navigation.md), but lists of entries (such as a blog overview), a preview of drafts, and a page cache are not built yet. See [What isn't possible yet](#what-isnt-possible-yet).
+> The website is at an early stage. Every entry gets a page of its own, a collection can list its entries on an [overview page](#list-a-collections-entries), and pages share [menus](navigation.md), but a preview of drafts and a page cache are not built yet. See [What isn't possible yet](#what-isnt-possible-yet).
 
 ## Give a collection an address
 
@@ -37,6 +37,23 @@ In a collection with the address `/{slug}`, the entry with the slug `home` is yo
 
 Until such an entry is published, `/` shows the welcome page CRUST comes with.
 
+## List a collection's entries
+
+A collection can have an overview page that lists its published entries, such as a blog's front page. The page lives at the folder of the collection's address: with `/blog/{slug}`, it appears at `/blog`.
+
+1. Select **Collections** in the sidebar, open the collection, and select **Edit blueprint**.
+2. Turn on **Overview page**. The line below the switch shows the page's address.
+3. Select **Save**.
+
+The page shows the entries' titles as links, the newest first by publication date, each with the date it was published. It holds ten entries; more are split into further pages at `/blog?page=2` and so on, with arrows to move between them. A collection without published entries has an empty overview page.
+
+Each entry's page then shows a link back to the overview above its title.
+
+- The switch needs an address with a folder. With `/{slug}`, or without an address, it can't be turned on, and saving such a combination by other means answers with **An overview page needs an address with a folder, such as /blog/{slug}.**
+- If an entry of another collection has the same address as the overview page, visitors get the overview page.
+- To open the overview from the admin, select **Show overview in frontend** above the collection's list of entries.
+- To put the overview into a menu, see [A link to a collection's overview page](navigation.md#a-link-to-a-collections-overview-page).
+
 ## What visitors can see
 
 Only **published** entries have a page. A draft or a [scheduled entry](entries.md#scheduled-entries) answers with a "not found" page (404), also for you while you're signed in. A scheduled entry's page starts working when its publication date arrives.
@@ -47,14 +64,16 @@ To open an entry's page from the admin, select **Show in frontend** next to the 
 
 ## Change what a page looks like
 
-Pages are drawn by templates, which are HTML files in the `resources/views/site` folder of your CRUST installation. CRUST comes with two:
+Pages are drawn by templates, which are HTML files in the `resources/views/site` folder of your CRUST installation. CRUST comes with three:
 
 | File | What it is |
 | --- | --- |
 | `layout.html` | The frame around every page: the `<head>`, the site's name and the [menu](navigation.md) called `main` at the top, and the links to your [stylesheet and script](#colors-fonts-and-scripts) |
 | `entry.html` | The page of an entry. It shows the title and then every field of the collection, in the order of the entry form |
 
-`entry.html` works for any collection, so a new collection has pages without any template work. Edit both files as you like.
+| `list.html` | The [overview page](#list-a-collections-entries) of a collection: the entries' titles and publication dates, and the arrows between its pages |
+
+`entry.html` and `list.html` work for any collection, so a new collection has pages without any template work. Edit the files as you like.
 
 ### A template for one collection
 
@@ -77,6 +96,40 @@ To give one collection its own page, add a file named after the collection's han
 
 Templates use the Jinja template language: `{{ … }}` prints a value, and `{% … %}` holds logic such as `if` and `for`. While `APP_DEBUG=true` is set in `.env`, a changed template applies the next time the page loads; otherwise restart CRUST.
 
+### A template for one collection's overview page
+
+To give one collection its own overview page, add a file named after the collection's handle followed by `-list`. A collection with the handle `articles` uses `resources/views/site/articles-list.html` when that file exists, and `list.html` otherwise.
+
+```html
+{% extends "site.layout" %}
+
+{% block title %}{{ collection.title }} – {{ site.name }}{% endblock %}
+
+{% block content %}
+    <h1>{{ collection.title }}</h1>
+
+    {% for entry in entries %}
+        <article>
+            <h2><a href="{{ entry.url }}">{{ entry.title }}</a></h2>
+            <p>{{ entry.subtitle }}</p>
+        </article>
+    {% endfor %}
+
+    {% if pagination.previous_url %}<a href="{{ pagination.previous_url }}">Newer</a>{% endif %}
+    {% if pagination.next_url %}<a href="{{ pagination.next_url }}">Older</a>{% endif %}
+{% endblock %}
+```
+
+An overview page is given:
+
+| Name | What it holds |
+| --- | --- |
+| `entries` | The entries of this page of the list. Each has everything `entry` has on its own page: `title`, `url`, `published_at`, and the fields by handle |
+| `pagination.page`, `pagination.pages` | The number of the page being shown, and how many there are |
+| `pagination.total` | How many published entries the collection has |
+| `pagination.previous_url`, `pagination.next_url` | The addresses of the neighboring pages, or nothing at either end |
+| `collection`, `nav`, `site` | The same as on an entry's page; see [What a template can use](#what-a-template-can-use) |
+
 ### A template for one entry
 
 An entry can use a different template than the rest of its collection, such as a landing page among ordinary pages.
@@ -86,7 +139,7 @@ An entry can use a different template than the rest of its collection, such as a
 3. Under **Settings**, choose the file's name in **Template**.
 4. Select **Save**.
 
-**Template** lists every HTML file in the folder, except `layout.html` and files whose name starts with `_`. Start a file's name with `_` when it's a part that other templates include rather than a page of its own.
+**Template** lists every HTML file in the folder, except `layout.html`, the overview templates (`list.html` and files whose name ends in `-list`), and files whose name starts with `_`. Start a file's name with `_` when it's a part that other templates include rather than a page of its own.
 
 **The collection's template**, the first choice in the list, goes back to what the collection uses: `site/{handle}.html` if that file exists, and `entry.html` otherwise. The setting only appears for collections that have an [address on the site](#give-a-collection-an-address).
 
@@ -102,6 +155,7 @@ If a chosen template is deleted or renamed, the entry's page falls back to the c
 | `entry.` + a field's handle | The value of that field; see the next table |
 | `fields` | Every field in the form's order, each with `handle`, `type`, `label`, and `value`. `entry.html` uses this list |
 | `collection.handle`, `collection.title` | The entry's collection |
+| `collection.url` | The address of the collection's [overview page](#list-a-collections-entries), or nothing when it has none |
 | `nav.` + a menu's handle | The items of that [menu](navigation.md#show-a-menu-on-your-site) |
 | `site.name` | Your site's name, from `APP_NAME` in `.env` |
 | `site.locale` | The site's language, from `SITE_LOCALE` in `.env` |
@@ -174,7 +228,7 @@ The setting also fills the `lang` attribute of the page. Restart CRUST after cha
 
 ## What isn't possible yet
 
-- Pages that list entries, such as a blog overview or an archive. A template only knows the entry it shows and the entries linked from it.
+- Lists other than a collection's overview page: an archive by month or category, a search, entries of another collection on a page, or a feed. Changing how many entries an overview page holds, or their order, isn't possible either.
 - A preview of drafts and scheduled entries.
 - Saving finished pages (a static cache). Each page is built when it's requested.
 - A site in several languages, and separate titles or descriptions for search engines.

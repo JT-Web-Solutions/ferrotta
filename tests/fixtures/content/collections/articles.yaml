@@ -3,6 +3,7 @@ title:
     de: Artikel
 
 route: /articles/{slug}
+list: true
 
 fields:
     - handle: subtitle

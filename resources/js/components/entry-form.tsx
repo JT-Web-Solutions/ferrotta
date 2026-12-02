@@ -7,6 +7,7 @@ import { ShortcutHint } from '@/components/shortcut-hint';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Switch } from '@/components/ui/switch';
 import { emptyValue } from '@/lib/field-types';
 import { useTranslation } from '@/lib/i18n';
@@ -17,6 +18,8 @@ interface Props {
     collection: Collection;
     /** The entry being edited, or nothing while creating one. */
     entry?: Entry;
+    /** The templates the entry's page can use, by name. */
+    templates: string[];
     /** Extra actions next to the save button, such as deleting. */
     actions?: ReactNode;
 }
@@ -33,8 +36,8 @@ function toLocalInput(timestamp: string | null) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function EntryForm({ collection, entry, actions }: Props) {
-    const { t } = useTranslation();
+export function EntryForm({ collection, entry, templates, actions }: Props) {
+    const { t, message } = useTranslation();
     const entriesUrl = `/admin/collections/${collection.handle}/entries`;
 
     const form = useForm({
@@ -43,6 +46,7 @@ export function EntryForm({ collection, entry, actions }: Props) {
         // A scheduled entry isn't live yet, but the form shows what was asked for: published, on a date.
         published: entry ? entry.published || entry.publish_at !== null : false,
         publish_at: toLocalInput(entry?.publish_at ?? null),
+        template: entry?.template ?? '',
         data: Object.fromEntries(
             collection.tabs
                 .flatMap((tab) => tab.fields)
@@ -183,6 +187,34 @@ export function EntryForm({ collection, entry, actions }: Props) {
                             />
                             <p className="text-sm text-muted-foreground">{t('entries.slug.description')}</p>
                         </div>
+
+                        {collection.route && (
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor="template">{t('entries.template')}</Label>
+                                <NativeSelect
+                                    id="template"
+                                    name="template"
+                                    className="w-full"
+                                    value={form.data.template}
+                                    onChange={(event) => form.setData('template', event.target.value)}
+                                    aria-invalid={errors.template !== undefined}
+                                    aria-describedby="template-hint"
+                                >
+                                    <NativeSelectOption value="">{t('entries.template.default')}</NativeSelectOption>
+                                    {templates.map((template) => (
+                                        <NativeSelectOption key={template} value={template}>
+                                            {template}
+                                        </NativeSelectOption>
+                                    ))}
+                                </NativeSelect>
+                                {errors.template && (
+                                    <p className="text-sm text-destructive">{message(errors.template)}</p>
+                                )}
+                                <p id="template-hint" className="text-sm text-muted-foreground">
+                                    {t('entries.template.description')}
+                                </p>
+                            </div>
+                        )}
                     </CardContent>
                 </Card>
             </div>

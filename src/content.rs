@@ -12,8 +12,17 @@ use serde_json::{Map, Value};
 use crate::config::services::Content;
 use crate::locale;
 
-/// Field handles that every entry already has as columns.
-const RESERVED_HANDLES: [&str; 3] = ["title", "slug", "published"];
+/// Field handles that every entry already has, as columns or as what templates are given.
+const RESERVED_HANDLES: [&str; 5] = ["id", "title", "slug", "published", "url"];
+
+/// Where a route puts the entry's slug.
+const SLUG: &str = "{slug}";
+
+/// The slug of the entry that answers `/` in a collection whose entries sit at the top of the site.
+pub const HOME: &str = "home";
+
+/// First path segments that belong to the application, so no collection may claim them.
+const RESERVED_SEGMENTS: [&str; 5] = ["admin", "api", "build", "storage", "up"];
 
 /// A group of entries that share the same fields, defined in `content/collections/{handle}.yaml`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -23,6 +32,10 @@ pub struct Collection {
     #[serde(skip)]
     pub handle: String,
     pub title: Label,
+    /// The address of the collection's entries on the site, such as `/blog/{slug}`. Without one,
+    /// its entries have no pages of their own.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub route: Option<String>,
     /// The fields of a collection whose form has a single page.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fields: Vec<Field>,
@@ -219,6 +232,55 @@ impl Collection {
         RESERVED_HANDLES.contains(&field_handle)
     }
 
+    /// Whether a pattern can be a collection's route: fixed lowercase segments that end in `{slug}`.
+    pub fn is_route(route: &str) -> bool {
+        let Some(segments) = route.strip_prefix('/') else {
+            return false;
+        };
+        let mut segments: Vec<&str> = segments.split('/').collect();
+        let is_fixed = |segment: &&str| {
+            !segment.is_empty()
+                && segment
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        };
+
+        segments.pop() == Some(SLUG) && segments.iter().all(is_fixed)
+    }
+
+    /// Whether a route starts where the application's own pages live, such as `/admin`.
+    pub fn is_reserved_route(route: &str) -> bool {
+        route
+            .trim_start_matches('/')
+            .split('/')
+            .next()
+            .is_some_and(|segment| RESERVED_SEGMENTS.contains(&segment))
+    }
+
+    /// The path of the entry with this slug, when the collection's entries have pages.
+    pub fn url_for(&self, slug: &str) -> Option<String> {
+        let route = self.route.as_deref()?;
+
+        Some(if route.len() == SLUG.len() + 1 && slug == HOME {
+            "/".to_owned()
+        } else {
+            route.replace(SLUG, slug)
+        })
+    }
+
+    /// The slug of the entry a path asks for, when the path fits the collection's route.
+    pub fn slug_for<'a>(&self, path: &'a str) -> Option<&'a str> {
+        let folder = self.route.as_deref()?.strip_suffix(SLUG)?;
+
+        if path == "/" {
+            return (folder == "/").then_some(HOME);
+        }
+
+        let slug = path.strip_prefix(folder)?.trim_end_matches('/');
+
+        (!slug.is_empty() && !slug.contains('/')).then_some(slug)
+    }
+
     pub async fn find(handle: &str) -> laravel::Result<Option<Self>> {
         // Handles come from URLs, so anything that could leave the collections folder is no collection.
         if !Self::is_handle(handle) {
@@ -289,6 +351,14 @@ impl Collection {
             return Err("a collection has either `fields` or `tabs`, not both".to_owned());
         }
 
+        if let Some(route) = &self.route
+            && (!Self::is_route(route) || Self::is_reserved_route(route))
+        {
+            return Err(format!(
+                "the route `{route}` must look like `/{SLUG}` or `/blog/{SLUG}` and stay clear of the admin"
+            ));
+        }
+
         let fields: Vec<&Field> = self.all_fields().collect();
 
         check_fields(&fields, true)
@@ -325,6 +395,7 @@ impl Collection {
         serde_json::json!({
             "handle": self.handle,
             "title": self.title.texts(),
+            "route": self.route,
             "tabs": tabs,
         })
     }
@@ -349,6 +420,7 @@ impl Collection {
 
         serde_json::json!({
             "handle": self.handle,
+            "route": self.route,
             "title": self.title.in_locale(locale),
             "tabs": tabs,
         })

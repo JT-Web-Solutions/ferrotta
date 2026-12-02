@@ -20,6 +20,8 @@ pub struct SaveCollection {
     /// Only read while creating; a collection keeps its handle afterward.
     handle: Option<String>,
     title: Option<Texts>,
+    /// Where the entries' pages live on the site, such as `/blog/{slug}`. Empty for no pages.
+    route: Option<String>,
     tabs: Option<Vec<TabInput>>,
 }
 
@@ -157,6 +159,8 @@ pub async fn store(form: Valid<SaveCollection>) -> laravel::Result<Redirect> {
         errors.add("handle", "validation.collection_taken");
     }
 
+    check_route(&handle, &form, &mut errors).await?;
+
     let collection = blueprint(handle, &form, errors)?;
 
     collection.save().await?;
@@ -181,7 +185,11 @@ pub async fn edit(Params(collection): Params<String>, request: Request) -> larav
 pub async fn update(Params(collection): Params<String>, form: Valid<SaveCollection>) -> laravel::Result<Redirect> {
     let collection = Collection::find(&collection).await?.or_abort(404)?;
 
-    blueprint(collection.handle, &form, InvalidInput::new())?.save().await?;
+    let mut errors = InvalidInput::new();
+
+    check_route(&collection.handle, &form, &mut errors).await?;
+
+    blueprint(collection.handle, &form, errors)?.save().await?;
 
     Ok(Redirect::back().with("status", "collections.updated"))
 }
@@ -220,6 +228,27 @@ async fn targets(locale: &str) -> laravel::Result<Vec<Target>> {
             handle: collection.handle,
         })
         .collect())
+}
+
+/// Reports a route that isn't one, or that would hide or be hidden by another collection's pages.
+async fn check_route(handle: &str, form: &SaveCollection, errors: &mut InvalidInput) -> laravel::Result<()> {
+    let Some(route) = form.route.as_deref().map(str::trim) else {
+        return Ok(());
+    };
+
+    if !Collection::is_route(route) {
+        errors.add("route", "validation.route");
+    } else if Collection::is_reserved_route(route) {
+        errors.add("route", "validation.route_reserved");
+    } else if Collection::all()
+        .await?
+        .iter()
+        .any(|other| other.handle != handle && other.route.as_deref() == Some(route))
+    {
+        errors.add("route", "validation.route_taken");
+    }
+
+    Ok(())
 }
 
 /// Builds the collection a form describes, or reports what's wrong with it under the form's own field names.
@@ -280,6 +309,7 @@ fn blueprint(handle: String, form: &SaveCollection, mut errors: InvalidInput) ->
     Ok(Collection {
         handle,
         title: title.unwrap_or_else(|| Label::Plain(String::new())),
+        route: form.route.as_deref().map(|route| route.trim().to_owned()),
         fields,
         tabs,
     })

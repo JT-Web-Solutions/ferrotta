@@ -41,3 +41,11 @@ pub struct Content {
     #[env("CONTENT_PATH", default = "content")]
     pub path: String,
 }
+
+/// How the site presents itself to visitors.
+#[derive(Debug, Clone, Section)]
+pub struct Site {
+    /// The language of the site's pages, which picks the texts of translated labels.
+    #[env("SITE_LOCALE", default = "en")]
+    pub locale: String,
+}

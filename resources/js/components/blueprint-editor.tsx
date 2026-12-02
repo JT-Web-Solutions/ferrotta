@@ -56,6 +56,7 @@ export function BlueprintEditor({ collection, collections, actions }: Props) {
 
     // Fields nest inside groups, which Inertia's form helper can't describe, so the editor keeps its own state.
     const [title, setTitle] = useState(collection.title);
+    const [route, setRoute] = useState(collection.route ?? '');
     const [tabs, setTabs] = useState<EditorTab[]>(() =>
         collection.tabs.map((tab) => ({
             key: crypto.randomUUID(),
@@ -137,6 +138,7 @@ export function BlueprintEditor({ collection, collections, actions }: Props) {
 
         const blueprint = {
             title,
+            route,
             tabs: tabs.map((tab) => ({ title: tab.title, fields: tab.fields.map(toSaved) })),
         };
 
@@ -175,6 +177,18 @@ export function BlueprintEditor({ collection, collections, actions }: Props) {
                         disabled
                         readOnly
                     />
+                    <div className="flex flex-col gap-2 sm:col-span-3">
+                        <FormField
+                            label={t('collections.route')}
+                            name="route"
+                            className="font-mono"
+                            placeholder="/blog/{slug}"
+                            value={route}
+                            onChange={(event) => setRoute(event.target.value)}
+                            error={errors.route}
+                        />
+                        <p className="text-sm text-muted-foreground">{t('collections.route.description')}</p>
+                    </div>
                 </CardContent>
             </Card>
 

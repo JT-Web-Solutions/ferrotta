@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { Trash2Icon } from 'lucide-react';
+import { ExternalLinkIcon, Trash2Icon } from 'lucide-react';
 
 import { EntryForm } from '@/components/entry-form';
 import {
@@ -17,16 +17,20 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
 import { useTranslation } from '@/lib/i18n';
+import { pageUrl } from '@/lib/site';
 import type { Collection, Entry } from '@/types';
 
 interface Props {
     collection: Collection;
     entry: Entry;
+    /** The templates the entry's page can use, by name. */
+    templates: string[];
 }
 
-export default function Edit({ collection, entry }: Props) {
+export default function Edit({ collection, entry, templates }: Props) {
     const { t, locale } = useTranslation();
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+    const url = pageUrl(collection, entry);
     const entryUrl = `/admin/collections/${collection.handle}/entries/${entry.id}`;
 
     return (
@@ -44,6 +48,17 @@ export default function Edit({ collection, entry }: Props) {
                 ) : (
                     <Badge variant="secondary">{t('entries.draft')}</Badge>
                 )}
+                {url && (
+                    <Button
+                        variant="outline"
+                        className="ml-auto"
+                        nativeButton={false}
+                        render={<a href={url} target="_blank" rel="noreferrer" />}
+                    >
+                        <ExternalLinkIcon />
+                        {t('entries.view')}
+                    </Button>
+                )}
             </div>
 
             <EntryForm
@@ -51,6 +66,7 @@ export default function Edit({ collection, entry }: Props) {
                 key={entry.updated_at}
                 collection={collection}
                 entry={entry}
+                templates={templates}
                 actions={
                     <AlertDialog>
                         <AlertDialogTrigger render={<Button type="button" variant="ghost" />}>

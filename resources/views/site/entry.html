@@ -1,0 +1,57 @@
+{#
+    The stock page of an entry. It shows every field the collection has, in the form's order.
+    Give a collection a page of its own by adding `site/{handle}.html`.
+#}
+{% extends "site.layout" %}
+
+{% macro show(field) %}
+    {% if field.type == "markdown" or field.type == "richtext" %}
+        {{ field.value|safe }}
+    {% elif field.type == "textarea" %}
+        <p class="lead">{{ field.value }}</p>
+    {% elif field.type == "image" %}
+        {% if field.value %}<img src="{{ field.value.url }}" alt="">{% endif %}
+    {% elif field.type == "select" %}
+        {{ field.value.label or field.value.value }}
+    {% elif field.type == "toggle" %}
+        {{ "✓" if field.value else "–" }}
+    {% elif field.type == "entries" %}
+        <ul>
+            {% for linked in field.value %}
+                <li>{% if linked.url %}<a href="{{ linked.url }}">{{ linked.title }}</a>{% else %}{{ linked.title }}{% endif %}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        {{ field.value if field.value is not none else "" }}
+    {% endif %}
+{% endmacro %}
+
+{% block title %}{{ entry.title }} – {{ site.name }}{% endblock %}
+
+{% block content %}
+    <article>
+        <h1>{{ entry.title }}</h1>
+
+        {% for field in fields %}
+            {% if field.type == "section" %}
+                <h2>{{ field.label }}</h2>
+            {% elif field.type == "group" %}
+                {% if field.label %}<h2>{{ field.label }}</h2>{% endif %}
+                {% for row in field.rows %}
+                    <div class="field">
+                        {% for part in row %}
+                            <div>{{ show(part) }}</div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="field">
+                    {% if field.type not in ["markdown", "richtext", "textarea", "image", "text"] and field.label %}
+                        <p class="field-label">{{ field.label }}</p>
+                    {% endif %}
+                    {{ show(field) }}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </article>
+{% endblock %}

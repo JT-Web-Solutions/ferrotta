@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { PlusIcon, SlidersHorizontalIcon } from 'lucide-react';
+import { ExternalLinkIcon, PlusIcon, SlidersHorizontalIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Pagination } from '@/components/pagination';
@@ -10,6 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
 import { useTranslation } from '@/lib/i18n';
+import { pageUrl } from '@/lib/site';
 import type { Collection, Entry, Paginator } from '@/types';
 
 interface Props {
@@ -85,38 +86,64 @@ export default function Index({ collection, entries, search }: Props) {
                                     <TableHead>{t('entries.slug')}</TableHead>
                                     <TableHead>{t('entries.status')}</TableHead>
                                     <TableHead className="text-right">{t('entries.updated_at')}</TableHead>
+                                    {collection.route && (
+                                        <TableHead>
+                                            <span className="sr-only">{t('entries.view')}</span>
+                                        </TableHead>
+                                    )}
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {entries.data.map((entry) => (
-                                    <TableRow key={entry.id}>
-                                        <TableCell>
-                                            <Link
-                                                href={`${entriesUrl}/${entry.id}/edit`}
-                                                className="font-medium underline-offset-4 hover:underline"
-                                            >
-                                                {entry.title}
-                                            </Link>
-                                        </TableCell>
-                                        <TableCell className="font-mono text-muted-foreground">{entry.slug}</TableCell>
-                                        <TableCell>
-                                            {entry.published ? (
-                                                <Badge>{t('entries.published')}</Badge>
-                                            ) : entry.publish_at ? (
-                                                <Badge variant="outline">
-                                                    {t('entries.scheduled_for', {
-                                                        date: dates.format(new Date(entry.publish_at)),
-                                                    })}
-                                                </Badge>
-                                            ) : (
-                                                <Badge variant="secondary">{t('entries.draft')}</Badge>
+                                {entries.data.map((entry) => {
+                                    const url = pageUrl(collection, entry);
+
+                                    return (
+                                        <TableRow key={entry.id}>
+                                            <TableCell>
+                                                <Link
+                                                    href={`${entriesUrl}/${entry.id}/edit`}
+                                                    className="font-medium underline-offset-4 hover:underline"
+                                                >
+                                                    {entry.title}
+                                                </Link>
+                                            </TableCell>
+                                            <TableCell className="font-mono text-muted-foreground">
+                                                {entry.slug}
+                                            </TableCell>
+                                            <TableCell>
+                                                {entry.published ? (
+                                                    <Badge>{t('entries.published')}</Badge>
+                                                ) : entry.publish_at ? (
+                                                    <Badge variant="outline">
+                                                        {t('entries.scheduled_for', {
+                                                            date: dates.format(new Date(entry.publish_at)),
+                                                        })}
+                                                    </Badge>
+                                                ) : (
+                                                    <Badge variant="secondary">{t('entries.draft')}</Badge>
+                                                )}
+                                            </TableCell>
+                                            <TableCell className="text-right text-muted-foreground tabular-nums">
+                                                {dates.format(new Date(entry.updated_at))}
+                                            </TableCell>
+                                            {collection.route && (
+                                                <TableCell className="w-px text-right whitespace-nowrap">
+                                                    {url && (
+                                                        <Button
+                                                            variant="outline"
+                                                            size="sm"
+                                                            nativeButton={false}
+                                                            render={<a href={url} target="_blank" rel="noreferrer" />}
+                                                        >
+                                                            <ExternalLinkIcon />
+                                                            {t('entries.view')}
+                                                        </Button>
+                                                    )}
+                                                </TableCell>
                                             )}
-                                        </TableCell>
-                                        <TableCell className="text-right text-muted-foreground tabular-nums">
-                                            {dates.format(new Date(entry.updated_at))}
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
+                                        </TableRow>
+                                    );
+                                })}
                             </TableBody>
                         </Table>
                     </CardContent>

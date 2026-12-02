@@ -83,7 +83,7 @@ Select a field in the list to open or close its settings.
 
 A **Section** has a **Heading** and a **Text below the heading** instead, in English and optionally in German, and none of the other settings.
 
-The handles `title`, `slug`, and `published` are taken by what every entry already has.
+The handles `id`, `title`, `slug`, `published`, and `url` are taken by what every entry already has.
 
 > [!WARNING]
 > A field's handle can be changed only until you save the field for the first time. Afterward it's locked, because the entries' values are stored under it.
@@ -150,6 +150,10 @@ Reordering fields, moving them between tabs, and changing their width never chan
 
 The field disappears from the entry form. Each entry keeps the field's value until the entry is saved again; then the value is discarded for good. Until then, adding a field with the same handle and type brings the values back.
 
+## Give the entries pages on your website
+
+Open the blueprint, fill in **Address on the site** with a pattern such as `/blog/{slug}`, and select **Save**. Each published entry then has a page at that address, with `{slug}` replaced by the entry's slug. Leave the field empty for a collection whose entries need no pages of their own. [Your website](site.md) explains addresses and templates.
+
 ## Rename a collection
 
 Open the blueprint, change the **Name** in English or German, and select **Save**. The handle stays the same.
@@ -171,6 +175,7 @@ Each collection is stored as a YAML file in the `content/collections` folder of 
 title:
   en: Articles
   de: Artikel
+route: /articles/{slug}
 fields:
   - handle: summary
     type: textarea
@@ -192,6 +197,7 @@ fields:
 
 - The types are written `text`, `textarea`, `richtext`, `markdown`, `number`, `toggle`, `date`, and `select`.
 - The types are completed by `entries`, `image`, `group`, and `section`.
+- `route` is the collection's [address on the site](site.md#give-a-collection-an-address). Leave the line out for a collection without pages.
 - A text is written either once, for every language, or as one text per language under `en` and `de`.
 - A field's `width` is a number: `25`, `33`, `50`, `66`, `75`, or `100`.
 - An `entries` field names its `collection` and may set `max`. A `group` field lists the fields of its rows under `fields` and may set `max`.
@@ -254,4 +260,3 @@ CRUST writes this message to its log. While `APP_DEBUG=true` is set in `.env`, t
 - Other files than pictures, such as PDFs.
 - Groups inside groups, and dragging a field onto another tab instead of choosing the tab in its settings.
 - Changing a collection's handle, a saved field's handle, or a field's type.
-- Showing entries on your website. The public site is not built yet.

@@ -2,9 +2,6 @@
 
 An entry is one piece of content, such as a single page or article. Entries belong to a [collection](collections.md), which decides what fields they have. This page explains how to create, edit, and delete entries in the admin.
 
-> [!NOTE]
-> You can manage entries today, but CRUST doesn't show them on a public website yet. That part is planned.
-
 ## Find your entries
 
 1. Select **Collections** in the sidebar. You see every collection with the number of entries it holds.
@@ -92,7 +89,11 @@ An entry with a publication date in the future is **scheduled**: the list and th
 > [!IMPORTANT]
 > Scheduled entries are published by CRUST's queue worker, the same background process that [sends email](email.md#keep-the-queue-worker-running). If it isn't running at the scheduled time, the entry stays scheduled and is published as soon as the worker starts again.
 
-The status is stored with the entry and shown in the admin. It has no visible effect on a website yet, because the public website isn't built; once it is, drafts and scheduled entries will stay hidden from it.
+Only published entries appear on [your website](site.md), and only when their collection has an address there. Drafts and scheduled entries stay hidden from visitors. Once an entry is published, **Show in frontend** opens its page in a new tab. You find the button next to the entry in the list and at the top right of the entry itself.
+
+### The template of an entry's page
+
+In a collection whose entries have pages on your website, **Template** under **Settings** decides what this entry's page looks like. Leave it at **The collection's template** unless this entry needs a look of its own. [Your website](site.md#a-template-for-one-entry) explains where the templates in the list come from.
 
 ## Edit an entry
 
@@ -115,7 +116,7 @@ If two people edit the same entry at once, the one who saves last overwrites the
 
 ## What isn't possible yet
 
-- Showing entries on your website.
+- Previewing a draft or a scheduled entry on your website.
 - Searching inside the fields' content, sorting or filtering the list, and deleting several entries at once.
 - Earlier versions of an entry, or scheduling a date on which an entry is unpublished again.
 - Images, tables, and other embedded content in rich text.

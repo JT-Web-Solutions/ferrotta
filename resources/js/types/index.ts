@@ -45,6 +45,8 @@ export interface Field {
 export interface Collection {
     handle: string;
     title: string;
+    /** Where the entries' pages live on the site, such as `/blog/{slug}`, if they have any. */
+    route: string | null;
     /** The pages of the entry form. A form with a single page has one tab without a title. */
     tabs: { title: string; fields: Field[] }[];
 }
@@ -69,6 +71,8 @@ export interface BlueprintField {
 export interface Blueprint {
     handle: string;
     title: Texts;
+    /** Where the entries' pages live on the site, such as `/blog/{slug}`. */
+    route: string | null;
     tabs: { title: Texts; fields: BlueprintField[] }[];
 }
 
@@ -86,6 +90,8 @@ export interface Entry {
     published: boolean;
     /** When the entry went live, or when it will while it's still unpublished. */
     publish_at: string | null;
+    /** The template of the entry's page, when it isn't the one its collection uses. */
+    template: string | null;
     data: Record<string, FieldValue>;
     updated_at: string;
 }

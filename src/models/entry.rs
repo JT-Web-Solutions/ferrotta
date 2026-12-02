@@ -14,6 +14,8 @@ pub struct Entry {
     pub published: bool,
     /// When the entry went live, or when it will while it's still unpublished.
     pub publish_at: Option<Timestamp>,
+    /// The template of the entry's page, when it isn't the one its collection uses.
+    pub template: Option<String>,
     /// The values of the collection's fields, keyed by field handle.
     pub data: Value,
     pub created_at: Timestamp,

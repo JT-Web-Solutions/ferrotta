@@ -328,3 +328,55 @@ async fn deleting_a_collection_removes_its_entries(app: Application) -> laravel:
 
     Ok(())
 }
+
+#[laravel::test(app = app_with_own_content)]
+async fn a_collection_can_be_given_an_address_on_the_site(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let save = |handle: &'static str, route: serde_json::Value| {
+        app.put(format!("/admin/collections/{handle}"))
+            .acting_as(&user)
+            .json(json!({ "title": { "en": "Articles" }, "route": route }))
+            .header("x-inertia", "true")
+    };
+
+    for handle in ["articles", "news"] {
+        app.post("/admin/collections")
+            .acting_as(&user)
+            .json(json!({ "handle": handle, "title": { "en": "Articles" } }))
+            .await;
+    }
+
+    save("articles", json!("/blog/{slug}"))
+        .await
+        .assert_session_has("status", "collections.updated");
+
+    assert_eq!(
+        Collection::find("articles").await?.unwrap().route.as_deref(),
+        Some("/blog/{slug}")
+    );
+
+    app.get("/admin/collections/articles/edit")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("collection.route", "/blog/{slug}");
+
+    save("articles", json!("/blog"))
+        .await
+        .assert_invalid_messages(&[("route", "validation.route")]);
+    save("articles", json!("/admin/{slug}"))
+        .await
+        .assert_invalid_messages(&[("route", "validation.route_reserved")]);
+    save("news", json!("/blog/{slug}"))
+        .await
+        .assert_invalid_messages(&[("route", "validation.route_taken")]);
+
+    // An address left empty takes the pages away again.
+    save("articles", json!(null))
+        .await
+        .assert_session_has("status", "collections.updated");
+
+    assert_eq!(Collection::find("articles").await?.unwrap().route, None);
+
+    Ok(())
+}

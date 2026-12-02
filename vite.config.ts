@@ -18,7 +18,8 @@ export default defineConfig({
     },
     plugins: lazyPlugins(() => [
         laravel({
-            input: 'resources/js/app.tsx',
+            // The admin, and the stylesheet and script of the site's own pages.
+            input: ['resources/js/app.tsx', 'resources/css/site.css', 'resources/js/site.ts'],
             refresh: ['resources/views/**'],
             // The Rust server uses HTTP by default.
             detectTls: 'crust.test',

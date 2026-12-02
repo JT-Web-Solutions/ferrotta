@@ -11,6 +11,7 @@ use crate::content::Collection;
 use crate::jobs::PublishEntry;
 use crate::locale;
 use crate::models::Entry;
+use crate::site;
 
 const PER_PAGE: u64 = 25;
 
@@ -25,6 +26,8 @@ pub struct SaveEntry {
     published: Option<bool>,
     /// The publication date. One in the future schedules the entry instead of publishing it now.
     publish_at: Option<Timestamp>,
+    /// The template of the entry's page. Left empty, the collection's template is used.
+    template: Option<String>,
     data: Option<HashMap<String, Value>>,
 }
 
@@ -35,6 +38,7 @@ struct Checked {
     data: Value,
     published: bool,
     publish_at: Option<Timestamp>,
+    template: Option<String>,
 }
 
 impl Checked {
@@ -113,7 +117,10 @@ pub async fn create(Params(collection): Params<String>, request: Request) -> lar
 
     Ok(inertia::render(
         "Admin/Entries/Create",
-        props! { collection => collection.for_admin(locale::resolve(&request)) },
+        props! {
+            collection => collection.for_admin(locale::resolve(&request)),
+            templates => site::templates().await?,
+        },
     ))
 }
 
@@ -127,6 +134,7 @@ pub async fn store(Params(collection): Params<String>, form: Valid<SaveEntry>) -
         .title(&checked.title)
         .published(checked.published)
         .publish_at(checked.publish_at)
+        .template(checked.template.clone())
         .data(checked.data.clone())
         .await?;
 
@@ -144,6 +152,7 @@ pub async fn edit(Params((collection, entry)): Params<(String, i64)>, request: R
         props! {
             collection => collection.for_admin(locale::resolve(&request)),
             entry => entry,
+            templates => site::templates().await?,
         },
     ))
 }
@@ -162,6 +171,7 @@ pub async fn update(
         .title(&checked.title)
         .published(checked.published)
         .publish_at(checked.publish_at)
+        .template(checked.template.clone())
         .data(checked.data.clone())
         .await?;
 
@@ -239,6 +249,14 @@ async fn check(collection: &Collection, form: &SaveEntry, editing: Option<&Entry
         }
     }
 
+    let template = form.template.clone();
+
+    if let Some(template) = &template
+        && !site::templates().await?.contains(template)
+    {
+        errors.add("template", "validation.template");
+    }
+
     if !errors.is_empty() {
         return Err(errors.into());
     }
@@ -263,5 +281,6 @@ async fn check(collection: &Collection, form: &SaveEntry, editing: Option<&Entry
         data: Value::Object(data),
         published: wanted && !scheduled,
         publish_at,
+        template,
     })
 }

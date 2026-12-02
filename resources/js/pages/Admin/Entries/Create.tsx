@@ -5,7 +5,7 @@ import AdminLayout from '@/layouts/admin-layout';
 import { useTranslation } from '@/lib/i18n';
 import type { Collection } from '@/types';
 
-export default function Create({ collection }: { collection: Collection }) {
+export default function Create({ collection, templates }: { collection: Collection; templates: string[] }) {
     const { t } = useTranslation();
 
     return (
@@ -14,7 +14,7 @@ export default function Create({ collection }: { collection: Collection }) {
 
             <h2 className="text-2xl font-semibold tracking-tight">{t('entries.create')}</h2>
 
-            <EntryForm collection={collection} />
+            <EntryForm collection={collection} templates={templates} />
         </AdminLayout>
     );
 }

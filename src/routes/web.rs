@@ -2,10 +2,10 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::Throttle;
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, locale, welcome};
+use crate::http::handlers::{admin, locale, site};
 
 pub fn routes(route: &mut Router) {
-    route.get("/", welcome::show);
+    route.get("/", site::show);
     route.put("/locale", locale::update);
 
     route.prefix("/admin").group(|route| {
@@ -52,5 +52,6 @@ pub fn routes(route: &mut Router) {
         });
     });
 
-    route.fallback(async || laravel::abort(404));
+    // Whatever no route above answers may be an entry's page.
+    route.fallback(site::show);
 }

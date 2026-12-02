@@ -1,7 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
 
 import { FormField } from '@/components/form-field';
-import { StatusMessage } from '@/components/status-message';
+import { ShortcutHint } from '@/components/shortcut-hint';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminLayout from '@/layouts/admin-layout';
@@ -20,11 +20,10 @@ export default function Password() {
                     <CardDescription>{t('passwords.change.description')}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-4">
-                    <StatusMessage />
-
                     <Form
                         action="/admin/password"
                         method="put"
+                        data-save
                         resetOnSuccess
                         resetOnError
                         options={{ preserveScroll: true }}
@@ -60,6 +59,7 @@ export default function Password() {
                                 <div>
                                     <Button type="submit" disabled={processing}>
                                         {t('passwords.change.submit')}
+                                        <ShortcutHint shortcut="s" />
                                     </Button>
                                 </div>
                             </>

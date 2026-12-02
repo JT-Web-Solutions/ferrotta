@@ -33,3 +33,11 @@ pub struct Smtp {
     #[env("MAIL_ENCRYPTION")]
     pub encryption: Option<String>,
 }
+
+/// Where the site's content structure lives.
+#[derive(Debug, Clone, Section)]
+pub struct Content {
+    /// The folder with `collections/*.yaml`, relative to the application's root unless absolute.
+    #[env("CONTENT_PATH", default = "content")]
+    pub path: String,
+}

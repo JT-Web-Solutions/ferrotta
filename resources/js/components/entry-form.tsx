@@ -1,0 +1,202 @@
+import { Link, useForm } from '@inertiajs/react';
+import { type FormEvent, type ReactNode, useState } from 'react';
+
+import { FieldGrid } from '@/components/entry-field';
+import { FormField } from '@/components/form-field';
+import { ShortcutHint } from '@/components/shortcut-hint';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { emptyValue } from '@/lib/field-types';
+import { useTranslation } from '@/lib/i18n';
+import type { Collection, Entry, FieldValue } from '@/types';
+import { cn } from 'cn';
+
+interface Props {
+    collection: Collection;
+    /** The entry being edited, or nothing while creating one. */
+    entry?: Entry;
+    /** Extra actions next to the save button, such as deleting. */
+    actions?: ReactNode;
+}
+
+/** A moment in time as a `datetime-local` input expects it: local time, to the minute. */
+function toLocalInput(timestamp: string | null) {
+    if (timestamp === null) {
+        return '';
+    }
+
+    const date = new Date(timestamp);
+    const pad = (part: number) => String(part).padStart(2, '0');
+
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+export function EntryForm({ collection, entry, actions }: Props) {
+    const { t } = useTranslation();
+    const entriesUrl = `/admin/collections/${collection.handle}/entries`;
+
+    const form = useForm({
+        title: entry?.title ?? '',
+        slug: entry?.slug ?? '',
+        // A scheduled entry isn't live yet, but the form shows what was asked for: published, on a date.
+        published: entry ? entry.published || entry.publish_at !== null : false,
+        publish_at: toLocalInput(entry?.publish_at ?? null),
+        data: Object.fromEntries(
+            collection.tabs
+                .flatMap((tab) => tab.fields)
+                .filter((field) => field.type !== 'section')
+                .map((field) => [field.handle, entry?.data[field.handle] ?? emptyValue(field)]),
+        ) as Record<string, FieldValue>,
+    });
+
+    // Field errors arrive under `data.{handle}`, which the form's own types don't describe.
+    const errors = form.errors as Record<string, string | undefined>;
+    const [activeTab, setActiveTab] = useState(0);
+    const hasFields = collection.tabs.some((tab) => tab.fields.length > 0);
+
+    /** Whether any field on a tab, or anything inside one, has a validation message. */
+    function tabHasErrors(tab: Collection['tabs'][number]) {
+        return tab.fields.some((field) =>
+            Object.keys(errors).some(
+                (path) => path === `data.${field.handle}` || path.startsWith(`data.${field.handle}.`),
+            ),
+        );
+    }
+
+    function submit(event: FormEvent) {
+        event.preventDefault();
+
+        // The browser edits the date in local time; the server stores a moment in time.
+        form.transform((data) => ({
+            ...data,
+            publish_at: data.published && data.publish_at ? new Date(data.publish_at).toISOString() : null,
+        }));
+
+        if (entry) {
+            form.put(`${entriesUrl}/${entry.id}`, { preserveScroll: true });
+        } else {
+            form.post(entriesUrl);
+        }
+    }
+
+    return (
+        // No browser validation: the server checks every field, including those on tabs that aren't showing.
+        <form onSubmit={submit} data-save noValidate className="flex flex-col gap-6">
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t('entries.fields')}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-5">
+                        <FormField
+                            label={t('entries.title')}
+                            name="title"
+                            required
+                            value={form.data.title}
+                            onChange={(event) => form.setData('title', event.target.value)}
+                            error={errors.title}
+                        />
+
+                        {collection.tabs.length > 1 && (
+                            <div className="flex flex-wrap gap-1 border-b" role="tablist">
+                                {collection.tabs.map((tab, index) => (
+                                    <button
+                                        key={tab.title}
+                                        type="button"
+                                        role="tab"
+                                        aria-selected={index === activeTab}
+                                        onClick={() => setActiveTab(index)}
+                                        className={cn(
+                                            '-mb-px flex items-center gap-2 border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
+                                            index === activeTab && 'border-primary text-foreground',
+                                        )}
+                                    >
+                                        {tab.title}
+                                        {tabHasErrors(tab) && <span className="size-2 rounded-full bg-destructive" />}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
+                        {collection.tabs.map((tab, index) => (
+                            // Every tab stays mounted so that what was typed on one survives a visit to another.
+                            <div key={tab.title} role="tabpanel" hidden={index !== activeTab}>
+                                <FieldGrid
+                                    fields={tab.fields}
+                                    path="data"
+                                    values={form.data.data}
+                                    errors={errors}
+                                    onChange={(handle, value) =>
+                                        form.setData('data', { ...form.data.data, [handle]: value })
+                                    }
+                                />
+                            </div>
+                        ))}
+
+                        {!hasFields && <p className="text-sm text-muted-foreground">{t('entries.no_fields')}</p>}
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t('entries.settings')}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-col gap-5">
+                        <div className="flex flex-col gap-2">
+                            <div className="flex items-center gap-3">
+                                <Switch
+                                    id="published"
+                                    checked={form.data.published}
+                                    onCheckedChange={(published) => form.setData('published', published)}
+                                    aria-describedby="published-hint"
+                                />
+                                <Label htmlFor="published">{t('entries.published')}</Label>
+                            </div>
+                            <p id="published-hint" className="text-sm text-muted-foreground">
+                                {t('entries.published.description')}
+                            </p>
+                        </div>
+
+                        {form.data.published && (
+                            <div className="flex flex-col gap-2">
+                                <FormField
+                                    label={t('entries.publish_at')}
+                                    name="publish_at"
+                                    type="datetime-local"
+                                    value={form.data.publish_at}
+                                    onChange={(event) => form.setData('publish_at', event.target.value)}
+                                    error={errors.publish_at}
+                                />
+                                <p className="text-sm text-muted-foreground">{t('entries.publish_at.description')}</p>
+                            </div>
+                        )}
+
+                        <div className="flex flex-col gap-2">
+                            <FormField
+                                label={t('entries.slug')}
+                                name="slug"
+                                value={form.data.slug}
+                                onChange={(event) => form.setData('slug', event.target.value)}
+                                error={errors.slug}
+                            />
+                            <p className="text-sm text-muted-foreground">{t('entries.slug.description')}</p>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+                <Button type="submit" disabled={form.processing}>
+                    {t('common.save')}
+                    <ShortcutHint shortcut="s" />
+                </Button>
+                <Button variant="outline" render={<Link href={entriesUrl} />}>
+                    {t('common.cancel')}
+                </Button>
+                {actions && <div className="ml-auto">{actions}</div>}
+            </div>
+        </form>
+    );
+}

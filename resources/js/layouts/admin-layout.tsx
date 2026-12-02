@@ -1,6 +1,7 @@
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     ChevronsUpDownIcon,
+    CircleHelpIcon,
     FileTextIcon,
     ImageIcon,
     KeyRoundIcon,
@@ -11,9 +12,12 @@ import {
     SettingsIcon,
     UsersIcon,
 } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
+import { DocsPanel } from '@/components/docs-panel';
 import { LocaleSwitcher } from '@/components/locale-switcher';
+import { ShortcutHint } from '@/components/shortcut-hint';
+import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -38,9 +42,9 @@ import {
     SidebarRail,
     SidebarTrigger,
 } from '@/components/ui/sidebar';
-import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
+import { useShortcut } from '@/lib/shortcuts';
 import type { SharedProps } from '@/types';
 
 interface NavItem {
@@ -58,7 +62,7 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
     {
         label: 'nav.content',
         items: [
-            { title: 'nav.collections', icon: FileTextIcon },
+            { title: 'nav.collections', icon: FileTextIcon, href: '/admin/collections' },
             { title: 'nav.navigation', icon: NavigationIcon },
             { title: 'nav.assets', icon: ImageIcon },
         ],
@@ -72,15 +76,60 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
     },
 ];
 
+/** The dashboard only matches itself; every other section also matches the pages below it. */
+function isCurrent(url: string, href: string) {
+    const path = url.split('?')[0];
+
+    return href === '/admin' ? path === href : path === href || path.startsWith(`${href}/`);
+}
+
+/** The documentation page that explains the screen an Inertia page component draws. */
+function docsPageFor(component: string) {
+    if (component.startsWith('Admin/Collections/')) {
+        return 'collections';
+    }
+
+    if (component.startsWith('Admin/Entries/')) {
+        return 'entries';
+    }
+
+    return component === 'Admin/Password' ? 'passwords' : 'admin';
+}
+
 interface Props {
     title: string;
     children: ReactNode;
 }
 
 export default function AdminLayout({ title, children }: Props) {
-    const { url, props } = usePage<SharedProps>();
+    const { url, component, props } = usePage<SharedProps>();
     const { name, auth } = props;
     const { t } = useTranslation();
+    const [docsOpen, setDocsOpen] = useState(false);
+
+    // Saving and searching only take the shortcut on pages that have something to save or search.
+    useShortcut('s', () => {
+        const form = document.querySelector<HTMLFormElement>('form[data-save]');
+
+        form?.requestSubmit();
+
+        return form !== null;
+    });
+
+    useShortcut('f', () => {
+        const search = document.querySelector<HTMLInputElement>('input[data-search]');
+
+        search?.focus();
+        search?.select();
+
+        return search !== null;
+    });
+
+    useShortcut('k', () => {
+        setDocsOpen(!docsOpen);
+
+        return true;
+    });
 
     return (
         <TooltipProvider>
@@ -110,7 +159,7 @@ export default function AdminLayout({ title, children }: Props) {
                                                 {item.href ? (
                                                     <SidebarMenuButton
                                                         tooltip={t(item.title)}
-                                                        isActive={url === item.href}
+                                                        isActive={isCurrent(url, item.href)}
                                                         render={<Link href={item.href} />}
                                                     >
                                                         <item.icon />
@@ -176,14 +225,19 @@ export default function AdminLayout({ title, children }: Props) {
                         <SidebarTrigger className="-ml-1" />
                         <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
                         <h1 className="text-sm font-medium">{title}</h1>
-                        <div className="ml-auto">
+                        <div className="ml-auto flex items-center gap-2">
+                            <Button variant="ghost" onClick={() => setDocsOpen(true)}>
+                                <CircleHelpIcon />
+                                <span className="hidden sm:inline">{t('docs.title')}</span>
+                                <ShortcutHint shortcut="k" className="hidden sm:inline" />
+                            </Button>
                             <LocaleSwitcher />
                         </div>
                     </header>
                     <main className="flex flex-1 flex-col gap-6 p-6">{children}</main>
                 </SidebarInset>
             </SidebarProvider>
-            <Toaster />
+            <DocsPanel open={docsOpen} startPage={docsPageFor(component)} onOpenChange={setDocsOpen} />
         </TooltipProvider>
     );
 }

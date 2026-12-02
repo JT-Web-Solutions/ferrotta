@@ -1,0 +1,125 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { PlusIcon, SlidersHorizontalIcon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+
+import { Pagination } from '@/components/pagination';
+import { SearchField } from '@/components/search-field';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import AdminLayout from '@/layouts/admin-layout';
+import { useTranslation } from '@/lib/i18n';
+import type { Collection, Entry, Paginator } from '@/types';
+
+interface Props {
+    collection: Collection;
+    entries: Paginator<Omit<Entry, 'data'>>;
+    /** The text the list is filtered by, if any. */
+    search: string | null;
+}
+
+export default function Index({ collection, entries, search }: Props) {
+    const { t, locale } = useTranslation();
+    const entriesUrl = `/admin/collections/${collection.handle}/entries`;
+    const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+    const [term, setTerm] = useState(search ?? '');
+    const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+    useEffect(() => () => clearTimeout(pending.current), []);
+
+    /** Asks the server for the matching entries once typing pauses. */
+    function searchFor(next: string) {
+        setTerm(next);
+        clearTimeout(pending.current);
+
+        pending.current = setTimeout(() => {
+            router.get(entriesUrl, next.trim() ? { search: next.trim() } : {}, {
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+            });
+        }, 250);
+    }
+
+    return (
+        <AdminLayout title={collection.title}>
+            <Head title={collection.title} />
+
+            <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex flex-col gap-1">
+                    <h2 className="text-2xl font-semibold tracking-tight">{collection.title}</h2>
+                    <p className="text-sm text-muted-foreground">
+                        {t('collections.entries_count', { count: entries.total })}
+                    </p>
+                </div>
+                <div className="flex gap-3">
+                    <Button variant="outline" render={<Link href={`/admin/collections/${collection.handle}/edit`} />}>
+                        <SlidersHorizontalIcon />
+                        {t('collections.edit')}
+                    </Button>
+                    <Button render={<Link href={`${entriesUrl}/create`} />}>
+                        <PlusIcon />
+                        {t('entries.create')}
+                    </Button>
+                </div>
+            </div>
+
+            {(entries.total > 0 || search) && <SearchField value={term} onChange={searchFor} />}
+
+            {entries.data.length === 0 ? (
+                <p className="rounded-lg border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
+                    {t(search ? 'entries.search.empty' : 'entries.empty')}
+                </p>
+            ) : (
+                <Card className="py-0">
+                    <CardContent className="px-0">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>{t('entries.title')}</TableHead>
+                                    <TableHead>{t('entries.slug')}</TableHead>
+                                    <TableHead>{t('entries.status')}</TableHead>
+                                    <TableHead className="text-right">{t('entries.updated_at')}</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {entries.data.map((entry) => (
+                                    <TableRow key={entry.id}>
+                                        <TableCell>
+                                            <Link
+                                                href={`${entriesUrl}/${entry.id}/edit`}
+                                                className="font-medium underline-offset-4 hover:underline"
+                                            >
+                                                {entry.title}
+                                            </Link>
+                                        </TableCell>
+                                        <TableCell className="font-mono text-muted-foreground">{entry.slug}</TableCell>
+                                        <TableCell>
+                                            {entry.published ? (
+                                                <Badge>{t('entries.published')}</Badge>
+                                            ) : entry.publish_at ? (
+                                                <Badge variant="outline">
+                                                    {t('entries.scheduled_for', {
+                                                        date: dates.format(new Date(entry.publish_at)),
+                                                    })}
+                                                </Badge>
+                                            ) : (
+                                                <Badge variant="secondary">{t('entries.draft')}</Badge>
+                                            )}
+                                        </TableCell>
+                                        <TableCell className="text-right text-muted-foreground tabular-nums">
+                                            {dates.format(new Date(entry.updated_at))}
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+            )}
+
+            <Pagination paginator={entries} />
+        </AdminLayout>
+    );
+}

@@ -30,6 +30,25 @@ pub fn routes(route: &mut Router) {
 
             route.get("/password", admin::password::edit);
             route.put("/password", admin::password::update);
+
+            route.get("/docs/{page}", admin::docs::show);
+            route.post("/uploads", admin::uploads::store);
+
+            route.get("/collections", admin::collections::index);
+            route.get("/collections/create", admin::collections::create);
+            route.post("/collections", admin::collections::store);
+            route.get("/collections/{collection}/edit", admin::collections::edit);
+            route.put("/collections/{collection}", admin::collections::update);
+            route.delete("/collections/{collection}", admin::collections::destroy);
+            route.get("/collections/{collection}/entry-options", admin::entry_options::index);
+            route.prefix("/collections/{collection}/entries").group(|route| {
+                route.get("/", admin::entries::index);
+                route.get("/create", admin::entries::create);
+                route.post("/", admin::entries::store);
+                route.get("/{entry}/edit", admin::entries::edit);
+                route.put("/{entry}", admin::entries::update);
+                route.delete("/{entry}", admin::entries::destroy);
+            });
         });
     });
 

@@ -1,6 +1,10 @@
 import '../css/app.css';
 import { createInertiaApp, router } from '@inertiajs/react';
 
+import { registerNotifications } from '@/lib/notifications';
+
+registerNotifications();
+
 void createInertiaApp({
     serverHead: true,
     progress: {

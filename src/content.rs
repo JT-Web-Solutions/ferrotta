@@ -1,0 +1,663 @@
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+
+use indexmap::IndexMap;
+
+use laravel::prelude::*;
+use laravel::time::civil;
+use laravel::validation::InvalidInput;
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value};
+
+use crate::config::services::Content;
+use crate::locale;
+
+/// Field handles that every entry already has as columns.
+const RESERVED_HANDLES: [&str; 3] = ["title", "slug", "published"];
+
+/// A group of entries that share the same fields, defined in `content/collections/{handle}.yaml`.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Collection {
+    /// The file's name without `.yaml`, which also names the collection in URLs and the database.
+    #[serde(skip)]
+    pub handle: String,
+    pub title: Label,
+    /// The fields of a collection whose form has a single page.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fields: Vec<Field>,
+    /// The pages of the form, each with its own fields. A collection has either `fields` or `tabs`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tabs: Vec<Tab>,
+}
+
+/// One page of an entry's form.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Tab {
+    pub title: Label,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fields: Vec<Field>,
+}
+
+/// The shares of the form's width a field may take, in percent.
+pub const WIDTHS: [u8; 6] = [25, 33, 50, 66, 75, 100];
+
+fn full_width() -> u8 {
+    100
+}
+
+fn is_full_width(width: &u8) -> bool {
+    *width == 100
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Field {
+    pub handle: String,
+    #[serde(rename = "type")]
+    pub kind: FieldType,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<Label>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub instructions: Option<Label>,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub required: bool,
+    /// The choices of a `select` field as stored value and label, in the order the form lists them.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub options: IndexMap<String, Label>,
+    /// How much of the form's width the field takes, in percent. Narrower fields sit side by side.
+    #[serde(default = "full_width", skip_serializing_if = "is_full_width")]
+    pub width: u8,
+    /// The collection an `entries` field picks its entries from.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub collection: Option<String>,
+    /// The most entries an `entries` field may link, or rows a `group` field may have.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub max: Option<u32>,
+    /// The fields of each row of a `group` field.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fields: Vec<Field>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FieldType {
+    Text,
+    Textarea,
+    Markdown,
+    Richtext,
+    Number,
+    Toggle,
+    Date,
+    Select,
+    /// Links to entries of a collection.
+    Entries,
+    /// An uploaded image.
+    Image,
+    /// Rows that each hold the same set of fields.
+    Group,
+    /// A heading that divides the form; it stores nothing.
+    Section,
+}
+
+impl FieldType {
+    /// Whether a field of this type may be part of a `group` field's rows.
+    pub fn fits_in_group(self) -> bool {
+        !matches!(self, Self::Group | Self::Section)
+    }
+}
+
+/// Text shown in the admin: either the same in every language, or one text per locale.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(untagged)]
+pub enum Label {
+    Plain(String),
+    Translated(BTreeMap<String, String>),
+}
+
+impl Label {
+    /// A label from one text per locale, or nothing when every text is empty.
+    ///
+    /// A label that only has an English text is stored as plain text.
+    ///
+    /// Forms send an empty text as nothing at all, so each text may be missing.
+    pub fn from_texts(texts: &BTreeMap<String, Option<String>>) -> Option<Self> {
+        let texts: BTreeMap<String, String> = locale::SUPPORTED
+            .iter()
+            .filter_map(|locale| {
+                let text = texts.get(*locale)?.as_deref()?.trim();
+
+                (!text.is_empty()).then(|| ((*locale).to_owned(), text.to_owned()))
+            })
+            .collect();
+
+        match texts.len() {
+            0 => None,
+            1 if texts.contains_key(locale::DEFAULT) => texts.into_values().next().map(Self::Plain),
+            _ => Some(Self::Translated(texts)),
+        }
+    }
+
+    /// The label's text in every supported locale, empty where it has none.
+    pub fn texts(&self) -> BTreeMap<&'static str, String> {
+        locale::SUPPORTED
+            .iter()
+            .map(|locale| {
+                let text = match self {
+                    Self::Plain(text) if *locale == locale::DEFAULT => text.clone(),
+                    Self::Plain(_) => String::new(),
+                    Self::Translated(texts) => texts.get(*locale).cloned().unwrap_or_default(),
+                };
+
+                (*locale, text)
+            })
+            .collect()
+    }
+
+    /// The text for a locale, falling back to English and then to any language the label has.
+    pub fn in_locale(&self, locale: &str) -> String {
+        match self {
+            Self::Plain(text) => text.clone(),
+            Self::Translated(texts) => texts
+                .get(locale)
+                .or_else(|| texts.get(locale::DEFAULT))
+                .or_else(|| texts.values().next())
+                .cloned()
+                .unwrap_or_default(),
+        }
+    }
+}
+
+impl Collection {
+    /// Every collection, ordered by handle.
+    pub async fn all() -> laravel::Result<Vec<Self>> {
+        let mut handles = Vec::new();
+
+        // A site without a collections folder simply has no collections yet.
+        if let Ok(mut files) = tokio::fs::read_dir(directory()).await {
+            while let Some(file) = files.next_entry().await? {
+                let path = file.path();
+
+                if path.extension().is_some_and(|extension| extension == "yaml")
+                    && let Some(handle) = path.file_stem().and_then(|stem| stem.to_str())
+                {
+                    handles.push(handle.to_owned());
+                }
+            }
+        }
+
+        handles.sort();
+
+        let mut collections = Vec::with_capacity(handles.len());
+
+        for handle in handles {
+            collections.extend(Self::find(&handle).await?);
+        }
+
+        Ok(collections)
+    }
+
+    /// Whether a name can be a collection's handle and so its file name.
+    pub fn is_handle(handle: &str) -> bool {
+        !handle.is_empty()
+            && handle
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    }
+
+    /// Whether a name can be a field's handle.
+    pub fn is_field_handle(handle: &str) -> bool {
+        !handle.is_empty()
+            && handle
+                .chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
+    }
+
+    /// Whether every entry already has a value of this name, such as its title.
+    pub fn is_reserved(field_handle: &str) -> bool {
+        RESERVED_HANDLES.contains(&field_handle)
+    }
+
+    pub async fn find(handle: &str) -> laravel::Result<Option<Self>> {
+        // Handles come from URLs, so anything that could leave the collections folder is no collection.
+        if !Self::is_handle(handle) {
+            return Ok(None);
+        }
+
+        let path = directory().join(format!("{handle}.yaml"));
+
+        let Ok(yaml) = tokio::fs::read_to_string(&path).await else {
+            return Ok(None);
+        };
+
+        Self::parse(handle, &yaml)
+            .map(Some)
+            .map_err(|problem| laravel::Error::msg(format!("`{}` isn't a valid collection: {problem}", path.display())))
+    }
+
+    /// Writes the collection to its YAML file, creating the collections folder if needed.
+    pub async fn save(&self) -> laravel::Result<()> {
+        self.check().map_err(laravel::Error::msg)?;
+
+        let yaml = serde_norway::to_string(self).map_err(|error| laravel::Error::msg(error.to_string()))?;
+        let directory = directory();
+        let path = directory.join(format!("{}.yaml", self.handle));
+        // Writing next to the file and renaming keeps a half-written file from ever being read.
+        let draft = directory.join(format!(".{}.yaml.tmp", self.handle));
+
+        tokio::fs::create_dir_all(&directory).await?;
+        tokio::fs::write(&draft, yaml).await?;
+        tokio::fs::rename(&draft, &path).await?;
+
+        Ok(())
+    }
+
+    /// Removes the collection's YAML file. Its entries are a separate matter.
+    pub async fn delete(self) -> laravel::Result<()> {
+        tokio::fs::remove_file(directory().join(format!("{}.yaml", self.handle))).await?;
+
+        Ok(())
+    }
+
+    /// Reads a collection from the contents of its YAML file, or says what's wrong with it.
+    pub fn parse(handle: &str, yaml: &str) -> Result<Self, String> {
+        let mut collection: Self = serde_norway::from_str(yaml).map_err(|error| error.to_string())?;
+
+        collection.handle = handle.to_owned();
+        collection.check()?;
+
+        Ok(collection)
+    }
+
+    /// Every field of the collection, across all tabs, in the order the form shows them.
+    pub fn all_fields(&self) -> impl Iterator<Item = &Field> {
+        self.fields
+            .iter()
+            .chain(self.tabs.iter().flat_map(|tab| tab.fields.iter()))
+    }
+
+    /// How many fields hold a value, which leaves out section headings.
+    pub fn count_fields(&self) -> usize {
+        self.all_fields()
+            .filter(|field| field.kind != FieldType::Section)
+            .count()
+    }
+
+    fn check(&self) -> Result<(), String> {
+        if !self.fields.is_empty() && !self.tabs.is_empty() {
+            return Err("a collection has either `fields` or `tabs`, not both".to_owned());
+        }
+
+        let fields: Vec<&Field> = self.all_fields().collect();
+
+        check_fields(&fields, true)
+    }
+
+    /// Checks submitted values against the fields and returns what to store.
+    ///
+    /// Values for handles the collection doesn't define are dropped. Errors are keyed by the
+    /// value's path, such as `data.{handle}`, and carry translation keys.
+    pub fn validate(&self, submitted: &Map<String, Value>) -> Result<Map<String, Value>, InvalidInput> {
+        let mut errors = InvalidInput::new();
+        let data = clean_fields(self.all_fields(), submitted, "data", &mut errors);
+
+        if errors.is_empty() { Ok(data) } else { Err(errors) }
+    }
+
+    /// The collection as the blueprint editor needs it, with every text in every locale.
+    pub fn for_editing(&self) -> Value {
+        let tab = |title: Value, fields: &[Field]| {
+            let fields: Vec<Value> = fields.iter().map(Field::for_editing).collect();
+
+            serde_json::json!({ "title": title, "fields": fields })
+        };
+
+        let tabs: Vec<Value> = if self.tabs.is_empty() {
+            vec![tab(serde_json::json!(no_texts()), &self.fields)]
+        } else {
+            self.tabs
+                .iter()
+                .map(|page| tab(serde_json::json!(page.title.texts()), &page.fields))
+                .collect()
+        };
+
+        serde_json::json!({
+            "handle": self.handle,
+            "title": self.title.texts(),
+            "tabs": tabs,
+        })
+    }
+
+    /// The collection as the admin shows it, with labels in the given locale.
+    pub fn for_admin(&self, locale: &str) -> Value {
+        let tab = |title: String, fields: &[Field]| {
+            let fields: Vec<Value> = fields.iter().map(|field| field.for_admin(locale)).collect();
+
+            serde_json::json!({ "title": title, "fields": fields })
+        };
+
+        // A form with a single page has one tab without a name.
+        let tabs: Vec<Value> = if self.tabs.is_empty() {
+            vec![tab(String::new(), &self.fields)]
+        } else {
+            self.tabs
+                .iter()
+                .map(|page| tab(page.title.in_locale(locale), &page.fields))
+                .collect()
+        };
+
+        serde_json::json!({
+            "handle": self.handle,
+            "title": self.title.in_locale(locale),
+            "tabs": tabs,
+        })
+    }
+}
+
+fn no_texts() -> BTreeMap<&'static str, String> {
+    Label::Plain(String::new()).texts()
+}
+
+fn check_fields(fields: &[&Field], top_level: bool) -> Result<(), String> {
+    for (index, field) in fields.iter().enumerate() {
+        let handle = field.handle.as_str();
+
+        if !Collection::is_field_handle(handle) {
+            return Err(format!("the field handle `{handle}` may only use a-z, 0-9, and `_`"));
+        }
+
+        if top_level && Collection::is_reserved(handle) {
+            return Err(format!(
+                "every entry already has a `{handle}`, so no field may use that handle"
+            ));
+        }
+
+        if fields[..index].iter().any(|earlier| earlier.handle == handle) {
+            return Err(format!("the field handle `{handle}` is used twice"));
+        }
+
+        if !WIDTHS.contains(&field.width) {
+            return Err(format!("the width of `{handle}` must be 25, 33, 50, 66, 75, or 100"));
+        }
+
+        if !top_level && !field.kind.fits_in_group() {
+            return Err(format!("the field `{handle}` can't be part of a group"));
+        }
+
+        match field.kind {
+            FieldType::Select if field.options.is_empty() => {
+                return Err(format!("the select field `{handle}` needs `options`"));
+            }
+            FieldType::Entries if !field.collection.as_deref().is_some_and(Collection::is_handle) => {
+                return Err(format!("the entries field `{handle}` needs a `collection`"));
+            }
+            FieldType::Group => {
+                if field.fields.is_empty() {
+                    return Err(format!("the group field `{handle}` needs `fields`"));
+                }
+
+                let rows: Vec<&Field> = field.fields.iter().collect();
+
+                check_fields(&rows, false)?;
+            }
+            _ => {}
+        }
+    }
+
+    Ok(())
+}
+
+/// Cleans the values of some fields, collecting problems under `{path}.{handle}`.
+fn clean_fields<'a>(
+    fields: impl Iterator<Item = &'a Field>,
+    submitted: &Map<String, Value>,
+    path: &str,
+    errors: &mut InvalidInput,
+) -> Map<String, Value> {
+    let mut data = Map::new();
+
+    for field in fields.filter(|field| field.kind != FieldType::Section) {
+        let path = format!("{path}.{}", field.handle);
+        let value = submitted.get(&field.handle);
+
+        let cleaned = match field.kind {
+            FieldType::Group => field.clean_rows(value, &path, errors),
+            _ => field.clean(value),
+        };
+
+        match cleaned {
+            Ok(value) => {
+                data.insert(field.handle.clone(), value);
+            }
+            Err(message) => {
+                errors.add(path, message);
+            }
+        }
+    }
+
+    data
+}
+
+impl Field {
+    /// Cleans the rows of a group. Problems inside a row are collected under `{path}.{row}.{handle}`.
+    fn clean_rows(&self, value: Option<&Value>, path: &str, errors: &mut InvalidInput) -> Result<Value, &'static str> {
+        let rows = match value {
+            None | Some(Value::Null) => &Vec::new(),
+            Some(Value::Array(rows)) => rows,
+            Some(_) => return Err("validation.invalid"),
+        };
+
+        if rows.is_empty() && self.required {
+            return Err("validation.required");
+        }
+
+        if self.max.is_some_and(|max| rows.len() > max as usize) {
+            return Err("validation.too_many");
+        }
+
+        let mut cleaned = Vec::with_capacity(rows.len());
+
+        for (index, row) in rows.iter().enumerate() {
+            let Some(row) = row.as_object() else {
+                return Err("validation.invalid");
+            };
+
+            cleaned.push(Value::Object(clean_fields(
+                self.fields.iter(),
+                row,
+                &format!("{path}.{index}"),
+                errors,
+            )));
+        }
+
+        Ok(Value::Array(cleaned))
+    }
+
+    /// Cleans the ids an `entries` field links, dropping repeats.
+    fn clean_entries(&self, value: Option<&Value>) -> Result<Value, &'static str> {
+        let id = |value: &Value| match value {
+            Value::Number(number) => number.as_i64(),
+            Value::String(text) => text.trim().parse().ok(),
+            _ => None,
+        };
+
+        let submitted = match value {
+            None | Some(Value::Null) => Vec::new(),
+            Some(Value::Array(ids)) => ids.iter().map(id).collect(),
+            Some(single) => vec![id(single)],
+        };
+
+        let mut ids: Vec<i64> = Vec::with_capacity(submitted.len());
+
+        for id in submitted {
+            let id = id.filter(|id| *id > 0).ok_or("validation.invalid")?;
+
+            if !ids.contains(&id) {
+                ids.push(id);
+            }
+        }
+
+        if ids.is_empty() && self.required {
+            return Err("validation.required");
+        }
+
+        if self.max.is_some_and(|max| ids.len() > max as usize) {
+            return Err("validation.too_many");
+        }
+
+        Ok(serde_json::json!(ids))
+    }
+
+    fn clean(&self, value: Option<&Value>) -> Result<Value, &'static str> {
+        if self.kind == FieldType::Entries {
+            return self.clean_entries(value);
+        }
+
+        if self.kind == FieldType::Toggle {
+            return match value {
+                None | Some(Value::Null) => Ok(Value::Bool(false)),
+                Some(Value::Bool(on)) => Ok(Value::Bool(*on)),
+                // Plain HTML forms send text instead of a boolean.
+                Some(Value::String(text)) if matches!(text.as_str(), "1" | "true" | "on") => Ok(Value::Bool(true)),
+                Some(Value::String(text)) if matches!(text.as_str(), "" | "0" | "false") => Ok(Value::Bool(false)),
+                Some(_) => Err("validation.invalid"),
+            };
+        }
+
+        if self.kind == FieldType::Number {
+            let number = match value {
+                None | Some(Value::Null) => None,
+                Some(Value::Number(number)) => number.as_f64(),
+                Some(Value::String(text)) if text.trim().is_empty() => None,
+                // Plain HTML forms send text, and German keyboards type a decimal comma.
+                Some(Value::String(text)) => Some(
+                    text.trim()
+                        .replace(',', ".")
+                        .parse::<f64>()
+                        .ok()
+                        .filter(|number| number.is_finite())
+                        .ok_or("validation.number")?,
+                ),
+                Some(_) => return Err("validation.number"),
+            };
+
+            return match number {
+                Some(number) => Ok(serde_json::json!(number)),
+                None if self.required => Err("validation.required"),
+                None => Ok(Value::Null),
+            };
+        }
+
+        let text = match value {
+            None | Some(Value::Null) => "",
+            Some(Value::String(text)) => text.trim(),
+            Some(_) => return Err("validation.invalid"),
+        };
+
+        let clean_html;
+        let text = if self.kind == FieldType::Richtext {
+            clean_html = clean_richtext(text);
+            clean_html.as_str()
+        } else {
+            text
+        };
+
+        if text.is_empty() {
+            return if self.required {
+                Err("validation.required")
+            } else {
+                Ok(Value::String(String::new()))
+            };
+        }
+
+        match self.kind {
+            FieldType::Image if !is_upload_path(text) => Err("validation.invalid"),
+            FieldType::Date if text.parse::<civil::Date>().is_err() => Err("validation.date"),
+            FieldType::Select if !self.options.contains_key(text) => Err("validation.option"),
+            FieldType::Text if text.contains('\n') => Err("validation.single_line"),
+            _ => Ok(Value::String(text.to_owned())),
+        }
+    }
+
+    fn for_admin(&self, locale: &str) -> Value {
+        let options: Vec<Value> = self
+            .options
+            .iter()
+            .map(|(value, label)| serde_json::json!({ "value": value, "label": label.in_locale(locale) }))
+            .collect();
+        let fields: Vec<Value> = self.fields.iter().map(|field| field.for_admin(locale)).collect();
+
+        serde_json::json!({
+            "handle": self.handle,
+            "type": self.kind,
+            "label": self.label.as_ref().map_or_else(|| self.handle.headline(), |label| label.in_locale(locale)),
+            "instructions": self.instructions.as_ref().map(|text| text.in_locale(locale)),
+            "required": self.required,
+            "options": options,
+            "width": self.width,
+            "collection": self.collection,
+            "max": self.max,
+            "fields": fields,
+        })
+    }
+
+    fn for_editing(&self) -> Value {
+        let texts = |label: Option<&Label>| label.map_or_else(no_texts, Label::texts);
+        let options: Vec<Value> = self
+            .options
+            .iter()
+            .map(|(value, label)| serde_json::json!({ "value": value, "label": label.texts() }))
+            .collect();
+        let fields: Vec<Value> = self.fields.iter().map(Self::for_editing).collect();
+
+        serde_json::json!({
+            "handle": self.handle,
+            "type": self.kind,
+            "label": texts(self.label.as_ref()),
+            "instructions": texts(self.instructions.as_ref()),
+            "required": self.required,
+            "options": options,
+            "width": self.width,
+            "collection": self.collection,
+            "max": self.max,
+            "fields": fields,
+        })
+    }
+}
+
+/// The folder on the public disk that holds what editors upload.
+pub const UPLOADS: &str = "uploads";
+
+/// Whether a path names a file an editor uploaded, and nothing outside the uploads folder.
+fn is_upload_path(path: &str) -> bool {
+    path.strip_prefix(UPLOADS)
+        .and_then(|rest| rest.strip_prefix('/'))
+        .is_some_and(|name| {
+            !name.is_empty()
+                && !name.contains("..")
+                && name
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '/'))
+        })
+}
+
+/// Rich text comes from a browser editor, so it's reduced to harmless formatting before it's stored.
+///
+/// Markup without any text or image, such as the empty paragraph an editor leaves behind, counts as empty.
+fn clean_richtext(html: &str) -> String {
+    let html = ammonia::clean(html);
+    let has_content = html.contains("<img") || !ammonia::Builder::empty().clean(&html).to_string().trim().is_empty();
+
+    if has_content { html } else { String::new() }
+}
+
+fn directory() -> PathBuf {
+    let config = laravel::config();
+
+    config
+        .app
+        .base_path
+        .join(&config.section::<Content>().path)
+        .join("collections")
+}

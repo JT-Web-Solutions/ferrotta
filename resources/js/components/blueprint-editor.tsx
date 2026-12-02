@@ -1,0 +1,316 @@
+import { Link, router, usePage } from '@inertiajs/react';
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon, Trash2Icon } from 'lucide-react';
+import { type FormEvent, type ReactNode, useState } from 'react';
+
+import {
+    BlueprintFields,
+    type EditorField,
+    type Errors,
+    errorsBelow,
+    toEditorField,
+} from '@/components/blueprint-fields';
+import { FormField } from '@/components/form-field';
+import { ShortcutHint } from '@/components/shortcut-hint';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { useTranslation } from '@/lib/i18n';
+import type { Blueprint, SharedProps, Texts } from '@/types';
+import { cn } from 'cn';
+
+interface EditorTab {
+    key: string;
+    title: Texts;
+    fields: EditorField[];
+}
+
+interface Props {
+    collection: Blueprint;
+    /** The collections an `entries` field can link to. */
+    collections: { handle: string; title: string }[];
+    /** Extra actions next to the save button, such as deleting the collection. */
+    actions?: ReactNode;
+}
+
+/** What the server stores of a field: everything but the editor's own bookkeeping. */
+function toSaved(field: EditorField): object {
+    return {
+        handle: field.handle,
+        type: field.type,
+        label: field.label,
+        instructions: field.instructions,
+        required: field.required,
+        options: field.options.map((option) => ({ value: option.value, label: option.label })),
+        width: field.width,
+        collection: field.collection,
+        max: field.max,
+        fields: field.fields.map(toSaved),
+    };
+}
+
+/** Edits a collection's name, tabs, and fields; fields are reordered by dragging. */
+export function BlueprintEditor({ collection, collections, actions }: Props) {
+    const { t, locale } = useTranslation();
+    const { locales } = usePage<SharedProps>().props;
+
+    // Fields nest inside groups, which Inertia's form helper can't describe, so the editor keeps its own state.
+    const [title, setTitle] = useState(collection.title);
+    const [tabs, setTabs] = useState<EditorTab[]>(() =>
+        collection.tabs.map((tab) => ({
+            key: crypto.randomUUID(),
+            title: tab.title,
+            fields: tab.fields.map(toEditorField),
+        })),
+    );
+    const [errors, setErrors] = useState<Errors>({});
+    const [processing, setProcessing] = useState(false);
+    const [activeKey, setActiveKey] = useState(tabs[0]?.key);
+    const activeIndex = Math.max(
+        0,
+        tabs.findIndex((tab) => tab.key === activeKey),
+    );
+    const active = tabs[activeIndex];
+
+    const tabName = (tab: EditorTab) => tab.title[locale] || tab.title.en || t('blueprint.tab.default');
+
+    function changeTab(key: string, change: Partial<EditorTab>) {
+        setTabs(tabs.map((tab) => (tab.key === key ? { ...tab, ...change } : tab)));
+    }
+
+    /** Messages are tied to positions, so they no longer fit once anything moves. */
+    function forgetErrors() {
+        setErrors({});
+    }
+
+    function addTab() {
+        const key = crypto.randomUUID();
+
+        // The first tab had no name while it was the only one.
+        const named = tabs.map((tab, index) =>
+            index === 0 && tab.title.en === ''
+                ? { ...tab, title: { ...tab.title, en: t('blueprint.tab.default') } }
+                : tab,
+        );
+
+        setTabs([...named, { key, title: { en: t('blueprint.tab.new'), de: '' }, fields: [] }]);
+        setActiveKey(key);
+    }
+
+    function removeTab(key: string) {
+        const index = tabs.findIndex((tab) => tab.key === key);
+        const neighbor = tabs[index === 0 ? 1 : index - 1];
+
+        forgetErrors();
+        setTabs(
+            tabs
+                .filter((tab) => tab.key !== key)
+                .map((tab) =>
+                    tab.key === neighbor.key ? { ...tab, fields: [...tab.fields, ...tabs[index].fields] } : tab,
+                ),
+        );
+        setActiveKey(neighbor.key);
+    }
+
+    function moveTab(key: string, by: -1 | 1) {
+        const from = tabs.findIndex((tab) => tab.key === key);
+        const next = [...tabs];
+
+        next.splice(from + by, 0, ...next.splice(from, 1));
+        forgetErrors();
+        setTabs(next);
+    }
+
+    function moveFieldToTab(field: EditorField, toKey: string) {
+        forgetErrors();
+        setTabs(
+            tabs.map((tab) => {
+                const without = tab.fields.filter((other) => other.key !== field.key);
+
+                return { ...tab, fields: tab.key === toKey ? [...without, field] : without };
+            }),
+        );
+    }
+
+    function submit(event: FormEvent) {
+        event.preventDefault();
+
+        const blueprint = {
+            title,
+            tabs: tabs.map((tab) => ({ title: tab.title, fields: tab.fields.map(toSaved) })),
+        };
+
+        router.put(`/admin/collections/${collection.handle}`, blueprint as Parameters<typeof router.put>[1], {
+            preserveScroll: true,
+            onStart: () => setProcessing(true),
+            onFinish: () => setProcessing(false),
+            onSuccess: () => setErrors({}),
+            onError: setErrors,
+        });
+    }
+
+    return (
+        <form onSubmit={submit} data-save className="flex flex-col gap-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>{t('collections.settings')}</CardTitle>
+                </CardHeader>
+                <CardContent className="grid gap-4 sm:grid-cols-3">
+                    {locales.map((language) => (
+                        <FormField
+                            key={language}
+                            label={`${t('collections.name')} (${t(`locales.${language}`)})`}
+                            name={`title-${language}`}
+                            required={language === 'en'}
+                            value={title[language]}
+                            onChange={(event) => setTitle({ ...title, [language]: event.target.value })}
+                            error={errors[`title.${language}`]}
+                        />
+                    ))}
+                    <FormField
+                        label={t('collections.handle')}
+                        name="handle"
+                        className="font-mono"
+                        value={collection.handle}
+                        disabled
+                        readOnly
+                    />
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>{t('blueprint.fields')}</CardTitle>
+                    <CardDescription>{t('blueprint.fields.description')}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-6">
+                    <div
+                        className="flex flex-wrap items-center gap-1 border-b"
+                        role="tablist"
+                        aria-label={t('blueprint.tabs')}
+                    >
+                        {tabs.length > 1 &&
+                            tabs.map((tab, index) => (
+                                <button
+                                    key={tab.key}
+                                    type="button"
+                                    role="tab"
+                                    aria-selected={tab.key === active.key}
+                                    onClick={() => setActiveKey(tab.key)}
+                                    className={cn(
+                                        '-mb-px flex items-center gap-2 border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
+                                        tab.key === active.key && 'border-primary text-foreground',
+                                    )}
+                                >
+                                    {tabName(tab)}
+                                    {Object.keys(errorsBelow(errors, `tabs.${index}.`)).length > 0 && (
+                                        <span className="size-2 rounded-full bg-destructive" />
+                                    )}
+                                </button>
+                            ))}
+                        <Button type="button" variant="ghost" size="sm" className="mb-1 ml-auto" onClick={addTab}>
+                            <PlusIcon />
+                            {t('blueprint.tab.add')}
+                        </Button>
+                    </div>
+
+                    {tabs.length > 1 && (
+                        <div className="flex flex-wrap items-end gap-4 rounded-lg bg-muted/40 p-4">
+                            {locales.map((language) => (
+                                <div key={language} className="min-w-48 flex-1">
+                                    <FormField
+                                        label={`${t('blueprint.tab.name')} (${t(`locales.${language}`)})`}
+                                        name={`tab-${active.key}-${language}`}
+                                        value={active.title[language]}
+                                        onChange={(event) =>
+                                            changeTab(active.key, {
+                                                title: { ...active.title, [language]: event.target.value },
+                                            })
+                                        }
+                                        error={errors[`tabs.${activeIndex}.title.${language}`]}
+                                    />
+                                </div>
+                            ))}
+                            <div className="flex gap-1">
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="icon"
+                                    disabled={activeIndex === 0}
+                                    aria-label={t('blueprint.tab.move_left')}
+                                    title={t('blueprint.tab.move_left')}
+                                    onClick={() => moveTab(active.key, -1)}
+                                >
+                                    <ChevronLeftIcon />
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="icon"
+                                    disabled={activeIndex === tabs.length - 1}
+                                    aria-label={t('blueprint.tab.move_right')}
+                                    title={t('blueprint.tab.move_right')}
+                                    onClick={() => moveTab(active.key, 1)}
+                                >
+                                    <ChevronRightIcon />
+                                </Button>
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    title={t('blueprint.tab.remove.description')}
+                                    onClick={() => removeTab(active.key)}
+                                >
+                                    <Trash2Icon />
+                                    {t('blueprint.tab.remove')}
+                                </Button>
+                            </div>
+                        </div>
+                    )}
+
+                    <BlueprintFields
+                        // Each tab keeps its own open field.
+                        key={active.key}
+                        fields={active.fields}
+                        errors={errorsBelow(errors, `tabs.${activeIndex}.fields.`)}
+                        locales={locales}
+                        collections={collections}
+                        emptyText={t('blueprint.fields.empty')}
+                        onChange={(fields) => changeTab(active.key, { fields })}
+                        onReorder={forgetErrors}
+                        renderExtra={
+                            tabs.length > 1
+                                ? (field) => (
+                                      <div className="flex flex-col gap-2">
+                                          <Label htmlFor={`field-${field.key}-tab`}>{t('blueprint.tab')}</Label>
+                                          <NativeSelect
+                                              id={`field-${field.key}-tab`}
+                                              value={active.key}
+                                              onChange={(event) => moveFieldToTab(field, event.target.value)}
+                                          >
+                                              {tabs.map((tab) => (
+                                                  <NativeSelectOption key={tab.key} value={tab.key}>
+                                                      {tabName(tab)}
+                                                  </NativeSelectOption>
+                                              ))}
+                                          </NativeSelect>
+                                      </div>
+                                  )
+                                : undefined
+                        }
+                    />
+                </CardContent>
+            </Card>
+
+            <div className="flex flex-wrap items-center gap-3">
+                <Button type="submit" disabled={processing}>
+                    {t('common.save')}
+                    <ShortcutHint shortcut="s" />
+                </Button>
+                <Button variant="outline" render={<Link href={`/admin/collections/${collection.handle}/entries`} />}>
+                    {t('collections.show_entries')}
+                </Button>
+                {actions && <div className="ml-auto">{actions}</div>}
+            </div>
+        </form>
+    );
+}

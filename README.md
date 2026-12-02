@@ -3,7 +3,7 @@
 CRUST (Content for Rust) is an open-source CMS built on [Laravel for Rust](https://laravel.com/rust/docs). The admin is an Inertia + React app using shadcn/ui, content is stored in SQLite, and the site frontend will be rendered with MiniJinja templates.
 
 > [!NOTE]
-> CRUST is at an early feasibility stage. So far it has the admin shell, sign-in, password changes and resets, and English and German translations. Collections, assets, and the site frontend are not built yet.
+> CRUST is at an early feasibility stage. So far it has the admin shell, sign-in, password changes and resets, English and German translations, and collections with entries you edit in the admin. Assets, navigation, and the site frontend are not built yet.
 
 ## Requirements
 
@@ -53,7 +53,11 @@ While developing, `npm run dev` runs the server, the queue worker, and Vite with
 
 ## Documentation
 
-The user documentation lives in [`docs/`](docs/README.md), starting at [docs/en/index.md](docs/en/index.md). It covers installation, signing in, passwords, the admin, users, and email. English is the source language; German will follow.
+The user documentation lives in [`docs/`](docs/README.md), starting at [docs/en/index.md](docs/en/index.md). It covers installation, signing in, passwords, the admin, collections, entries, users, and email. English is the source language; German will follow.
+
+## Content
+
+Collections and their fields are created under **Collections** in the admin, where fields are arranged by drag and drop. Each collection is stored as a YAML file in `content/collections`, so it can be versioned; entries are stored in SQLite. An entry can be published right away or scheduled for a date, which the queue worker (`cargo run -- queue:work`) carries out. See [Collections](docs/en/collections.md) and [Entries](docs/en/entries.md).
 
 ## Languages
 

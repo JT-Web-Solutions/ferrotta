@@ -1,4 +1,4 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { FileTextIcon, ImageIcon, type LucideIcon, UsersIcon } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -11,8 +11,14 @@ interface Props {
     frameworkVersion: string;
 }
 
-const sections: { title: TranslationKey; description: TranslationKey; icon: LucideIcon }[] = [
-    { title: 'nav.collections', description: 'dashboard.collections.description', icon: FileTextIcon },
+/** Sections without an href are planned but not built yet. */
+const sections: { title: TranslationKey; description: TranslationKey; icon: LucideIcon; href?: string }[] = [
+    {
+        title: 'nav.collections',
+        description: 'dashboard.collections.description',
+        icon: FileTextIcon,
+        href: '/admin/collections',
+    },
     { title: 'nav.assets', description: 'dashboard.assets.description', icon: ImageIcon },
     { title: 'nav.users', description: 'dashboard.users.description', icon: UsersIcon },
 ];
@@ -39,11 +45,22 @@ export default function Dashboard({ frameworkVersion }: Props) {
                                     <section.icon className="size-4 text-muted-foreground" />
                                     {t(section.title)}
                                 </CardTitle>
-                                <Badge variant="secondary">{t('dashboard.planned')}</Badge>
+                                {!section.href && <Badge variant="secondary">{t('dashboard.planned')}</Badge>}
                             </div>
                             <CardDescription>{t(section.description)}</CardDescription>
                         </CardHeader>
-                        <CardContent className="text-sm text-muted-foreground">{t('dashboard.not_set_up')}</CardContent>
+                        <CardContent className="text-sm text-muted-foreground">
+                            {section.href ? (
+                                <Link
+                                    href={section.href}
+                                    className="font-medium text-foreground underline-offset-4 hover:underline"
+                                >
+                                    {t('dashboard.open')}
+                                </Link>
+                            ) : (
+                                t('dashboard.not_set_up')
+                            )}
+                        </CardContent>
                     </Card>
                 ))}
             </div>

@@ -1,0 +1,123 @@
+# Entries
+
+An entry is one piece of content, such as a single page or article. Entries belong to a [collection](collections.md), which decides what fields they have. This page explains how to create, edit, and delete entries in the admin.
+
+> [!NOTE]
+> You can manage entries today, but CRUST doesn't show them on a public website yet. That part is planned.
+
+## Find your entries
+
+1. Select **Collections** in the sidebar. You see every collection with the number of entries it holds.
+2. Select a collection's name to open its entries.
+
+The list shows each entry's **Title**, **Slug**, **Status** (**Published**, **Draft**, or **Scheduled for** a date), and when it was **Last changed**. The entry changed most recently comes first. A collection with more than 25 entries is split into pages; use **Previous** and **Next** below the list to move between them.
+
+To find an entry, type part of its title or slug into **Search** above the list, or press <kbd>Ctrl</kbd> + <kbd>F</kbd> (<kbd>⌘</kbd> + <kbd>F</kbd> on a Mac) to jump there. The list narrows as you type; clear the box to see everything again. The search looks at titles and slugs, not at the content of the fields.
+
+Sorting and filtering the list aren't possible yet.
+
+If **Collections** says **No collections yet**, [create a collection](collections.md#create-a-collection) first. To change which fields a collection's entries have, select **Edit blueprint** above the list.
+
+## Create an entry
+
+1. Open the collection and select **New entry**.
+2. Enter a **Title**. This is the only field every entry needs.
+3. Fill in the collection's own fields under **Content**. A hint below a field explains what belongs there, and a red asterisk marks the fields that must be filled in. If the form has tabs, every tab belongs to the same entry: fill them in any order and save once.
+4. Under **Settings**, turn on **Published** when the entry is ready. See [Publish an entry](#publish-an-entry).
+5. Select **Save**.
+
+CRUST opens the saved entry so you can keep working on it. To leave without saving, select **Cancel**.
+
+If something is missing or not valid, nothing is saved. Each affected field shows a message in red, and a red dot marks every tab that has such a field; correct those fields and select **Save** again.
+
+### The slug
+
+The slug is the entry's name in URLs, such as `about-us`. Leave **Slug** empty and CRUST makes it from the title: **About us** becomes `about-us`, and accented letters lose their accents, so **Größer** becomes `grosser`.
+
+To choose the slug yourself, enter it under **Settings**. A slug may contain lowercase letters, digits, and hyphens, and each slug can be used once per collection. Two collections may use the same slug.
+
+When you rename an entry later, its slug stays as it is, so addresses that already use it keep working. Change the slug by hand if you want it to follow the new title, or clear the field to have CRUST make a new one.
+
+### Writing formatted text
+
+Two kinds of field hold formatted text. Which one a field uses is decided in the collection's [blueprint](collections.md#field-types).
+
+- A **rich text** field shows the text as it will look. Select text and use the toolbar for bold, italic, strikethrough, headings, lists, quotes, and links, or undo and redo a change. To remove a link, select the link button and clear the address.
+- A **Markdown** field holds plain text with [Markdown](https://commonmark.org/help/) syntax. The toolbar inserts the syntax for you, and **Preview** shows the formatted result; select **Write** to continue editing.
+
+### Pictures
+
+An **image** field holds one picture. Select **Upload image** and choose a JPEG, PNG, GIF, BMP, or WebP file of up to 8 MB. The picture appears as soon as it's uploaded, but it belongs to the entry only once you save. **Replace image** swaps it for another file, and **Remove image** empties the field.
+
+### Links to other entries
+
+An **entries** field links this entry to others, such as related articles.
+
+1. Select the search box. It lists entries of the collection the field links to.
+2. Type part of a title to narrow the list, then select an entry to link it.
+3. To remove a link, select the **×** next to it.
+
+Drafts can be linked too and are marked **Draft**. When the field allows only a certain number of links, the search box disappears once that number is reached. A link shown as a number, such as `#12`, points to an entry that has been deleted since; remove it.
+
+### Repeating groups
+
+A **repeating group** holds rows that each have the same fields, such as a list of downloads.
+
+- Select **Add row** to add a row at the end, and fill in its fields.
+- Drag a row by the handle at its top left to change the order.
+- Select the trash icon at a row's top right to remove it.
+
+## Publish an entry
+
+An entry is a **Draft** until you publish it. Under **Settings**:
+
+| What you want | What to do |
+| --- | --- |
+| Publish now | Turn on **Published** and leave **Publication date** empty |
+| Publish later | Turn on **Published** and set **Publication date** to a date and time in the future |
+| Record an earlier date | Turn on **Published** and set **Publication date** in the past. The entry is published right away and keeps that date |
+| Take it back | Turn off **Published**. The entry becomes a draft again and loses its publication date |
+
+Then select **Save**. The date and time you enter are in your own time zone, as your browser reports it.
+
+### Scheduled entries
+
+An entry with a publication date in the future is **scheduled**: the list and the entry's page show **Scheduled for** with the date, and the entry stays unpublished until then. At that time CRUST publishes it on its own. You don't have to be signed in.
+
+- To move the date, change **Publication date** and save.
+- To publish right away instead, clear **Publication date** and save.
+- To cancel, turn off **Published** and save.
+- Setting a future date on an entry that's already published unpublishes it until that date.
+
+> [!IMPORTANT]
+> Scheduled entries are published by CRUST's queue worker, the same background process that [sends email](email.md#keep-the-queue-worker-running). If it isn't running at the scheduled time, the entry stays scheduled and is published as soon as the worker starts again.
+
+The status is stored with the entry and shown in the admin. It has no visible effect on a website yet, because the public website isn't built; once it is, drafts and scheduled entries will stay hidden from it.
+
+## Edit an entry
+
+1. Open the collection and select the entry's title.
+2. Change what you need.
+3. Select **Save**, or press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> on a Mac). The message **The entry was saved.** confirms it.
+
+Changes aren't saved automatically, and there's no warning when you leave the page with unsaved changes, so save before you move on. CRUST keeps no earlier versions of an entry; saving replaces what was there.
+
+If two people edit the same entry at once, the one who saves last overwrites the other's changes.
+
+## Delete an entry
+
+1. Open the entry.
+2. Select **Delete** at the bottom right.
+3. Confirm with **Delete entry**.
+
+> [!WARNING]
+> A deleted entry is gone for good. There is no trash to restore it from.
+
+## What isn't possible yet
+
+- Showing entries on your website.
+- Searching inside the fields' content, sorting or filtering the list, and deleting several entries at once.
+- Earlier versions of an entry, or scheduling a date on which an entry is unpublished again.
+- Images, tables, and other embedded content in rich text.
+- Reordering linked entries. Remove them and link them again in the order you want.
+- Entries in more than one language.

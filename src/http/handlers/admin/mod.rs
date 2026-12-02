@@ -1,5 +1,10 @@
+pub mod collections;
 pub mod dashboard;
+pub mod docs;
+pub mod entries;
+pub mod entry_options;
 pub mod forgot_password;
 pub mod password;
 pub mod reset_password;
 pub mod session;
+pub mod uploads;

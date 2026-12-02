@@ -1,0 +1,227 @@
+use app::models::{Entry, User};
+use laravel::testing::prelude::*;
+use serde_json::json;
+
+const ENTRIES: &str = "/admin/collections/articles/entries";
+
+#[laravel::test]
+async fn entries_of_a_collection_are_listed(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    Entry::factory()
+        .state(|entry, _| entry.collection("articles").title("First article"))
+        .create()
+        .await?;
+    Entry::factory()
+        .state(|entry, _| entry.collection("pages").title("A page"))
+        .create()
+        .await?;
+
+    app.get(ENTRIES)
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .component("Admin/Entries/Index")
+        .equals("collection.handle", "articles")
+        .equals("entries.total", 1)
+        .equals("entries.data.0.title", "First article");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn entries_can_be_searched_by_title_and_slug(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    for (title, slug) in [
+        ("Summer sale", "summer"),
+        ("Opening hours", "hours"),
+        ("Contact", "winter-sale"),
+    ] {
+        Entry::factory()
+            .state(move |entry, _| entry.collection("articles").title(title).slug(slug))
+            .create()
+            .await?;
+    }
+
+    app.get(format!("{ENTRIES}?search=sale"))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("search", "sale")
+        .equals("entries.total", 2);
+
+    app.get(format!("{ENTRIES}?search=+"))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("entries.total", 3);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_entry_can_be_created(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.post(ENTRIES)
+        .acting_as(&user)
+        .json(json!({
+            "title": "Größer & besser: CRUST 1.0",
+            "slug": "",
+            "published": true,
+            "data": {
+                "subtitle": "A release",
+                "body": "## Hello",
+                "featured": true,
+                "published_on": "2026-10-05",
+                "category": "news",
+                "unknown": "dropped",
+            },
+        }))
+        .header("x-inertia", "true")
+        .await
+        .assert_session_has("status", "entries.created");
+
+    let entry = Entry::query().first().await?.unwrap();
+
+    assert_eq!(entry.collection, "articles");
+    assert_eq!(entry.slug, "grosser-besser-crust-10");
+    assert!(entry.published);
+    assert_eq!(
+        entry.data,
+        json!({
+            "subtitle": "A release",
+            "body": "## Hello",
+            "featured": true,
+            "published_on": "2026-10-05",
+            "category": "news",
+        })
+    );
+
+    app.get(format!("{ENTRIES}/{}/edit", entry.id))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .component("Admin/Entries/Edit")
+        .equals("entry.title", "Größer & besser: CRUST 1.0")
+        .equals("entry.data.category", "news");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn invalid_entries_are_rejected_with_translatable_messages(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.post(ENTRIES)
+        .acting_as(&user)
+        .form([
+            ("title", ""),
+            ("slug", "Not A Slug"),
+            ("data[published_on]", "soon"),
+            ("data[category]", "other"),
+        ])
+        .await
+        .assert_invalid_messages(&[
+            ("title", "validation.required"),
+            ("slug", "validation.slug"),
+            ("data.body", "validation.required"),
+            ("data.published_on", "validation.date"),
+            ("data.category", "validation.option"),
+        ]);
+
+    app.assert_database_empty("entries").await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn slugs_are_unique_within_a_collection(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    Entry::factory()
+        .state(|entry, _| entry.collection("articles").slug("hello"))
+        .create()
+        .await?;
+
+    app.post(ENTRIES)
+        .acting_as(&user)
+        .form([("title", "Hello"), ("data[body]", "Text")])
+        .await
+        .assert_invalid_messages(&[("slug", "validation.slug_taken")]);
+
+    app.post("/admin/collections/pages/entries")
+        .acting_as(&user)
+        .form([("title", "Hello")])
+        .await
+        .assert_session_has("status", "entries.created");
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_entry_can_be_updated(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let entry = Entry::factory()
+        .state(|entry, _| entry.collection("articles").slug("hello").published(true))
+        .create()
+        .await?;
+
+    app.put(format!("{ENTRIES}/{}", entry.id))
+        .acting_as(&user)
+        .form([("title", "Changed"), ("slug", "hello"), ("data[body]", "New text")])
+        .await
+        .assert_session_has("status", "entries.updated");
+
+    let entry = entry.fresh().await?.unwrap();
+
+    assert_eq!(entry.title, "Changed");
+    assert_eq!(entry.slug, "hello");
+    assert!(!entry.published);
+    assert_eq!(entry.data["body"], "New text");
+    assert_eq!(entry.data["featured"], false);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_entry_can_be_deleted(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let entry = Entry::factory()
+        .state(|entry, _| entry.collection("articles"))
+        .create()
+        .await?;
+
+    app.delete(format!("{ENTRIES}/{}", entry.id))
+        .acting_as(&user)
+        .await
+        .assert_redirect_to(ENTRIES)
+        .assert_session_has("status", "entries.deleted");
+
+    app.assert_database_empty("entries").await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn entries_are_only_reachable_through_their_own_collection(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let entry = Entry::factory()
+        .state(|entry, _| entry.collection("pages"))
+        .create()
+        .await?;
+
+    app.get(format!("{ENTRIES}/{}/edit", entry.id))
+        .acting_as(&user)
+        .await
+        .assert_not_found();
+    app.delete(format!("{ENTRIES}/{}", entry.id))
+        .acting_as(&user)
+        .await
+        .assert_not_found();
+
+    app.assert_database_count("entries", 1).await;
+
+    Ok(())
+}

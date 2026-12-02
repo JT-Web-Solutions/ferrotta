@@ -12,6 +12,13 @@ type Dictionary = Record<TranslationKey, string>;
 // Typing every locale as a full dictionary makes a missing translation a type error.
 const dictionaries: Record<Locale, Dictionary> = { en, de };
 
+/** Translates a server message outside of a component, where there is no page to read the locale from. */
+export function translateMessage(locale: Locale, text: string) {
+    const dictionary = dictionaries[locale] ?? en;
+
+    return text in dictionary ? dictionary[text as TranslationKey] : text;
+}
+
 export function useTranslation() {
     const { locale } = usePage<SharedProps>().props;
     const dictionary = dictionaries[locale] ?? en;

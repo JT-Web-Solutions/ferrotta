@@ -1,0 +1,28 @@
+title:
+    en: Articles
+    de: Artikel
+
+fields:
+    - handle: subtitle
+      type: text
+
+    - handle: body
+      type: markdown
+      required: true
+      label:
+          en: Body
+          de: Text
+
+    - handle: featured
+      type: toggle
+
+    - handle: published_on
+      type: date
+
+    - handle: category
+      type: select
+      options:
+          news:
+              en: News
+              de: Neuigkeiten
+          guide: Guide

@@ -9,7 +9,7 @@ The sidebar on the left is how you move between the areas of the admin. It's gro
 | Section | Area | What it's for | Status |
 | --- | --- | --- | --- |
 | **Overview** | **Dashboard** | Your starting page | Available |
-| **Content** | **Collections** | Entries such as pages or articles | Planned |
+| **Content** | **Collections** | [Entries](entries.md) such as pages or articles | Available |
 | | **Navigation** | Your site's menus | Planned |
 | | **Assets** | Images and files | Planned |
 | **System** | **Users** | People who can sign in | Planned |
@@ -25,9 +25,34 @@ To collapse the sidebar to a narrow strip of icons, select the button at the top
 
 On a phone or a narrow window, the sidebar is hidden. The same button slides it in over the page.
 
+## Messages
+
+When you save, create, or delete something, a short message appears at the bottom right of the window and disappears again after five seconds. A green check mark confirms that it worked. A red mark means nothing was saved because something is missing or not valid; the fields to correct are marked in the form.
+
+## Keyboard shortcuts
+
+| Shortcut on Windows and Linux | Shortcut on a Mac | What it does |
+| --- | --- | --- |
+| <kbd>Ctrl</kbd> + <kbd>S</kbd> | <kbd>⌘</kbd> + <kbd>S</kbd> | Saves the page you're editing, like its **Save** button |
+| <kbd>Ctrl</kbd> + <kbd>F</kbd> | <kbd>⌘</kbd> + <kbd>F</kbd> | Moves to the page's **Search** box |
+| <kbd>Ctrl</kbd> + <kbd>K</kbd> | <kbd>⌘</kbd> + <kbd>K</kbd> | Opens or closes the [documentation](#get-help) |
+| <kbd>Ctrl</kbd> + <kbd>B</kbd> | <kbd>⌘</kbd> + <kbd>B</kbd> | Collapses or expands the sidebar |
+
+The buttons and the search box show their shortcut, so you don't have to remember them.
+
+Saving works on every page with a form: entries, blueprints, a new collection, and your password. Searching works on the lists of collections and entries. On pages without a form or a search box, these two shortcuts do what your browser normally does with them, such as searching the page's text.
+
+## Get help
+
+Select **Documentation** at the top right of any page, or press <kbd>Ctrl</kbd> + <kbd>K</kbd> (<kbd>⌘</kbd> + <kbd>K</kbd> on a Mac). This documentation opens in a panel beside the page, starting with the topic that fits what you're working on. Links between topics stay in the panel, and **All topics** takes you to the overview.
+
+The page behind the panel stays as it is, so you can look something up while editing without losing unsaved changes. Close the panel with the button at its top right, with <kbd>Esc</kbd>, or with the shortcut again.
+
+The documentation is in English for now, whichever language the admin uses.
+
 ## The dashboard
 
-The dashboard is the first page you see. For now it shows which areas of CRUST are planned. It will show an overview of your content once those areas exist.
+The dashboard is the first page you see. It shows a card for each main area: select **Open** on the **Collections** card to go to your content. Areas that aren't built yet are marked **Planned**. An overview of your content will follow.
 
 ## Change the language
 

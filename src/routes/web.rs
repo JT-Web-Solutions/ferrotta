@@ -41,6 +41,13 @@ pub fn routes(route: &mut Router) {
             route.put("/collections/{collection}", admin::collections::update);
             route.delete("/collections/{collection}", admin::collections::destroy);
             route.get("/collections/{collection}/entry-options", admin::entry_options::index);
+            route.get("/navigation", admin::navigation::index);
+            route.get("/navigation/create", admin::navigation::create);
+            route.post("/navigation", admin::navigation::store);
+            route.get("/navigation/{menu}/edit", admin::navigation::edit);
+            route.put("/navigation/{menu}", admin::navigation::update);
+            route.delete("/navigation/{menu}", admin::navigation::destroy);
+
             route.prefix("/collections/{collection}/entries").group(|route| {
                 route.get("/", admin::entries::index);
                 route.get("/create", admin::entries::create);

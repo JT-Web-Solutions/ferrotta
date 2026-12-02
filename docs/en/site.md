@@ -3,7 +3,7 @@
 CRUST shows published entries as pages of your website. This page explains how an entry gets an address, what visitors can see, and how to change what a page looks like with templates.
 
 > [!NOTE]
-> The website is at an early stage. Every entry gets a page of its own, but lists of entries (such as a blog overview), menus, a preview of drafts, and a page cache are not built yet. See [What isn't possible yet](#what-isnt-possible-yet).
+> The website is at an early stage. Every entry gets a page of its own and pages share [menus](navigation.md), but lists of entries (such as a blog overview), a preview of drafts, and a page cache are not built yet. See [What isn't possible yet](#what-isnt-possible-yet).
 
 ## Give a collection an address
 
@@ -51,7 +51,7 @@ Pages are drawn by templates, which are HTML files in the `resources/views/site`
 
 | File | What it is |
 | --- | --- |
-| `layout.html` | The frame around every page: the `<head>`, the site's name at the top, and the links to your [stylesheet and script](#colors-fonts-and-scripts) |
+| `layout.html` | The frame around every page: the `<head>`, the site's name and the [menu](navigation.md) called `main` at the top, and the links to your [stylesheet and script](#colors-fonts-and-scripts) |
 | `entry.html` | The page of an entry. It shows the title and then every field of the collection, in the order of the entry form |
 
 `entry.html` works for any collection, so a new collection has pages without any template work. Edit both files as you like.
@@ -102,6 +102,7 @@ If a chosen template is deleted or renamed, the entry's page falls back to the c
 | `entry.` + a field's handle | The value of that field; see the next table |
 | `fields` | Every field in the form's order, each with `handle`, `type`, `label`, and `value`. `entry.html` uses this list |
 | `collection.handle`, `collection.title` | The entry's collection |
+| `nav.` + a menu's handle | The items of that [menu](navigation.md#show-a-menu-on-your-site) |
 | `site.name` | Your site's name, from `APP_NAME` in `.env` |
 | `site.locale` | The site's language, from `SITE_LOCALE` in `.env` |
 
@@ -174,7 +175,6 @@ The setting also fills the `lang` attribute of the page. Restart CRUST after cha
 ## What isn't possible yet
 
 - Pages that list entries, such as a blog overview or an archive. A template only knows the entry it shows and the entries linked from it.
-- Menus and other navigation shared between pages.
 - A preview of drafts and scheduled entries.
 - Saving finished pages (a static cache). Each page is built when it's requested.
 - A site in several languages, and separate titles or descriptions for search engines.

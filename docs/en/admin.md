@@ -10,7 +10,7 @@ The sidebar on the left is how you move between the areas of the admin. It's gro
 | --- | --- | --- | --- |
 | **Overview** | **Dashboard** | Your starting page | Available |
 | **Content** | **Collections** | [Entries](entries.md) such as pages or articles | Available |
-| | **Navigation** | Your site's menus | Planned |
+| | **Navigation** | [Your site's menus](navigation.md) | Available |
 | | **Assets** | Images and files | Planned |
 | **System** | **Users** | People who can sign in | Planned |
 | | **Settings** | Site-wide options | Planned |

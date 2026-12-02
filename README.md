@@ -3,7 +3,7 @@
 CRUST (Content for Rust) is an open-source CMS built on [Laravel for Rust](https://laravel.com/rust/docs). The admin is an Inertia + React app using shadcn/ui, content is stored in SQLite, and the site frontend is rendered with MiniJinja templates.
 
 > [!NOTE]
-> CRUST is at an early feasibility stage. So far it has the admin shell, sign-in, password changes and resets, English and German translations, collections with entries you edit in the admin, and pages for published entries rendered from MiniJinja templates. Assets, navigation, lists of entries, and a static cache are not built yet.
+> CRUST is at an early feasibility stage. So far it has the admin shell, sign-in, password changes and resets, English and German translations, collections with entries you edit in the admin, pages for published entries rendered from MiniJinja templates, and menus you arrange by drag and drop. Assets, lists of entries, and a static cache are not built yet.
 
 ## Requirements
 
@@ -53,13 +53,15 @@ While developing, `npm run dev` runs the server, the queue worker, and Vite with
 
 ## Documentation
 
-The user documentation lives in [`docs/`](docs/README.md), starting at [docs/en/index.md](docs/en/index.md). It covers installation, signing in, passwords, the admin, collections, entries, the website, users, and email. English is the source language; German will follow.
+The user documentation lives in [`docs/`](docs/README.md), starting at [docs/en/index.md](docs/en/index.md). It covers installation, signing in, passwords, the admin, collections, entries, the website, navigation, users, and email. English is the source language; German will follow.
 
 ## Content
 
 Collections and their fields are created under **Collections** in the admin, where fields are arranged by drag and drop. Each collection is stored as a YAML file in `content/collections`, so it can be versioned; entries are stored in SQLite. An entry can be published right away or scheduled for a date, which the queue worker (`cargo run -- queue:work`) carries out. See [Collections](docs/en/collections.md) and [Entries](docs/en/entries.md).
 
 A collection with an address such as `/blog/{slug}` shows its published entries as pages. The templates live in `resources/views/site`; `site/{handle}.html` overrides the stock `site/entry.html` for one collection, and an entry can choose any template in that folder. The site's styles and script are `resources/css/site.css` and `resources/js/site.ts`, built by Vite. See [Your website](docs/en/site.md).
+
+Menus are built under **Navigation** and stored as YAML files in `content/navigation`. Templates read them as `nav.{handle}`; the stock layout shows `nav.main`. See [Navigation](docs/en/navigation.md).
 
 ## Languages
 

@@ -91,7 +91,7 @@ function newField(type: FieldType): EditorField {
     };
 }
 
-function useSortSensors() {
+export function useSortSensors() {
     return useSensors(
         useSensor(PointerSensor),
         useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -532,7 +532,7 @@ function MaxField({
     );
 }
 
-function DragHandle({
+export function DragHandle({
     setRef,
     attributes,
     listeners,

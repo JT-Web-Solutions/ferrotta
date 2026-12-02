@@ -725,11 +725,12 @@ fn clean_richtext(html: &str) -> String {
 }
 
 fn directory() -> PathBuf {
+    folder("collections")
+}
+
+/// One of the folders the site's content structure is kept in, such as `collections`.
+pub fn folder(name: &str) -> PathBuf {
     let config = laravel::config();
 
-    config
-        .app
-        .base_path
-        .join(&config.section::<Content>().path)
-        .join("collections")
+    config.app.base_path.join(&config.section::<Content>().path).join(name)
 }

@@ -8,6 +8,7 @@ use serde_json::{Map, Value, json};
 
 use crate::content::{Collection, Field, FieldType, UPLOADS};
 use crate::models::Entry;
+use crate::navigation::{Item, Navigation};
 
 /// The template that frames every page, which is no page of its own.
 const LAYOUT: &str = "layout";
@@ -65,6 +66,8 @@ pub async fn page(
     entry: &Entry,
     locale: &str,
 ) -> laravel::Result<Value> {
+    let nav = menus(collections, collection.url_for(&entry.slug).as_deref()).await?;
+
     let fields: Vec<&Field> = collection.all_fields().collect();
     let data = entry.data.as_object().cloned().unwrap_or_default();
 
@@ -91,6 +94,55 @@ pub async fn page(
         "fields": listed,
         "collection": { "handle": collection.handle, "title": collection.title.in_locale(locale) },
         "site": { "name": laravel::config().app.name, "locale": locale },
+        "nav": nav,
+    }))
+}
+
+/// The site's menus as templates show them, by handle. `current` is the address of the page being shown.
+///
+/// Items that lead to a draft, a scheduled entry, or an entry without a page are left out, along
+/// with the items below them.
+pub async fn menus(collections: &[Collection], current: Option<&str>) -> laravel::Result<Map<String, Value>> {
+    let menus = Navigation::all().await?;
+    let ids: Vec<i64> = menus.iter().flat_map(Navigation::entry_ids).collect();
+    let pages = linked_entries(collections, ids).await?;
+
+    Ok(menus
+        .into_iter()
+        .map(|menu| {
+            let items = menu.items.iter().filter_map(|item| menu_item(item, &pages, current));
+
+            (menu.handle, items.collect())
+        })
+        .collect())
+}
+
+fn menu_item(item: &Item, pages: &HashMap<i64, Value>, current: Option<&str>) -> Option<Value> {
+    let page = item.entry.map(|id| pages.get(&id));
+
+    let (title, url) = match page {
+        Some(page) => {
+            let page = page?;
+
+            (item.title.as_deref().or(page["title"].as_str())?, page["url"].as_str()?)
+        }
+        None => (item.title.as_deref()?, item.url.as_deref()?),
+    };
+
+    let children: Vec<Value> = item
+        .children
+        .iter()
+        .filter_map(|child| menu_item(child, pages, current))
+        .collect();
+
+    Some(json!({
+        "title": title,
+        "url": url,
+        "active": current == Some(url),
+        // Whether the page being shown is one of the items below this one.
+        "open": children.iter().any(|child| child["active"] == true),
+        "external": url.starts_with("http://") || url.starts_with("https://"),
+        "children": children,
     }))
 }
 

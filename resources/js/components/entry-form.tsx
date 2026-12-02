@@ -89,7 +89,8 @@ export function EntryForm({ collection, entry, templates, actions }: Props) {
         // No browser validation: the server checks every field, including those on tabs that aren't showing.
         <form onSubmit={submit} data-save noValidate className="flex flex-col gap-6">
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-                <Card>
+                {/* The list of an entries field's matches reaches past the card's edge. */}
+                <Card className="overflow-visible">
                     <CardHeader>
                         <CardTitle>{t('entries.fields')}</CardTitle>
                     </CardHeader>

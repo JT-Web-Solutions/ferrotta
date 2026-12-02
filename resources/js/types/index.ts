@@ -7,6 +7,8 @@ export interface SharedProps {
     status: string | null;
     locale: Locale;
     locales: Locale[];
+    /** The largest file the asset library takes, in megabytes. */
+    max_upload_mb: number;
     auth: { user: { name: string; email: string } | null };
 }
 
@@ -104,17 +106,42 @@ export interface Entry {
 export interface Asset {
     id: number;
     name: string;
-    /** The file's place on the public disk, which an image field stores. */
-    path: string;
-    url: string;
+    /** The handle of the container that holds the file. */
+    container: string;
+    /** The folder the file is sorted into, such as `team/2026`. Empty at the container's root. */
+    folder: string;
+    /** Nothing while the asset's container is missing. */
+    url: string | null;
+    /** A small copy for lists. Nothing for a file no smaller copy can be made of. */
+    thumbnail: string | null;
+    /** A picture's size in pixels, where it's known. */
+    width: number | null;
+    height: number | null;
+    /** The focal point, in percent from the top left. */
+    focus_x: number;
+    focus_y: number;
+    /** The part that's shown: its left and top edge, width, and height in the picture's pixels. */
+    crop: [number, number, number, number] | null;
+    /** Whether the picture can be cropped and resized. */
+    croppable: boolean;
     mime: string;
     /** The size in bytes. */
     size: number;
     /** Whether the file is a picture that can be shown. */
     image: boolean;
+    video: boolean;
     /** What a picture shows, for visitors who can't see it. */
     alt: string;
+    tags: string[];
     created_at: string;
+}
+
+/** A place assets are kept in. */
+export interface AssetContainer {
+    handle: string;
+    title: string;
+    /** The name of the disk the files live on, such as `public` or `s3`. */
+    disk: string;
 }
 
 export interface Paginator<T> {

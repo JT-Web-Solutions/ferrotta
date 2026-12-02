@@ -1,10 +1,12 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
-import { CheckIcon, CopyIcon, ExternalLinkIcon, Trash2Icon } from 'lucide-react';
+import { CheckIcon, CopyIcon, ExternalLinkIcon, LoaderCircleIcon, SparklesIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 
 import { AssetThumbnail } from '@/components/asset-thumbnail';
+import { PictureEditor } from '@/components/picture-editor';
 import { FormField } from '@/components/form-field';
 import { ShortcutHint } from '@/components/shortcut-hint';
+import { TagsInput } from '@/components/tags-input';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -18,10 +20,13 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import AdminLayout from '@/layouts/admin-layout';
-import { fileSize } from '@/lib/assets';
+import { assetsUrl, fileSize, suggestAlt } from '@/lib/assets';
+import type { Crop, Focus } from '@/lib/crop';
 import { useTranslation } from '@/lib/i18n';
-import type { Asset } from '@/types';
+import type { Asset, AssetContainer } from '@/types';
 
 interface Usage {
     id: number;
@@ -34,14 +39,49 @@ interface Props {
     asset: Asset;
     /** The entries that show the asset. */
     entries: Usage[];
+    /** The paths of every folder in the asset's container. */
+    folders: string[];
+    containers: AssetContainer[];
+    /** Every tag used in the asset's container. */
+    tags: string[];
+    /** Whether an AI service is set up that can suggest a description of this picture. */
+    suggestions: boolean;
 }
 
-export default function Edit({ asset, entries }: Props) {
+export default function Edit({ asset, entries, folders, containers, tags, suggestions }: Props) {
     const { t, locale } = useTranslation();
     const [copied, setCopied] = useState(false);
+    const [focus, setFocus] = useState<Focus>({ x: asset.focus_x, y: asset.focus_y });
+    const [crop, setCrop] = useState<Crop | null>(
+        asset.crop && { x: asset.crop[0], y: asset.crop[1], width: asset.crop[2], height: asset.crop[3] },
+    );
+    const [alt, setAlt] = useState(asset.alt ?? '');
+    const [suggesting, setSuggesting] = useState(false);
+    const [suggestionProblem, setSuggestionProblem] = useState<string>();
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+    const container = containers.find((other) => other.handle === asset.container);
+    const back = assetsUrl(asset.container, asset.folder);
+
+    async function suggest() {
+        setSuggesting(true);
+        setSuggestionProblem(undefined);
+
+        const answer = await suggestAlt(asset.id);
+
+        if ('alt' in answer) {
+            setAlt(answer.alt);
+        } else {
+            setSuggestionProblem(answer.problem);
+        }
+
+        setSuggesting(false);
+    }
 
     async function copy() {
+        if (!asset.url) {
+            return;
+        }
+
         await navigator.clipboard.writeText(asset.url);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
@@ -53,19 +93,47 @@ export default function Edit({ asset, entries }: Props) {
 
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2 className="min-w-0 truncate text-2xl font-semibold tracking-tight">{asset.name}</h2>
-                <Button
-                    variant="outline"
-                    nativeButton={false}
-                    render={<a href={asset.url} target="_blank" rel="noreferrer" />}
-                >
-                    <ExternalLinkIcon />
-                    {t('assets.open')}
-                </Button>
+                {asset.url && (
+                    <Button
+                        variant="outline"
+                        nativeButton={false}
+                        render={<a href={asset.url} target="_blank" rel="noreferrer" />}
+                    >
+                        <ExternalLinkIcon />
+                        {t('assets.open')}
+                    </Button>
+                )}
             </div>
+
+            {!asset.url && (
+                <p role="alert" className="text-sm text-destructive">
+                    {t('assets.container_missing', { container: asset.container })}
+                </p>
+            )}
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <div className="flex flex-col gap-6">
-                    <AssetThumbnail asset={asset} className="max-h-[28rem] min-h-48 rounded-lg border" />
+                    {asset.video && asset.url ? (
+                        // An uploaded video comes without captions.
+                        // oxlint-disable-next-line jsx-a11y/media-has-caption
+                        <video src={asset.url} controls className="max-h-[28rem] w-full rounded-lg border bg-black" />
+                    ) : asset.image && asset.url ? (
+                        <PictureEditor
+                            url={asset.url}
+                            size={
+                                asset.width !== null && asset.height !== null
+                                    ? { width: asset.width, height: asset.height }
+                                    : null
+                            }
+                            croppable={asset.croppable}
+                            focus={focus}
+                            crop={crop}
+                            onFocusChange={setFocus}
+                            onCropChange={setCrop}
+                        />
+                    ) : (
+                        <AssetThumbnail asset={asset} className="max-h-[28rem] min-h-48 rounded-lg border" />
+                    )}
 
                     <Card>
                         <CardHeader>
@@ -124,18 +192,91 @@ export default function Edit({ asset, entries }: Props) {
                                             </p>
                                         </div>
                                         {asset.image && (
+                                            <>
+                                                <input type="hidden" name="focus_x" value={focus.x} />
+                                                <input type="hidden" name="focus_y" value={focus.y} />
+                                                {asset.croppable && (
+                                                    <input
+                                                        type="hidden"
+                                                        name="crop"
+                                                        value={(crop
+                                                            ? [crop.x, crop.y, crop.width, crop.height]
+                                                            : [0, 0, asset.width, asset.height]
+                                                        ).join(',')}
+                                                    />
+                                                )}
+                                            </>
+                                        )}
+                                        {asset.image && (
                                             <div className="flex flex-col gap-2">
                                                 <FormField
                                                     label={t('assets.alt')}
                                                     name="alt"
-                                                    defaultValue={asset.alt}
-                                                    error={errors.alt}
+                                                    value={alt}
+                                                    onChange={(event) => setAlt(event.target.value)}
+                                                    maxLength={255}
+                                                    error={errors.alt ?? suggestionProblem}
                                                 />
                                                 <p className="text-sm text-muted-foreground">
                                                     {t('assets.alt.description')}
                                                 </p>
+                                                {suggestions && (
+                                                    <div className="flex flex-wrap items-center gap-3">
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            disabled={suggesting}
+                                                            onClick={suggest}
+                                                        >
+                                                            {suggesting ? (
+                                                                <LoaderCircleIcon className="animate-spin" />
+                                                            ) : (
+                                                                <SparklesIcon />
+                                                            )}
+                                                            {t(
+                                                                suggesting
+                                                                    ? 'assets.alt.suggesting'
+                                                                    : 'assets.alt.suggest',
+                                                            )}
+                                                        </Button>
+                                                        <p className="text-sm text-muted-foreground">
+                                                            {t('assets.alt.suggest.description')}
+                                                        </p>
+                                                    </div>
+                                                )}
                                             </div>
                                         )}
+                                        <div className="flex flex-col gap-2">
+                                            <Label htmlFor="folder">{t('assets.folder')}</Label>
+                                            <NativeSelect
+                                                id="folder"
+                                                name="folder"
+                                                className="w-full"
+                                                defaultValue={asset.folder}
+                                                aria-invalid={errors.folder !== undefined}
+                                            >
+                                                <NativeSelectOption value="">
+                                                    {t('assets.folder.root', {
+                                                        container: container?.title ?? asset.container,
+                                                    })}
+                                                </NativeSelectOption>
+                                                {folders.map((folder) => (
+                                                    <NativeSelectOption key={folder} value={folder}>
+                                                        {folder}
+                                                    </NativeSelectOption>
+                                                ))}
+                                            </NativeSelect>
+                                            <p className="text-sm text-muted-foreground">
+                                                {t('assets.folder.description')}
+                                            </p>
+                                        </div>
+                                        <TagsInput
+                                            name="tags"
+                                            label={t('assets.tags')}
+                                            defaultValue={asset.tags}
+                                            suggestions={tags}
+                                            error={errors.tags}
+                                        />
                                         <div className="flex flex-wrap items-center gap-3">
                                             <Button type="submit" disabled={processing}>
                                                 {t('common.save')}
@@ -144,7 +285,7 @@ export default function Edit({ asset, entries }: Props) {
                                             <Button
                                                 variant="outline"
                                                 nativeButton={false}
-                                                render={<Link href="/admin/assets" />}
+                                                render={<Link href={back} />}
                                             >
                                                 {t('assets.back')}
                                             </Button>
@@ -165,18 +306,50 @@ export default function Edit({ asset, entries }: Props) {
                                 <dd className="font-mono">{asset.mime}</dd>
                                 <dt className="text-muted-foreground">{t('assets.size')}</dt>
                                 <dd>{fileSize(asset.size, locale)}</dd>
+                                {asset.width !== null && asset.height !== null && (
+                                    <>
+                                        <dt className="text-muted-foreground">{t('assets.dimensions')}</dt>
+                                        <dd>
+                                            {asset.width} × {asset.height} px
+                                        </dd>
+                                    </>
+                                )}
+                                {asset.image && (
+                                    <>
+                                        <dt className="text-muted-foreground">{t('assets.focus')}</dt>
+                                        <dd>
+                                            {focus.x} % · {focus.y} %
+                                        </dd>
+                                    </>
+                                )}
+                                {crop && (
+                                    <>
+                                        <dt className="text-muted-foreground">{t('assets.crop')}</dt>
+                                        <dd>
+                                            {crop.width} × {crop.height} px
+                                        </dd>
+                                    </>
+                                )}
                                 <dt className="text-muted-foreground">{t('assets.uploaded_at')}</dt>
                                 <dd>{dates.format(new Date(asset.created_at))}</dd>
-                                <dt className="text-muted-foreground">{t('assets.url')}</dt>
-                                <dd className="truncate font-mono" title={asset.url}>
-                                    {asset.url}
-                                </dd>
+                                <dt className="text-muted-foreground">{t('assets.container')}</dt>
+                                <dd>{container?.title ?? asset.container}</dd>
+                                {asset.url && (
+                                    <>
+                                        <dt className="text-muted-foreground">{t('assets.url')}</dt>
+                                        <dd className="truncate font-mono" title={asset.url}>
+                                            {asset.url}
+                                        </dd>
+                                    </>
+                                )}
                             </dl>
                             <div className="flex flex-wrap items-center gap-3">
-                                <Button type="button" variant="outline" onClick={() => void copy()}>
-                                    {copied ? <CheckIcon /> : <CopyIcon />}
-                                    {t(copied ? 'assets.url.copied' : 'assets.url.copy')}
-                                </Button>
+                                {asset.url && (
+                                    <Button type="button" variant="outline" onClick={() => void copy()}>
+                                        {copied ? <CheckIcon /> : <CopyIcon />}
+                                        {t(copied ? 'assets.url.copied' : 'assets.url.copy')}
+                                    </Button>
+                                )}
                                 <AlertDialog>
                                     <AlertDialogTrigger render={<Button type="button" variant="ghost" />}>
                                         <Trash2Icon />

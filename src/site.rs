@@ -6,6 +6,7 @@ use laravel::storage;
 use markdown::Options;
 use serde_json::{Map, Value, json};
 
+use crate::assets::Container;
 use crate::content::{Collection, Field, FieldType, UPLOADS};
 use crate::models::{Asset, Entry};
 use crate::navigation::{Item, Navigation};
@@ -232,8 +233,8 @@ struct Site<'a> {
     linked: HashMap<i64, Value>,
     /// The address the uploads folder is served under.
     uploads: String,
-    /// What the pictures in image fields show, by path, for those that have a description.
-    alts: HashMap<String, String>,
+    /// The pictures in image fields as templates see them, by the asset's id.
+    pictures: HashMap<i64, Value>,
 }
 
 impl<'a> Site<'a> {
@@ -250,21 +251,41 @@ impl<'a> Site<'a> {
         for entry in entries {
             if let Some(data) = entry.data.as_object() {
                 linked_ids(fields, data, &mut ids);
-                image_paths(fields, data, &mut images);
+                image_ids(fields, data, &mut images);
             }
         }
 
-        let described = if images.is_empty() {
-            Vec::new()
-        } else {
-            Asset::query().filter(Asset::path.is_in(images)).get().await?
-        };
+        let mut pictures = HashMap::new();
+
+        if !images.is_empty() {
+            let containers = Container::all().await?;
+
+            for asset in Asset::query().filter(Asset::id.is_in(images)).get().await? {
+                // A picture whose container is gone has no address, so it's left out.
+                if let Some(url) = asset.url(&containers).await? {
+                    let picture = json!({
+                        "id": asset.id,
+                        "url": url,
+                        "alt": asset.alt.as_deref().unwrap_or_default(),
+                        "name": asset.name,
+                        "type": asset.mime,
+                        // Sizes and the focal point describe what's shown of the picture: its crop.
+                        "width": asset.shown_size().map(|(width, _)| width),
+                        "height": asset.shown_size().map(|(_, height)| height),
+                        "crop": asset.crop(),
+                        "focus_x": asset.shown_focus().0,
+                        "focus_y": asset.shown_focus().1,
+                        // Ready for CSS, as in `object-position: {{ picture.focus }}`.
+                        "focus": format!("{}% {}%", asset.shown_focus().0, asset.shown_focus().1),
+                    });
+
+                    pictures.insert(asset.id, picture);
+                }
+            }
+        }
 
         Ok(Self {
-            alts: described
-                .into_iter()
-                .filter_map(|asset| Some((asset.path, asset.alt?)))
-                .collect(),
+            pictures,
             locale,
             linked: linked_entries(collections, ids).await?,
             uploads: storage::disk("public")?.url(UPLOADS).await?,
@@ -300,12 +321,16 @@ impl<'a> Site<'a> {
                 "value": text,
                 "label": field.options.get(text).map(|label| label.in_locale(self.locale)),
             }),
+            // An entry saved before the asset library existed holds the file's path on the public disk.
             FieldType::Image if !text.is_empty() => json!({
-                "path": text,
-                "alt": self.alts.get(text).map(String::as_str).unwrap_or_default(),
+                "alt": "",
                 "url": format!("{}{}", self.uploads, text.strip_prefix(UPLOADS).unwrap_or(text)),
             }),
-            FieldType::Image => Value::Null,
+            FieldType::Image => stored
+                .and_then(Value::as_i64)
+                .and_then(|id| self.pictures.get(&id))
+                .cloned()
+                .unwrap_or_default(),
             FieldType::Entries => ids_in(stored).filter_map(|id| self.linked.get(&id)).cloned().collect(),
             FieldType::Group => {
                 let fields: Vec<&Field> = field.fields.iter().collect();
@@ -360,17 +385,17 @@ fn linked_ids(fields: &[&Field], data: &Map<String, Value>, ids: &mut Vec<i64>) 
     }
 }
 
-fn image_paths(fields: &[&Field], data: &Map<String, Value>, paths: &mut Vec<String>) {
+fn image_ids(fields: &[&Field], data: &Map<String, Value>, ids: &mut Vec<i64>) {
     for field in fields {
         let stored = data.get(&field.handle);
 
         match field.kind {
-            FieldType::Image => paths.extend(stored.and_then(Value::as_str).map(str::to_owned)),
+            FieldType::Image => ids.extend(stored.and_then(Value::as_i64)),
             FieldType::Group => {
                 let fields: Vec<&Field> = field.fields.iter().collect();
 
                 for row in rows_in(stored) {
-                    image_paths(&fields, row, paths);
+                    image_ids(&fields, row, ids);
                 }
             }
             _ => {}

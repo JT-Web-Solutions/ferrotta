@@ -3,7 +3,7 @@
 CRUST (Content for Rust) is an open-source CMS built on [Laravel for Rust](https://laravel.com/rust/docs). The admin is an Inertia + React app using shadcn/ui, content is stored in SQLite, and the site frontend is rendered with MiniJinja templates.
 
 > [!NOTE]
-> CRUST is at an early feasibility stage. So far it has the admin shell, sign-in, password changes and resets, English and German translations, collections with entries you edit in the admin, pages for published entries rendered from MiniJinja templates, an overview page per collection, menus you arrange by drag and drop, and an asset library for pictures and PDFs. A static cache is not built yet.
+> CRUST is at an early feasibility stage. So far it has the admin shell, sign-in, password changes and resets, English and German translations, collections with entries you edit in the admin, pages for published entries rendered from MiniJinja templates, an overview page per collection, menus you arrange by drag and drop, and an asset library for pictures, videos, and PDFs with folders, tags, a crop editor, focal points, picture descriptions suggested by an AI service of your choice, resized and cropped copies for templates, and containers on local disks or S3. A static cache is not built yet.
 
 ## Requirements
 
@@ -63,7 +63,7 @@ A collection with an address such as `/blog/{slug}` shows its published entries 
 
 Menus are built under **Navigation** and stored as YAML files in `content/navigation`. Templates read them as `nav.{handle}`; the stock layout shows `nav.main`. See [Navigation](docs/en/navigation.md).
 
-Pictures and PDFs are managed under **Assets** and stored in `storage/app/public/uploads`; `cargo run -- assets:import` adds files that were uploaded before the library existed. See [Assets](docs/en/assets.md).
+Pictures, videos, and PDFs are managed under **Assets**, sorted into folders and tagged. Containers decide where files are kept: `storage/app/public/uploads` by default, or an S3-compatible bucket; each container is a YAML file in `content/assets`. Templates ask for resized or cropped copies with `image(entry.photo, width=800)`, cropped around the focal point set in the admin. With `AI_API_URL`, `AI_API_KEY`, and `AI_MODEL` set to any OpenAI-compatible service, the admin suggests descriptions of pictures. `ASSETS_MAX_UPLOAD_MB` sets the largest upload, and `cargo run -- assets:import` adds files that are already on a disk. See [Assets](docs/en/assets.md).
 
 ## Languages
 

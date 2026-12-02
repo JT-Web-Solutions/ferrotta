@@ -78,8 +78,13 @@ export function AssetPicker({ open, onOpenChange, onChoose }: Props) {
                                     className="flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left outline-none hover:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                                 >
                                     <AssetThumbnail asset={asset} className="aspect-square w-full" />
-                                    <span className="truncate border-t px-3 py-2 text-sm font-medium">
-                                        {asset.name}
+                                    <span className="flex flex-col gap-0.5 border-t px-3 py-2">
+                                        <span className="truncate text-sm font-medium">{asset.name}</span>
+                                        {asset.folder && (
+                                            <span className="truncate text-xs text-muted-foreground">
+                                                {asset.folder}
+                                            </span>
+                                        )}
                                     </span>
                                 </button>
                             </li>

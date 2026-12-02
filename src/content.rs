@@ -645,6 +645,22 @@ impl Field {
             };
         }
 
+        if self.kind == FieldType::Image {
+            return match value {
+                None | Some(Value::Null) if self.required => Err("validation.required"),
+                None | Some(Value::Null) => Ok(Value::Null),
+                Some(Value::String(text)) if text.is_empty() && self.required => Err("validation.required"),
+                Some(Value::String(text)) if text.is_empty() => Ok(Value::Null),
+                // The id of the picture in the asset library.
+                Some(Value::Number(id)) if id.as_i64().is_some_and(|id| id > 0) => {
+                    Ok(value.cloned().unwrap_or_default())
+                }
+                // Entries saved before the asset library existed hold the file's path instead.
+                Some(Value::String(path)) if is_upload_path(path) => Ok(Value::String(path.clone())),
+                Some(_) => Err("validation.invalid"),
+            };
+        }
+
         let text = match value {
             None | Some(Value::Null) => "",
             Some(Value::String(text)) => text.trim(),
@@ -668,7 +684,6 @@ impl Field {
         }
 
         match self.kind {
-            FieldType::Image if !is_upload_path(text) => Err("validation.invalid"),
             FieldType::Date if text.parse::<civil::Date>().is_err() => Err("validation.date"),
             FieldType::Select if !self.options.contains_key(text) => Err("validation.option"),
             FieldType::Text if text.contains('\n') => Err("validation.single_line"),

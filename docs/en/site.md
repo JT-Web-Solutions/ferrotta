@@ -180,7 +180,7 @@ What a field's value is depends on its type:
 | **Toggle** | `true` or `false` | `{% if entry.featured %}…{% endif %}` |
 | **Date** | The date as `2026-12-02`, or nothing | `{{ entry.published_on\|date }}` |
 | **Select** | The option's stored `value` and its `label` | `{{ entry.category.label }}` |
-| **Image** | The picture's `url` and its `alt`, the [description](assets.md#rename-a-file-and-describe-a-picture) it was given under **Assets**; nothing when there is no picture | `{% if entry.photo %}<img src="{{ entry.photo.url }}" alt="{{ entry.photo.alt }}">{% endif %}` |
+| **Image** | The picture's `url`, its `alt` (the [description](assets.md#rename-a-file-and-describe-a-picture) it was given under **Assets**), and more, see [Pictures in templates](#pictures-in-templates); nothing when there is no picture | `{% if entry.photo %}<img src="{{ image(entry.photo, width=800) }}" alt="{{ entry.photo.alt }}">{% endif %}` |
 | **Entries** | A list of the linked entries, each with `title`, `slug`, and `url` | `{% for item in entry.related %}…{% endfor %}` |
 | **Repeating group** | A list of rows; each row holds its fields by handle | `{% for step in entry.steps %}{{ step.name }}{% endfor %}` |
 
@@ -188,6 +188,64 @@ Linked entries that are drafts or scheduled are left out of the list. A linked e
 
 > [!WARNING]
 > Use `|safe` only on **Markdown** and **Rich text** fields. CRUST cleans those before they're shown: HTML typed into Markdown appears as text, and rich text keeps only harmless formatting. On any other field, `|safe` would let whatever was typed into it run as HTML on your site.
+
+## Pictures in templates
+
+An **Image** field gives a template the picture with these values:
+
+| Value | What it is |
+| --- | --- |
+| `url` | The address of the file as it was uploaded, without its [crop](assets.md#crop-a-picture) |
+| `alt` | The [description](assets.md#rename-a-file-and-describe-a-picture) the picture was given under **Assets** |
+| `width`, `height` | The size in pixels of what's shown of the picture: its crop if it has one, the whole picture otherwise. Nothing for an SVG |
+| `focus` | The [focal point](assets.md#set-a-pictures-focal-point) within what's shown, ready for CSS, such as `30% 75%` |
+| `focus_x`, `focus_y` | The focal point as two numbers, in percent from the left and from the top |
+| `name`, `type`, `id` | The name under **Assets**, the file type such as `image/png`, and the asset's number |
+
+### Smaller and cropped pictures
+
+A photo from a camera is far larger than a page needs. The `image` function gives you the address of a copy in the size you ask for:
+
+```html
+<img src="{{ image(entry.photo, width=800) }}" alt="{{ entry.photo.alt }}">
+```
+
+| Option | What it does |
+| --- | --- |
+| `width` | The copy's width in pixels, up to 4000. The height follows the picture's shape |
+| `height` | The copy's height in pixels, up to 4000. The width follows the picture's shape |
+| `width` and `height` | The picture is cropped to exactly this shape, around its [focal point](assets.md#set-a-pictures-focal-point) |
+| `format` | `"jpg"`, `"png"`, or `"webp"`. Without it, a JPEG stays a JPEG, a WebP stays a WebP, and everything else becomes a PNG |
+| `quality` | How much detail a JPEG keeps, from 1 to 100. The default is 82 |
+
+A picture that was [cropped under **Assets**](assets.md#crop-a-picture) is cropped in every copy, and `width` and `height` then size that crop. Without any option, `image(entry.photo)` gives the crop at its full size, or the file's own address when the picture isn't cropped. So use `image(…)` rather than `url` wherever a crop should show.
+
+A square teaser cropped around the focal point, as a JPEG:
+
+```html
+<img src="{{ image(entry.photo, width=400, height=400, format="jpg") }}" alt="{{ entry.photo.alt }}">
+```
+
+Several sizes, so each screen loads the one it needs:
+
+```html
+<img
+    src="{{ image(entry.photo, width=800) }}"
+    srcset="{{ image(entry.photo, width=800) }} 800w, {{ image(entry.photo, width=1600) }} 1600w"
+    sizes="(min-width: 60rem) 50vw, 100vw"
+    alt="{{ entry.photo.alt }}">
+```
+
+Good to know:
+
+- A copy is made the first time a visitor's browser asks for it, and kept in `storage/app/private/asset-variants` from then on. That folder can be emptied at any time; the copies are made again when needed.
+- A picture is never made larger than it is. Asking for 1600 pixels of a picture 1000 pixels wide gives 1000.
+- SVG files and GIFs get no copies. `image` answers with the file's own address, so one template works for every picture.
+- WebP copies are saved without loss, which suits drawings and screenshots. For photos, `"jpg"` gives smaller files.
+- The addresses are signed with `APP_KEY`. Changing that key changes every address; the pages pick up the new ones on their own.
+- When you crop with CSS instead, `object-position: {{ entry.photo.focus }}` keeps the focal point in view.
+
+The stock template `site/entry.html` shows pictures 1600 pixels wide.
 
 ## Colors, fonts, and scripts
 

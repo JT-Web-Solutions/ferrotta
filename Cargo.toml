@@ -13,7 +13,7 @@ name = "app"
 ammonia = "4.2.5"
 markdown = "1"
 indexmap = { version = "2.14.2", features = ["serde"] }
-laravel-rust = { version = "0.1", features = ["database-sqlite", "redis", "sqs"] }
+laravel-rust = { version = "0.1", features = ["database-sqlite", "redis", "s3", "sqs"] }
 lettre = { version = "0.11.24", default-features = false, features = [
     "smtp-transport",
     "tokio1-rustls-tls",
@@ -26,6 +26,11 @@ serde_norway = "0.9.42"
 thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros"] }
 tracing = "0.1"
+quick-xml = "0.42.0"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp", "bmp"] }
+hmac = "0.13"
+sha2 = "0.11"
+base64 = "0.23.1"
 
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]

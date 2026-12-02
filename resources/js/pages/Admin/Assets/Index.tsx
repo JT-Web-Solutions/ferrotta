@@ -1,31 +1,62 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { UploadIcon } from 'lucide-react';
-import { type DragEvent, useEffect, useRef, useState } from 'react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import {
+    ChevronRightIcon,
+    FolderIcon,
+    FolderPlusIcon,
+    PencilIcon,
+    PlusIcon,
+    SettingsIcon,
+    Trash2Icon,
+    UploadIcon,
+    XIcon,
+} from 'lucide-react';
+import { type DragEvent, type FormEvent, useEffect, useRef, useState } from 'react';
 
 import { AssetThumbnail } from '@/components/asset-thumbnail';
+import { FormField } from '@/components/form-field';
 import { Pagination } from '@/components/pagination';
 import { SearchField } from '@/components/search-field';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
-import { assetTypes, fileSize, uploadAsset } from '@/lib/assets';
+import { assetsUrl, assetTypes, fileSize, uploadAsset } from '@/lib/assets';
 import { useTranslation } from '@/lib/i18n';
-import type { Asset, Paginator } from '@/types';
+import type { Asset, AssetContainer, Paginator, SharedProps } from '@/types';
 import { cn } from 'cn';
 
 interface Props {
     assets: Paginator<Asset>;
+    containers: AssetContainer[];
+    /** The handle of the container being shown. */
+    container: string;
+    /** The folder being shown. It has no id at the container's root. */
+    folder: { id: number | null; path: string };
+    /** The folders directly inside the one being shown. */
+    folders: { id: number; name: string; path: string }[];
+    /** Every tag used in the container. */
+    tags: string[];
     /** The text the list is filtered by, if any. */
     search: string | null;
+    tag: string | null;
 }
 
-export default function Index({ assets, search }: Props) {
+export default function Index({ assets, containers, container, folder, folders, tags, search, tag }: Props) {
     const { t, locale, message } = useTranslation();
+    const { max_upload_mb: maxUpload } = usePage<SharedProps>().props;
     const input = useRef<HTMLInputElement>(null);
     const [term, setTerm] = useState(search ?? '');
     const [uploading, setUploading] = useState(0);
     const [problems, setProblems] = useState<{ name: string; problem: string }[]>([]);
     const [dropping, setDropping] = useState(false);
+    /** The folder form that's open: for a new folder, or to rename the one being shown. */
+    const [naming, setNaming] = useState<'new' | 'rename' | null>(null);
+    const [folderName, setFolderName] = useState('');
+    const [folderError, setFolderError] = useState<string>();
     const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+    const current = containers.find((other) => other.handle === container);
+    const filtered = search !== null || tag !== null;
+    const parts = folder.path ? folder.path.split('/') : [];
 
     useEffect(() => () => clearTimeout(pending.current), []);
 
@@ -35,11 +66,15 @@ export default function Index({ assets, search }: Props) {
         clearTimeout(pending.current);
 
         pending.current = setTimeout(() => {
-            router.get('/admin/assets', next.trim() ? { search: next.trim() } : {}, {
-                preserveState: true,
-                preserveScroll: true,
-                replace: true,
-            });
+            router.get(
+                assetsUrl(container, folder.path, next.trim() ? { search: next.trim() } : {}),
+                {},
+                {
+                    preserveState: true,
+                    preserveScroll: true,
+                    replace: true,
+                },
+            );
         }, 250);
     }
 
@@ -51,7 +86,7 @@ export default function Index({ assets, search }: Props) {
         setUploading(files.length);
 
         for (const [index, file] of files.entries()) {
-            const answer = await uploadAsset(file);
+            const answer = await uploadAsset(file, { container, folder: folder.path });
 
             if ('problem' in answer) {
                 failed.push({ name: file.name, problem: answer.problem });
@@ -61,9 +96,9 @@ export default function Index({ assets, search }: Props) {
         }
 
         setProblems(failed);
-        // The new files come first, which is page one of the unfiltered list.
-        router.get('/admin/assets', {}, { preserveState: true, preserveScroll: true });
         setTerm('');
+        // The new files come first, which is page one of the folder's unfiltered list.
+        router.get(assetsUrl(container, folder.path), {}, { preserveState: true, preserveScroll: true });
     }
 
     function drop(event: DragEvent) {
@@ -72,6 +107,28 @@ export default function Index({ assets, search }: Props) {
 
         if (event.dataTransfer.files.length > 0) {
             void upload([...event.dataTransfer.files]);
+        }
+    }
+
+    function openFolderForm(kind: 'new' | 'rename') {
+        setNaming(kind);
+        setFolderName(kind === 'rename' ? (parts.at(-1) ?? '') : '');
+        setFolderError(undefined);
+    }
+
+    function saveFolder(event: FormEvent) {
+        event.preventDefault();
+
+        const options = {
+            preserveScroll: true,
+            onSuccess: () => setNaming(null),
+            onError: (errors: Record<string, string>) => setFolderError(errors.name),
+        };
+
+        if (naming === 'rename' && folder.id !== null) {
+            router.put(`/admin/asset-folders/${folder.id}`, { name: folderName }, options);
+        } else {
+            router.post('/admin/asset-folders', { container, parent: folder.path, name: folderName }, options);
         }
     }
 
@@ -84,10 +141,16 @@ export default function Index({ assets, search }: Props) {
                     <h2 className="text-2xl font-semibold tracking-tight">{t('nav.assets')}</h2>
                     <p className="text-sm text-muted-foreground">{t('assets.description')}</p>
                 </div>
-                <Button disabled={uploading > 0} onClick={() => input.current?.click()}>
-                    <UploadIcon />
-                    {uploading > 0 ? t('assets.uploading', { count: uploading }) : t('assets.upload')}
-                </Button>
+                <div className="flex flex-wrap gap-3">
+                    <Button variant="outline" onClick={() => openFolderForm('new')}>
+                        <FolderPlusIcon />
+                        {t('assets.folders.create')}
+                    </Button>
+                    <Button disabled={uploading > 0} onClick={() => input.current?.click()}>
+                        <UploadIcon />
+                        {uploading > 0 ? t('assets.uploading', { count: uploading }) : t('assets.upload')}
+                    </Button>
+                </div>
                 <input
                     ref={input}
                     type="file"
@@ -107,17 +170,131 @@ export default function Index({ assets, search }: Props) {
                 />
             </div>
 
+            <div className="flex flex-wrap items-center gap-2 border-b pb-3">
+                {containers.map((other) => (
+                    <Button
+                        key={other.handle}
+                        variant={other.handle === container ? 'secondary' : 'ghost'}
+                        nativeButton={false}
+                        render={<Link href={assetsUrl(other.handle)} />}
+                    >
+                        {other.title}
+                    </Button>
+                ))}
+                <div className="ml-auto flex gap-2">
+                    <Button
+                        variant="ghost"
+                        nativeButton={false}
+                        render={<Link href={`/admin/asset-containers/${container}/edit`} />}
+                    >
+                        <SettingsIcon />
+                        {t('assets.containers.edit')}
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        nativeButton={false}
+                        render={<Link href="/admin/asset-containers/create" />}
+                    >
+                        <PlusIcon />
+                        {t('assets.containers.create')}
+                    </Button>
+                </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 text-sm">
+                <Link
+                    href={assetsUrl(container)}
+                    className={cn('underline-offset-4 hover:underline', parts.length === 0 && 'font-medium')}
+                >
+                    {current?.title ?? container}
+                </Link>
+                {parts.map((part, index) => (
+                    <span key={parts.slice(0, index + 1).join('/')} className="flex items-center gap-1">
+                        <ChevronRightIcon className="size-4 text-muted-foreground" />
+                        <Link
+                            href={assetsUrl(container, parts.slice(0, index + 1).join('/'))}
+                            className={cn(
+                                'underline-offset-4 hover:underline',
+                                index === parts.length - 1 && 'font-medium',
+                            )}
+                        >
+                            {part}
+                        </Link>
+                    </span>
+                ))}
+                {folder.id !== null && (
+                    <span className="ml-2 flex gap-1">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={t('assets.folders.rename')}
+                            title={t('assets.folders.rename')}
+                            onClick={() => openFolderForm('rename')}
+                        >
+                            <PencilIcon />
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label={t('assets.folders.delete')}
+                            title={t('assets.folders.delete')}
+                            onClick={() => router.delete(`/admin/asset-folders/${folder.id}`)}
+                        >
+                            <Trash2Icon />
+                        </Button>
+                    </span>
+                )}
+            </div>
+
+            {naming && (
+                <form onSubmit={saveFolder} className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-4">
+                    <div className="min-w-56 flex-1">
+                        <FormField
+                            label={t(naming === 'new' ? 'assets.folders.create' : 'assets.folders.rename')}
+                            name="folder-name"
+                            autoFocus
+                            required
+                            placeholder={t('assets.folders.name')}
+                            value={folderName}
+                            onChange={(event) => setFolderName(event.target.value)}
+                            error={folderError}
+                        />
+                    </div>
+                    <Button type="submit">{t('common.save')}</Button>
+                    <Button type="button" variant="outline" onClick={() => setNaming(null)}>
+                        {t('common.cancel')}
+                    </Button>
+                </form>
+            )}
+
             {problems.length > 0 && (
                 <ul role="alert" className="flex flex-col gap-1 text-sm text-destructive">
                     {problems.map(({ name, problem }) => (
                         <li key={name}>
-                            <span className="font-medium">{name}:</span> {message(problem)}
+                            <span className="font-medium">{name}:</span>{' '}
+                            {message(problem)?.replaceAll(':max', String(maxUpload))}
                         </li>
                     ))}
                 </ul>
             )}
 
-            {(assets.total > 0 || search) && <SearchField value={term} onChange={searchFor} />}
+            <div className="flex flex-wrap items-center gap-3">
+                <SearchField value={term} onChange={searchFor} />
+                {tags.length > 0 && (
+                    <ul className="flex flex-wrap items-center gap-2" aria-label={t('assets.tags')}>
+                        {tags.map((other) => (
+                            <li key={other}>
+                                <Link href={assetsUrl(container, folder.path, other === tag ? {} : { tag: other })}>
+                                    <Badge variant={other === tag ? 'default' : 'secondary'} className="h-7 px-3">
+                                        {other}
+                                        {other === tag && <XIcon />}
+                                    </Badge>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </div>
 
             <div
                 onDragOver={(event) => {
@@ -126,11 +303,30 @@ export default function Index({ assets, search }: Props) {
                 }}
                 onDragLeave={() => setDropping(false)}
                 onDrop={drop}
-                className={cn('rounded-lg', dropping && 'outline-2 outline-offset-4 outline-ring outline-dashed')}
+                className={cn(
+                    'flex flex-col gap-6 rounded-lg',
+                    dropping && 'outline-2 outline-offset-4 outline-ring outline-dashed',
+                )}
             >
+                {!filtered && folders.length > 0 && (
+                    <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+                        {folders.map((other) => (
+                            <li key={other.id}>
+                                <Link
+                                    href={assetsUrl(container, other.path)}
+                                    className="flex h-12 items-center gap-3 rounded-lg border bg-card px-3 outline-none hover:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                                >
+                                    <FolderIcon className="size-4 shrink-0 text-muted-foreground" />
+                                    <span className="truncate text-sm font-medium">{other.name}</span>
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+
                 {assets.data.length === 0 ? (
                     <p className="rounded-lg border border-dashed px-6 py-16 text-center text-sm text-muted-foreground">
-                        {t(search ? 'assets.search.empty' : 'assets.empty')}
+                        {t(filtered ? 'assets.search.empty' : 'assets.empty')}
                     </p>
                 ) : (
                     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
@@ -143,8 +339,9 @@ export default function Index({ assets, search }: Props) {
                                     <AssetThumbnail asset={asset} className="aspect-square w-full" />
                                     <span className="flex flex-col gap-0.5 border-t px-3 py-2">
                                         <span className="truncate text-sm font-medium">{asset.name}</span>
-                                        <span className="text-xs text-muted-foreground">
+                                        <span className="truncate text-xs text-muted-foreground">
                                             {fileSize(asset.size, locale)}
+                                            {filtered && asset.folder && ` · ${asset.folder}`}
                                         </span>
                                     </span>
                                 </Link>

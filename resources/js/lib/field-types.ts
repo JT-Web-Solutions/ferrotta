@@ -85,5 +85,9 @@ export function emptyValue(field: Pick<Field, 'type'>): FieldValue {
         return false;
     }
 
+    if (field.type === 'image') {
+        return null;
+    }
+
     return field.type === 'entries' || field.type === 'group' ? [] : '';
 }

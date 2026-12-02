@@ -182,7 +182,12 @@ export function EntryField({ field, path, value, errors, onChange }: Props) {
                 </NativeSelect>
             )}
             {field.type === 'image' && (
-                <ImageField id={id} value={text} invalid={error !== undefined} onChange={onChange} />
+                <ImageField
+                    id={id}
+                    value={typeof value === 'number' || typeof value === 'string' ? value : null}
+                    invalid={error !== undefined}
+                    onChange={onChange}
+                />
             )}
             {field.type === 'entries' && field.collection && (
                 <EntriesPicker

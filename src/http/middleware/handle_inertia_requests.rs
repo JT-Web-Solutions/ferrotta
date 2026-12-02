@@ -2,6 +2,7 @@ use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 use serde_json::json;
 
+use crate::config::services::Assets;
 use crate::locale;
 use crate::models::User;
 
@@ -16,6 +17,7 @@ impl inertia::Middleware for HandleInertiaRequests {
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
             locale => locale::resolve(request),
             locales => locale::SUPPORTED,
+            max_upload_mb => laravel::config().section::<Assets>().max_upload_mb,
             auth => json!({
                 "user": user.map(|user| json!({ "name": user.name, "email": user.email })),
             }),

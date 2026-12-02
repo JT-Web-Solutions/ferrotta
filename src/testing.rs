@@ -12,6 +12,10 @@ pub fn configure() -> ApplicationBuilder {
         .with_envs([
             ("APP_ENV", "testing"),
             ("APP_DEBUG", "true"),
+            // Tests must never reach a real AI service configured in `.env`.
+            ("AI_API_URL", ""),
+            ("AI_API_KEY", ""),
+            ("AI_MODEL", ""),
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),
             ("CACHE_STORE", "memory"),

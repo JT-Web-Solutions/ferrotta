@@ -50,7 +50,7 @@ Nothing changes for editors until you save. To throw away what you changed, leav
 | **Date** | A date picker | A date such as `2026-10-05` |
 | **Select** | A dropdown with the options you define | The stored value of the chosen option |
 | **Entries** | A search box to link entries of a collection you choose | The linked entries, in the order they were picked |
-| **Image** | Buttons to upload one picture or choose one from the assets, with a preview | Where the uploaded file is kept |
+| **Image** | Buttons to upload one picture or choose one from the assets, with a preview | Which picture of the [assets](assets.md) it is |
 | **Repeating group** | Rows that each hold the same fields, such as a list of downloads with a label and a file size | The rows, in their order |
 | **Section** | A heading, with optional text below it, that divides the form | Nothing |
 
@@ -60,7 +60,7 @@ A few details worth knowing:
 - **Rich text** keeps only harmless formatting. Scripts and other active content are removed when an entry is saved.
 - **Number** accepts a decimal point or a decimal comma, so both `19.90` and `19,90` work.
 - **Entries** links to the entries of one collection, which may be the collection the field belongs to. An editor can also link drafts. When a linked entry is deleted later, the link stays stored and shows as a number until an editor removes it.
-- **Image** accepts JPEG, PNG, GIF, BMP, and WebP files up to 8 MB. SVG files are not accepted. See [Where uploads are kept](#where-uploads-are-kept).
+- **Image** accepts JPEG, PNG, GIF, BMP, WebP, and SVG files up to the [upload limit](assets.md#change-the-largest-upload), 20 MB unless changed. SVG files are [cleaned](assets.md#svg-pictures) on upload. See [Where uploads are kept](#where-uploads-are-kept).
 - A field's type can't be changed afterward. Remove the field and add a new one instead; see [Remove a field](#remove-a-field) for what that means for existing entries.
 
 ### Field settings
@@ -242,7 +242,7 @@ The server must be allowed to write to this folder, or creating and saving colle
 
 ### Where uploads are kept
 
-Pictures uploaded through an **Image** field are stored in `storage/app/public/uploads` and served under `/storage/uploads/`. Include this folder in your backups.
+Pictures uploaded through an **Image** field go to the **Assets** [container](assets.md#containers), which keeps its files in `storage/app/public/uploads`, served under `/storage/uploads/`, unless you changed it. Include this folder in your backups.
 
 Removing a picture from an entry, replacing it, or deleting the entry doesn't delete the file. You browse, reuse, and delete uploads under [Assets](assets.md).
 

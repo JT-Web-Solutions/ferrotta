@@ -1,3 +1,6 @@
+pub mod asset_alt_texts;
+pub mod asset_containers;
+pub mod asset_folders;
 pub mod asset_options;
 pub mod assets;
 pub mod collections;
@@ -10,4 +13,3 @@ pub mod navigation;
 pub mod password;
 pub mod reset_password;
 pub mod session;
-pub mod uploads;

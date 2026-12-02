@@ -42,10 +42,40 @@ pub struct Content {
     pub path: String,
 }
 
+/// What editors may upload.
+#[derive(Debug, Clone, Section)]
+pub struct Assets {
+    /// The largest file the asset library takes, in megabytes.
+    #[env("ASSETS_MAX_UPLOAD_MB", default = 20)]
+    pub max_upload_mb: u64,
+}
+
 /// How the site presents itself to visitors.
 #[derive(Debug, Clone, Section)]
 pub struct Site {
     /// The language of the site's pages, which picks the texts of translated labels.
     #[env("SITE_LOCALE", default = "en")]
     pub locale: String,
+}
+
+/// The AI service that suggests descriptions of pictures: any service that speaks OpenAI's chat
+/// API, such as OpenAI, Mistral, mittwald, or a model running on your own machine.
+#[derive(Debug, Clone, Section)]
+pub struct Ai {
+    /// Where the API lives, up to its version, such as `https://api.openai.com/v1`.
+    #[env("AI_API_URL", default = "")]
+    pub url: String,
+    /// The key the service gave you. A model on your own machine may need none.
+    #[env("AI_API_KEY")]
+    pub key: Option<String>,
+    /// A model that can look at pictures, such as `gpt-4o-mini`.
+    #[env("AI_MODEL", default = "")]
+    pub model: String,
+}
+
+impl Ai {
+    /// Whether a service is named, so that descriptions can be suggested.
+    pub fn is_set_up(&self) -> bool {
+        !self.url.trim().is_empty() && !self.model.trim().is_empty()
+    }
 }

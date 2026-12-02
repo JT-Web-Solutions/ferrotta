@@ -1,12 +1,14 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
-use laravel::http::middleware::Throttle;
+use laravel::http::middleware::{LimitUploads, Throttle};
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, locale, site};
+use crate::http::handlers::{admin, image_variants, locale, site};
+use crate::http::middleware::limit_asset_uploads;
 
 pub fn routes(route: &mut Router) {
     route.get("/", site::show);
     route.put("/locale", locale::update);
+    route.get("/img/{asset}/{signature}/{name}", image_variants::show);
 
     route.prefix("/admin").group(|route| {
         route.middleware(RedirectIfAuthenticated).group(|route| {
@@ -32,14 +34,26 @@ pub fn routes(route: &mut Router) {
             route.put("/password", admin::password::update);
 
             route.get("/docs/{page}", admin::docs::show);
-            route.post("/uploads", admin::uploads::store);
-
             route.get("/assets", admin::assets::index);
-            route.post("/assets", admin::assets::store);
+            route
+                .post("/assets", admin::assets::store)
+                .middleware(LimitUploads::none())
+                .middleware(limit_asset_uploads);
             route.get("/assets/{asset}/edit", admin::assets::edit);
             route.put("/assets/{asset}", admin::assets::update);
             route.delete("/assets/{asset}", admin::assets::destroy);
+            route
+                .post("/assets/{asset}/alt-text", admin::asset_alt_texts::store)
+                .middleware(Throttle::per_minute(30));
             route.get("/asset-options", admin::asset_options::index);
+            route.post("/asset-folders", admin::asset_folders::store);
+            route.put("/asset-folders/{folder}", admin::asset_folders::update);
+            route.delete("/asset-folders/{folder}", admin::asset_folders::destroy);
+            route.get("/asset-containers/create", admin::asset_containers::create);
+            route.post("/asset-containers", admin::asset_containers::store);
+            route.get("/asset-containers/{container}/edit", admin::asset_containers::edit);
+            route.put("/asset-containers/{container}", admin::asset_containers::update);
+            route.delete("/asset-containers/{container}", admin::asset_containers::destroy);
 
             route.get("/collections", admin::collections::index);
             route.get("/collections/create", admin::collections::create);

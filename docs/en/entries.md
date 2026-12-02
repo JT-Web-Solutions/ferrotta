@@ -44,7 +44,7 @@ Two kinds of field hold formatted text. Which one a field uses is decided in the
 
 ### Pictures
 
-An **image** field holds one picture. Select **Upload image** and choose a JPEG, PNG, GIF, BMP, or WebP file of up to 8 MB, or select **Choose from assets** to take a picture you've already uploaded. The picture appears right away, but it belongs to the entry only once you save. **Replace image** swaps it for another file, and **Remove image** empties the field.
+An **image** field holds one picture. Select **Upload image** and choose a JPEG, PNG, GIF, BMP, WebP, or SVG file of up to 20 MB (your installation may set [another limit](assets.md#change-the-largest-upload)), or select **Choose from assets** to take a picture you've already uploaded. The picture appears right away, but it belongs to the entry only once you save. **Replace image** swaps it for another file, and **Remove image** empties the field.
 
 Every uploaded picture is also added to your [assets](assets.md), where you can describe what it shows and use it in other entries.
 

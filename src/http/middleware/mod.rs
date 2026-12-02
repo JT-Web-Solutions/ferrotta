@@ -3,9 +3,30 @@ mod handle_inertia_requests;
 use laravel::http::{Next, middleware};
 use laravel::prelude::*;
 
+use crate::config::services::Assets;
+
 pub use handle_inertia_requests::HandleInertiaRequests;
 
 #[middleware]
 pub async fn example_middleware(request: Request, next: Next) -> Response {
     next.run(request).await
+}
+
+/// Turns away an upload that's larger than `ASSETS_MAX_UPLOAD_MB` allows before any of it is read.
+///
+/// The framework's own upload limit is fixed when routes are registered, before the configuration
+/// can be read, so the route lifts it and this middleware checks the size for each request.
+#[middleware]
+pub async fn limit_asset_uploads(request: Request, next: Next) -> laravel::Result<Response> {
+    // One megabyte more than the largest file leaves room for the form around it.
+    let allowed = (laravel::config().section::<Assets>().max_upload_mb + 1) * 1024 * 1024;
+    let length = request
+        .header("content-length")
+        .and_then(|length| length.parse::<u64>().ok());
+
+    if length.is_some_and(|length| length > allowed) {
+        laravel::abort!(413);
+    }
+
+    Ok(next.run(request).await)
 }

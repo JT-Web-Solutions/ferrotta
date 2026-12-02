@@ -1,9 +1,11 @@
 mod app;
+pub mod assets;
 pub mod config;
 mod console;
 pub mod content;
 pub mod events;
 pub mod http;
+pub mod images;
 pub mod jobs;
 pub mod listeners;
 pub mod locale;
@@ -14,6 +16,7 @@ pub mod routes;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;
 pub mod site;
+pub mod svg;
 pub mod testing;
 
 pub use app::{configure, create};

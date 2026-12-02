@@ -93,7 +93,7 @@ function docsPageFor(component: string) {
         return 'entries';
     }
 
-    if (component.startsWith('Admin/Assets/')) {
+    if (component.startsWith('Admin/Assets/') || component.startsWith('Admin/AssetContainers/')) {
         return 'assets';
     }
 
@@ -228,7 +228,7 @@ export default function AdminLayout({ title, children }: Props) {
                     <SidebarRail />
                 </Sidebar>
 
-                <SidebarInset>
+                <SidebarInset className="min-w-0">
                     <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
                         <SidebarTrigger className="-ml-1" />
                         <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
@@ -242,7 +242,7 @@ export default function AdminLayout({ title, children }: Props) {
                             <LocaleSwitcher />
                         </div>
                     </header>
-                    <main className="flex flex-1 flex-col gap-6 p-6">{children}</main>
+                    <main className="flex min-w-0 flex-1 flex-col gap-6 p-6">{children}</main>
                 </SidebarInset>
             </SidebarProvider>
             <DocsPanel open={docsOpen} startPage={docsPageFor(component)} onOpenChange={setDocsOpen} />

@@ -57,6 +57,9 @@ The cache lives in the cache store your installation uses, which is the database
 > [!NOTE]
 > With `CACHE_STORE=memory`, every process has a cache of its own. Clearing from the terminal or publishing a scheduled entry then doesn't reach the pages the web server holds. Keep the default, `database`, or use `redis`.
 
+> [!NOTE]
+> While the development server (`npm run dev`) is running, cached pages last only until the application restarts, and warming from the terminal doesn't reach the web server. Stop the development server to work with the cache as visitors get it.
+
 ## Email
 
 The **Email** section shows how CRUST sends email, exactly as the `.env` file on the server says: the mailer, the sender, and the mailer's own values such as the SMTP server. Passwords and keys are never shown; the page only says **Set (hidden)** or **Not set**.

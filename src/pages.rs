@@ -106,7 +106,18 @@ async fn key(path: &str, page: u64) -> laravel::Result<String> {
     let fingerprint = Sha256::digest(normalized(path).as_bytes());
     let fingerprint: String = fingerprint.iter().map(|byte| format!("{byte:02x}")).collect();
 
-    Ok(format!("site-pages:{generation}:{page}:{fingerprint}"))
+    Ok(format!("site-pages:{generation}{}:{page}:{fingerprint}", process()))
+}
+
+/// While Vite's dev server runs, a page carries its tags and the ID of this process, and the
+/// browser reloads until that ID matches. A page stored by an earlier process would keep its old
+/// ID and reload forever, so each process keeps pages of its own for that time.
+fn process() -> String {
+    if laravel::config().app.public_path("hot").exists() {
+        format!(":dev-{}", std::process::id())
+    } else {
+        String::new()
+    }
 }
 
 /// A path without the slash at its end, which leads to the same page.

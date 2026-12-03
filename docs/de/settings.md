@@ -57,6 +57,9 @@ Der Cache liegt im Cache-Speicher deiner Installation. Das ist die Datenbank, so
 > [!NOTE]
 > Mit `CACHE_STORE=memory` hat jeder Prozess seinen eigenen Cache. Leeren aus dem Terminal oder das Veröffentlichen eines geplanten Eintrags erreicht dann die Seiten nicht, die der Webserver behält. Bleib beim Standard `database` oder verwende `redis`.
 
+> [!NOTE]
+> Solange der Entwicklungsserver (`npm run dev`) läuft, bleiben Seiten nur im Cache, bis die Anwendung neu startet, und das Vorwärmen im Terminal erreicht den Webserver nicht. Beende den Entwicklungsserver, um mit dem Cache so zu arbeiten, wie Besucher ihn bekommen.
+
 ## E-Mail
 
 Der Bereich **E-Mail** zeigt, wie CRUST E-Mails versendet, genau so, wie es in der Datei `.env` auf dem Server steht: den Mailer, den Absender und die eigenen Werte des Mailers, etwa den SMTP-Server. Passwörter und Schlüssel werden nie angezeigt; die Seite sagt nur **Gesetzt (verborgen)** oder **Nicht gesetzt**.

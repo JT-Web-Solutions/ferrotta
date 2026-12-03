@@ -32,6 +32,8 @@ interface Props {
     collections: { handle: string; title: string }[];
     /** Extra actions next to the save button, such as deleting the collection. */
     actions?: ReactNode;
+    /** A global set has a name and fields like a collection, but no entries and no address on the site. */
+    globalSet?: boolean;
 }
 
 /** What the server stores of a field: everything but the editor's own bookkeeping. */
@@ -50,15 +52,15 @@ function toSaved(field: EditorField): object {
     };
 }
 
-/** Edits a collection's name, tabs, and fields; fields are reordered by dragging. */
-export function BlueprintEditor({ collection, collections, actions }: Props) {
+/** Edits the name, tabs, and fields of a collection or a global set; fields are reordered by dragging. */
+export function BlueprintEditor({ collection, collections, actions, globalSet = false }: Props) {
     const { t, locale, message } = useTranslation();
     const { locales } = usePage<SharedProps>().props;
 
     // Fields nest inside groups, which Inertia's form helper can't describe, so the editor keeps its own state.
     const [title, setTitle] = useState(collection.title);
     const [route, setRoute] = useState(collection.route ?? '');
-    const [list, setList] = useState(collection.list);
+    const [list, setList] = useState(collection.list ?? false);
     // A list lives at the address's folder, which `/{slug}` doesn't have.
     const listUrl = /^\/.+\/\{slug\}$/.test(route.trim()) ? route.trim().replace(/\/\{slug\}$/, '') : null;
     const [tabs, setTabs] = useState<EditorTab[]>(() =>
@@ -140,14 +142,13 @@ export function BlueprintEditor({ collection, collections, actions }: Props) {
     function submit(event: FormEvent) {
         event.preventDefault();
 
-        const blueprint = {
-            title,
-            route,
-            list: list && listUrl !== null,
-            tabs: tabs.map((tab) => ({ title: tab.title, fields: tab.fields.map(toSaved) })),
-        };
+        const saved = { title, tabs: tabs.map((tab) => ({ title: tab.title, fields: tab.fields.map(toSaved) })) };
+        const blueprint = globalSet ? saved : { ...saved, route, list: list && listUrl !== null };
+        const url = globalSet
+            ? `/admin/globals/${collection.handle}/blueprint`
+            : `/admin/collections/${collection.handle}`;
 
-        router.put(`/admin/collections/${collection.handle}`, blueprint as Parameters<typeof router.put>[1], {
+        router.put(url, blueprint as Parameters<typeof router.put>[1], {
             preserveScroll: true,
             onStart: () => setProcessing(true),
             onFinish: () => setProcessing(false),
@@ -160,7 +161,7 @@ export function BlueprintEditor({ collection, collections, actions }: Props) {
         <form onSubmit={submit} data-save className="flex flex-col gap-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>{t('collections.settings')}</CardTitle>
+                    <CardTitle>{t(globalSet ? 'globals.settings' : 'collections.settings')}</CardTitle>
                 </CardHeader>
                 <CardContent className="grid gap-4 sm:grid-cols-3">
                     {locales.map((language) => (
@@ -182,36 +183,45 @@ export function BlueprintEditor({ collection, collections, actions }: Props) {
                         disabled
                         readOnly
                     />
-                    <div className="flex flex-col gap-2 sm:col-span-3">
-                        <FormField
-                            label={t('collections.route')}
-                            name="route"
-                            className="font-mono"
-                            placeholder="/blog/{slug}"
-                            value={route}
-                            onChange={(event) => setRoute(event.target.value)}
-                            error={errors.route}
-                        />
-                        <p className="text-sm text-muted-foreground">{t('collections.route.description')}</p>
-                    </div>
-                    <div className="flex flex-col gap-2 sm:col-span-3">
-                        <div className="flex h-10 items-center gap-3">
-                            <Switch
-                                id="list"
-                                checked={list && listUrl !== null}
-                                disabled={listUrl === null}
-                                onCheckedChange={setList}
-                                aria-describedby="list-description"
-                            />
-                            <Label htmlFor="list">{t('collections.list')}</Label>
-                        </div>
-                        <p id="list-description" className="text-sm text-muted-foreground">
-                            {listUrl === null
-                                ? t('collections.list.unavailable')
-                                : t('collections.list.description', { url: listUrl })}
+                    {globalSet && (
+                        <p className="text-sm text-muted-foreground sm:col-span-3">
+                            {t('globals.template_hint', { handle: collection.handle })}
                         </p>
-                        {errors.list && <p className="text-sm text-destructive">{message(errors.list)}</p>}
-                    </div>
+                    )}
+                    {!globalSet && (
+                        <>
+                            <div className="flex flex-col gap-2 sm:col-span-3">
+                                <FormField
+                                    label={t('collections.route')}
+                                    name="route"
+                                    className="font-mono"
+                                    placeholder="/blog/{slug}"
+                                    value={route}
+                                    onChange={(event) => setRoute(event.target.value)}
+                                    error={errors.route}
+                                />
+                                <p className="text-sm text-muted-foreground">{t('collections.route.description')}</p>
+                            </div>
+                            <div className="flex flex-col gap-2 sm:col-span-3">
+                                <div className="flex h-10 items-center gap-3">
+                                    <Switch
+                                        id="list"
+                                        checked={list && listUrl !== null}
+                                        disabled={listUrl === null}
+                                        onCheckedChange={setList}
+                                        aria-describedby="list-description"
+                                    />
+                                    <Label htmlFor="list">{t('collections.list')}</Label>
+                                </div>
+                                <p id="list-description" className="text-sm text-muted-foreground">
+                                    {listUrl === null
+                                        ? t('collections.list.unavailable')
+                                        : t('collections.list.description', { url: listUrl })}
+                                </p>
+                                {errors.list && <p className="text-sm text-destructive">{message(errors.list)}</p>}
+                            </div>
+                        </>
+                    )}
                 </CardContent>
             </Card>
 
@@ -346,9 +356,17 @@ export function BlueprintEditor({ collection, collections, actions }: Props) {
                 <Button
                     variant="outline"
                     nativeButton={false}
-                    render={<Link href={`/admin/collections/${collection.handle}/entries`} />}
+                    render={
+                        <Link
+                            href={
+                                globalSet
+                                    ? `/admin/globals/${collection.handle}/edit`
+                                    : `/admin/collections/${collection.handle}/entries`
+                            }
+                        />
+                    }
                 >
-                    {t('collections.show_entries')}
+                    {t(globalSet ? 'globals.edit_values' : 'collections.show_entries')}
                 </Button>
                 {actions && <div className="ml-auto">{actions}</div>}
             </div>

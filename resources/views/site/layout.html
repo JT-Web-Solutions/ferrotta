@@ -3,7 +3,14 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}{{ site.name }}{% endblock %}</title>
+        {# `seo` holds the search engine settings from Globals, with what the entry sets for its own page. #}
+        <title>{% block title %}{{ seo.title }}{% endblock %}</title>
+        {% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
+        {% if seo.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+        <meta property="og:title" content="{{ seo.page_title }}">
+        <meta property="og:site_name" content="{{ seo.site_name }}">
+        {% if seo.description %}<meta property="og:description" content="{{ seo.description }}">{% endif %}
+        {% if seo.image %}<meta property="og:image" content="{{ seo.image }}">{% endif %}
         {{ vite("resources/css/site.css", "resources/js/site.ts") }}
         {% block head %}{% endblock %}
     </head>

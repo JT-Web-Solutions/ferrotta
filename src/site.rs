@@ -8,6 +8,7 @@ use serde_json::{Map, Value, json};
 
 use crate::assets::Container;
 use crate::content::{Collection, Field, FieldType, UPLOADS};
+use crate::globals::GlobalSet;
 use crate::models::{Asset, Entry};
 use crate::navigation::{Item, Navigation};
 
@@ -85,15 +86,18 @@ pub async fn page(
 ) -> laravel::Result<Value> {
     let nav = menus(collections, collection.url_for(&entry.slug).as_deref()).await?;
     let fields: Vec<&Field> = collection.all_fields().collect();
-    let site = Site::showing(collections, &fields, std::slice::from_ref(entry), locale).await?;
+    let site = Site::showing(collections, &fields, entry.data.as_object(), locale).await?;
     let shown = site.entry(collection, &fields, entry);
+    let globals = globals(collections, locale).await?;
 
     Ok(json!({
         "fields": listed(&fields, &shown, locale),
+        "seo": seo(&globals, &entry.title, Some(&shown)),
         "entry": shown,
         "collection": described(collection, locale),
         "site": { "name": laravel::config().app.name, "locale": locale },
         "nav": nav,
+        "globals": globals,
     }))
 }
 
@@ -108,19 +112,92 @@ pub async fn listing(
 ) -> laravel::Result<Value> {
     let nav = menus(collections, collection.list_path()).await?;
     let fields: Vec<&Field> = collection.all_fields().collect();
-    let site = Site::showing(collections, &fields, entries, locale).await?;
+    let stored = entries.iter().filter_map(|entry| entry.data.as_object());
+    let site = Site::showing(collections, &fields, stored, locale).await?;
     let shown: Vec<Map<String, Value>> = entries
         .iter()
         .map(|entry| site.entry(collection, &fields, entry))
         .collect();
 
+    let globals = globals(collections, locale).await?;
+    let mut title = collection.title.in_locale(locale);
+
+    if pagination["page"].as_u64().is_some_and(|page| page > 1) {
+        title = format!("{title} ({}/{})", pagination["page"], pagination["pages"]);
+    }
+
     Ok(json!({
         "entries": shown,
+        "seo": seo(&globals, &title, None),
         "pagination": pagination,
         "collection": described(collection, locale),
         "site": { "name": laravel::config().app.name, "locale": locale },
         "nav": nav,
+        "globals": globals,
     }))
+}
+
+/// The handle of the global set that holds the site's search engine settings.
+const SEO: &str = "seo";
+
+/// The values of the site's global sets as templates see them, by the set's handle.
+async fn globals(collections: &[Collection], locale: &str) -> laravel::Result<Map<String, Value>> {
+    let mut shown = Map::new();
+
+    for set in GlobalSet::all().await? {
+        let fields: Vec<&Field> = set.all_fields().collect();
+        let site = Site::showing(collections, &fields, [&set.data], locale).await?;
+
+        shown.insert(set.handle.clone(), Value::Object(site.values(&fields, &set.data)));
+    }
+
+    Ok(shown)
+}
+
+/// What a page tells search engines and social networks.
+///
+/// The `seo` global set holds the site's defaults. An entry overrides one for its own page when its
+/// collection has a field with the same handle and the entry fills it in; `meta_title` stands in for
+/// the entry's title.
+fn seo(globals: &Map<String, Value>, title: &str, entry: Option<&Map<String, Value>>) -> Value {
+    let config = laravel::config();
+    let defaults = globals.get(SEO).and_then(Value::as_object);
+    let text = |values: Option<&Map<String, Value>>, handle: &str| {
+        values?
+            .get(handle)?
+            .as_str()
+            .map(str::trim)
+            .filter(|text| !text.is_empty())
+            .map(str::to_owned)
+    };
+    let picture = |values: Option<&Map<String, Value>>| {
+        let url = values?.get("og_image")?.get("url")?.as_str()?;
+
+        // Social networks fetch the picture from outside, so its address has to be a whole one.
+        Some(if url.starts_with('/') {
+            format!("{}{url}", config.app.url)
+        } else {
+            url.to_owned()
+        })
+    };
+    let is_hidden =
+        |values: Option<&Map<String, Value>>| values.and_then(|values| values.get("noindex")) == Some(&json!(true));
+
+    let site_name = text(defaults, "site_name").unwrap_or_else(|| config.app.name.clone());
+    let page_title = text(entry, "meta_title").unwrap_or_else(|| title.trim().to_owned());
+
+    json!({
+        "title": if page_title.is_empty() || page_title == site_name {
+            site_name.clone()
+        } else {
+            format!("{page_title} – {site_name}")
+        },
+        "page_title": page_title,
+        "site_name": site_name,
+        "description": text(entry, "meta_description").or_else(|| text(defaults, "meta_description")),
+        "image": picture(entry).or_else(|| picture(defaults)),
+        "noindex": is_hidden(entry) || is_hidden(defaults),
+    })
 }
 
 fn described(collection: &Collection, locale: &str) -> Value {
@@ -238,21 +315,19 @@ struct Site<'a> {
 }
 
 impl<'a> Site<'a> {
-    /// Prepares showing these entries, looking up everything their fields link to at once.
+    /// Prepares showing these stored values, looking up everything their fields link to at once.
     async fn showing(
         collections: &[Collection],
         fields: &[&Field],
-        entries: &[Entry],
+        stored: impl IntoIterator<Item = &Map<String, Value>>,
         locale: &'a str,
     ) -> laravel::Result<Self> {
         let mut ids = Vec::new();
         let mut images = Vec::new();
 
-        for entry in entries {
-            if let Some(data) = entry.data.as_object() {
-                linked_ids(fields, data, &mut ids);
-                image_ids(fields, data, &mut images);
-            }
+        for data in stored {
+            linked_ids(fields, data, &mut ids);
+            image_ids(fields, data, &mut images);
         }
 
         let mut pictures = HashMap::new();

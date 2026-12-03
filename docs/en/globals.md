@@ -1,0 +1,122 @@
+# Globals
+
+Globals hold values that belong to your whole site rather than to one entry: what search engines are told about it, a company's address, the text in the footer. You fill them in once in the admin, and every page of the site can show them.
+
+Values are grouped into **global sets**. CRUST comes with one set, **Search engines**, and you can create as many more as you need.
+
+## Set what search engines see
+
+1. Select **Globals** in the sidebar, then **Search engines**.
+2. Fill in what you need:
+
+    | Field | What it does |
+    | --- | --- |
+    | **Site name** | Follows the title of every page in the browser's tab and in search results, as in "About us – Site name". Left empty, the site uses `APP_NAME` from `.env` |
+    | **Description** | One or two sentences that search engines show below the title. It's used for every page that has no description of its own |
+    | **Picture for shared links** | The picture shown when someone shares a page on a social network or in a messenger |
+    | **Hide the site from search engines** | Asks search engines not to list any page of the site. Useful while a site is being built |
+
+3. Select **Save**, or press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> on a Mac).
+
+The layout CRUST comes with writes these values into the head of every page. If you replaced `resources/views/site/layout.html` with your own, see [Search engine settings in templates](#search-engine-settings-in-templates).
+
+### Give one page its own values
+
+What you set under **Search engines** applies to every page. An entry can replace a value for its own page when its collection has a field for it:
+
+1. Open the collection's blueprint; see [Collections](collections.md#field-types).
+2. Add a field with one of these handles. The label is up to you:
+
+    | Handle | Field type | Replaces |
+    | --- | --- | --- |
+    | `meta_title` | **Text** | The entry's title in the browser's tab and in search results |
+    | `meta_description` | **Text area** | **Description** |
+    | `og_image` | **Image** | **Picture for shared links** |
+    | `noindex` | **Toggle** | Turned on, it hides this page from search engines even when the site is listed |
+
+3. Save the blueprint, then fill in the new field in an entry.
+
+An entry that leaves the field empty keeps the site-wide value. A **Hide the site from search engines** switch that is on can't be turned off for a single page.
+
+## Create a global set
+
+1. Select **Globals**, then **New global set**.
+2. Enter a **Name** in English, and in German if you use the admin in German.
+3. Check the **Handle**. CRUST suggests one from the English name. Templates use it to ask for the set, as in `globals.company`, so it may only hold lowercase letters, digits, and underscores, and starts with a letter. It can't be changed later.
+4. Select **Create set**. The set opens with its fields, which you add next.
+
+## Give a set its fields
+
+A new set is empty. Its fields work exactly like a collection's:
+
+1. Select **Globals**, then **Edit fields** next to the set.
+2. Add, arrange, and set up fields as described under [Collections](collections.md#field-types). Tabs, widths, and every field type are available.
+3. Select **Save**.
+
+A set has no title or slug of its own, so its fields may use any handle, including `title`.
+
+> [!WARNING]
+> Removing a field also removes the value it held. Adding a field with the same handle later doesn't bring the value back.
+
+## Fill in a set
+
+1. Select **Globals**, then the set's name.
+2. Fill in the fields and select **Save**.
+
+Changes show up on the site right away.
+
+## Use globals in templates
+
+Every template is given `globals`: each set under its handle, and each value under its field's handle. A set with the handle `company` and a field `phone` is written like this:
+
+```html
+<p>Call us: {{ globals.company.phone }}</p>
+```
+
+Values have the same form as an entry's fields: Markdown and rich text arrive as finished HTML, an image field is a picture you can hand to `image()` and `picture()`, and so on. See [What a template can use](site.md#what-a-template-can-use).
+
+A set or a field that doesn't exist is simply empty, so a template can ask for it without breaking:
+
+```html
+{% if globals.company.phone %}<p>{{ globals.company.phone }}</p>{% endif %}
+```
+
+### Search engine settings in templates
+
+Templates are also given `seo`, which holds the values of the **Search engines** set with whatever the entry on the page replaced:
+
+| Name | What it holds |
+| --- | --- |
+| `seo.title` | The whole title of the page, such as `About us – Site name` |
+| `seo.page_title` | The page's own title, without the site's name |
+| `seo.site_name` | **Site name**, or `APP_NAME` when it's empty |
+| `seo.description` | The description, or nothing |
+| `seo.image` | The complete address of the picture for shared links, or nothing |
+| `seo.noindex` | `true` when search engines shouldn't list the page |
+
+A layout of your own shows them like this:
+
+```html
+<title>{% block title %}{{ seo.title }}{% endblock %}</title>
+{% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
+{% if seo.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+```
+
+A template that fills the `title` block itself, as templates written for earlier versions do, keeps its own title.
+
+## Where globals are stored
+
+Each set is a file in `content/globals`, named after its handle: `content/globals/seo.yaml`. The file holds the set's name, its fields, and their values, so you can keep it under version control with the rest of `content`.
+
+## Delete a set
+
+1. Select **Globals**, then **Edit fields** next to the set.
+2. Select **Delete set** and confirm.
+
+The set and its values are gone for good. Templates that still ask for them show nothing in their place. If you delete **Search engines**, pages keep their titles and lose the description, the picture, and the switch; create a set with the handle `seo` to get them back.
+
+## What isn't possible yet
+
+- Different values per language. A set has one value per field.
+- Renaming a set's handle.
+- A sitemap or a `robots.txt` made from these settings.

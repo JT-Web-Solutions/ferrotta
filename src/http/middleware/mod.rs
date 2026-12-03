@@ -4,6 +4,7 @@ use laravel::http::{Next, middleware};
 use laravel::prelude::*;
 
 use crate::config::services::Assets;
+use crate::pages;
 
 pub use handle_inertia_requests::HandleInertiaRequests;
 
@@ -29,4 +30,18 @@ pub async fn limit_asset_uploads(request: Request, next: Next) -> laravel::Resul
     }
 
     Ok(next.run(request).await)
+}
+
+/// Empties the page cache after anything was changed in the admin, so the site never shows a page
+/// that was drawn before the change.
+#[middleware]
+pub async fn forget_pages_after_changes(request: Request, next: Next) -> laravel::Result<Response> {
+    let changes = !matches!(request.method().as_str(), "GET" | "HEAD" | "OPTIONS");
+    let response = next.run(request).await;
+
+    if changes && !response.status().is_client_error() && !response.status().is_server_error() {
+        pages::clear().await?;
+    }
+
+    Ok(response)
 }

@@ -3,7 +3,7 @@
 CRUST (Content for Rust) is an open-source CMS built on [Laravel for Rust](https://laravel.com/rust/docs). The admin is an Inertia + React app using shadcn/ui, content is stored in SQLite, and the site frontend is rendered with MiniJinja templates.
 
 > [!NOTE]
-> CRUST is at an early feasibility stage. So far it has the admin shell, sign-in, password changes and resets, English and German translations, collections with entries you edit in the admin, pages for published entries rendered from MiniJinja templates, an overview page per collection, menus you arrange by drag and drop, and an asset library for pictures, videos, and PDFs with folders, tags, a crop editor, focal points, picture descriptions suggested by an AI service of your choice, resized and cropped copies for templates, and containers on local disks or S3. A static cache is not built yet.
+> CRUST is at an early feasibility stage. So far it has the admin shell, sign-in, password changes and resets, English and German translations, collections with entries you edit in the admin, pages for published entries rendered from MiniJinja templates, an overview page per collection, menus you arrange by drag and drop, and an asset library for pictures, videos, and PDFs with folders, tags, a crop editor, focal points, picture descriptions suggested by an AI service of your choice, resized and cropped copies for templates, and containers on local disks or S3. Globals hold site-wide values such as search engine settings, and a page cache keeps finished pages.
 
 ## Requirements
 
@@ -53,7 +53,7 @@ While developing, `npm run dev` runs the server, the queue worker, and Vite with
 
 ## Documentation
 
-The user documentation lives in [`docs/`](docs/README.md), starting at [docs/en/index.md](docs/en/index.md). It covers installation, signing in, passwords, the admin, collections, entries, the website, navigation, assets, users, and email. English is the source language; German will follow.
+The user documentation lives in [`docs/`](docs/README.md), starting at [docs/en/index.md](docs/en/index.md). It covers installation, signing in, passwords, the admin, collections, entries, the website, navigation, globals, assets, users, settings, and email. English is the source language and `docs/de/` is its German translation. The admin shows the documentation in the language it is used in, with a search, under **Documentation**.
 
 ## Content
 
@@ -62,6 +62,10 @@ Collections and their fields are created under **Collections** in the admin, whe
 A collection with an address such as `/blog/{slug}` shows its published entries as pages. The templates live in `resources/views/site`; `site/{handle}.html` overrides the stock `site/entry.html` for one collection, and an entry can choose any template in that folder. With **Overview page** turned on, the collection also lists its entries at `/blog`, drawn by `site/list.html` or `site/{handle}-list.html`. The site's styles and script are `resources/css/site.css` and `resources/js/site.ts`, built by Vite. See [Your website](docs/en/site.md).
 
 Menus are built under **Navigation** and stored as YAML files in `content/navigation`. Templates read them as `nav.{handle}`; the stock layout shows `nav.main`. See [Navigation](docs/en/navigation.md).
+
+Values the whole site shares are kept under **Globals**, in sets you define like a collection's fields; each set is a YAML file in `content/globals`, and templates read it as `globals.{handle}`. The stock `seo` set feeds the title, description, and sharing picture of every page, and an entry overrides them with fields named `meta_title`, `meta_description`, `og_image`, and `noindex`. See [Globals](docs/en/globals.md).
+
+**Settings** holds the page cache, which keeps finished pages until something is saved in the admin (`cargo run -- pages:clear` and `pages:warm` do the same from the terminal), the mail settings read from `.env` with a test email, system information, and the license. See [Settings](docs/en/settings.md).
 
 Pictures, videos, and PDFs are managed under **Assets**, sorted into folders and tagged. Containers decide where files are kept: `storage/app/public/uploads` by default, or an S3-compatible bucket; each container is a YAML file in `content/assets`. Templates ask for resized or cropped copies with `image(entry.photo, width=800)`, cropped around the focal point set in the admin, and `picture(entry.photo)` writes an `<img>` tag with WebP copies for every screen size. Copies are made on first request and cached. With `AI_API_URL`, `AI_API_KEY`, and `AI_MODEL` set to any OpenAI-compatible service, the admin suggests descriptions of pictures. `ASSETS_MAX_UPLOAD_MB` sets the largest upload, and `cargo run -- assets:import` adds files that are already on a disk. See [Assets](docs/en/assets.md).
 

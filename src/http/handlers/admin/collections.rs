@@ -11,7 +11,7 @@ use crate::locale;
 use crate::models::Entry;
 
 /// One text per locale. A text left empty arrives as nothing.
-type Texts = BTreeMap<String, Option<String>>;
+pub(super) type Texts = BTreeMap<String, Option<String>>;
 
 /// Every value is optional here so that one submission reports all of its problems at once.
 #[laravel::input]
@@ -215,12 +215,12 @@ async fn count_entries(collection: &str) -> laravel::Result<u64> {
 }
 
 #[derive(Serialize)]
-struct Target {
+pub(super) struct Target {
     handle: String,
     title: String,
 }
 
-async fn targets(locale: &str) -> laravel::Result<Vec<Target>> {
+pub(super) async fn targets(locale: &str) -> laravel::Result<Vec<Target>> {
     let collections = Collection::all().await?;
 
     Ok(collections
@@ -273,7 +273,27 @@ fn blueprint(handle: String, form: &SaveCollection, mut errors: InvalidInput) ->
         errors.add(format!("title.{}", locale::DEFAULT), "validation.required");
     }
 
-    let inputs = form.tabs.as_deref().unwrap_or_default();
+    let tabs = build_tabs(form.tabs.as_deref().unwrap_or_default(), true, &mut errors);
+
+    if !errors.is_empty() {
+        return Err(errors.into());
+    }
+
+    let (fields, tabs) = single_page_as_fields(tabs);
+
+    Ok(Collection {
+        handle,
+        title: title.unwrap_or_else(|| Label::Plain(String::new())),
+        route: form.route.as_deref().map(|route| route.trim().to_owned()),
+        list: form.list.unwrap_or_default(),
+        fields,
+        tabs,
+    })
+}
+
+/// Builds the pages of a form, reporting problems under `tabs.{position}`. `for_entries` keeps
+/// fields from using the handles every entry already has.
+pub(super) fn build_tabs(inputs: &[TabInput], for_entries: bool, errors: &mut InvalidInput) -> Vec<Tab> {
     let mut taken: Vec<String> = Vec::new();
     let mut tabs: Vec<Tab> = Vec::new();
 
@@ -296,7 +316,14 @@ fn blueprint(handle: String, form: &SaveCollection, mut errors: InvalidInput) ->
         for (index, field) in input.fields.iter().flatten().enumerate() {
             let path = format!("{path}.fields.{index}");
 
-            fields.extend(build_field(&field.described(), &path, &mut taken, true, &mut errors));
+            fields.extend(build_field(
+                &field.described(),
+                &path,
+                &mut taken,
+                true,
+                for_entries,
+                errors,
+            ));
         }
 
         tabs.push(Tab {
@@ -305,25 +332,16 @@ fn blueprint(handle: String, form: &SaveCollection, mut errors: InvalidInput) ->
         });
     }
 
-    if !errors.is_empty() {
-        return Err(errors.into());
-    }
+    tabs
+}
 
-    // A single page is written as plain `fields`, which keeps simple collections simple to read.
-    let (fields, tabs) = match tabs.len() {
+/// A single page is written as plain `fields`, which keeps simple files simple to read.
+pub(super) fn single_page_as_fields(mut tabs: Vec<Tab>) -> (Vec<Field>, Vec<Tab>) {
+    match tabs.len() {
         0 => (Vec::new(), Vec::new()),
         1 => (tabs.remove(0).fields, Vec::new()),
         _ => (Vec::new(), tabs),
-    };
-
-    Ok(Collection {
-        handle,
-        title: title.unwrap_or_else(|| Label::Plain(String::new())),
-        route: form.route.as_deref().map(|route| route.trim().to_owned()),
-        list: form.list.unwrap_or_default(),
-        fields,
-        tabs,
-    })
+    }
 }
 
 /// Builds one field, reporting its problems under `path`. Handles are unique among `taken`.
@@ -332,6 +350,7 @@ fn build_field(
     path: &str,
     taken: &mut Vec<String>,
     top_level: bool,
+    for_entries: bool,
     errors: &mut InvalidInput,
 ) -> Option<Field> {
     let at = |name: &str| format!("{path}.{name}");
@@ -341,7 +360,7 @@ fn build_field(
         errors.add(at("handle"), "validation.required");
     } else if handle.len() > 64 || !Collection::is_field_handle(&handle) {
         errors.add(at("handle"), "validation.field_handle");
-    } else if top_level && Collection::is_reserved(&handle) {
+    } else if for_entries && Collection::is_reserved(&handle) {
         errors.add(at("handle"), "validation.field_handle_reserved");
     } else if taken.contains(&handle) {
         errors.add(at("handle"), "validation.field_handle_taken");
@@ -413,7 +432,14 @@ fn build_field(
         for (index, row) in input.rows.iter().enumerate() {
             let path = format!("{path}.fields.{index}");
 
-            rows.extend(build_field(&row.described(), &path, &mut taken_in_rows, false, errors));
+            rows.extend(build_field(
+                &row.described(),
+                &path,
+                &mut taken_in_rows,
+                false,
+                false,
+                errors,
+            ));
         }
 
         if input.rows.is_empty() {
@@ -442,7 +468,7 @@ fn build_field(
     })
 }
 
-fn filled<'a>(texts: &'a Texts, locale: &str) -> Option<&'a str> {
+pub(super) fn filled<'a>(texts: &'a Texts, locale: &str) -> Option<&'a str> {
     texts
         .get(locale)?
         .as_deref()

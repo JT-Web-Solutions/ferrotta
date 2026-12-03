@@ -3,7 +3,7 @@ use laravel::http::middleware::{LimitUploads, Throttle};
 use laravel::prelude::*;
 
 use crate::http::handlers::{admin, image_variants, locale, site};
-use crate::http::middleware::limit_asset_uploads;
+use crate::http::middleware::{forget_pages_after_changes, limit_asset_uploads};
 
 pub fn routes(route: &mut Router) {
     route.get("/", site::show);
@@ -26,58 +26,81 @@ pub fn routes(route: &mut Router) {
                 .middleware(Throttle::per_minute(5));
         });
 
-        route.middleware(Authenticate).group(|route| {
-            route.get("/", admin::dashboard::show);
-            route.post("/logout", admin::session::destroy);
+        route
+            .middleware((Authenticate, forget_pages_after_changes))
+            .group(|route| {
+                route.get("/", admin::dashboard::show);
+                route.post("/logout", admin::session::destroy);
 
-            route.get("/password", admin::password::edit);
-            route.put("/password", admin::password::update);
+                route.get("/password", admin::password::edit);
+                route.put("/password", admin::password::update);
 
-            route.get("/docs/{page}", admin::docs::show);
-            route.get("/assets", admin::assets::index);
-            route
-                .post("/assets", admin::assets::store)
-                .middleware(LimitUploads::none())
-                .middleware(limit_asset_uploads);
-            route.get("/assets/{asset}/edit", admin::assets::edit);
-            route.put("/assets/{asset}", admin::assets::update);
-            route.delete("/assets/{asset}", admin::assets::destroy);
-            route
-                .post("/assets/{asset}/alt-text", admin::asset_alt_texts::store)
-                .middleware(Throttle::per_minute(30));
-            route.get("/asset-options", admin::asset_options::index);
-            route.post("/asset-folders", admin::asset_folders::store);
-            route.put("/asset-folders/{folder}", admin::asset_folders::update);
-            route.delete("/asset-folders/{folder}", admin::asset_folders::destroy);
-            route.get("/asset-containers/create", admin::asset_containers::create);
-            route.post("/asset-containers", admin::asset_containers::store);
-            route.get("/asset-containers/{container}/edit", admin::asset_containers::edit);
-            route.put("/asset-containers/{container}", admin::asset_containers::update);
-            route.delete("/asset-containers/{container}", admin::asset_containers::destroy);
+                route.get("/docs", admin::docs::index);
+                route.get("/docs/{page}", admin::docs::show);
+                route.get("/assets", admin::assets::index);
+                route
+                    .post("/assets", admin::assets::store)
+                    .middleware(LimitUploads::none())
+                    .middleware(limit_asset_uploads);
+                route.get("/assets/{asset}/edit", admin::assets::edit);
+                route.put("/assets/{asset}", admin::assets::update);
+                route.delete("/assets/{asset}", admin::assets::destroy);
+                route
+                    .post("/assets/{asset}/alt-text", admin::asset_alt_texts::store)
+                    .middleware(Throttle::per_minute(30));
+                route.get("/asset-options", admin::asset_options::index);
+                route.post("/asset-folders", admin::asset_folders::store);
+                route.put("/asset-folders/{folder}", admin::asset_folders::update);
+                route.delete("/asset-folders/{folder}", admin::asset_folders::destroy);
+                route.get("/asset-containers/create", admin::asset_containers::create);
+                route.post("/asset-containers", admin::asset_containers::store);
+                route.get("/asset-containers/{container}/edit", admin::asset_containers::edit);
+                route.put("/asset-containers/{container}", admin::asset_containers::update);
+                route.delete("/asset-containers/{container}", admin::asset_containers::destroy);
 
-            route.get("/collections", admin::collections::index);
-            route.get("/collections/create", admin::collections::create);
-            route.post("/collections", admin::collections::store);
-            route.get("/collections/{collection}/edit", admin::collections::edit);
-            route.put("/collections/{collection}", admin::collections::update);
-            route.delete("/collections/{collection}", admin::collections::destroy);
-            route.get("/collections/{collection}/entry-options", admin::entry_options::index);
-            route.get("/navigation", admin::navigation::index);
-            route.get("/navigation/create", admin::navigation::create);
-            route.post("/navigation", admin::navigation::store);
-            route.get("/navigation/{menu}/edit", admin::navigation::edit);
-            route.put("/navigation/{menu}", admin::navigation::update);
-            route.delete("/navigation/{menu}", admin::navigation::destroy);
+                route.get("/collections", admin::collections::index);
+                route.get("/collections/create", admin::collections::create);
+                route.post("/collections", admin::collections::store);
+                route.get("/collections/{collection}/edit", admin::collections::edit);
+                route.put("/collections/{collection}", admin::collections::update);
+                route.delete("/collections/{collection}", admin::collections::destroy);
+                route.get("/collections/{collection}/entry-options", admin::entry_options::index);
+                route.get("/globals", admin::globals::index);
+                route.get("/globals/create", admin::globals::create);
+                route.post("/globals", admin::globals::store);
+                route.get("/globals/{set}/edit", admin::globals::edit);
+                route.put("/globals/{set}", admin::globals::update);
+                route.delete("/globals/{set}", admin::globals::destroy);
+                route.get("/globals/{set}/blueprint", admin::global_blueprints::edit);
+                route.put("/globals/{set}/blueprint", admin::global_blueprints::update);
+                route.get("/navigation", admin::navigation::index);
+                route.get("/navigation/create", admin::navigation::create);
+                route.post("/navigation", admin::navigation::store);
+                route.get("/navigation/{menu}/edit", admin::navigation::edit);
+                route.put("/navigation/{menu}", admin::navigation::update);
+                route.delete("/navigation/{menu}", admin::navigation::destroy);
 
-            route.prefix("/collections/{collection}/entries").group(|route| {
-                route.get("/", admin::entries::index);
-                route.get("/create", admin::entries::create);
-                route.post("/", admin::entries::store);
-                route.get("/{entry}/edit", admin::entries::edit);
-                route.put("/{entry}", admin::entries::update);
-                route.delete("/{entry}", admin::entries::destroy);
+                route.get("/settings", admin::settings::index);
+                route.get("/settings/cache", admin::page_cache_settings::edit);
+                route.put("/settings/cache", admin::page_cache_settings::update);
+                route.post("/settings/cache/pages", admin::cached_pages::store);
+                route.delete("/settings/cache/pages", admin::cached_pages::destroy);
+                route.get("/settings/email", admin::mail_settings::show);
+                route
+                    .post("/settings/email/tests", admin::test_emails::store)
+                    .middleware(Throttle::per_minute(5));
+                route.get("/settings/system", admin::system::show);
+                route.get("/settings/license", admin::license::show);
+
+                route.prefix("/collections/{collection}/entries").group(|route| {
+                    route.get("/", admin::entries::index);
+                    route.get("/create", admin::entries::create);
+                    route.post("/", admin::entries::store);
+                    route.get("/{entry}/edit", admin::entries::edit);
+                    route.put("/{entry}", admin::entries::update);
+                    route.delete("/{entry}", admin::entries::destroy);
+                });
             });
-        });
     });
 
     // Whatever no route above answers may be an entry's page.

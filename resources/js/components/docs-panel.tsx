@@ -1,7 +1,9 @@
 import DOMPurify from 'dompurify';
 import { Marked } from 'marked';
+import { SearchIcon } from 'lucide-react';
 import { type MouseEvent, useEffect, useMemo, useRef, useState } from 'react';
 
+import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
 
@@ -16,6 +18,7 @@ function headingId(text: string) {
     return text
         .toLowerCase()
         .replace(/<[^>]+>/g, '')
+        .replace(/&[#\w]+;/g, '')
         .replace(/[^\p{L}\p{N}\s-]/gu, '')
         .trim()
         .replace(/\s/g, '-');
@@ -33,6 +36,14 @@ const markdown = new Marked({
 
 type State = { status: 'loading' } | { status: 'failed' } | { status: 'loaded'; page: string; markdown: string };
 
+interface Hit {
+    page: string;
+    title: string;
+    heading: string;
+    anchor: string;
+    excerpt: string;
+}
+
 interface Props {
     open: boolean;
     /** The page to start on, which fits what's on screen behind the panel. */
@@ -45,7 +56,11 @@ export function DocsPanel({ open, startPage, onOpenChange }: Props) {
     const { t, locale } = useTranslation();
     const [target, setTarget] = useState({ page: startPage, anchor: '' });
     const [state, setState] = useState<State>({ status: 'loading' });
+    const [query, setQuery] = useState('');
+    const [found, setFound] = useState<{ query: string; hits: Hit[] } | null>(null);
     const content = useRef<HTMLDivElement>(null);
+    const searchBox = useRef<HTMLInputElement>(null);
+    const searching = query.trim() !== '';
 
     // Each time the panel opens, it starts on the page that fits the current screen.
     const [wasOpen, setWasOpen] = useState(open);
@@ -55,7 +70,49 @@ export function DocsPanel({ open, startPage, onOpenChange }: Props) {
 
         if (open) {
             setTarget({ page: startPage, anchor: '' });
+            setQuery('');
         }
+    }
+
+    useEffect(() => {
+        const search = query.trim();
+
+        if (!open || search === '') {
+            return;
+        }
+
+        let current = true;
+
+        // Waiting a moment keeps every keystroke from asking the server.
+        const timer = window.setTimeout(() => {
+            fetch(`/admin/docs?search=${encodeURIComponent(search)}`, { headers: { Accept: 'application/json' } })
+                .then((response) => (response.ok ? response.json() : Promise.reject(new Error(response.statusText))))
+                .then((hits: Hit[]) => {
+                    if (current) {
+                        setFound({ query: search, hits });
+                    }
+                })
+                .catch(() => {
+                    if (current) {
+                        setFound(null);
+                    }
+                });
+        }, 150);
+
+        return () => {
+            current = false;
+            window.clearTimeout(timer);
+        };
+        // The locale decides which language is searched.
+    }, [open, query, locale]);
+
+    function show(page: string, anchor: string) {
+        if (page !== target.page) {
+            setState({ status: 'loading' });
+        }
+
+        setQuery('');
+        setTarget({ page, anchor });
     }
 
     useEffect(() => {
@@ -136,28 +193,69 @@ export function DocsPanel({ open, startPage, onOpenChange }: Props) {
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
+            <SheetContent
+                className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl"
+                initialFocus={searchBox}
+            >
                 <SheetHeader className="border-b">
                     <SheetTitle>{t('docs.title')}</SheetTitle>
                     <SheetDescription>
-                        {target.page === 'index' ? (
+                        {target.page === 'index' && !searching ? (
                             t('docs.overview')
                         ) : (
                             <button
                                 type="button"
                                 className="underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-                                onClick={() => {
-                                    setState({ status: 'loading' });
-                                    setTarget({ page: 'index', anchor: '' });
-                                }}
+                                onClick={() => show('index', '')}
                             >
                                 {t('docs.overview')}
                             </button>
                         )}
                     </SheetDescription>
+                    <div className="relative mt-2">
+                        <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            ref={searchBox}
+                            type="search"
+                            aria-label={t('docs.search')}
+                            placeholder={t('docs.search')}
+                            className="pl-9"
+                            value={query}
+                            onChange={(event) => setQuery(event.target.value)}
+                        />
+                    </div>
                 </SheetHeader>
 
-                <div ref={content} className="flex-1 overflow-y-auto px-6 py-6" onClick={followLink}>
+                {searching && (
+                    <div className="flex-1 overflow-y-auto px-3 py-3" aria-live="polite">
+                        {found?.query === query.trim() && found.hits.length === 0 && (
+                            <p className="px-3 py-3 text-muted-foreground">
+                                {t('docs.search.empty', { query: query.trim() })}
+                            </p>
+                        )}
+                        <ul>
+                            {found?.hits.map((hit) => (
+                                <li key={`${hit.page}#${hit.anchor}`}>
+                                    <button
+                                        type="button"
+                                        className="w-full rounded-md px-3 py-2.5 text-left outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                                        onClick={() => show(hit.page, hit.anchor)}
+                                    >
+                                        <span className="block text-sm font-medium">{hit.heading || hit.title}</span>
+                                        {hit.heading && (
+                                            <span className="block text-xs text-muted-foreground">{hit.title}</span>
+                                        )}
+                                        <span className="mt-1 line-clamp-2 block text-sm text-muted-foreground">
+                                            {hit.excerpt}
+                                        </span>
+                                    </button>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                )}
+
+                <div ref={content} className="flex-1 overflow-y-auto px-6 py-6" hidden={searching} onClick={followLink}>
                     {state.status === 'loading' && <p className="text-muted-foreground">{t('docs.loading')}</p>}
                     {state.status === 'failed' && <p className="text-muted-foreground">{t('docs.unavailable')}</p>}
                     {state.status === 'loaded' && (

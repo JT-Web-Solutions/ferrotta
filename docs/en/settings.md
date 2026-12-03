@@ -1,0 +1,90 @@
+# Settings
+
+**Settings** in the sidebar is where you look after the installation itself: the page cache that makes your site fast, how email is sent, what the server runs on, and the license. It has four sections, which you switch between at the top of the page.
+
+## Page cache
+
+Without a cache, CRUST builds a page every time someone asks for it. With the cache on, it builds each page once and answers every later visitor with the stored copy, which is much faster and spares the server.
+
+### Turn the cache on
+
+1. Select **Settings**. The **Page cache** section opens.
+2. Turn on **Keep pages in the cache**.
+3. Enter how long a page is kept under **Keep a page for (minutes)**. After this time the page is built again the next time someone asks for it. Any number from 1 to 10080 (one week) works; 60 is a good start.
+4. Select **Save**.
+
+The cache starts empty and fills as visitors open pages.
+
+### When the cache is emptied
+
+You rarely need to think about outdated pages:
+
+- Every change you save anywhere in the admin empties the cache: an entry, a collection, a menu, a global set, an asset, or these settings.
+- When a [scheduled entry](entries.md#scheduled-entries) is published, the cache is emptied as well.
+- A page that reaches the age you set is built again.
+
+Changes made outside the admin don't empty it. After editing a template, the stylesheet, or a file in `content` by hand, clear the cache yourself.
+
+### Clear the cache
+
+Select **Clear cache**. Every page is built again the next time it's asked for.
+
+From the terminal, which is handy after a deployment:
+
+```sh
+cargo run -- pages:clear
+```
+
+### Warm the cache
+
+Right after the cache was emptied, the first visitor to each page waits for it to be built. Warming does that work in advance: select **Warm cache**, and CRUST builds every page of the site now and stores it. That covers each published entry's page and every part of each overview page.
+
+On a large site this takes a moment; wait until the message appears. The button is available once the cache is turned on and saved.
+
+From the terminal:
+
+```sh
+cargo run -- pages:warm
+```
+
+### What is kept
+
+- The pages of published entries and the overview pages of collections.
+- Not the admin, not pictures and other files, and not "not found" pages.
+
+The cache lives in the cache store your installation uses, which is the database unless `CACHE_STORE` in `.env` says otherwise. The settings themselves are kept in `content/settings.yaml`.
+
+> [!NOTE]
+> With `CACHE_STORE=memory`, every process has a cache of its own. Clearing from the terminal or publishing a scheduled entry then doesn't reach the pages the web server holds. Keep the default, `database`, or use `redis`.
+
+## Email
+
+The **Email** section shows how CRUST sends email, exactly as the `.env` file on the server says: the mailer, the sender, and the mailer's own values such as the SMTP server. Passwords and keys are never shown; the page only says **Set (hidden)** or **Not set**.
+
+You can't change these values in the admin. Edit `.env` on the server and restart CRUST; see [Email](email.md).
+
+### Send a test email
+
+1. Enter an address under **Send to**. Your own is filled in.
+2. Select **Send test email**.
+
+The email is sent right away, without the queue worker. When your provider accepts it, a message says so. When it doesn't, the provider's answer appears below the field, which usually names the cause, such as a wrong password. To keep the form from being used to flood someone, it sends at most five emails a minute.
+
+While the mailer is `log`, the page says so, and the test is written to the log instead of being sent.
+
+## System
+
+The **System** section lists what the installation runs on: the versions of CRUST, Laravel for Rust, and the Rust compiler, the environment, the server's operating system, which database, cache, queue, and mailer are in use, and how much content there is. Nothing in the list is secret.
+
+It's the first thing to copy when you ask for help or report a problem.
+
+## License
+
+The **License** section shows the version you run and the text of the license CRUST is published under. CRUST is open-source software, so there is no license key to enter.
+
+## What isn't possible yet
+
+- Changing email settings, the site's language, or other values from `.env` in the admin.
+- Leaving single pages out of the cache, or emptying only part of it.
+- Warming the cache automatically after it was emptied.
+- Viewing the log files in the admin.

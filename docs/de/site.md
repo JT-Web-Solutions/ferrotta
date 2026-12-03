@@ -1,0 +1,334 @@
+# Deine Website
+
+CRUST zeigt veröffentlichte Einträge als Seiten deiner Website. Diese Seite erklärt, wie ein Eintrag eine Adresse bekommt, was Besucher sehen können und wie du mit Templates das Aussehen einer Seite änderst.
+
+> [!NOTE]
+> Die Website steht noch am Anfang. Jeder Eintrag bekommt eine eigene Seite, eine Sammlung kann ihre Einträge auf einer [Übersichtsseite](#die-einträge-einer-sammlung-auflisten) auflisten, und die Seiten teilen sich [Menüs](navigation.md) und [Globals](globals.md). Eine Vorschau für Entwürfe gibt es aber noch nicht. Siehe [Was noch nicht möglich ist](#was-noch-nicht-möglich-ist).
+
+## Einer Sammlung eine Adresse geben
+
+Einträge haben nur dann Seiten, wenn ihre Sammlung eine Adresse hat.
+
+1. Wähle in der Seitenleiste **Sammlungen**, suche die Sammlung und wähle **Felder bearbeiten**.
+2. Fülle unter **Einstellungen** das Feld **Adresse auf der Website** aus.
+3. Wähle **Speichern**.
+
+Die Adresse ist ein Muster, das auf `{slug}` endet. Dieser Platzhalter steht für den [Slug](entries.md#der-slug) des jeweiligen Eintrags:
+
+| Adresse auf der Website | Ein Eintrag mit dem Slug `about-us` erscheint unter |
+| --- | --- |
+| `/{slug}` | `/about-us` |
+| `/blog/{slug}` | `/blog/about-us` |
+| `/news/2026/{slug}` | `/news/2026/about-us` |
+
+Der Teil vor `{slug}` darf Kleinbuchstaben, Ziffern und Bindestriche enthalten. Lass das Feld leer, um die Seiten wieder zu entfernen; die Einträge selbst bleiben erhalten.
+
+CRUST lehnt eine Adresse mit einer dieser Meldungen ab:
+
+| Meldung | Was zu tun ist |
+| --- | --- |
+| **Die Adresse wie /{slug} oder /blog/{slug} schreiben: Kleinbuchstaben, Ziffern und Bindestriche, am Ende {slug}.** | Beginne mit `/` und ende mit `{slug}` |
+| **Diese Adresse gehört zum Admin oder zur Anwendung selbst.** | Beginne nicht mit `/admin`, `/api`, `/build`, `/storage` oder `/up` |
+| **Eine andere Collection verwendet diese Adresse bereits.** | Gib jeder Sammlung eine eigene Adresse |
+
+### Die Startseite
+
+Eine Sammlung mit der Adresse `/{slug}` kann deine Startseite enthalten, die unter `/` erscheint.
+
+1. Öffne den Eintrag, der die Startseite sein soll.
+2. Schalte unter **Einstellungen** den Schalter **Startseite** ein. Der Slug des Eintrags ändert sich zu `home` und lässt sich nicht bearbeiten, solange der Schalter eingeschaltet ist.
+3. Wähle **Speichern** und veröffentliche den Eintrag, falls er es noch nicht ist.
+
+Die Startseite ist einfach der Eintrag mit dem Slug `home`. Wenn du `home` in das Feld **Slug** eingibst, erreichst du also dasselbe. In der Eintragsliste der Sammlung trägt er die Markierung **Startseite**.
+
+- Nur ein Eintrag kann die Startseite sein. Ist es bereits ein anderer, antwortet das Speichern mit **Ein anderer Eintrag dieser Collection verwendet diesen Slug bereits.** Schalte den Schalter zuerst beim anderen Eintrag aus.
+- Wenn du den Schalter ausschaltest, bekommt der Eintrag seinen früheren Slug zurück oder einen, der aus dem Titel gebildet wird.
+- Der Schalter erscheint nur in Sammlungen mit der Adresse `/{slug}`.
+
+Solange kein solcher Eintrag veröffentlicht ist, zeigt `/` die Willkommensseite, die CRUST mitbringt.
+
+## Die Einträge einer Sammlung auflisten
+
+Eine Sammlung kann eine Übersichtsseite haben, die ihre veröffentlichten Einträge auflistet, etwa die Einstiegsseite eines Blogs. Die Seite liegt im Ordner der Adresse der Sammlung: Bei `/blog/{slug}` erscheint sie unter `/blog`.
+
+1. Wähle in der Seitenleiste **Sammlungen**, öffne die Sammlung und wähle **Blueprint bearbeiten**.
+2. Schalte **Übersichtsseite** ein. Die Zeile unter dem Schalter zeigt die Adresse der Seite.
+3. Wähle **Speichern**.
+
+Die Seite zeigt die Titel der Einträge als Links, nach Veröffentlichungsdatum sortiert mit den neuesten zuerst, jeweils mit dem Datum der Veröffentlichung. Sie fasst zehn Einträge; weitere werden auf Folgeseiten unter `/blog?page=2` und so weiter verteilt, mit Pfeilen zum Blättern. Eine Sammlung ohne veröffentlichte Einträge hat eine leere Übersichtsseite.
+
+Die Seite jedes Eintrags zeigt dann über dem Titel einen Link zurück zur Übersicht.
+
+- Der Schalter braucht eine Adresse mit Ordner. Bei `/{slug}` oder ohne Adresse lässt er sich nicht einschalten, und wer eine solche Kombination auf anderem Weg speichert, bekommt die Antwort **Eine Übersichtsseite braucht eine Adresse mit Ordner, zum Beispiel /blog/{slug}.**
+- Hat ein Eintrag einer anderen Sammlung dieselbe Adresse wie die Übersichtsseite, bekommen Besucher die Übersichtsseite.
+- Um die Übersicht aus dem Admin zu öffnen, wähle **Übersicht im Frontend anzeigen** über der Eintragsliste der Sammlung.
+- Wie du die Übersicht in ein Menü aufnimmst, steht unter [Ein Link zur Übersichtsseite einer Sammlung](navigation.md#ein-link-zur-übersichtsseite-einer-sammlung).
+
+## Was Besucher sehen können
+
+Nur **veröffentlichte** Einträge haben eine Seite. Ein Entwurf oder ein [geplanter Eintrag](entries.md#geplante-einträge) antwortet mit der Seite „Nicht gefunden“ (404), auch für dich, während du angemeldet bist. Die Seite eines geplanten Eintrags funktioniert, sobald sein Veröffentlichungsdatum erreicht ist.
+
+Änderungen sind sofort sichtbar: Sobald du einen veröffentlichten Eintrag speicherst, hat seine Seite den neuen Inhalt. Das gilt auch mit eingeschaltetem [Seiten-Cache](settings.md#seiten-cache), denn Speichern im Admin leert ihn.
+
+Um die Seite eines Eintrags aus dem Admin zu öffnen, wähle **Im Frontend anzeigen** neben dem Eintrag in der Liste der Sammlung oder oben rechts im Eintrag selbst. Die Seite öffnet sich in einem neuen Tab. Die Schaltfläche ist da, sobald der Eintrag veröffentlicht ist und seine Sammlung eine Adresse hat.
+
+## Das Aussehen einer Seite ändern
+
+Seiten werden von Templates erzeugt. Das sind HTML-Dateien im Ordner `resources/views/site` deiner CRUST-Installation. CRUST bringt drei mit:
+
+| Datei | Was sie ist |
+| --- | --- |
+| `layout.html` | Der Rahmen um jede Seite: der `<head>`, oben der Name der Website und das [Menü](navigation.md) namens `main` sowie die Links zu deinem [Stylesheet und Skript](#farben-schriften-und-skripte) |
+| `entry.html` | Die Seite eines Eintrags. Sie zeigt den Titel und danach jedes Feld der Sammlung in der Reihenfolge des Eintragsformulars |
+| `list.html` | Die [Übersichtsseite](#die-einträge-einer-sammlung-auflisten) einer Sammlung: die Titel und Veröffentlichungsdaten der Einträge und die Pfeile zwischen ihren Seiten |
+
+`entry.html` und `list.html` funktionieren für jede Sammlung, eine neue Sammlung hat also Seiten, ohne dass du dich um Templates kümmern musst. Bearbeite die Dateien, wie du möchtest.
+
+### Ein Template für eine Sammlung
+
+Um einer Sammlung eine eigene Seite zu geben, lege eine Datei an, die nach dem Handle der Sammlung benannt ist. Eine Sammlung mit dem Handle `articles` verwendet `resources/views/site/articles.html`, wenn es diese Datei gibt, und sonst `entry.html`.
+
+```html
+{% extends "site.layout" %}
+
+{% block title %}{{ entry.title }} – {{ site.name }}{% endblock %}
+
+{% block content %}
+    <article>
+        <h1>{{ entry.title }}</h1>
+        <p>{{ entry.subtitle }}</p>
+
+        {{ entry.body|safe }}
+    </article>
+{% endblock %}
+```
+
+Templates verwenden die Template-Sprache Jinja: `{{ … }}` gibt einen Wert aus, und `{% … %}` enthält Logik wie `if` und `for`. Solange in `.env` `APP_DEBUG=true` gesetzt ist, gilt ein geändertes Template beim nächsten Laden der Seite; andernfalls starte CRUST neu.
+
+### Ein Template für die Übersichtsseite einer Sammlung
+
+Um einer Sammlung eine eigene Übersichtsseite zu geben, lege eine Datei an, die nach dem Handle der Sammlung benannt ist, gefolgt von `-list`. Eine Sammlung mit dem Handle `articles` verwendet `resources/views/site/articles-list.html`, wenn es diese Datei gibt, und sonst `list.html`.
+
+```html
+{% extends "site.layout" %}
+
+{% block title %}{{ collection.title }} – {{ site.name }}{% endblock %}
+
+{% block content %}
+    <h1>{{ collection.title }}</h1>
+
+    {% for entry in entries %}
+        <article>
+            <h2><a href="{{ entry.url }}">{{ entry.title }}</a></h2>
+            <p>{{ entry.subtitle }}</p>
+        </article>
+    {% endfor %}
+
+    {% if pagination.previous_url %}<a href="{{ pagination.previous_url }}">Newer</a>{% endif %}
+    {% if pagination.next_url %}<a href="{{ pagination.next_url }}">Older</a>{% endif %}
+{% endblock %}
+```
+
+Eine Übersichtsseite bekommt:
+
+| Name | Was er enthält |
+| --- | --- |
+| `entries` | Die Einträge dieser Seite der Liste. Jeder hat alles, was `entry` auf seiner eigenen Seite hat: `title`, `url`, `published_at` und die Felder nach Handle |
+| `pagination.page`, `pagination.pages` | Die Nummer der angezeigten Seite und wie viele es gibt |
+| `pagination.total` | Wie viele veröffentlichte Einträge die Sammlung hat |
+| `pagination.previous_url`, `pagination.next_url` | Die Adressen der Nachbarseiten, oder nichts am jeweiligen Ende |
+| `collection`, `nav`, `site` | Dasselbe wie auf der Seite eines Eintrags; siehe [Was ein Template verwenden kann](#was-ein-template-verwenden-kann) |
+
+### Ein Template für einen einzelnen Eintrag
+
+Ein Eintrag kann ein anderes Template verwenden als der Rest seiner Sammlung, etwa eine Landingpage zwischen gewöhnlichen Seiten.
+
+1. Lege das Template als HTML-Datei in `resources/views/site` an, zum Beispiel `landing.html`. Verwende im Namen Buchstaben, Ziffern, Bindestriche und Unterstriche.
+2. Öffne den Eintrag im Admin.
+3. Wähle unter **Einstellungen** bei **Template** den Namen der Datei.
+4. Wähle **Speichern**.
+
+**Template** führt jede HTML-Datei im Ordner auf, außer `layout.html`, den Übersichts-Templates (`list.html` und Dateien, deren Name auf `-list` endet) und Dateien, deren Name mit `_` beginnt. Beginne den Namen einer Datei mit `_`, wenn sie ein Baustein ist, den andere Templates einbinden, und keine eigene Seite.
+
+**Template der Collection**, die erste Wahl in der Liste, führt zurück zu dem, was die Sammlung verwendet: `site/{handle}.html`, wenn es diese Datei gibt, und sonst `entry.html`. Die Einstellung erscheint nur bei Sammlungen, die eine [Adresse auf der Website](#einer-sammlung-eine-adresse-geben) haben.
+
+Wird ein gewähltes Template gelöscht oder umbenannt, fällt die Seite des Eintrags auf das Template der Sammlung zurück. Wenn du den Eintrag das nächste Mal speicherst, fordert CRUST dich mit **Dieses Template gibt es nicht mehr. Bitte ein anderes wählen.** auf, ein anderes auszusuchen.
+
+### Was ein Template verwenden kann
+
+| Name | Was er enthält |
+| --- | --- |
+| `entry.title`, `entry.slug` | Titel und Slug des Eintrags |
+| `entry.url` | Die Adresse des Eintrags, etwa `/blog/about-us` |
+| `entry.published_at` | Wann der Eintrag veröffentlicht wurde. Formatiere den Wert mit `{{ entry.published_at\|date }}` |
+| `entry.` + das Handle eines Feldes | Der Wert dieses Feldes; siehe die nächste Tabelle |
+| `fields` | Jedes Feld in der Reihenfolge des Formulars, jeweils mit `handle`, `type`, `label` und `value`. `entry.html` verwendet diese Liste |
+| `collection.handle`, `collection.title` | Die Sammlung des Eintrags |
+| `collection.url` | Die Adresse der [Übersichtsseite](#die-einträge-einer-sammlung-auflisten) der Sammlung, oder nichts, wenn sie keine hat |
+| `nav.` + das Handle eines Menüs | Die Menüpunkte dieses [Menüs](navigation.md#ein-menü-auf-deiner-website-anzeigen) |
+| `globals.` + das Handle eines Sets | Die Werte dieses [Global-Sets](globals.md#globals-in-templates-verwenden), etwa `globals.company.phone` |
+| `seo.title`, `seo.description`, … | Was die Seite Suchmaschinen mitteilt; siehe [Suchmaschinen-Einstellungen in Templates](globals.md#suchmaschinen-einstellungen-in-templates) |
+| `site.name` | Der Name deiner Website, aus `APP_NAME` in `.env` |
+| `site.locale` | Die Sprache der Website, aus `SITE_LOCALE` in `.env` |
+
+Was der Wert eines Feldes ist, hängt von seinem Typ ab:
+
+| Feldtyp | Wert | Beispiel |
+| --- | --- | --- |
+| **Text**, **Textbereich** | Der Text | `{{ entry.subtitle }}` |
+| **Markdown**, **Formatierter Text** | Fertiges HTML. Ergänze `\|safe`, sonst wird das HTML als Text angezeigt | `{{ entry.body\|safe }}` |
+| **Zahl** | Die Zahl, oder nichts | `{{ entry.price }}` |
+| **Schalter** | `true` oder `false` | `{% if entry.featured %}…{% endif %}` |
+| **Datum** | Das Datum in der Form `2026-12-02`, oder nichts | `{{ entry.published_on\|date }}` |
+| **Auswahl** | Der gespeicherte `value` der Option und ihr `label` | `{{ entry.category.label }}` |
+| **Bild** | Die `url` des Bildes, sein `alt` (die [Beschreibung](assets.md#eine-datei-umbenennen-und-ein-bild-beschreiben), die es unter **Assets** bekommen hat) und mehr, siehe [Bilder in Templates](#bilder-in-templates); nichts, wenn es kein Bild gibt | `{% if entry.photo %}<img src="{{ image(entry.photo, width=800) }}" alt="{{ entry.photo.alt }}">{% endif %}` |
+| **Einträge** | Eine Liste der verknüpften Einträge, jeweils mit `title`, `slug` und `url` | `{% for item in entry.related %}…{% endfor %}` |
+| **Wiederholbare Gruppe** | Eine Liste von Zeilen; jede Zeile enthält ihre Felder nach Handle | `{% for step in entry.steps %}{{ step.name }}{% endfor %}` |
+
+Verknüpfte Einträge, die Entwürfe oder geplant sind, fehlen in der Liste. Die `url` eines verknüpften Eintrags ist leer, wenn seine Sammlung keine Adresse hat.
+
+> [!WARNING]
+> Verwende `|safe` nur bei Feldern vom Typ **Markdown** und **Formatierter Text**. CRUST bereinigt diese, bevor sie angezeigt werden: In Markdown eingegebenes HTML erscheint als Text, und formatierter Text behält nur harmlose Formatierungen. Bei jedem anderen Feld würde `|safe` alles, was dort eingegeben wurde, auf deiner Website als HTML ausführen.
+
+## Bilder in Templates
+
+Ein Feld vom Typ **Bild** gibt einem Template das Bild mit diesen Werten:
+
+| Wert | Was er ist |
+| --- | --- |
+| `url` | Die Adresse der Datei, wie sie hochgeladen wurde, ohne ihren [Zuschnitt](assets.md#ein-bild-zuschneiden) |
+| `alt` | Die [Beschreibung](assets.md#eine-datei-umbenennen-und-ein-bild-beschreiben), die das Bild unter **Assets** bekommen hat |
+| `width`, `height` | Die Größe dessen, was vom Bild gezeigt wird, in Pixeln: der Zuschnitt, wenn es einen gibt, sonst das ganze Bild. Nichts bei einem SVG |
+| `focus` | Der [Fokuspunkt](assets.md#den-fokuspunkt-eines-bildes-setzen) innerhalb des gezeigten Ausschnitts, fertig für CSS, etwa `30% 75%` |
+| `focus_x`, `focus_y` | Der Fokuspunkt als zwei Zahlen, in Prozent von links und von oben |
+| `name`, `type`, `id` | Der Name unter **Assets**, der Dateityp wie `image/png` und die Nummer des Assets |
+
+### Kleinere und zugeschnittene Bilder
+
+Ein Foto aus einer Kamera ist weit größer, als eine Seite es braucht. Die Funktion `image` gibt dir die Adresse einer Kopie in der gewünschten Größe:
+
+```html
+<img src="{{ image(entry.photo, width=800) }}" alt="{{ entry.photo.alt }}">
+```
+
+| Option | Was sie bewirkt |
+| --- | --- |
+| `width` | Die Breite der Kopie in Pixeln, bis 4000. Die Höhe richtet sich nach dem Seitenverhältnis des Bildes |
+| `height` | Die Höhe der Kopie in Pixeln, bis 4000. Die Breite richtet sich nach dem Seitenverhältnis des Bildes |
+| `width` und `height` | Das Bild wird genau auf dieses Format zugeschnitten, um seinen [Fokuspunkt](assets.md#den-fokuspunkt-eines-bildes-setzen) herum |
+| `format` | `"jpg"`, `"png"` oder `"webp"`. Ohne Angabe bleibt ein JPEG ein JPEG, ein WebP bleibt ein WebP, und alles andere wird zu einem PNG |
+| `quality` | Wie viele Details eine JPEG- oder WebP-Kopie behält, von 1 bis 100. Der Standard ist 82 |
+
+Ein Bild, das [unter **Assets** zugeschnitten](assets.md#ein-bild-zuschneiden) wurde, ist in jeder Kopie zugeschnitten, und `width` und `height` bestimmen dann die Größe dieses Zuschnitts. Ohne jede Option gibt `image(entry.photo)` den Zuschnitt in voller Größe zurück, oder die Adresse der Datei selbst, wenn das Bild nicht zugeschnitten ist. Verwende also `image(…)` statt `url`, wo immer ein Zuschnitt zu sehen sein soll.
+
+Ein quadratischer Teaser, um den Fokuspunkt herum zugeschnitten, als JPEG:
+
+```html
+<img src="{{ image(entry.photo, width=400, height=400, format="jpg") }}" alt="{{ entry.photo.alt }}">
+```
+
+### Die richtige Größe für jeden Bildschirm
+
+Ein Smartphone braucht ein weit kleineres Bild als ein großer Monitor. Die Funktion `picture` schreibt ein vollständiges `<img>`-Tag, das das Bild in mehreren Breiten anbietet, und der Browser jedes Besuchers lädt die kleinste, die auf seinem Bildschirm noch scharf aussieht:
+
+```html
+{{ picture(entry.photo, sizes="(min-width: 60rem) 50vw, 100vw") }}
+```
+
+Das Tag enthält die Beschreibung des Bildes als `alt`, seine `width` und `height`, damit die Seite beim Laden nicht springt, und `loading="lazy"`, sodass Bilder weiter unten auf der Seite erst geladen werden, wenn der Besucher zu ihnen scrollt. Die Kopien sind WebP-Dateien, die viel kleiner sind als JPEG- oder PNG-Dateien und von jedem aktuellen Browser angezeigt werden.
+
+| Option | Was sie bewirkt |
+| --- | --- |
+| `sizes` | Wie breit das Bild auf der Seite gezeigt wird, in der Schreibweise des HTML-Attributs `sizes`. Ohne Angabe `100vw`: die volle Breite des Bildschirms. Je genauer die Angabe stimmt, desto weniger wird geladen |
+| `width` | Die breiteste Kopie in Pixeln, bis 4000. Ohne Angabe die eigene Breite des Bildes |
+| `ratio` | Ein Format, auf das jede Kopie um den [Fokuspunkt](assets.md#den-fokuspunkt-eines-bildes-setzen) herum zugeschnitten wird, etwa `"16:9"` oder `"1:1"` |
+| `widths` | Deine eigene Liste von Breiten in Pixeln, etwa `[400, 800, 1200]`. Ohne Angabe: 320, 480, 640, 800, 1024, 1280, 1600, 1920 und 2560 |
+| `format` | `"webp"`, sofern du nicht `"jpg"` oder `"png"` verlangst |
+| `quality` | Wie viele Details eine Kopie behält, von 1 bis 100. Der Standard ist 82 |
+| `class` | Das Attribut `class` des Tags |
+| `loading` | `"lazy"`, sofern du nicht `"eager"` setzt. Verwende `"eager"` für das große Bild oben auf einer Seite |
+| `alt` | Eine andere Beschreibung als die aus **Assets** |
+
+Ein breiter Teaser oben auf einer Seite, auf 16:9 zugeschnitten:
+
+```html
+{{ picture(entry.photo, ratio="16:9", sizes="100vw", loading="eager", class="teaser") }}
+```
+
+Wenn du das Tag lieber selbst schreibst, gibt dir `srcset` nur die Liste der Kopien. Die Funktion nimmt `width`, `widths`, `ratio`, `format` und `quality` entgegen:
+
+```html
+<img
+    src="{{ image(entry.photo, width=800, format="webp") }}"
+    srcset="{{ srcset(entry.photo) }}"
+    sizes="(min-width: 60rem) 50vw, 100vw"
+    alt="{{ entry.photo.alt }}">
+```
+
+Keine Kopie ist breiter als das Bild selbst, und die eigene Breite des Bildes schließt die Liste ab. Ein SVG oder ein GIF bekommt ein schlichtes Tag mit der Datei selbst, und ein Feld ohne Bild bekommt gar kein Tag, sodass `picture` kein `if` drumherum braucht.
+
+Gut zu wissen:
+
+- Eine Kopie wird erzeugt, wenn der Browser eines Besuchers sie zum ersten Mal anfordert, und liegt von da an in `storage/app/private/asset-variants`. Dieser Ordner kann jederzeit geleert werden; die Kopien werden bei Bedarf neu erzeugt.
+- Ein Bild wird nie größer gemacht, als es ist. Wer 1600 Pixel von einem 1000 Pixel breiten Bild verlangt, bekommt 1000.
+- SVG-Dateien und GIFs bekommen keine Kopien. `image` antwortet mit der Adresse der Datei selbst, sodass ein Template für jedes Bild funktioniert.
+- WebP-Kopien geben wie JPEG-Dateien etwas Detail für eine viel kleinere Datei auf und behalten Transparenz. Erhöhe `quality`, wenn eine Zeichnung oder ein Screenshot verwaschen aussieht, oder verlange `"png"`.
+- Die Adressen sind mit `APP_KEY` signiert. Wenn du diesen Schlüssel änderst, ändert sich jede Adresse; die Seiten übernehmen die neuen von selbst.
+- Wenn du stattdessen mit CSS zuschneidest, hält `object-position: {{ entry.photo.focus }}` den Fokuspunkt im Bild.
+
+Das mitgelieferte Template `site/entry.html` verwendet `picture` mit Kopien bis 1600 Pixel Breite.
+
+## Farben, Schriften und Skripte
+
+Das Aussehen deiner Website steckt in einem einzigen Stylesheet, `resources/css/site.css`. Ganz oben legt es die Farben, die Schriften, die Breite des Inhalts und die Rundung der Ecken einmal fest:
+
+```css
+:root {
+    --color-background: #ffffff;
+    --color-text: #1c1917;
+    --color-accent: #c2410c;
+    --font-body: system-ui, sans-serif;
+    --width-content: 44rem;
+}
+```
+
+Ändere dort einen Wert, und jede Seite zieht mit. Der Block darunter, unter `prefers-color-scheme: dark`, enthält die Farben für Besucher, deren Gerät auf den Dunkelmodus eingestellt ist. Der Rest der Datei gestaltet die mitgelieferten Seiten; ergänze dort deine eigenen Regeln.
+
+JavaScript für deine Seiten gehört in `resources/js/site.ts`. Die Datei ist anfangs leer, weil die mitgelieferten Seiten keines brauchen.
+
+`layout.html` lädt beide Dateien mit dieser Zeile:
+
+```html
+{{ vite("resources/css/site.css", "resources/js/site.ts") }}
+```
+
+Die Dateien werden von Vite verarbeitet, dem Werkzeug, das auch den Admin baut. Was du nach einer Änderung tun musst, hängt davon ab, wie CRUST läuft:
+
+| Wie CRUST läuft | Nach einer Änderung an Stylesheet oder Skript |
+| --- | --- |
+| Mit `npm run dev` | Nichts. Die geöffnete Seite aktualisiert sich von selbst |
+| Mit `cargo run` oder auf einem Server | Führe den Befehl unten aus und lade die Seite dann neu |
+
+```sh
+npm run build
+```
+
+Um deine Styles oder Skripte auf mehrere Dateien aufzuteilen, importiere sie in `site.css` oder `site.ts`. Eine Datei, die du mit `vite(...)` einzeln laden möchtest, muss außerdem in `vite.config.ts` unter `input` aufgeführt sein.
+
+### Die Sprache der Website
+
+Die Bezeichnungen von Auswahloptionen und der Name der Sammlung können einen englischen und einen deutschen Text haben. Die Website zeigt die englischen, solange du die Sprache nicht in `.env` festlegst:
+
+```ini
+SITE_LOCALE=de
+```
+
+Die Einstellung füllt auch das Attribut `lang` der Seite. Starte CRUST nach einer Änderung neu.
+
+## Was noch nicht möglich ist
+
+- Andere Listen als die Übersichtsseite einer Sammlung: ein Archiv nach Monat oder Kategorie, eine Suche, Einträge einer anderen Sammlung auf einer Seite oder ein Feed. Auch lässt sich nicht ändern, wie viele Einträge eine Übersichtsseite fasst oder in welcher Reihenfolge sie stehen.
+- Eine Vorschau für Entwürfe und geplante Einträge.
+- Eine Website in mehreren Sprachen.
+- Das Bearbeiten von Templates, Stylesheet oder Skript im Admin. Es sind Dateien auf dem Server.
+- Felder mit dem Namen `id` oder `url`: Wie `title`, `slug` und `published` sind diese Handles durch das belegt, was jeder Eintrag ohnehin hat.

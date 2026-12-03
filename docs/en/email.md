@@ -97,7 +97,9 @@ Without it, emails wait in the queue and are sent as soon as the worker starts.
 
 ## Check that it works
 
-Send yourself a test email from the terminal:
+In the admin, select **Settings**, then **Email**, and use **Send test email**; see [Settings](settings.md#send-a-test-email). The page also shows which values CRUST read from `.env`.
+
+Or send yourself a test email from the terminal:
 
 ```sh
 cargo run -- mail:test you@example.com

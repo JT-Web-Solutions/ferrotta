@@ -1,0 +1,128 @@
+# Einträge
+
+Ein Eintrag ist ein einzelner Inhalt, zum Beispiel eine Seite oder ein Artikel. Jeder Eintrag gehört zu einer [Sammlung](collections.md), die festlegt, welche Felder er hat. Diese Seite erklärt, wie du Einträge im Admin anlegst, bearbeitest und löschst.
+
+## Deine Einträge finden
+
+1. Wähle in der Seitenleiste **Sammlungen**. Du siehst alle Sammlungen und die Zahl ihrer Einträge.
+2. Wähle den Namen einer Sammlung, um ihre Einträge zu öffnen.
+
+Die Liste zeigt zu jedem Eintrag **Titel**, **Slug**, **Status** (**Veröffentlicht**, **Entwurf** oder **Geplant für** ein Datum) und wann er **Zuletzt geändert** wurde. Der zuletzt geänderte Eintrag steht oben. Eine Sammlung mit mehr als 25 Einträgen wird auf mehrere Seiten verteilt; mit **Zurück** und **Weiter** unter der Liste blätterst du zwischen ihnen.
+
+Um einen Eintrag zu finden, tippe einen Teil seines Titels oder Slugs in das Feld **Suchen** über der Liste. Mit <kbd>Strg</kbd> + <kbd>F</kbd> (<kbd>⌘</kbd> + <kbd>F</kbd> auf dem Mac) springst du direkt dorthin. Die Liste wird schon beim Tippen kürzer; leere das Feld, um wieder alles zu sehen. Die Suche berücksichtigt Titel und Slugs, nicht den Inhalt der Felder.
+
+Sortieren und Filtern der Liste sind noch nicht möglich.
+
+Wenn unter **Sammlungen** der Hinweis **Noch keine Collections** steht, [lege zuerst eine Sammlung an](collections.md#eine-sammlung-anlegen). Um zu ändern, welche Felder die Einträge einer Sammlung haben, wähle über der Liste **Blueprint bearbeiten**.
+
+## Einen Eintrag anlegen
+
+1. Öffne die Sammlung und wähle **Neuer Eintrag**.
+2. Gib einen **Titel** ein. Das ist das einzige Feld, das jeder Eintrag braucht.
+3. Fülle unter **Inhalt** die Felder der Sammlung aus. Ein Hinweis unter einem Feld erklärt, was hineingehört, und ein rotes Sternchen kennzeichnet die Pflichtfelder. Hat das Formular Tabs, gehören alle Tabs zum selben Eintrag: Fülle sie in beliebiger Reihenfolge aus und speichere einmal.
+4. Schalte unter **Einstellungen** **Veröffentlicht** ein, sobald der Eintrag fertig ist. Mehr dazu unter [Einen Eintrag veröffentlichen](#einen-eintrag-veröffentlichen).
+5. Wähle **Speichern**.
+
+CRUST öffnet den gespeicherten Eintrag, damit du daran weiterarbeiten kannst. Um die Seite ohne Speichern zu verlassen, wähle **Abbrechen**.
+
+Fehlt etwas oder ist etwas ungültig, wird nichts gespeichert. Jedes betroffene Feld zeigt eine Meldung in Rot, und ein roter Punkt kennzeichnet jeden Tab, der ein solches Feld enthält. Korrigiere diese Felder und wähle erneut **Speichern**.
+
+### Der Slug
+
+Der Slug ist der Name des Eintrags in URLs, zum Beispiel `about-us`. Lass **Slug** leer, dann bildet CRUST ihn aus dem Titel: Aus **About us** wird `about-us`, und Buchstaben mit Akzent oder Umlaut verlieren ihre Zeichen, sodass aus **Größer** `grosser` wird.
+
+Um den Slug selbst festzulegen, trage ihn unter **Einstellungen** ein. Ein Slug darf Kleinbuchstaben, Ziffern und Bindestriche enthalten, und jeder Slug kann pro Sammlung nur einmal vergeben werden. Zwei Sammlungen dürfen denselben Slug verwenden.
+
+Wenn du einen Eintrag später umbenennst, bleibt sein Slug unverändert, damit Adressen, die ihn schon verwenden, weiter funktionieren. Ändere den Slug von Hand, wenn er zum neuen Titel passen soll, oder leere das Feld, damit CRUST einen neuen bildet.
+
+### Formatierten Text schreiben
+
+Zwei Arten von Feldern nehmen formatierten Text auf. Welche ein Feld verwendet, legt der [Blueprint](collections.md#feldtypen) der Sammlung fest.
+
+- Ein Feld vom Typ **Formatierter Text** zeigt den Text so, wie er später aussieht. Markiere Text und nutze die Werkzeugleiste für fett, kursiv, durchgestrichen, Überschriften, Listen, Zitate und Links, oder mache eine Änderung rückgängig und wiederhole sie. Um einen Link zu entfernen, wähle die Link-Schaltfläche und leere die Adresse.
+- Ein Feld vom Typ **Markdown** enthält einfachen Text in [Markdown](https://commonmark.org/help/)-Schreibweise. Die Werkzeugleiste fügt die Schreibweise für dich ein, und **Vorschau** zeigt das formatierte Ergebnis; wähle **Schreiben**, um weiterzuarbeiten.
+
+### Bilder
+
+Ein Feld vom Typ **Bild** enthält ein einzelnes Bild. Wähle **Bild hochladen** und suche eine JPEG-, PNG-, GIF-, BMP-, WebP- oder SVG-Datei mit bis zu 20 MB aus (deine Installation kann [eine andere Grenze](assets.md#die-maximale-upload-größe-ändern) festlegen), oder wähle **Aus Assets wählen**, um ein Bild zu nehmen, das du schon hochgeladen hast. Das Bild erscheint sofort, gehört aber erst zum Eintrag, wenn du speicherst. **Bild ersetzen** tauscht es gegen eine andere Datei aus, und **Bild entfernen** leert das Feld.
+
+Jedes hochgeladene Bild landet außerdem in deinen [Assets](assets.md). Dort kannst du beschreiben, was es zeigt, und es in anderen Einträgen verwenden.
+
+### Verknüpfungen zu anderen Einträgen
+
+Ein Feld vom Typ **Einträge** verknüpft diesen Eintrag mit anderen, zum Beispiel mit verwandten Artikeln.
+
+1. Wähle das Suchfeld. Es listet die Einträge der Sammlung auf, auf die das Feld verweist.
+2. Tippe einen Teil eines Titels, um die Liste einzugrenzen, und wähle dann einen Eintrag, um ihn zu verknüpfen.
+3. Um eine Verknüpfung zu entfernen, wähle das **×** daneben.
+
+Auch Entwürfe lassen sich verknüpfen; sie sind mit **Entwurf** gekennzeichnet. Erlaubt das Feld nur eine bestimmte Zahl von Verknüpfungen, verschwindet das Suchfeld, sobald diese Zahl erreicht ist. Eine Verknüpfung, die als Nummer wie `#12` angezeigt wird, verweist auf einen Eintrag, der inzwischen gelöscht wurde; entferne sie.
+
+### Wiederholbare Gruppen
+
+Ein Feld vom Typ **Wiederholbare Gruppe** enthält Zeilen mit jeweils denselben Feldern, zum Beispiel eine Liste von Downloads.
+
+- Wähle **Zeile hinzufügen**, um am Ende eine Zeile anzufügen, und fülle ihre Felder aus.
+- Ziehe eine Zeile am Griff oben links, um die Reihenfolge zu ändern.
+- Wähle das Papierkorb-Symbol oben rechts in einer Zeile, um sie zu entfernen.
+
+## Einen Eintrag veröffentlichen
+
+Ein Eintrag ist ein **Entwurf**, bis du ihn veröffentlichst. Unter **Einstellungen**:
+
+| Was du möchtest | Was zu tun ist |
+| --- | --- |
+| Jetzt veröffentlichen | **Veröffentlicht** einschalten und **Veröffentlichungsdatum** leer lassen |
+| Später veröffentlichen | **Veröffentlicht** einschalten und als **Veröffentlichungsdatum** ein Datum mit Uhrzeit in der Zukunft eintragen |
+| Ein früheres Datum festhalten | **Veröffentlicht** einschalten und als **Veröffentlichungsdatum** ein Datum in der Vergangenheit eintragen. Der Eintrag wird sofort veröffentlicht und behält dieses Datum |
+| Zurücknehmen | **Veröffentlicht** ausschalten. Der Eintrag wird wieder zum Entwurf und verliert sein Veröffentlichungsdatum |
+
+Wähle danach **Speichern**. Datum und Uhrzeit gelten in deiner eigenen Zeitzone, so wie dein Browser sie meldet.
+
+### Geplante Einträge
+
+Ein Eintrag mit einem Veröffentlichungsdatum in der Zukunft ist **geplant**: Die Liste und die Seite des Eintrags zeigen **Geplant für** mit dem Datum, und der Eintrag bleibt bis dahin unveröffentlicht. Zu diesem Zeitpunkt veröffentlicht CRUST ihn von selbst. Du musst dafür nicht angemeldet sein.
+
+- Um den Termin zu verschieben, ändere das **Veröffentlichungsdatum** und speichere.
+- Um stattdessen sofort zu veröffentlichen, leere das **Veröffentlichungsdatum** und speichere.
+- Um die Planung abzubrechen, schalte **Veröffentlicht** aus und speichere.
+- Trägst du bei einem bereits veröffentlichten Eintrag ein Datum in der Zukunft ein, wird er bis zu diesem Datum wieder unveröffentlicht.
+
+> [!IMPORTANT]
+> Geplante Einträge veröffentlicht der Queue-Worker von CRUST, derselbe Hintergrundprozess, der auch [E-Mails versendet](email.md#den-queue-worker-laufen-lassen). Läuft er zum geplanten Zeitpunkt nicht, bleibt der Eintrag geplant und wird veröffentlicht, sobald der Worker wieder startet.
+
+Nur veröffentlichte Einträge erscheinen auf [deiner Website](site.md), und auch nur, wenn ihre Sammlung dort eine Adresse hat. Entwürfe und geplante Einträge bleiben für Besucher verborgen. Sobald ein Eintrag veröffentlicht ist, öffnet **Im Frontend anzeigen** seine Seite in einem neuen Tab. Du findest die Schaltfläche neben dem Eintrag in der Liste und oben rechts im Eintrag selbst. Hat die Sammlung eine [Übersichtsseite](site.md#die-einträge-einer-sammlung-auflisten), öffnet **Übersicht im Frontend anzeigen** über der Liste diese Seite.
+
+### Das Template für die Seite eines Eintrags
+
+In einer Sammlung mit der Adresse `/{slug}` zeigt **Startseite** unter **Einstellungen** den Eintrag unter der obersten Adresse deiner Website. Mehr dazu unter [Die Startseite](site.md#die-startseite).
+
+In einer Sammlung, deren Einträge Seiten auf deiner Website haben, legt **Template** unter **Einstellungen** fest, wie die Seite dieses Eintrags aussieht. Belasse es bei **Template der Collection**, solange dieser Eintrag kein eigenes Aussehen braucht. [Deine Website](site.md#ein-template-für-einen-einzelnen-eintrag) erklärt, woher die Templates in der Liste kommen.
+
+## Einen Eintrag bearbeiten
+
+1. Öffne die Sammlung und wähle den Titel des Eintrags.
+2. Ändere, was du ändern möchtest.
+3. Wähle **Speichern** oder drücke <kbd>Strg</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> auf dem Mac). Die Meldung **Der Eintrag wurde gespeichert.** bestätigt es.
+
+Änderungen werden nicht automatisch gespeichert, und es gibt keine Warnung, wenn du die Seite mit ungespeicherten Änderungen verlässt. Speichere also, bevor du weitergehst. CRUST bewahrt keine früheren Versionen eines Eintrags auf; Speichern ersetzt den bisherigen Stand.
+
+Bearbeiten zwei Personen denselben Eintrag gleichzeitig, überschreibt die Person, die zuletzt speichert, die Änderungen der anderen.
+
+## Einen Eintrag löschen
+
+1. Öffne den Eintrag.
+2. Wähle unten rechts **Löschen**.
+3. Bestätige mit **Eintrag löschen**.
+
+> [!WARNING]
+> Ein gelöschter Eintrag ist endgültig weg. Es gibt keinen Papierkorb, aus dem er sich wiederherstellen ließe.
+
+## Was noch nicht möglich ist
+
+- Die Vorschau eines Entwurfs oder eines geplanten Eintrags auf deiner Website.
+- Die Suche im Inhalt der Felder, das Sortieren oder Filtern der Liste und das Löschen mehrerer Einträge auf einmal.
+- Frühere Versionen eines Eintrags oder ein geplantes Datum, an dem ein Eintrag wieder unveröffentlicht wird.
+- Bilder, Tabellen und andere eingebettete Inhalte in formatiertem Text.
+- Das Umsortieren verknüpfter Einträge. Entferne sie und verknüpfe sie erneut in der gewünschten Reihenfolge.
+- Einträge in mehr als einer Sprache.

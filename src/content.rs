@@ -383,7 +383,7 @@ impl Collection {
 
         let fields: Vec<&Field> = self.all_fields().collect();
 
-        check_fields(&fields, true)
+        check_fields(&fields, true, &RESERVED_HANDLES)
     }
 
     /// Checks submitted values against the fields and returns what to store.
@@ -399,55 +399,59 @@ impl Collection {
 
     /// The collection as the blueprint editor needs it, with every text in every locale.
     pub fn for_editing(&self) -> Value {
-        let tab = |title: Value, fields: &[Field]| {
-            let fields: Vec<Value> = fields.iter().map(Field::for_editing).collect();
-
-            serde_json::json!({ "title": title, "fields": fields })
-        };
-
-        let tabs: Vec<Value> = if self.tabs.is_empty() {
-            vec![tab(serde_json::json!(no_texts()), &self.fields)]
-        } else {
-            self.tabs
-                .iter()
-                .map(|page| tab(serde_json::json!(page.title.texts()), &page.fields))
-                .collect()
-        };
-
         serde_json::json!({
             "handle": self.handle,
             "title": self.title.texts(),
             "route": self.route,
             "list": self.list,
-            "tabs": tabs,
+            "tabs": tabs_for_editing(&self.fields, &self.tabs),
         })
     }
 
     /// The collection as the admin shows it, with labels in the given locale.
     pub fn for_admin(&self, locale: &str) -> Value {
-        let tab = |title: String, fields: &[Field]| {
-            let fields: Vec<Value> = fields.iter().map(|field| field.for_admin(locale)).collect();
-
-            serde_json::json!({ "title": title, "fields": fields })
-        };
-
-        // A form with a single page has one tab without a name.
-        let tabs: Vec<Value> = if self.tabs.is_empty() {
-            vec![tab(String::new(), &self.fields)]
-        } else {
-            self.tabs
-                .iter()
-                .map(|page| tab(page.title.in_locale(locale), &page.fields))
-                .collect()
-        };
-
         serde_json::json!({
             "handle": self.handle,
             "route": self.route,
             "list_url": self.list_path(),
             "title": self.title.in_locale(locale),
-            "tabs": tabs,
+            "tabs": tabs_for_admin(&self.fields, &self.tabs, locale),
         })
+    }
+}
+
+/// The pages of a form as the blueprint editor needs them, with every text in every locale.
+pub(crate) fn tabs_for_editing(fields: &[Field], tabs: &[Tab]) -> Vec<Value> {
+    let tab = |title: Value, fields: &[Field]| {
+        let fields: Vec<Value> = fields.iter().map(Field::for_editing).collect();
+
+        serde_json::json!({ "title": title, "fields": fields })
+    };
+
+    if tabs.is_empty() {
+        vec![tab(serde_json::json!(no_texts()), fields)]
+    } else {
+        tabs.iter()
+            .map(|page| tab(serde_json::json!(page.title.texts()), &page.fields))
+            .collect()
+    }
+}
+
+/// The pages of a form as the admin shows them, with labels in the given locale.
+pub(crate) fn tabs_for_admin(fields: &[Field], tabs: &[Tab], locale: &str) -> Vec<Value> {
+    let tab = |title: String, fields: &[Field]| {
+        let fields: Vec<Value> = fields.iter().map(|field| field.for_admin(locale)).collect();
+
+        serde_json::json!({ "title": title, "fields": fields })
+    };
+
+    // A form with a single page has one tab without a name.
+    if tabs.is_empty() {
+        vec![tab(String::new(), fields)]
+    } else {
+        tabs.iter()
+            .map(|page| tab(page.title.in_locale(locale), &page.fields))
+            .collect()
     }
 }
 
@@ -455,7 +459,8 @@ fn no_texts() -> BTreeMap<&'static str, String> {
     Label::Plain(String::new()).texts()
 }
 
-fn check_fields(fields: &[&Field], top_level: bool) -> Result<(), String> {
+/// Says what's wrong with a form's fields. `reserved` are the handles every entry already has.
+pub(crate) fn check_fields(fields: &[&Field], top_level: bool, reserved: &[&str]) -> Result<(), String> {
     for (index, field) in fields.iter().enumerate() {
         let handle = field.handle.as_str();
 
@@ -463,7 +468,7 @@ fn check_fields(fields: &[&Field], top_level: bool) -> Result<(), String> {
             return Err(format!("the field handle `{handle}` may only use a-z, 0-9, and `_`"));
         }
 
-        if top_level && Collection::is_reserved(handle) {
+        if reserved.contains(&handle) {
             return Err(format!(
                 "every entry already has a `{handle}`, so no field may use that handle"
             ));
@@ -495,7 +500,7 @@ fn check_fields(fields: &[&Field], top_level: bool) -> Result<(), String> {
 
                 let rows: Vec<&Field> = field.fields.iter().collect();
 
-                check_fields(&rows, false)?;
+                check_fields(&rows, false, &[])?;
             }
             _ => {}
         }
@@ -505,7 +510,7 @@ fn check_fields(fields: &[&Field], top_level: bool) -> Result<(), String> {
 }
 
 /// Cleans the values of some fields, collecting problems under `{path}.{handle}`.
-fn clean_fields<'a>(
+pub(crate) fn clean_fields<'a>(
     fields: impl Iterator<Item = &'a Field>,
     submitted: &Map<String, Value>,
     path: &str,

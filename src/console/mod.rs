@@ -1,6 +1,7 @@
 mod assets;
 mod inspire;
 mod mail;
+mod pages;
 mod users;
 
 use laravel::schedule::{self, Schedule};

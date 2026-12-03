@@ -4,8 +4,6 @@
 #}
 {% extends "site.layout" %}
 
-{% block title %}{{ collection.title }}{% if pagination.page > 1 %} ({{ pagination.page }}/{{ pagination.pages }}){% endif %} – {{ site.name }}{% endblock %}
-
 {% block content %}
     <h1>{{ collection.title }}</h1>
 

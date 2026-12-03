@@ -2,6 +2,7 @@ use laravel::queue::{Queueable, job};
 use laravel::time::Timestamp;
 
 use crate::models::Entry;
+use crate::pages;
 
 /// Publishes a scheduled entry once its publication date has come.
 ///
@@ -25,6 +26,9 @@ impl PublishEntry {
 
         if entry.is_scheduled() && due {
             entry.update().published(true).await?;
+
+            // The entry's page and the lists it belongs on were drawn without it.
+            pages::clear().await?;
         }
 
         Ok(())

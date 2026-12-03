@@ -1,37 +1,25 @@
 use laravel::prelude::*;
-use serde::Serialize;
 
+use crate::docs::{self, Hit, Page};
 use crate::locale;
 
-/// A page of the user documentation, as the admin's help panel shows it.
-#[derive(Serialize)]
-pub struct DocsPage {
-    page: String,
-    /// The language the page is written in, which is English while a translation is missing.
-    locale: &'static str,
-    markdown: String,
+#[laravel::query]
+pub struct Wanted {
+    /// Words that a section must all contain.
+    search: Option<String>,
 }
 
-pub async fn show(Params(page): Params<String>, request: Request) -> laravel::Result<Json<DocsPage>> {
-    // Page names come from URLs, so anything that could leave the docs folder is no page.
-    let is_page = !page.is_empty()
-        && page
-            .chars()
-            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-');
+/// The sections of the user documentation that match a search, in the admin's language.
+pub async fn index(Query(wanted): Query<Wanted>, request: Request) -> laravel::Result<Json<Vec<Hit>>> {
+    let search = wanted.search.unwrap_or_default();
 
-    if !is_page {
-        laravel::abort!(404);
+    Ok(Json(docs::search(locale::resolve(&request), &search).await?))
+}
+
+/// A page of the user documentation, as the admin's help panel shows it.
+pub async fn show(Params(page): Params<String>, request: Request) -> laravel::Result<Json<Page>> {
+    match docs::page(locale::resolve(&request), &page).await {
+        Some(page) => Ok(Json(page)),
+        None => laravel::abort!(404),
     }
-
-    let docs = laravel::config().app.base_path.join("docs");
-
-    for locale in [locale::resolve(&request), locale::DEFAULT] {
-        let path = docs.join(locale).join(format!("{page}.md"));
-
-        if let Ok(markdown) = tokio::fs::read_to_string(path).await {
-            return Ok(Json(DocsPage { page, locale, markdown }));
-        }
-    }
-
-    laravel::abort!(404)
 }

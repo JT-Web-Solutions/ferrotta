@@ -9,9 +9,11 @@ Each language has its own folder with the same file names, so a page's translati
 | Folder | Language | Status |
 | --- | --- | --- |
 | [`en/`](en/index.md) | English | Maintained; the source for every translation |
-| `de/` | German | Planned |
+| [`de/`](de/index.md) | German | Maintained; follows the English pages |
 
-Write and update the English page first, then bring the other languages in line with it.
+Write and update the English page first, then bring the other languages in line with it in the same change. The admin shows the pages in the language it is used in, and falls back to the English page while a translation is missing.
+
+A translation keeps the headings of the English page in the same order, names things exactly as the admin shows them in that language, and leaves commands, file names, and settings as they are. Links to a section use the translated heading, such as `site.md#die-startseite`.
 
 ## Writing a page
 

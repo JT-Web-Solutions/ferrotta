@@ -25,6 +25,7 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - Typecheck frontend: `npm run types:check`
 - Lint/format frontend: `npm run check` / `npm run check:fix`
 - Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+- Delete old builds: `cargo clean -p crust-cms && cargo build`, as the last step of any task that built or tested. Every test file links its own binary of about 160 MB into the shared build folder (`~/.cargo/build/laravel-rust`), and stale copies pile up to several gigabytes. This keeps the compiled dependencies, so the next build stays fast; check the result with `du -sh ~/.cargo/build/laravel-rust`.
 
 ## Conventions
 
@@ -39,7 +40,7 @@ This is a full-stack Laravel for Rust application with an Inertia + React + Type
 - `docs/` holds the user documentation, written for people who install CRUST and work in its admin. `docs/README.md` has the writing rules.
 - Update the matching page under `docs/en/` in the same change as any user-facing behavior: a new screen, a command, a message, a limit, or a removed restriction. A new area gets its own page, linked from `docs/en/index.md`.
 - Document only what works today, and state plainly what isn't possible yet.
-- English (`docs/en/`) is the source. Other languages mirror its file names (`docs/de/` is planned), so keep them in line once they exist.
+- English (`docs/en/`) is the source. `docs/de/` mirrors its file names and headings, and the admin shows it to people who use the admin in German, so update the German page in the same change as the English one.
 - Every user-facing string in the admin goes through `resources/lang/en.json` and `resources/lang/de.json`; never hardcode UI text or the product name (read `APP_NAME`).
 
 ## Skills

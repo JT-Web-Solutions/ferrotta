@@ -1,0 +1,122 @@
+# Globals
+
+Globals enthalten Werte, die zu deiner ganzen Website gehören statt zu einem einzelnen Eintrag: was Suchmaschinen über sie erfahren, die Adresse einer Firma, der Text im Footer. Du füllst sie einmal im Admin aus, und jede Seite der Website kann sie anzeigen.
+
+Die Werte sind in **Global-Sets** zusammengefasst. CRUST bringt ein Set mit, **Suchmaschinen**, und du kannst beliebig viele weitere anlegen.
+
+## Festlegen, was Suchmaschinen sehen
+
+1. Wähle **Globals** in der Seitenleiste und dann **Suchmaschinen**.
+2. Fülle aus, was du brauchst:
+
+    | Feld | Was es bewirkt |
+    | --- | --- |
+    | **Name der Website** | Steht im Browser-Tab und in Suchergebnissen hinter dem Titel jeder Seite, wie in „Über uns – Name der Website“. Bleibt das Feld leer, verwendet die Website `APP_NAME` aus `.env` |
+    | **Beschreibung** | Ein bis zwei Sätze, die Suchmaschinen unter dem Titel zeigen. Sie gilt für jede Seite, die keine eigene Beschreibung hat |
+    | **Bild für geteilte Links** | Das Bild, das erscheint, wenn jemand eine Seite in einem sozialen Netzwerk oder Messenger teilt |
+    | **Website vor Suchmaschinen verbergen** | Bittet Suchmaschinen, keine Seite der Website aufzuführen. Nützlich, solange eine Website noch entsteht |
+
+3. Wähle **Speichern** oder drücke <kbd>Strg</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> auf einem Mac).
+
+Das Layout, das CRUST mitbringt, schreibt diese Werte in den Kopf jeder Seite. Wenn du `resources/views/site/layout.html` durch ein eigenes ersetzt hast, lies [Suchmaschinen-Einstellungen in Templates](#suchmaschinen-einstellungen-in-templates).
+
+### Einer Seite eigene Werte geben
+
+Was du unter **Suchmaschinen** festlegst, gilt für jede Seite. Ein Eintrag kann einen Wert für seine eigene Seite ersetzen, wenn seine Sammlung ein Feld dafür hat:
+
+1. Öffne den Blueprint der Sammlung; siehe [Sammlungen](collections.md#feldtypen).
+2. Lege ein Feld mit einem dieser Handles an. Die Beschriftung wählst du frei:
+
+    | Handle | Feldtyp | Ersetzt |
+    | --- | --- | --- |
+    | `meta_title` | **Text** | Den Titel des Eintrags im Browser-Tab und in Suchergebnissen |
+    | `meta_description` | **Textbereich** | **Beschreibung** |
+    | `og_image` | **Bild** | **Bild für geteilte Links** |
+    | `noindex` | **Schalter** | Eingeschaltet verbirgt er diese Seite vor Suchmaschinen, auch wenn die Website aufgeführt wird |
+
+3. Speichere den Blueprint und fülle das neue Feld dann in einem Eintrag aus.
+
+Ein Eintrag, der das Feld leer lässt, behält den Wert der Website. Ist **Website vor Suchmaschinen verbergen** eingeschaltet, lässt sich das für eine einzelne Seite nicht aufheben.
+
+## Ein Global-Set anlegen
+
+1. Wähle **Globals** und dann **Neues Global-Set**.
+2. Gib einen **Namen** auf Englisch ein, und auf Deutsch, wenn du den Admin auf Deutsch nutzt.
+3. Prüfe das **Handle**. CRUST schlägt eines aus dem englischen Namen vor. Templates fragen damit nach dem Set, wie in `globals.company`, deshalb darf es nur Kleinbuchstaben, Ziffern und Unterstriche enthalten und beginnt mit einem Buchstaben. Es lässt sich später nicht ändern.
+4. Wähle **Set anlegen**. Das Set öffnet sich mit seinen Feldern, die du als Nächstes anlegst.
+
+## Einem Set Felder geben
+
+Ein neues Set ist leer. Seine Felder funktionieren genau wie die einer Sammlung:
+
+1. Wähle **Globals** und dann **Felder bearbeiten** neben dem Set.
+2. Lege Felder an, ordne sie und richte sie ein, wie unter [Sammlungen](collections.md#feldtypen) beschrieben. Tabs, Breiten und alle Feldtypen stehen zur Verfügung.
+3. Wähle **Speichern**.
+
+Ein Set hat keinen eigenen Titel oder Slug, deshalb dürfen seine Felder jedes Handle verwenden, auch `title`.
+
+> [!WARNING]
+> Wer ein Feld entfernt, entfernt auch den Wert, den es enthielt. Ein später angelegtes Feld mit demselben Handle bringt den Wert nicht zurück.
+
+## Ein Set ausfüllen
+
+1. Wähle **Globals** und dann den Namen des Sets.
+2. Fülle die Felder aus und wähle **Speichern**.
+
+Änderungen sind sofort auf der Website sichtbar.
+
+## Globals in Templates verwenden
+
+Jedes Template bekommt `globals`: jedes Set unter seinem Handle und jeden Wert unter dem Handle seines Feldes. Ein Set mit dem Handle `company` und einem Feld `phone` schreibst du so:
+
+```html
+<p>Call us: {{ globals.company.phone }}</p>
+```
+
+Die Werte haben dieselbe Form wie die Felder eines Eintrags: Markdown und formatierter Text kommen als fertiges HTML an, ein Bildfeld ist ein Bild, das du an `image()` und `picture()` übergeben kannst, und so weiter. Siehe [Was ein Template verwenden kann](site.md#was-ein-template-verwenden-kann).
+
+Ein Set oder Feld, das es nicht gibt, ist einfach leer. Ein Template kann also danach fragen, ohne dass etwas kaputtgeht:
+
+```html
+{% if globals.company.phone %}<p>{{ globals.company.phone }}</p>{% endif %}
+```
+
+### Suchmaschinen-Einstellungen in Templates
+
+Templates bekommen außerdem `seo`. Darin stehen die Werte des Sets **Suchmaschinen**, zusammen mit dem, was der Eintrag der Seite ersetzt hat:
+
+| Name | Was er enthält |
+| --- | --- |
+| `seo.title` | Der ganze Titel der Seite, etwa `About us – Site name` |
+| `seo.page_title` | Der eigene Titel der Seite, ohne den Namen der Website |
+| `seo.site_name` | **Name der Website**, oder `APP_NAME`, wenn das Feld leer ist |
+| `seo.description` | Die Beschreibung, oder nichts |
+| `seo.image` | Die vollständige Adresse des Bildes für geteilte Links, oder nichts |
+| `seo.noindex` | `true`, wenn Suchmaschinen die Seite nicht aufführen sollen |
+
+Ein eigenes Layout zeigt sie so:
+
+```html
+<title>{% block title %}{{ seo.title }}{% endblock %}</title>
+{% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
+{% if seo.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+```
+
+Ein Template, das den Block `title` selbst füllt, wie es Templates für frühere Versionen tun, behält seinen eigenen Titel.
+
+## Wo Globals gespeichert werden
+
+Jedes Set ist eine Datei in `content/globals`, benannt nach seinem Handle: `content/globals/seo.yaml`. Die Datei enthält den Namen des Sets, seine Felder und deren Werte. Du kannst sie also zusammen mit dem Rest von `content` versionieren.
+
+## Ein Set löschen
+
+1. Wähle **Globals** und dann **Felder bearbeiten** neben dem Set.
+2. Wähle **Set löschen** und bestätige.
+
+Das Set und seine Werte sind endgültig weg. Templates, die noch danach fragen, zeigen an ihrer Stelle nichts. Wenn du **Suchmaschinen** löschst, behalten die Seiten ihre Titel und verlieren Beschreibung, Bild und Schalter; lege ein Set mit dem Handle `seo` an, um sie zurückzubekommen.
+
+## Was noch nicht möglich ist
+
+- Unterschiedliche Werte je Sprache. Ein Set hat einen Wert pro Feld.
+- Das Handle eines Sets umbenennen.
+- Eine Sitemap oder eine `robots.txt` aus diesen Einstellungen.

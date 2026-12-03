@@ -3,6 +3,7 @@ import {
     ChevronsUpDownIcon,
     CircleHelpIcon,
     FileTextIcon,
+    GlobeIcon,
     ImageIcon,
     KeyRoundIcon,
     LayoutDashboardIcon,
@@ -64,6 +65,7 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
         items: [
             { title: 'nav.collections', icon: FileTextIcon, href: '/admin/collections' },
             { title: 'nav.navigation', icon: NavigationIcon, href: '/admin/navigation' },
+            { title: 'nav.globals', icon: GlobeIcon, href: '/admin/globals' },
             { title: 'nav.assets', icon: ImageIcon, href: '/admin/assets' },
         ],
     },
@@ -71,7 +73,7 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
         label: 'nav.system',
         items: [
             { title: 'nav.users', icon: UsersIcon },
-            { title: 'nav.settings', icon: SettingsIcon },
+            { title: 'nav.settings', icon: SettingsIcon, href: '/admin/settings' },
         ],
     },
 ];
@@ -99,6 +101,14 @@ function docsPageFor(component: string) {
 
     if (component.startsWith('Admin/Navigation/')) {
         return 'navigation';
+    }
+
+    if (component.startsWith('Admin/Globals/')) {
+        return 'globals';
+    }
+
+    if (component.startsWith('Admin/Settings/')) {
+        return 'settings';
     }
 
     return component === 'Admin/Password' ? 'passwords' : 'admin';

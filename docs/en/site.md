@@ -3,7 +3,7 @@
 CRUST shows published entries as pages of your website. This page explains how an entry gets an address, what visitors can see, and how to change what a page looks like with templates.
 
 > [!NOTE]
-> The website is at an early stage. Every entry gets a page of its own, a collection can list its entries on an [overview page](#list-a-collections-entries), and pages share [menus](navigation.md), but a preview of drafts and a page cache are not built yet. See [What isn't possible yet](#what-isnt-possible-yet).
+> The website is at an early stage. Every entry gets a page of its own, a collection can list its entries on an [overview page](#list-a-collections-entries), and pages share [menus](navigation.md) and [globals](globals.md), but a preview of drafts is not built yet. See [What isn't possible yet](#what-isnt-possible-yet).
 
 ## Give a collection an address
 
@@ -68,7 +68,7 @@ Each entry's page then shows a link back to the overview above its title.
 
 Only **published** entries have a page. A draft or a [scheduled entry](entries.md#scheduled-entries) answers with a "not found" page (404), also for you while you're signed in. A scheduled entry's page starts working when its publication date arrives.
 
-Changes show up right away: as soon as you save a published entry, its page has the new content.
+Changes show up right away: as soon as you save a published entry, its page has the new content. That also holds with the [page cache](settings.md#page-cache) turned on, because saving in the admin empties it.
 
 To open an entry's page from the admin, select **Show in frontend** next to the entry in the collection's list, or at the top right of the entry itself. The page opens in a new tab. The button is there once the entry is published and its collection has an address.
 
@@ -80,7 +80,6 @@ Pages are drawn by templates, which are HTML files in the `resources/views/site`
 | --- | --- |
 | `layout.html` | The frame around every page: the `<head>`, the site's name and the [menu](navigation.md) called `main` at the top, and the links to your [stylesheet and script](#colors-fonts-and-scripts) |
 | `entry.html` | The page of an entry. It shows the title and then every field of the collection, in the order of the entry form |
-
 | `list.html` | The [overview page](#list-a-collections-entries) of a collection: the entries' titles and publication dates, and the arrows between its pages |
 
 `entry.html` and `list.html` work for any collection, so a new collection has pages without any template work. Edit the files as you like.
@@ -167,6 +166,8 @@ If a chosen template is deleted or renamed, the entry's page falls back to the c
 | `collection.handle`, `collection.title` | The entry's collection |
 | `collection.url` | The address of the collection's [overview page](#list-a-collections-entries), or nothing when it has none |
 | `nav.` + a menu's handle | The items of that [menu](navigation.md#show-a-menu-on-your-site) |
+| `globals.` + a set's handle | The values of that [global set](globals.md#use-globals-in-templates), such as `globals.company.phone` |
+| `seo.title`, `seo.description`, … | What the page tells search engines; see [Search engine settings in templates](globals.md#search-engine-settings-in-templates) |
 | `site.name` | Your site's name, from `APP_NAME` in `.env` |
 | `site.locale` | The site's language, from `SITE_LOCALE` in `.env` |
 
@@ -328,7 +329,6 @@ The setting also fills the `lang` attribute of the page. Restart CRUST after cha
 
 - Lists other than a collection's overview page: an archive by month or category, a search, entries of another collection on a page, or a feed. Changing how many entries an overview page holds, or their order, isn't possible either.
 - A preview of drafts and scheduled entries.
-- Saving finished pages (a static cache). Each page is built when it's requested.
-- A site in several languages, and separate titles or descriptions for search engines.
+- A site in several languages.
 - Editing templates, the stylesheet, or the script in the admin. They are files on the server.
 - Fields named `id` or `url`: like `title`, `slug`, and `published`, these handles are taken by what every entry already has.

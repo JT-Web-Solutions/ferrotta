@@ -1,0 +1,72 @@
+# Im Admin zurechtfinden
+
+Nach dem [Anmelden](signing-in.md) arbeitest du im Admin. Diese Seite erklärt, was du auf dem Bildschirm siehst und wie du die Sprache änderst.
+
+## Die Seitenleiste
+
+Über die Seitenleiste links wechselst du zwischen den Bereichen des Admins. Sie ist in drei Abschnitte gegliedert:
+
+| Abschnitt | Bereich | Wofür er da ist | Status |
+| --- | --- | --- | --- |
+| **Übersicht** | **Dashboard** | Deine Startseite | Verfügbar |
+| **Inhalte** | **Sammlungen** | [Einträge](entries.md) wie Seiten oder Artikel | Verfügbar |
+| | **Navigation** | [Die Menüs deiner Website](navigation.md) | Verfügbar |
+| | **Globals** | [Werte, die die ganze Website teilt](globals.md), etwa die Einstellungen für Suchmaschinen | Verfügbar |
+| | **Assets** | Bilder und Dateien | Verfügbar |
+| **System** | **Benutzer** | Personen, die sich anmelden können | Geplant |
+| | **Einstellungen** | [Der Seiten-Cache, E-Mail und das System](settings.md) | Verfügbar |
+
+Bereiche, die in der Seitenleiste mit **Bald** markiert sind, gibt es noch nicht; sie lassen sich nicht öffnen.
+
+Oben in der Seitenleiste bringt dich der Name deiner Website zurück zum Dashboard. Unten öffnet dein Name ein Menü, in dem du [dein Passwort ändern](passwords.md#dein-passwort-ändern) und [dich abmelden](signing-in.md#abmelden) kannst.
+
+### Mehr Platz schaffen
+
+Um die Seitenleiste auf einen schmalen Streifen mit Symbolen einzuklappen, wähle die Schaltfläche oben links auf der Seite neben dem Seitentitel oder drücke <kbd>Strg</kbd> + <kbd>B</kbd> (<kbd>⌘</kbd> + <kbd>B</kbd> auf einem Mac). Auf dieselbe Weise klappst du sie wieder aus. Solange sie eingeklappt ist, zeigt dir ein Symbol seinen Namen, wenn du mit dem Mauszeiger darauf zeigst.
+
+Auf einem Smartphone oder in einem schmalen Fenster ist die Seitenleiste ausgeblendet. Dieselbe Schaltfläche schiebt sie über die Seite.
+
+## Meldungen
+
+Wenn du etwas speicherst, anlegst oder löschst, erscheint unten rechts im Fenster eine kurze Meldung, die nach fünf Sekunden wieder verschwindet. Ein grünes Häkchen bestätigt, dass es geklappt hat. Ein rotes Zeichen bedeutet, dass nichts gespeichert wurde, weil etwas fehlt oder ungültig ist; die Felder, die du korrigieren musst, sind im Formular markiert.
+
+## Tastenkürzel
+
+| Kürzel unter Windows und Linux | Kürzel auf einem Mac | Was es bewirkt |
+| --- | --- | --- |
+| <kbd>Strg</kbd> + <kbd>S</kbd> | <kbd>⌘</kbd> + <kbd>S</kbd> | Speichert die Seite, die du bearbeitest, wie deren Schaltfläche **Speichern** |
+| <kbd>Strg</kbd> + <kbd>F</kbd> | <kbd>⌘</kbd> + <kbd>F</kbd> | Springt in das Feld **Suchen** der Seite |
+| <kbd>Strg</kbd> + <kbd>K</kbd> | <kbd>⌘</kbd> + <kbd>K</kbd> | Öffnet oder schließt die [Dokumentation](#hilfe-erhalten) |
+| <kbd>Strg</kbd> + <kbd>B</kbd> | <kbd>⌘</kbd> + <kbd>B</kbd> | Klappt die Seitenleiste ein oder aus |
+
+Die Schaltflächen und das Suchfeld zeigen ihr Kürzel an, du musst es dir also nicht merken.
+
+Speichern funktioniert auf jeder Seite mit einem Formular: bei Einträgen, Blueprints, einer neuen Sammlung und deinem Passwort. Suchen funktioniert in den Listen der Sammlungen und Einträge. Auf Seiten ohne Formular oder Suchfeld tun diese beiden Kürzel das, was dein Browser sonst mit ihnen macht, zum Beispiel den Text der Seite durchsuchen.
+
+## Hilfe erhalten
+
+Wähle oben rechts auf einer beliebigen Seite **Dokumentation** oder drücke <kbd>Strg</kbd> + <kbd>K</kbd> (<kbd>⌘</kbd> + <kbd>K</kbd> auf einem Mac). Diese Dokumentation öffnet sich in einem Bereich neben der Seite und beginnt mit dem Thema, das zu dem passt, woran du gerade arbeitest. Links zwischen den Themen bleiben in diesem Bereich, und **Alle Themen** bringt dich zur Übersicht.
+
+Die Seite dahinter bleibt, wie sie ist. Du kannst also beim Bearbeiten etwas nachschlagen, ohne ungespeicherte Änderungen zu verlieren. Schließe den Bereich mit der Schaltfläche oben rechts darin, mit <kbd>Esc</kbd> oder erneut mit dem Kürzel.
+
+Um etwas zu finden, tippe oben im Bereich in **Dokumentation durchsuchen**. Der Cursor steht beim Öffnen schon dort, du kannst also sofort lostippen. CRUST listet jeden Abschnitt auf, der alle eingegebenen Wörter enthält, zusammen mit dem Thema, zu dem er gehört; wähle einen aus, um das Thema an dieser Stelle zu öffnen. Groß- und Kleinschreibung spielen keine Rolle. Leere das Feld, um zu dem Thema zurückzukehren, das du gerade gelesen hast.
+
+Die Dokumentation folgt der Sprache des Admins: Sie ist auf Deutsch, wenn der Admin auf Deutsch ist, und sonst auf Englisch. Die Suche durchsucht die Sprache, in der du liest.
+
+## Das Dashboard
+
+Das Dashboard ist die erste Seite, die du siehst. Es zeigt für jeden Hauptbereich eine Karte: Wähle **Öffnen** auf der Karte **Sammlungen**, um zu deinen Inhalten zu gelangen. Bereiche, die es noch nicht gibt, sind mit **Geplant** markiert. Eine Übersicht über deine Inhalte folgt noch.
+
+## Die Sprache ändern
+
+Den Admin gibt es auf Englisch und Deutsch.
+
+1. Wähle oben rechts auf einer beliebigen Seite die Sprachschaltfläche. Sie zeigt die aktuelle Sprache.
+2. Wähle **English** oder **Deutsch**.
+
+Die Seite wechselt sofort, und deine Wahl bleibt auch nach dem Abmelden erhalten. Du kannst die Sprache auch schon auf der Anmeldeseite ändern, bevor du dich anmeldest.
+
+Solange du selbst keine Sprache gewählt hast, verwendet CRUST die Sprache deines Browsers, wenn sie Englisch oder Deutsch ist, und sonst Englisch.
+
+> [!NOTE]
+> Deine Wahl merkt sich der Browser, in dem du sie getroffen hast, nicht dein Konto. Auf einem anderen Gerät oder in einem anderen Browser wählst du sie noch einmal.

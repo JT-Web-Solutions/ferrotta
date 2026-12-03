@@ -75,11 +75,20 @@ export interface BlueprintField {
 export interface Blueprint {
     handle: string;
     title: Texts;
-    /** Where the entries' pages live on the site, such as `/blog/{slug}`. */
-    route: string | null;
+    /** Where the entries' pages live on the site, such as `/blog/{slug}`. A global set has none. */
+    route?: string | null;
     /** Whether the site lists the entries at the address's folder, such as `/blog`. */
-    list: boolean;
+    list?: boolean;
     tabs: { title: Texts; fields: BlueprintField[] }[];
+}
+
+/** A set of values that belong to the whole site, with its fields and what they hold. */
+export interface GlobalSet {
+    handle: string;
+    title: string;
+    /** The pages of the form. A form with a single page has one tab without a title. */
+    tabs: { title: string; fields: Field[] }[];
+    data: Record<string, FieldValue>;
 }
 
 /** One row of a `group` field: the values of its fields. */

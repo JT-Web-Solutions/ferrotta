@@ -11,9 +11,10 @@ The sidebar on the left is how you move between the areas of the admin. It's gro
 | **Overview** | **Dashboard** | Your starting page | Available |
 | **Content** | **Collections** | [Entries](entries.md) such as pages or articles | Available |
 | | **Navigation** | [Your site's menus](navigation.md) | Available |
+| | **Globals** | [Values the whole site shares](globals.md), such as search engine settings | Available |
 | | **Assets** | Images and files | Available |
 | **System** | **Users** | People who can sign in | Planned |
-| | **Settings** | Site-wide options | Planned |
+| | **Settings** | [The page cache, email, and the system](settings.md) | Available |
 
 Areas marked **Soon** in the sidebar aren't built yet and can't be opened.
 
@@ -48,7 +49,9 @@ Select **Documentation** at the top right of any page, or press <kbd>Ctrl</kbd> 
 
 The page behind the panel stays as it is, so you can look something up while editing without losing unsaved changes. Close the panel with the button at its top right, with <kbd>Esc</kbd>, or with the shortcut again.
 
-The documentation is in English for now, whichever language the admin uses.
+To find something, type into **Search the documentation** at the top of the panel. The cursor is already there when the panel opens, so you can start typing right away. CRUST lists every section that contains all the words you typed, with the topic it belongs to; select one to open it at that section. Upper and lower case make no difference. Empty the box to return to the topic you were reading.
+
+The documentation follows the admin's language: it is in German when the admin is in German, and in English otherwise. The search looks through the language you're reading.
 
 ## The dashboard
 

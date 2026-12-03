@@ -1,0 +1,90 @@
+# Einstellungen
+
+Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installation selbst: den Seiten-Cache, der deine Website schnell macht, den Versand von E-Mails, das System, auf dem der Server läuft, und die Lizenz. Es gibt vier Bereiche, zwischen denen du oben auf der Seite wechselst.
+
+## Seiten-Cache
+
+Ohne Cache baut CRUST eine Seite jedes Mal neu auf, wenn jemand sie aufruft. Mit eingeschaltetem Cache baut es jede Seite einmal auf und beantwortet jeden späteren Besuch mit der gespeicherten Kopie. Das ist deutlich schneller und schont den Server.
+
+### Den Cache einschalten
+
+1. Wähle **Einstellungen**. Der Bereich **Seiten-Cache** öffnet sich.
+2. Schalte **Seiten im Cache behalten** ein.
+3. Gib unter **Eine Seite behalten für (Minuten)** ein, wie lange eine Seite behalten wird. Nach dieser Zeit wird sie beim nächsten Aufruf neu aufgebaut. Jede Zahl von 1 bis 10080 (eine Woche) funktioniert; 60 ist ein guter Anfang.
+4. Wähle **Speichern**.
+
+Der Cache ist zunächst leer und füllt sich, während Besucher Seiten öffnen.
+
+### Wann der Cache geleert wird
+
+Über veraltete Seiten musst du dir selten Gedanken machen:
+
+- Jede Änderung, die du irgendwo im Admin speicherst, leert den Cache: ein Eintrag, eine Sammlung, ein Menü, ein Global-Set, ein Asset oder diese Einstellungen.
+- Wird ein [geplanter Eintrag](entries.md#geplante-einträge) veröffentlicht, wird der Cache ebenfalls geleert.
+- Eine Seite, die das eingestellte Alter erreicht, wird neu aufgebaut.
+
+Änderungen außerhalb des Admins leeren ihn nicht. Wenn du ein Template, das Stylesheet oder eine Datei in `content` von Hand bearbeitet hast, leere den Cache selbst.
+
+### Den Cache leeren
+
+Wähle **Cache leeren**. Jede Seite wird beim nächsten Aufruf neu aufgebaut.
+
+Aus dem Terminal, was nach einem Deployment praktisch ist:
+
+```sh
+cargo run -- pages:clear
+```
+
+### Den Cache vorwärmen
+
+Direkt nach dem Leeren wartet der erste Besucher jeder Seite, bis sie aufgebaut ist. Vorwärmen erledigt diese Arbeit im Voraus: Wähle **Cache vorwärmen**, und CRUST baut jetzt jede Seite der Website auf und speichert sie. Dazu gehören die Seite jedes veröffentlichten Eintrags und jeder Teil jeder Übersichtsseite.
+
+Bei einer großen Website dauert das einen Moment; warte, bis die Meldung erscheint. Die Schaltfläche steht zur Verfügung, sobald der Cache eingeschaltet und gespeichert ist.
+
+Aus dem Terminal:
+
+```sh
+cargo run -- pages:warm
+```
+
+### Was behalten wird
+
+- Die Seiten veröffentlichter Einträge und die Übersichtsseiten von Sammlungen.
+- Nicht der Admin, nicht Bilder und andere Dateien und nicht die Seite „Nicht gefunden“.
+
+Der Cache liegt im Cache-Speicher deiner Installation. Das ist die Datenbank, solange `CACHE_STORE` in `.env` nichts anderes sagt. Die Einstellungen selbst stehen in `content/settings.yaml`.
+
+> [!NOTE]
+> Mit `CACHE_STORE=memory` hat jeder Prozess seinen eigenen Cache. Leeren aus dem Terminal oder das Veröffentlichen eines geplanten Eintrags erreicht dann die Seiten nicht, die der Webserver behält. Bleib beim Standard `database` oder verwende `redis`.
+
+## E-Mail
+
+Der Bereich **E-Mail** zeigt, wie CRUST E-Mails versendet, genau so, wie es in der Datei `.env` auf dem Server steht: den Mailer, den Absender und die eigenen Werte des Mailers, etwa den SMTP-Server. Passwörter und Schlüssel werden nie angezeigt; die Seite sagt nur **Gesetzt (verborgen)** oder **Nicht gesetzt**.
+
+Diese Werte kannst du im Admin nicht ändern. Bearbeite `.env` auf dem Server und starte CRUST neu; siehe [E-Mail](email.md).
+
+### Eine Test-E-Mail senden
+
+1. Gib unter **Senden an** eine Adresse ein. Deine eigene ist schon eingetragen.
+2. Wähle **Test-E-Mail senden**.
+
+Die E-Mail wird sofort versendet, ohne den Queue-Worker. Nimmt dein Anbieter sie an, sagt das eine Meldung. Wenn nicht, steht die Antwort des Anbieters unter dem Feld; sie nennt meist die Ursache, etwa ein falsches Passwort. Damit niemand mit dem Formular ein Postfach fluten kann, versendet es höchstens fünf E-Mails pro Minute.
+
+Solange der Mailer `log` ist, sagt die Seite das, und der Test wird ins Log geschrieben statt versendet.
+
+## System
+
+Der Bereich **System** listet auf, worauf die Installation läuft: die Versionen von CRUST, Laravel for Rust und dem Rust-Compiler, die Umgebung, das Betriebssystem des Servers, welche Datenbank, welcher Cache, welche Queue und welcher Mailer verwendet werden und wie viele Inhalte es gibt. Nichts in der Liste ist geheim.
+
+Kopiere diese Liste als Erstes, wenn du um Hilfe bittest oder ein Problem meldest.
+
+## Lizenz
+
+Der Bereich **Lizenz** zeigt die Version, die bei dir läuft, und den Text der Lizenz, unter der CRUST veröffentlicht ist. CRUST ist Open-Source-Software, es gibt also keinen Lizenzschlüssel einzutragen.
+
+## Was noch nicht möglich ist
+
+- E-Mail-Einstellungen, die Sprache der Website oder andere Werte aus `.env` im Admin ändern.
+- Einzelne Seiten vom Cache ausnehmen oder nur einen Teil davon leeren.
+- Den Cache nach dem Leeren automatisch vorwärmen.
+- Die Log-Dateien im Admin ansehen.

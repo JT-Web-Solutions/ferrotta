@@ -1,0 +1,305 @@
+# Assets
+
+Assets sind die Bilder, Videos und Dateien deiner Website. Unter **Assets** in der Seitenleiste lädst du sie hoch, sortierst sie in Ordner, versiehst sie mit Schlagworten, beschreibst deine Bilder und löschst, was du nicht mehr brauchst. Jedes Bild, das du in einem Eintrag hochlädst, erscheint ebenfalls hier.
+
+## Deine Assets ansehen
+
+Wähle **Assets** in der Seitenleiste. Du siehst die Ordner und Dateien eines Containers, die neuesten Dateien zuerst, jeweils mit Vorschau, Name und Größe. Mehr als 24 Dateien werden auf Seiten verteilt; nutze dann **Zurück** und **Weiter** unter der Liste.
+
+Ein *Container* ist ein Ort, an dem Dateien liegen, etwa ein Ordner auf deinem Server oder ein S3-Bucket. CRUST bringt einen Container mit: **Assets**. Gibt es mehrere Container, wechselst du in der Zeile unter der Überschrift zwischen ihnen. Siehe [Container](#container).
+
+Um eine Datei zu finden, gib einen Teil ihres Namens in **Suchen** ein oder drücke <kbd>Strg</kbd> + <kbd>F</kbd> (<kbd>⌘</kbd> + <kbd>F</kbd> auf einem Mac), um direkt dorthin zu springen. Die Suche durchsucht den ganzen Container, nicht nur den Ordner, in dem du gerade bist, und zeigt neben der Größe jeder Datei ihren Ordner.
+
+## Dateien hochladen
+
+1. Öffne den Container und den Ordner, in den die Dateien sollen.
+2. Wähle **Dateien hochladen**.
+3. Wähle eine oder mehrere Dateien aus.
+
+Du kannst Dateien auch von deinem Computer auf die Liste ziehen. Sobald der Upload fertig ist, erscheinen die neuen Dateien ganz oben.
+
+CRUST nimmt diese Dateitypen an:
+
+| Art | Typen |
+| --- | --- |
+| Bilder | JPEG, PNG, GIF, BMP, WebP, SVG |
+| Videos | MP4, WebM, MOV |
+| Dokumente | PDF |
+
+Eine Datei darf bis zu 20 MB groß sein, sofern bei der Installation von CRUST nicht [die Grenze geändert](#die-maximale-upload-größe-ändern) wurde.
+
+### SVG-Bilder
+
+Eine SVG-Datei kann Skripte enthalten, die in den Browsern deiner Besucher laufen würden. CRUST bereinigt deshalb jede SVG-Datei beim Hochladen: Skripte, Event-Handler wie `onclick`, eingebettete Fremdinhalte und Links zu anderen Websites werden entfernt, die Zeichnung selbst bleibt erhalten. Eine SVG-Datei, die auf solche Teile angewiesen ist, kann danach anders aussehen. Sieh dir also ihre Vorschau an.
+
+### Wenn ein Upload scheitert
+
+Der Name der Datei erscheint über der Liste, zusammen mit dem Grund:
+
+| Meldung | Was zu tun ist |
+| --- | --- |
+| **Lade ein Bild (JPEG, PNG, GIF, BMP, WebP, SVG), ein Video (MP4, WebM, MOV) oder ein PDF hoch.** | Verwende einen dieser Dateitypen. CRUST prüft den Inhalt der Datei, Umbenennen hilft also nicht |
+| **Die Datei darf höchstens 20 MB groß sein.** | Verkleinere die Datei oder lass die [Grenze](#die-maximale-upload-größe-ändern) anheben |
+| **Die Datei konnte nicht hochgeladen werden.** | Prüfe deine Verbindung und versuche es erneut |
+
+Die anderen Dateien desselben Uploads sind davon nicht betroffen.
+
+## Dateien in Ordner sortieren
+
+Ordner halten einen Container übersichtlich. Es gibt sie nur im Admin: Die Adresse einer Datei auf deiner Website enthält ihren Ordner nicht, deshalb macht das Verschieben einer Datei nie einen Link kaputt.
+
+- **Ordner anlegen:** Wähle **Neuer Ordner**, gib seinen Namen ein und wähle **Speichern**. Der Ordner entsteht in dem Ordner, in dem du gerade bist; Ordner lassen sich also verschachteln.
+- **Ordner öffnen:** Wähle ihn über den Dateien aus. Der Pfad über der Liste zeigt, wo du bist; wähle einen Teil davon, um wieder nach oben zu gelangen.
+- **Ordner umbenennen:** Öffne ihn, wähle den Stift neben dem Pfad und speichere den neuen Namen. Alles, was darin liegt, kommt mit.
+- **Ordner löschen:** Öffne ihn und wähle den Papierkorb neben dem Pfad. Nur ein leerer Ordner lässt sich löschen; andernfalls siehst du **Der Ordner enthält noch Dateien oder Ordner. Verschiebe oder lösche sie zuerst.**
+- **Datei verschieben:** Öffne die Datei, wähle einen anderen **Ordner** und wähle **Speichern**.
+
+Der Name eines Ordners darf bis zu 100 Zeichen lang sein und keine Schrägstriche enthalten. Zwei Ordner an derselben Stelle können nicht gleich heißen.
+
+In einen anderen Container lässt sich eine Datei nicht verschieben.
+
+## Dateien mit Schlagworten versehen
+
+Schlagworte sind Wörter, die du einer Datei gibst, um sie über alle Ordner hinweg wiederzufinden.
+
+1. Öffne eine Datei.
+2. Gib unter **Schlagworte** ein Wort ein und drücke <kbd>Enter</kbd> oder ein Komma. Schlagworte, die im Container schon verwendet werden, werden dir beim Tippen vorgeschlagen.
+3. Wähle **Speichern**.
+
+Um ein Schlagwort zu entfernen, wähle das **×** daneben und speichere dann. Eine Datei kann bis zu 20 Schlagworte mit je bis zu 40 Zeichen haben.
+
+Sobald ein Container Schlagworte hat, erscheinen sie neben **Suchen**. Wähle eines, um alle Dateien mit diesem Schlagwort zu sehen, egal in welchem Ordner; wähle es noch einmal, um wieder alle Dateien zu sehen.
+
+## Eine Datei umbenennen und ein Bild beschreiben
+
+Wähle eine Datei, um sie zu öffnen.
+
+- **Name** ist das, was du unter **Assets** siehst und wonach du dort suchst. Anfangs ist es der Name, den die Datei auf deinem Computer hatte. Ihn zu ändern, ändert die Adresse der Datei nicht.
+- **Beschreibung des Bildes** sagt, was ein Bild zeigt. Deine Website verwendet sie als Alternativtext des Bildes, überall wo es erscheint. Das hilft Besuchern, die es nicht sehen können, und Suchmaschinen. Videos und PDFs haben dieses Feld nicht.
+
+Wähle **Speichern** oder drücke <kbd>Strg</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> auf einem Mac).
+
+Ein Video lässt sich direkt auf dieser Seite abspielen.
+
+### Die Beschreibung von einem KI-Dienst vorschlagen lassen
+
+Ist ein KI-Dienst eingerichtet, erscheint bei JPEG-, PNG-, WebP- und BMP-Bildern unter der Beschreibung **Beschreibung vorschlagen**.
+
+1. Öffne das Bild und wähle **Beschreibung vorschlagen**. Das dauert einige Sekunden.
+2. Lies den Vorschlag in **Beschreibung des Bildes** und korrigiere ihn, wo er falsch oder ungenau ist. Der Dienst sieht das Bild, weiß aber nicht, wer oder was darin wichtig ist.
+3. Wähle **Speichern**. Bis dahin wird nichts übernommen.
+
+Der Vorschlag ist in der Sprache deiner Website (`SITE_LOCALE`) geschrieben und ersetzt, was im Feld stand. Kommt kein Vorschlag zustande, nennt eine Meldung unter dem Feld den Grund: Der Dienst hat den Schlüssel nicht akzeptiert, ist ausgelastet, hat die Anfrage abgelehnt oder nicht rechtzeitig geantwortet. Die eigentliche Antwort des Dienstes steht im Log von CRUST; mit `LOG_CHANNEL=stderr` ist das das Fenster, in dem CRUST läuft.
+
+Die Schaltfläche fehlt, solange kein Dienst eingerichtet ist; siehe [Den KI-Dienst einrichten](#den-ki-dienst-einrichten).
+
+## Ein Bild zuschneiden
+
+Mit dem Zuschnitt legst du fest, welchen Teil eines Bildes deine Website zeigt. Die hochgeladene Datei bleibt unverändert, du kannst den Zuschnitt also jederzeit ändern oder zum ganzen Bild zurückkehren.
+
+1. Öffne das Bild.
+2. Wähle **Zuschnitt** über der großen Vorschau. Ein Rahmen markiert den Teil, der erhalten bleibt; der Rest ist abgedunkelt.
+3. Ziehe an einer Ecke, um die Größe des Rahmens zu ändern, ziehe innerhalb des Rahmens, um ihn zu verschieben, oder ziehe außerhalb davon einen neuen auf.
+4. Wähle **Speichern**.
+
+- **Format** hält den Rahmen in einem festen Seitenverhältnis, etwa **16:9** oder **1:1**, während du seine Größe änderst. Mit **Frei** wählst du ein beliebiges Format.
+- **Links**, **Oben**, **Breite** und **Höhe** zeigen den Rahmen in Pixeln des hochgeladenen Bildes. Gib dort Werte ein, um exakt zuzuschneiden oder um ohne Maus zuzuschneiden.
+- **Ganzes Bild** entfernt den Zuschnitt.
+
+Die kleinen Vorschauen darunter zeigen, wie ein breiter, ein quadratischer und ein hoher Ausschnitt deines Zuschnitts aussähen.
+
+Nach dem Speichern zeigen die Listen unter **Assets**, das Bild in **Bild**-Feldern und deine Website das zugeschnittene Bild. Ein Zuschnitt gilt überall, wo das Bild verwendet wird; um an verschiedenen Stellen verschiedene Teile eines Bildes zu zeigen, lade es zweimal hoch.
+
+SVG-Dateien und GIFs lassen sich nicht zuschneiden.
+
+> [!NOTE]
+> Die eigene Adresse der Datei, die unter **Datei** steht und die **Datei öffnen** aufruft, liefert weiterhin den unbeschnittenen Upload. Deine Website zeigt den Zuschnitt überall dort, wo ein Template die Funktion `image` verwendet, wie es die mitgelieferten Templates tun. Siehe [Kleinere und zugeschnittene Bilder](site.md#kleinere-und-zugeschnittene-bilder).
+
+## Den Fokuspunkt eines Bildes setzen
+
+Der Fokuspunkt ist die wichtigste Stelle eines Bildes, etwa ein Gesicht. Wo immer deine Website das Bild auf ein anderes Format beschneidet, bleibt diese Stelle sichtbar.
+
+1. Öffne das Bild und wähle **Fokuspunkt**, falls **Zuschnitt** ausgewählt ist.
+2. Klicke in der großen Vorschau auf die Stelle. Ein Punkt markiert sie, und die drei kleinen Vorschauen darunter zeigen, wie ein breiter, ein quadratischer und ein hoher Ausschnitt aussähen.
+3. Wähle **Speichern**.
+
+Liegt der Fokus auf der Vorschau, verschieben die Pfeiltasten den Punkt um 1 %, mit <kbd>Shift</kbd> um 10 %. **Zurück zur Mitte** setzt ihn zurück; bei einem neuen Bild liegt der Fokuspunkt zunächst in der Mitte. Bei einem zugeschnittenen Bild bleibt der Fokuspunkt innerhalb des Zuschnitts.
+
+Ob deine Website ein Bild beschneidet, hängt von ihren Templates ab: Der Fokuspunkt kommt zum Tragen, wenn ein Template ein Bild in einem festen Format anfordert. Siehe [Kleinere und zugeschnittene Bilder](site.md#kleinere-und-zugeschnittene-bilder). Die mitgelieferten Templates zeigen Bilder in ihrem eigenen Format, dort ändert der Fokuspunkt also nichts.
+
+Unter **Datei** findest du außerdem die **Maße** des Bildes in Pixeln und die Größe seines **Zuschnitts**, falls es einen hat.
+
+## Ein Bild in einem Eintrag verwenden
+
+Das **Bild**-Feld eines Eintrags bietet zwei Wege, es zu füllen:
+
+- **Bild hochladen** nimmt ein neues Bild von deinem Computer. Es wird zugleich in den Container **Assets** aufgenommen.
+- **Aus Assets wählen** öffnet ein Fenster mit den Bildern aller Container. Gib etwas in **Suchen** ein, um sie nach Namen einzugrenzen, und wähle ein Bild aus, um es zu verwenden.
+
+So kann ein Bild in beliebig vielen Einträgen erscheinen, ohne erneut hochgeladen zu werden. Der Eintrag merkt sich das Bild selbst, nicht seine Adresse; das Bild umzubenennen oder zu verschieben, ändert für den Eintrag also nichts. Siehe [Bilder](entries.md#bilder).
+
+## Auf eine Datei verlinken
+
+Jede Datei hat eine Adresse auf deiner Website. Öffne die Datei und sieh unter **Datei** nach:
+
+- **Datei öffnen** oben rechts zeigt sie in einem neuen Tab.
+- **Adresse kopieren** legt ihre Adresse in die Zwischenablage, zum Beispiel um ein PDF oder ein Video aus einem Text oder einem [Menü](navigation.md#ein-link-zu-einer-beliebigen-adresse) zu verlinken.
+
+Ein eigenes Feld für ein PDF oder ein Video gibt es in Einträgen noch nicht.
+
+## Sehen, wo eine Datei verwendet wird
+
+Öffne eine Datei. **Verwendet in** listet die Einträge auf, die sie in einem **Bild**-Feld zeigen; wähle einen aus, um ihn zu öffnen. Links auf die Adresse der Datei, die in einem Text oder einem Menü stehen, werden nicht aufgeführt.
+
+## Eine Datei löschen
+
+1. Öffne die Datei.
+2. Wähle **Datei löschen** und bestätige.
+
+Die Datei wird endgültig aus ihrem Speicher entfernt. Zeigen Einträge sie noch, nennt die Rückfrage ihre Zahl: Ihren Seiten fehlt dieses Bild, bis du dort ein anderes wählst. Ein Bild aus einem Eintrag zu entfernen oder den Eintrag zu löschen, löscht die Datei nicht.
+
+## Container
+
+Jeder Container legt seine Dateien in einem Ordner auf einer *Disk* ab, einem Speicherort, den CRUST kennt:
+
+| Disk | Wo die Dateien liegen |
+| --- | --- |
+| `public` | Auf deinem Server, in `storage/app/public`, ausgeliefert unter `/storage/` |
+| `s3` | In einem S3-Bucket oder in jedem Speicher, der das S3-Protokoll spricht. Sie erscheint, sobald [S3 eingerichtet ist](#dateien-in-einem-s3-bucket-ablegen) |
+
+Den Container **Assets** (Handle `main`) gibt es immer. Er nutzt die Disk `public` und den Ordner `uploads`, bis du das änderst.
+
+### Einen Container anlegen
+
+1. Wähle unter **Assets** **Neuer Container**.
+2. Gib ihm einen **Namen** auf Englisch und, wenn du magst, auf Deutsch.
+3. Prüfe das **Handle**, das den Container kennzeichnet. Es wird aus dem Namen vorgeschlagen, besteht aus Kleinbuchstaben, Ziffern und Unterstrichen und lässt sich später nicht mehr ändern.
+4. Wähle die **Disk**.
+5. Gib bei **Ordner auf der Disk** den Ordner ein, in den die Dateien sollen, etwa `downloads` oder `media/press`.
+6. Wähle **Container anlegen**.
+
+Zwei Container auf derselben Disk können nicht denselben Ordner nutzen und auch keinen Ordner innerhalb des anderen.
+
+### Einen Container ändern oder löschen
+
+Öffne den Container und wähle **Container-Einstellungen**.
+
+- Der Name lässt sich jederzeit ändern.
+- **Disk** und **Ordner auf der Disk** lassen sich nur ändern, solange der Container keine Dateien enthält, weil CRUST keine Dateien zwischen Speicherorten verschiebt.
+- **Container löschen** steht für einen Container ohne Dateien zur Verfügung. Der Container **Assets** lässt sich nicht löschen.
+
+Einen Container zu löschen, löscht nichts von der Disk.
+
+### Dateien in einem S3-Bucket ablegen
+
+Trage deinen Bucket in die Datei `.env` deiner Installation ein und starte CRUST neu:
+
+```ini
+AWS_ACCESS_KEY_ID=your-key
+AWS_SECRET_ACCESS_KEY=your-secret
+AWS_DEFAULT_REGION=eu-central-1
+AWS_BUCKET=your-bucket
+```
+
+Für einen anderen Anbieter als Amazon, etwa Cloudflare R2, DigitalOcean Spaces oder MinIO, gibst du zusätzlich dessen Endpunkt an:
+
+```ini
+AWS_ENDPOINT=https://objects.example.com
+AWS_USE_PATH_STYLE_ENDPOINT=false
+```
+
+Setze `AWS_USE_PATH_STYLE_ENDPOINT=true`, wenn dein Anbieter Adressen im Pfadstil verlangt, wie es MinIO tut. Werden die Dateien von einer anderen Adresse ausgeliefert, etwa von einem CDN, gib sie an:
+
+```ini
+AWS_URL=https://cdn.example.com
+```
+
+Nach dem Neustart lässt sich `s3` als **Disk** eines Containers wählen.
+
+- Der Bucket muss öffentliches Lesen erlauben. Deine Website verlinkt direkt auf die Dateien, und CRUST ändert die Zugriffsregeln des Buckets nicht.
+- Um den Container **Assets** selbst nach S3 zu verlegen, ändere seine Disk in den **Container-Einstellungen**, solange er noch leer ist.
+
+### Wo Container gespeichert werden
+
+Jeder Container, den du anlegst oder änderst, ist eine YAML-Datei in `content/assets`, benannt nach seinem Handle. So lässt er sich zusammen mit deinen Sammlungen versionieren:
+
+```yaml
+title:
+  en: Press
+  de: Presse
+disk: s3
+path: media/press
+```
+
+Ordner, Schlagworte, Namen, Beschreibungen, Zuschnitte und Fokuspunkte liegen in der Datenbank. Nimm die Datenbank, den Ordner `content` und `storage/app/public` in deine Backups auf; Dateien in einem Bucket sicherst du bei deinem Speicheranbieter. Die kleineren Kopien in `storage/app/private/asset-variants` brauchen kein Backup.
+
+Wird die Datei eines Containers entfernt, während er noch Assets hat, zeigen diese Assets **Den Container „…“ gibt es nicht mehr**, und ihre Bilder fehlen auf deiner Website. Legst du einen Container mit demselben Handle, derselben Disk und demselben Ordner an, sind sie wieder da.
+
+## Die maximale Upload-Größe ändern
+
+Die Grenze wird in der Datei `.env` in Megabyte festgelegt und gilt nach einem Neustart:
+
+```ini
+ASSETS_MAX_UPLOAD_MB=50
+```
+
+Sie gilt für die Seite **Assets** und für **Bild**-Felder. Ein Webserver vor CRUST, etwa nginx, hat eine eigene Grenze, die mindestens ebenso hoch sein muss.
+
+## Den KI-Dienst einrichten
+
+CRUST kann einen KI-Dienst fragen, was ein Bild zeigt. Das ist optional, und nichts wird irgendwohin gesendet, bevor du es einrichtest. Jeder Dienst, der die Chat-API von OpenAI anbietet, funktioniert, sofern sein Modell Bilder ansehen kann.
+
+Trage den Dienst in die Datei `.env` deiner Installation ein und starte CRUST neu:
+
+```ini
+AI_API_URL=https://api.openai.com/v1
+AI_API_KEY=your-key
+AI_MODEL=gpt-4o-mini
+```
+
+| Einstellung | Was sie enthält |
+| --- | --- |
+| `AI_API_URL` | Die Adresse der API des Dienstes bis zu ihrer Version, ohne `/chat/completions` |
+| `AI_API_KEY` | Der Schlüssel, den du vom Dienst bekommen hast. Lass ihn leer bei einem Dienst, der keinen braucht, etwa einem Modell auf deinem eigenen Computer |
+| `AI_MODEL` | Der Name eines Modells, das Bilder versteht |
+| `AI_TIMEOUT` | Wie viele Sekunden der Dienst für die Antwort hat; 120, wenn du nichts angibst |
+
+Einige Adressen für den Anfang; die Dokumentation deines Anbieters nennt die aktuelle Adresse und die Modelle, die Bilder verstehen:
+
+| Dienst | `AI_API_URL` |
+| --- | --- |
+| OpenAI | `https://api.openai.com/v1` |
+| Mistral | `https://api.mistral.ai/v1` |
+| mittwald AI hosting | `https://llm.aihosting.mittwald.de/v1` |
+| Ollama auf deinem eigenen Computer | `http://localhost:11434/v1` |
+
+Gut zu wissen:
+
+- Jeder Vorschlag sendet eine Kopie des Bildes, höchstens 1024 Pixel breit, und eine kurze Anweisung an den Dienst. Sonst wird nichts über deine Website gesendet. Prüfe, ob das zu deinen Datenschutzregeln passt, bevor du einen Dienst außerhalb deiner eigenen Computer einrichtest.
+- Der Dienst kann für jeden Vorschlag Kosten berechnen.
+- Ein Vorschlag entsteht nur, wenn jemand **Beschreibung vorschlagen** wählt; CRUST beschreibt Bilder nie von sich aus.
+- Ist `AI_API_URL` oder `AI_MODEL` leer, ist die Funktion aus und die Schaltfläche verborgen.
+
+## Dateien hinzufügen, die schon auf der Disk liegen
+
+Dateien, die ohne CRUST in den Ordner eines Containers gelegt oder mit einer Version hochgeladen wurden, in der es die Asset-Bibliothek noch nicht gab, sind unter **Assets** nicht aufgeführt. Füge sie im Terminal hinzu:
+
+```sh
+cargo run -- assets:import
+```
+
+Der Befehl durchsucht jeden Container, fügt jede zulässige Datei hinzu, die noch nicht aufgeführt ist, und nennt die Zahl der hinzugefügten Dateien. Unterordner auf der Disk werden zu Ordnern unter **Assets**. Einträge aus einer früheren Version, die sich ein Bild noch über seine Adresse merken, verweisen danach auf das Bild in der Bibliothek, und Bilder, deren Maße noch nicht bekannt sind, werden vermessen. Ein solches Bild wird auch vermessen, wenn du es unter **Assets** öffnest. Den Befehl noch einmal auszuführen, schadet nicht.
+
+## Was noch nicht möglich ist
+
+- Verschiedene Zuschnitte eines Bildes für verschiedene Stellen sowie das Drehen oder Spiegeln eines Bildes.
+- Die hochgeladene Datei selbst ändern. Ein Zuschnitt wird auf die Kopien angewendet, die deine Website zeigt.
+- Kleinere Kopien von SVG-Dateien und GIFs sowie Kopien im AVIF-Format.
+- Bilder ungefragt beschreiben, etwa beim Hochladen oder für viele Bilder auf einmal. Eine Beschreibung wird immer nur für ein Bild vorgeschlagen.
+- Andere Dateitypen, etwa Word-Dokumente oder Audio.
+- Ein Feld, das ein PDF, ein Video oder mehrere Bilder aufnimmt. Ein **Bild**-Feld enthält ein Bild.
+- Wählen, in welchen Container ein **Bild**-Feld hochlädt. Uploads aus einem Eintrag landen im Container **Assets**.
+- Eine Datei in einen anderen Container verschieben oder mehrere Dateien auf einmal verschieben.
+- Eine Datei ersetzen und dabei ihre Adresse behalten.
+- Mehrere Dateien auf einmal löschen.
+- Private Dateien. Jedes Asset kann von allen geladen werden, die seine Adresse kennen.

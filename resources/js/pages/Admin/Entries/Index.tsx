@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { ExternalLinkIcon, PlusIcon, SlidersHorizontalIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -11,20 +11,24 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import AdminLayout from '@/layouts/admin-layout';
 import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
-import { isHome, pageUrl } from '@/lib/site';
-import type { Collection, Entry, Paginator } from '@/types';
+import { isHome, pageUrl, useWebsite } from '@/lib/site';
+import type { Collection, Entry, Paginator, SharedProps } from '@/types';
 
 interface Props {
     collection: Collection;
     entries: Paginator<Omit<Entry, 'data'>>;
     /** The text the list is filtered by, if any. */
     search: string | null;
+    /** Entries of the default website that the website being worked on doesn't have yet. */
+    missing: { id: number; title: string; published: boolean }[];
 }
 
-export default function Index({ collection, entries, search }: Props) {
+export default function Index({ collection, entries, search, missing }: Props) {
     const { t, locale } = useTranslation();
     const administrator = useCan()('collections.manage');
     const entriesUrl = `/admin/collections/${collection.handle}/entries`;
+    const website = useWebsite();
+    const { websites } = usePage<SharedProps>().props;
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
     const [term, setTerm] = useState(search ?? '');
     const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -51,7 +55,10 @@ export default function Index({ collection, entries, search }: Props) {
 
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex flex-col gap-1">
-                    <h2 className="text-2xl font-semibold tracking-tight">{collection.title}</h2>
+                    <h2 className="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight">
+                        {collection.title}
+                        {websites.length > 1 && <Badge variant="outline">{website.name}</Badge>}
+                    </h2>
                     <p className="text-sm text-muted-foreground">
                         {t('collections.entries_count', { count: entries.total })}
                     </p>
@@ -61,7 +68,7 @@ export default function Index({ collection, entries, search }: Props) {
                         <Button
                             variant="outline"
                             nativeButton={false}
-                            render={<a href={collection.list_url} target="_blank" rel="noreferrer" />}
+                            render={<a href={website.url + collection.list_url} target="_blank" rel="noreferrer" />}
                         >
                             <ExternalLinkIcon />
                             {t('entries.view_list')}
@@ -109,7 +116,7 @@ export default function Index({ collection, entries, search }: Props) {
                             </TableHeader>
                             <TableBody>
                                 {entries.data.map((entry) => {
-                                    const url = pageUrl(collection, entry);
+                                    const url = pageUrl(collection, entry, website.url);
 
                                     return (
                                         <TableRow key={entry.id}>
@@ -170,6 +177,45 @@ export default function Index({ collection, entries, search }: Props) {
             )}
 
             <Pagination paginator={entries} />
+
+            {missing.length > 0 && (
+                <div className="flex flex-col gap-3">
+                    <div className="flex flex-col gap-1">
+                        <h3 className="text-lg font-semibold tracking-tight">
+                            {t('entries.missing.title', { website: website.name })}
+                        </h3>
+                        <p className="text-sm text-muted-foreground">{t('entries.missing.description')}</p>
+                    </div>
+                    <Card className="py-0">
+                        <CardContent className="px-0">
+                            <Table>
+                                <TableBody>
+                                    {missing.map((entry) => (
+                                        <TableRow key={entry.id}>
+                                            <TableCell className="font-medium">{entry.title}</TableCell>
+                                            <TableCell className="w-px text-right whitespace-nowrap">
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() =>
+                                                        router.post(`${entriesUrl}/${entry.id}/localizations`, {
+                                                            website: website.handle,
+                                                        })
+                                                    }
+                                                >
+                                                    <PlusIcon />
+                                                    {t('entries.websites.create')}
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
+                </div>
+            )}
         </AdminLayout>
     );
 }

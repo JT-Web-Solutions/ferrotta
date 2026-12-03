@@ -1,6 +1,6 @@
 # Einstellungen
 
-Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installation selbst: den Seiten-Cache, der deine Website schnell macht, das Logo, den Versand von E-Mails, das System, auf dem der Server läuft, und die Lizenz. Es gibt fünf Bereiche, zwischen denen du oben auf der Seite wechselst.
+Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installation selbst: den Seiten-Cache, der deine Website schnell macht, das Logo, die Websites, den Versand von E-Mails, das System, auf dem der Server läuft, und die Lizenz. Es gibt sechs Bereiche, zwischen denen du oben auf der Seite wechselst.
 
 > [!NOTE]
 > **Einstellungen** steht Administratoren offen und Rollen mit dem Recht **Einstellungen**; siehe [Rollen](users.md#rollen).
@@ -91,6 +91,10 @@ Um das Logo zu ersetzen, wähle eine andere Datei und dann **Logo ersetzen**. Di
 
 Um zum Namen zurückzukehren, wähle **Logo entfernen**.
 
+## Websites
+
+Der Bereich **Websites** listet die Websites auf, die deine Installation ausliefert, etwa eine pro Sprache. Hier fügst du sie hinzu, änderst und löschst sie. [Websites](websites.md) erklärt, wie sie funktionieren.
+
 ## E-Mail
 
 Der Bereich **E-Mail** zeigt, wie CRUST E-Mails versendet, genau so, wie es in der Datei `.env` auf dem Server steht: den Mailer, den Absender und die eigenen Werte des Mailers, etwa den SMTP-Server. Passwörter und Schlüssel werden nie angezeigt; die Seite sagt nur **Gesetzt (verborgen)** oder **Nicht gesetzt**.
@@ -118,7 +122,7 @@ Der Bereich **Lizenz** zeigt die Version, die bei dir läuft, und den Text der L
 
 ## Was noch nicht möglich ist
 
-- E-Mail-Einstellungen, die Sprache der Website oder andere Werte aus `.env` im Admin ändern.
+- E-Mail-Einstellungen oder andere Werte aus `.env` im Admin ändern.
 - Einzelne Seiten vom Cache ausnehmen oder nur einen Teil davon leeren.
 - Den Cache nach dem Leeren automatisch vorwärmen.
 - Die Log-Dateien im Admin ansehen.

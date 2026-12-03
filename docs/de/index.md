@@ -3,7 +3,7 @@
 CRUST (Content for Rust) ist ein Content-Management-System. Du installierst es auf einem Server, meldest dich im Browser an seinem Admin an und verwaltest dort die Inhalte deiner Website.
 
 > [!NOTE]
-> CRUST steht noch am Anfang. Heute kannst du es installieren, Benutzer anlegen, dich anmelden, Passwörter verwalten, die Sprache des Admins umstellen, Sammlungen mit eigenen Feldern anlegen, ihre Einträge bearbeiten, veröffentlichen und zeitlich planen, veröffentlichte Einträge als Seiten deiner Website zeigen, die Einträge einer Sammlung auf einer Übersichtsseite auflisten, die Menüs der Website aufbauen, Werte festlegen, die die ganze Website teilt, etwa was Suchmaschinen sehen, fertige Seiten in einem Cache behalten und ihre Bilder, Videos und Dateien in Ordnern und Containern verwalten, auf deinem Server oder in einem S3-Bucket. Diese Seiten beschreiben nur, was schon funktioniert, und wachsen mit jeder Version.
+> CRUST steht noch am Anfang. Heute kannst du es installieren, Benutzer anlegen, dich anmelden, Passwörter verwalten, die Sprache des Admins umstellen, Sammlungen mit eigenen Feldern anlegen, ihre Einträge bearbeiten, veröffentlichen und zeitlich planen, veröffentlichte Einträge als Seiten deiner Website zeigen, die Einträge einer Sammlung auf einer Übersichtsseite auflisten, die Menüs der Website aufbauen, Werte festlegen, die die ganze Website teilt, etwa was Suchmaschinen sehen, fertige Seiten in einem Cache behalten und ihre Bilder, Videos und Dateien in Ordnern und Containern verwalten, auf deinem Server oder in einem S3-Bucket, und mehrere Websites mit eigenen Inhalten betreiben, etwa eine pro Sprache. Diese Seiten beschreiben nur, was schon funktioniert, und wachsen mit jeder Version.
 
 ## Erste Schritte
 
@@ -22,6 +22,7 @@ CRUST (Content for Rust) ist ein Content-Management-System. Du installierst es a
 - [Deine Website](site.md): Einträgen eine Adresse geben und mit Templates ändern, wie ihre Seiten aussehen.
 - [Navigation](navigation.md): die Menüs deiner Website aufbauen und ihre Menüpunkte in Reihenfolge bringen.
 - [Globals](globals.md): Werte festlegen, die jede Seite teilt, etwa Name und Beschreibung der Website für Suchmaschinen.
+- [Websites](websites.md): deine Website in mehreren Sprachen oder Fassungen betreiben und Einträge von einer zur anderen bringen.
 - [Assets](assets.md): Bilder, Videos und Dateien hochladen, sortieren und verschlagworten, beschreiben, zuschneiden, Fokuspunkte setzen und sie auf deinem Server oder in S3 ablegen.
 
 ## Deine Website verwalten

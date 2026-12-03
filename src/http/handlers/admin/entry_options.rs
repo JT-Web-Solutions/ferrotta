@@ -3,6 +3,7 @@ use serde::Serialize;
 
 use crate::content::Collection;
 use crate::models::Entry;
+use crate::websites::Website;
 
 const LIMIT: u64 = 20;
 
@@ -21,10 +22,12 @@ pub struct EntryOption {
     published: bool,
 }
 
-/// The entries of a collection that an `entries` field can link to.
+/// The entries of a collection that an `entries` field can link to: those of the website being
+/// worked on. Entries a field already links are found on whichever website they are.
 pub async fn index(
     Params(collection): Params<String>,
     Query(wanted): Query<Wanted>,
+    request: Request,
 ) -> laravel::Result<Json<Vec<EntryOption>>> {
     let collection = Collection::find(&collection).await?.or_abort(404)?;
     let mut entries = Entry::query().filter(Entry::collection.eq(&collection.handle));
@@ -34,6 +37,10 @@ pub async fn index(
 
         entries = entries.filter(Entry::id.is_in(ids));
     } else {
+        let websites = Website::all().await?;
+
+        entries = entries.filter(Entry::site.eq(&Website::chosen(&websites, &request).handle));
+
         if let Some(search) = wanted
             .search
             .as_deref()

@@ -6,12 +6,12 @@ use laravel::prelude::*;
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
-use crate::config::services::Site;
 use crate::content::Collection;
 use crate::lists::{self, Drawn};
 use crate::models::Entry;
 use crate::settings::Settings;
 use crate::site;
+use crate::websites::Website;
 
 /// How many entries one page of a collection's list shows.
 const PER_PAGE: u64 = 10;
@@ -26,22 +26,28 @@ pub enum Shown {
     Stored(String),
 }
 
-/// The page at a path of the site, from the cache when the site keeps one. `page` is the part of
+/// The page at an address of the site, from the cache when the site keeps one. `host` is the
+/// domain that was asked, which picks the website together with the path. `page` is the part of
 /// a collection's list that's asked for, starting at 1.
-pub async fn show(path: &str, page: u64) -> laravel::Result<Option<Shown>> {
+pub async fn show(host: Option<&str>, path: &str, page: u64) -> laravel::Result<Option<Shown>> {
     let settings = Settings::load().await?.cache;
+    let websites = Website::all().await?;
+    let (website, path) = Website::answering(&websites, host, path);
+    let path = path.as_str();
 
     if !settings.enabled {
-        return Ok(draw(path, page).await?.map(|drawn| Shown::Drawn(Box::new(drawn))));
+        let drawn = draw_on(website, path, page).await?;
+
+        return Ok(drawn.map(|drawn| Shown::Drawn(Box::new(drawn))));
     }
 
-    let key = key(path, page).await?;
+    let key = key(website, path, page).await?;
 
     if let Some(html) = cache::get::<String>(&key).await? {
         return Ok(Some(Shown::Stored(html)));
     }
 
-    let Some(drawn) = draw(path, page).await? else {
+    let Some(drawn) = draw_on(website, path, page).await? else {
         return Ok(None);
     };
 
@@ -60,26 +66,30 @@ pub async fn clear() -> laravel::Result<()> {
 /// Draws every page the site has and stores it, and says how many there were.
 pub async fn warm() -> laravel::Result<usize> {
     let settings = Settings::load().await?.cache;
-    let addresses = addresses().await?;
     let mut drawn = 0;
 
-    for (path, page) in addresses {
-        if let Some(Drawn { html, .. }) = draw(&path, page).await? {
-            cache::put(&key(&path, page).await?, html, i64::from(settings.minutes).minutes()).await?;
-            drawn += 1;
+    for website in Website::all().await? {
+        for (path, page) in addresses(&website).await? {
+            if let Some(Drawn { html, .. }) = draw_on(&website, &path, page).await? {
+                let key = key(&website, &path, page).await?;
+
+                cache::put(&key, html, i64::from(settings.minutes).minutes()).await?;
+                drawn += 1;
+            }
         }
     }
 
     Ok(drawn)
 }
 
-/// Every address the site answers: each published entry's page and each part of each list.
-async fn addresses() -> laravel::Result<Vec<(String, u64)>> {
+/// Every path a website answers: each published entry's page and each part of each list.
+async fn addresses(website: &Website) -> laravel::Result<Vec<(String, u64)>> {
     let mut addresses = Vec::new();
 
     for collection in Collection::all().await? {
         let published = Entry::query()
             .filter(Entry::collection.eq(&collection.handle))
+            .filter(Entry::site.eq(&website.handle))
             .filter(Entry::published.eq(true));
 
         if let Some(list) = collection.list_path() {
@@ -96,13 +106,17 @@ async fn addresses() -> laravel::Result<Vec<(String, u64)>> {
     Ok(addresses)
 }
 
-async fn key(path: &str, page: u64) -> laravel::Result<String> {
+async fn key(website: &Website, path: &str, page: u64) -> laravel::Result<String> {
     let generation: u64 = cache::get(GENERATION).await?.unwrap_or_default();
     // Paths can be longer than a cache key may be, so the key holds their fingerprint.
     let fingerprint = Sha256::digest(normalized(path).as_bytes());
     let fingerprint: String = fingerprint.iter().map(|byte| format!("{byte:02x}")).collect();
 
-    Ok(format!("site-pages:{generation}{}:{page}:{fingerprint}", process()))
+    Ok(format!(
+        "site-pages:{generation}{}:{}:{page}:{fingerprint}",
+        process(),
+        website.handle
+    ))
 }
 
 /// While Vite's dev server runs, a page carries its tags and the ID of this process, and the
@@ -124,10 +138,18 @@ fn normalized(path: &str) -> &str {
     }
 }
 
-/// Draws what a collection puts at a path: the list of its entries, or a published entry.
+/// Draws what a collection puts at a path: the list of its entries, or a published entry. The
+/// path picks the website, as it does for a visitor who asks no domain of a website's own.
 pub async fn draw(path: &str, page: u64) -> laravel::Result<Option<Drawn>> {
+    let websites = Website::all().await?;
+    let (website, path) = Website::answering(&websites, None, path);
+
+    draw_on(website, &path, page).await
+}
+
+/// Draws what a collection puts at a path inside a website.
+async fn draw_on(website: &Website, path: &str, page: u64) -> laravel::Result<Option<Drawn>> {
     let collections = Collection::all().await?;
-    let locale = laravel::config().section::<Site>().locale.clone();
 
     // A list comes first, so it's never hidden by a page that happens to have the same address.
     let folder = path.trim_end_matches('/');
@@ -136,7 +158,7 @@ pub async fn draw(path: &str, page: u64) -> laravel::Result<Option<Drawn>> {
         .iter()
         .find(|collection| collection.list_path() == Some(folder))
     {
-        return draw_list(&collections, collection, page, &locale).await;
+        return draw_list(&collections, collection, page, website).await;
     }
 
     for collection in &collections {
@@ -146,17 +168,18 @@ pub async fn draw(path: &str, page: u64) -> laravel::Result<Option<Drawn>> {
 
         let entry = Entry::query()
             .filter(Entry::collection.eq(&collection.handle))
+            .filter(Entry::site.eq(&website.handle))
             .filter(Entry::slug.eq(slug))
             .filter(Entry::published.eq(true))
-            .first()
+            .get()
             .await?;
 
-        if let Some(entry) = entry {
-            let data = site::page(&collections, collection, &entry, &locale).await?;
+        if let Some(entry) = Entry::inherited(entry).await?.first() {
+            let data = site::page(&collections, collection, entry, website).await?;
 
-            let template = site::template(collection, &entry);
+            let template = site::template(collection, entry);
 
-            return Ok(Some(lists::draw(&collections, &template, data, &locale).await?));
+            return Ok(Some(lists::draw(&collections, &template, data, website).await?));
         }
     }
 
@@ -166,12 +189,19 @@ pub async fn draw(path: &str, page: u64) -> laravel::Result<Option<Drawn>> {
 /// Draws an entry's page as it is saved, published or not, for someone working in the admin.
 /// Nothing of it is kept in the cache.
 pub async fn preview(collections: &[Collection], collection: &Collection, entry: &Entry) -> laravel::Result<Drawn> {
-    let locale = laravel::config().section::<Site>().locale.clone();
-    let mut data = site::page(collections, collection, entry, &locale).await?;
+    let websites = Website::all().await?;
+    // An entry whose website is gone is shown as the default website would show it.
+    let website = websites
+        .iter()
+        .find(|website| website.handle == entry.site)
+        .unwrap_or(&websites[0]);
+    let shown = Entry::inherited(vec![entry.clone()]).await?;
+    let entry = shown.first().unwrap_or(entry);
+    let mut data = site::page(collections, collection, entry, website).await?;
 
     data["preview"] = json!(true);
 
-    lists::draw(collections, &site::template(collection, entry), data, &locale).await
+    lists::draw(collections, &site::template(collection, entry), data, website).await
 }
 
 /// Draws one part of the list of a collection's published entries, newest first.
@@ -179,10 +209,11 @@ async fn draw_list(
     collections: &[Collection],
     collection: &Collection,
     page: u64,
-    locale: &str,
+    website: &Website,
 ) -> laravel::Result<Option<Drawn>> {
     let published = Entry::query()
         .filter(Entry::collection.eq(&collection.handle))
+        .filter(Entry::site.eq(&website.handle))
         .filter(Entry::published.eq(true));
 
     let total = published.clone().count().await?;
@@ -199,8 +230,9 @@ async fn draw_list(
         .for_page(page, PER_PAGE)
         .get()
         .await?;
+    let entries = Entry::inherited(entries).await?;
 
-    let list = collection.list_path().unwrap_or_default();
+    let list = website.address(collection.list_path().unwrap_or_default());
     let url = |page: u64| format!("{list}?page={page}");
 
     let pagination = json!({
@@ -211,9 +243,9 @@ async fn draw_list(
         "next_url": (page < pages).then(|| url(page + 1)),
     });
 
-    let data = site::listing(collections, collection, &entries, pagination, locale).await?;
+    let data = site::listing(collections, collection, &entries, pagination, website).await?;
 
-    let drawn = lists::draw(collections, &site::list_template(collection), data, locale).await?;
+    let drawn = lists::draw(collections, &site::list_template(collection), data, website).await?;
 
     Ok(Some(drawn))
 }

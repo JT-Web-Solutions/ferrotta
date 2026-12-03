@@ -13,6 +13,10 @@ export interface SharedProps {
     max_upload_mb: number;
     /** The address of the uploaded logo. Without one, the admin shows its name. */
     logo: string | null;
+    /** The websites the installation has, the default one first. */
+    websites: Website[];
+    /** The handle of the website being worked on. */
+    website: string;
     auth: {
         user: User | null;
         /** What the user's role allows, such as `settings` or `entries:blog`. `*` stands for everything. */
@@ -20,6 +24,16 @@ export interface SharedProps {
         /** Who is really working here, while they are signed in as someone else. */
         impersonator: { name: string } | null;
     };
+}
+
+/** One of the websites that share the installation's collections, such as one per language. */
+export interface Website {
+    handle: string;
+    name: string;
+    /** The language of the website's pages, such as `de` or `en-GB`. */
+    lang: string;
+    /** What the addresses of the website's pages start with: nothing, `/en`, or `https://example.fr`. */
+    url: string;
 }
 
 /** A role a user can be given, by its handle. */
@@ -135,6 +149,10 @@ export interface Entry {
     template: string | null;
     data: Record<string, FieldValue>;
     updated_at: string;
+    /** The handle of the website the entry belongs to. */
+    site: string;
+    /** The entry of the default website this one was made from, if any. */
+    origin_id: number | null;
 }
 
 /** A file in the asset library. */

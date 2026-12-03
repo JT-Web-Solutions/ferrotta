@@ -11,6 +11,7 @@ use crate::content::{Collection, Field, FieldType, UPLOADS};
 use crate::globals::GlobalSet;
 use crate::models::{Asset, Entry};
 use crate::navigation::{Item, Navigation};
+use crate::websites::Website;
 
 /// The template that frames every page, which is no page of its own.
 const LAYOUT: &str = "layout";
@@ -82,13 +83,15 @@ pub async fn page(
     collections: &[Collection],
     collection: &Collection,
     entry: &Entry,
-    locale: &str,
+    website: &Website,
 ) -> laravel::Result<Value> {
-    let nav = menus(collections, collection.url_for(&entry.slug).as_deref()).await?;
+    let locale = website.locale();
+    let current = collection.url_for(&entry.slug).map(|path| website.address(&path));
+    let nav = menus(collections, current.as_deref(), website).await?;
     let fields: Vec<&Field> = collection.all_fields().collect();
-    let site = Site::showing(collections, &fields, entry.data.as_object(), locale).await?;
+    let site = Site::showing(collections, &fields, entry.data.as_object(), website).await?;
     let shown = site.entry(collection, &fields, entry);
-    let globals = globals(collections, locale).await?;
+    let globals = globals(collections, website).await?;
 
     Ok(json!({
         "fields": listed(&fields, &shown, locale),
@@ -96,11 +99,24 @@ pub async fn page(
         "entry": shown,
         // Whether the page is shown to someone in the admin before it's published.
         "preview": false,
-        "collection": described(collection, locale),
-        "site": { "name": laravel::config().app.name, "locale": locale },
+        "collection": described(collection, website),
+        "site": described_site(website),
         "nav": nav,
         "globals": globals,
     }))
+}
+
+/// What templates know about the website a page belongs to.
+fn described_site(website: &Website) -> Value {
+    json!({
+        "name": laravel::config().app.name,
+        // The language of the page, as `<html lang>` takes it.
+        "locale": website.lang,
+        "handle": website.handle,
+        "title": website.name,
+        // The website's home page.
+        "url": website.address("/"),
+    })
 }
 
 /// Everything a template is given to list a collection's entries. `pagination` says which part
@@ -110,12 +126,13 @@ pub async fn listing(
     collection: &Collection,
     entries: &[Entry],
     pagination: Value,
-    locale: &str,
+    website: &Website,
 ) -> laravel::Result<Value> {
-    let nav = menus(collections, collection.list_path()).await?;
-    let shown = self::entries(collections, collection, entries, locale).await?;
-    let globals = globals(collections, locale).await?;
-    let mut title = collection.title.in_locale(locale);
+    let current = collection.list_path().map(|path| website.address(path));
+    let nav = menus(collections, current.as_deref(), website).await?;
+    let shown = self::entries(collections, collection, entries, website).await?;
+    let globals = globals(collections, website).await?;
+    let mut title = collection.title.in_locale(website.locale());
 
     if pagination["page"].as_u64().is_some_and(|page| page > 1) {
         title = format!("{title} ({}/{})", pagination["page"], pagination["pages"]);
@@ -125,8 +142,8 @@ pub async fn listing(
         "entries": shown,
         "seo": seo(&globals, &title, None),
         "pagination": pagination,
-        "collection": described(collection, locale),
-        "site": { "name": laravel::config().app.name, "locale": locale },
+        "collection": described(collection, website),
+        "site": described_site(website),
         "nav": nav,
         "globals": globals,
     }))
@@ -137,11 +154,11 @@ pub async fn entries(
     collections: &[Collection],
     collection: &Collection,
     entries: &[Entry],
-    locale: &str,
+    website: &Website,
 ) -> laravel::Result<Vec<Map<String, Value>>> {
     let fields: Vec<&Field> = collection.all_fields().collect();
     let stored = entries.iter().filter_map(|entry| entry.data.as_object());
-    let site = Site::showing(collections, &fields, stored, locale).await?;
+    let site = Site::showing(collections, &fields, stored, website).await?;
 
     Ok(entries
         .iter()
@@ -155,12 +172,12 @@ const SEO: &str = "seo";
 const NOINDEX: &str = "noindex";
 
 /// The values of the site's global sets as templates see them, by the set's handle.
-async fn globals(collections: &[Collection], locale: &str) -> laravel::Result<Map<String, Value>> {
+async fn globals(collections: &[Collection], website: &Website) -> laravel::Result<Map<String, Value>> {
     let mut shown = Map::new();
 
     for set in GlobalSet::all().await? {
         let fields: Vec<&Field> = set.all_fields().collect();
-        let site = Site::showing(collections, &fields, [&set.data], locale).await?;
+        let site = Site::showing(collections, &fields, [&set.data], website).await?;
 
         shown.insert(set.handle.clone(), Value::Object(site.values(&fields, &set.data)));
     }
@@ -226,32 +243,32 @@ fn seo(globals: &Map<String, Value>, title: &str, entry: Option<&Map<String, Val
     })
 }
 
-fn described(collection: &Collection, locale: &str) -> Value {
+fn described(collection: &Collection, website: &Website) -> Value {
     json!({
         "handle": collection.handle,
-        "title": collection.title.in_locale(locale),
+        "title": collection.title.in_locale(website.locale()),
         // Where the collection's entries are listed, or nothing without such a page.
-        "url": collection.list_path(),
+        "url": collection.list_path().map(|path| website.address(path)),
     })
 }
 
-/// The site's menus as templates show them, by handle. `current` is the address of the page being shown.
+/// A website's menus as templates show them, by handle. `current` is the address of the page being shown.
 ///
-/// Items that lead to a draft, a scheduled entry, an entry without a page, or a collection without
-/// a list are left out, along with the items below them.
-pub async fn menus(collections: &[Collection], current: Option<&str>) -> laravel::Result<Map<String, Value>> {
+/// Items that lead to a draft, a scheduled entry, an entry without a page, an entry the website
+/// doesn't have, or a collection without a list are left out, along with the items below them.
+pub async fn menus(
+    collections: &[Collection],
+    current: Option<&str>,
+    website: &Website,
+) -> laravel::Result<Map<String, Value>> {
     let menus = Navigation::all().await?;
     let ids: Vec<i64> = menus.iter().flat_map(Navigation::entry_ids).collect();
-    let pages = linked_entries(collections, ids).await?;
+    let pages = linked_entries(collections, ids, website).await?;
 
-    let locale = laravel::config()
-        .section::<crate::config::services::Site>()
-        .locale
-        .clone();
     let targets = Targets {
         pages,
         collections,
-        locale: &locale,
+        website,
     };
 
     Ok(menus
@@ -269,11 +286,12 @@ struct Targets<'a> {
     /// The published entries the menus lead to, as templates see them.
     pages: HashMap<i64, Value>,
     collections: &'a [Collection],
-    locale: &'a str,
+    website: &'a Website,
 }
 
 fn menu_item(item: &Item, targets: &Targets<'_>, current: Option<&str>) -> Option<Value> {
     let listed;
+    let list;
 
     let (title, url) = if let Some(id) = item.entry {
         let page = targets.pages.get(&id)?;
@@ -285,9 +303,10 @@ fn menu_item(item: &Item, targets: &Targets<'_>, current: Option<&str>) -> Optio
             .iter()
             .find(|collection| collection.handle == handle)?;
 
-        listed = collection.title.in_locale(targets.locale);
+        listed = collection.title.in_locale(targets.website.locale());
+        list = targets.website.address(collection.list_path()?);
 
-        (item.title.as_deref().unwrap_or(&listed), collection.list_path()?)
+        (item.title.as_deref().unwrap_or(&listed), list.as_str())
     } else {
         (item.title.as_deref()?, item.url.as_deref()?)
     };
@@ -331,7 +350,7 @@ fn listed(fields: &[&Field], values: &Map<String, Value>, locale: &str) -> Vec<V
 }
 
 struct Site<'a> {
-    locale: &'a str,
+    website: &'a Website,
     /// The published entries that fields link to, as templates see them.
     linked: HashMap<i64, Value>,
     /// The address the uploads folder is served under.
@@ -346,7 +365,7 @@ impl<'a> Site<'a> {
         collections: &[Collection],
         fields: &[&Field],
         stored: impl IntoIterator<Item = &Map<String, Value>>,
-        locale: &'a str,
+        website: &'a Website,
     ) -> laravel::Result<Self> {
         let mut ids = Vec::new();
         let mut images = Vec::new();
@@ -390,8 +409,8 @@ impl<'a> Site<'a> {
 
         Ok(Self {
             pictures,
-            locale,
-            linked: linked_entries(collections, ids).await?,
+            website,
+            linked: linked_entries(collections, ids, website).await?,
             uploads: storage::disk("public")?.url(UPLOADS).await?,
         })
     }
@@ -402,7 +421,7 @@ impl<'a> Site<'a> {
 
         // What every entry has comes last, so no field can stand in for it.
         let mut shown = self.values(fields, &data);
-        shown.extend(summary(collection, entry));
+        shown.extend(summary(collection, entry, self.website));
         shown.insert("published_at".to_owned(), json!(entry.publish_at));
 
         shown
@@ -423,7 +442,7 @@ impl<'a> Site<'a> {
             FieldType::Markdown => json!(html_from_markdown(text)),
             FieldType::Select => json!({
                 "value": text,
-                "label": field.options.get(text).map(|label| label.in_locale(self.locale)),
+                "label": field.options.get(text).map(|label| label.in_locale(self.website.locale())),
             }),
             // An entry saved before the asset library existed holds the file's path on the public disk.
             FieldType::Image if !text.is_empty() => json!({
@@ -518,37 +537,51 @@ fn image_ids(fields: &[&Field], data: &Map<String, Value>, ids: &mut Vec<i64>) {
     }
 }
 
-/// The linked entries a visitor may see: drafts and scheduled entries are left out.
-async fn linked_entries(collections: &[Collection], ids: Vec<i64>) -> laravel::Result<HashMap<i64, Value>> {
+/// The linked entries a visitor of a website may see, by the id that was linked.
+///
+/// A link to an entry of another website leads to that entry's counterpart on this one. Drafts,
+/// scheduled entries, and entries the website doesn't have are left out.
+async fn linked_entries(
+    collections: &[Collection],
+    ids: Vec<i64>,
+    website: &Website,
+) -> laravel::Result<HashMap<i64, Value>> {
     if ids.is_empty() {
         return Ok(HashMap::new());
     }
 
-    let entries = Entry::query()
-        .filter(Entry::id.is_in(ids))
+    let linked = Entry::query().filter(Entry::id.is_in(ids)).get().await?;
+    // Counterparts share their origin: the entry of the default website they were made from.
+    let origin = |entry: &Entry| entry.origin_id.unwrap_or(entry.id);
+    let origins: Vec<i64> = linked.iter().map(origin).collect();
+
+    let shown = Entry::query()
+        .filter(Entry::site.eq(&website.handle))
         .filter(Entry::published.eq(true))
+        .filter(Entry::id.is_in(origins.clone()) | Entry::origin_id.is_in(origins))
         .get()
         .await?;
 
-    Ok(entries
+    Ok(linked
         .iter()
         .filter_map(|entry| {
+            let counterpart = shown.iter().find(|shown| origin(shown) == origin(entry))?;
             let collection = collections
                 .iter()
-                .find(|collection| collection.handle == entry.collection)?;
+                .find(|collection| collection.handle == counterpart.collection)?;
 
-            Some((entry.id, Value::Object(summary(collection, entry))))
+            Some((entry.id, Value::Object(summary(collection, counterpart, website))))
         })
         .collect())
 }
 
 /// What every entry has, whatever its collection's fields.
-fn summary(collection: &Collection, entry: &Entry) -> Map<String, Value> {
+fn summary(collection: &Collection, entry: &Entry, website: &Website) -> Map<String, Value> {
     let summary = json!({
         "id": entry.id,
         "title": entry.title,
         "slug": entry.slug,
-        "url": collection.url_for(&entry.slug),
+        "url": collection.url_for(&entry.slug).map(|path| website.address(&path)),
     });
 
     summary.as_object().cloned().unwrap_or_default()

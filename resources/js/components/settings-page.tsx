@@ -8,6 +8,7 @@ import { cn } from 'cn';
 const sections: { title: TranslationKey; href: string }[] = [
     { title: 'settings.tabs.cache', href: '/admin/settings/cache' },
     { title: 'settings.tabs.logo', href: '/admin/settings/logo' },
+    { title: 'settings.tabs.websites', href: '/admin/settings/websites' },
     { title: 'settings.tabs.email', href: '/admin/settings/email' },
     { title: 'settings.tabs.system', href: '/admin/settings/system' },
     { title: 'settings.tabs.license', href: '/admin/settings/license' },
@@ -34,19 +35,24 @@ export function SettingsPage({ title, children }: Props) {
             </div>
 
             <nav className="flex flex-wrap gap-1 border-b" aria-label={t('settings.title')}>
-                {sections.map((section) => (
-                    <Link
-                        key={section.href}
-                        href={section.href}
-                        aria-current={path === section.href ? 'page' : undefined}
-                        className={cn(
-                            '-mb-px border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
-                            path === section.href && 'border-primary text-foreground',
-                        )}
-                    >
-                        {t(section.title)}
-                    </Link>
-                ))}
+                {sections.map((section) => {
+                    // A section's own pages, such as the form of one website, belong to it too.
+                    const current = path === section.href || path.startsWith(`${section.href}/`);
+
+                    return (
+                        <Link
+                            key={section.href}
+                            href={section.href}
+                            aria-current={current ? 'page' : undefined}
+                            className={cn(
+                                '-mb-px border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
+                                current && 'border-primary text-foreground',
+                            )}
+                        >
+                            {t(section.title)}
+                        </Link>
+                    );
+                })}
             </nav>
 
             {children}

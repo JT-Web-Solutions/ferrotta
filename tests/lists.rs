@@ -33,7 +33,9 @@ async fn article(title: &'static str, day: &'static str, data: Value) -> laravel
 async fn drawn(template: &str, data: Value) -> laravel::Result<String> {
     let collections = Collection::all().await?;
 
-    Ok(app::lists::draw(&collections, template, data, "en").await?.html)
+    let websites = app::websites::Website::all().await?;
+
+    Ok(app::lists::draw(&collections, template, data, &websites[0]).await?.html)
 }
 
 #[laravel::test(app = app_with_test_templates)]

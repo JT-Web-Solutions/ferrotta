@@ -181,7 +181,8 @@ If a chosen template is deleted or renamed, the entry's page falls back to the c
 | `seo.title`, `seo.description`, … | What the page tells search engines; see [Search engine settings in templates](globals.md#search-engine-settings-in-templates) |
 | `preview` | `true` while the page is shown as a [preview](entries.md#preview-an-entry-before-its-published) in the admin, so a template can mark it or leave out tracking scripts |
 | `site.name` | Your site's name, from `APP_NAME` in `.env` |
-| `site.locale` | The site's language, from `SITE_LOCALE` in `.env` |
+| `site.locale` | The language of the website being shown, such as `en` or `en-GB`; see [The site's language](#the-sites-language) |
+| `site.handle`, `site.title`, `site.url` | The [website](websites.md#websites-in-templates) being shown: its handle, its name, and the address of its home page |
 | `year()` | The current year, as the footer of `layout.html` shows it: `&copy; {{ year() }} {{ site.name }}` |
 
 What a field's value is depends on its type:
@@ -455,11 +456,13 @@ SITE_LOCALE=de
 
 The setting also fills the `lang` attribute of the page. Restart CRUST after changing it.
 
+Once you set a language for the default website under **Settings**, then **Websites**, that one counts instead. To run your site in several languages, add a website per language; see [Websites](websites.md).
+
 ## What isn't possible yet
 
 - A search, a feed, and lists spread over several pages other than a collection's overview page. Changing how many entries an overview page holds, or their order, isn't possible either; a template of your own with [`entries()`](#lists-of-entries-in-templates) can show them differently.
 - Filtering a list by more than exact values: by a date range, by part of a text, or by linked entries.
 - Rules of your own in `robots.txt`, and more than 50,000 addresses in the sitemap.
-- A site in several languages.
+- A language switcher and `hreflang` links between the versions of a page on several [websites](websites.md#what-isnt-possible-yet).
 - Editing templates, the stylesheet, or the script in the admin. They are files on the server.
 - Fields named `id` or `url`: like `title`, `slug`, and `published`, these handles are taken by what every entry already has.

@@ -5,15 +5,19 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 use laravel::validation::InvalidInput;
 use serde::Serialize;
-use serde_json::{Map, Value};
+use serde_json::{Map, Value, json};
 
 use crate::content::Collection;
 use crate::jobs::PublishEntry;
 use crate::locale;
 use crate::models::Entry;
 use crate::site;
+use crate::websites::{self, Website};
 
 const PER_PAGE: u64 = 25;
+
+/// How many entries of the default website the list offers to make for another website at once.
+const OFFERED: u64 = 100;
 
 /// Every field is optional here so that one submission reports all of its problems at once,
 /// together with those of the collection's own fields.
@@ -81,7 +85,12 @@ pub async fn index(
         .map(str::trim)
         .filter(|search| !search.is_empty());
 
-    let mut entries = Entry::query().filter(Entry::collection.eq(&collection.handle));
+    let websites = Website::all().await?;
+    let website = Website::chosen(&websites, &request);
+
+    let mut entries = Entry::query()
+        .filter(Entry::collection.eq(&collection.handle))
+        .filter(Entry::site.eq(&website.handle));
 
     if let Some(search) = search {
         entries = entries.filter(Entry::title.contains(search) | Entry::slug.contains(search));
@@ -108,8 +117,40 @@ pub async fn index(
             collection => collection.for_admin(locale::resolve(&request)),
             entries => entries,
             search => search,
+            missing => missing(&collection, website).await?,
         },
     ))
+}
+
+/// The entries of the default website that another website doesn't have yet, newest first.
+async fn missing(collection: &Collection, website: &Website) -> laravel::Result<Vec<Value>> {
+    if website.is_default() {
+        return Ok(Vec::new());
+    }
+
+    let made: Vec<i64> = Entry::query()
+        .filter(Entry::collection.eq(&collection.handle))
+        .filter(Entry::site.eq(&website.handle))
+        .filter(Entry::origin_id.is_not_null())
+        .get()
+        .await?
+        .into_iter()
+        .filter_map(|entry| entry.origin_id)
+        .collect();
+
+    let origins = Entry::query()
+        .filter(Entry::collection.eq(&collection.handle))
+        .filter(Entry::site.eq(websites::DEFAULT))
+        .filter(Entry::id.is_not_in(made))
+        .order_by(Entry::updated_at.desc())
+        .limit(OFFERED)
+        .get()
+        .await?;
+
+    Ok(origins
+        .into_iter()
+        .map(|entry| json!({ "id": entry.id, "title": entry.title, "published": entry.published }))
+        .collect())
 }
 
 pub async fn create(Params(collection): Params<String>, request: Request) -> laravel::Result<Page> {
@@ -124,12 +165,19 @@ pub async fn create(Params(collection): Params<String>, request: Request) -> lar
     ))
 }
 
-pub async fn store(Params(collection): Params<String>, form: Valid<SaveEntry>) -> laravel::Result<Redirect> {
+pub async fn store(
+    Params(collection): Params<String>,
+    session: Session,
+    form: Valid<SaveEntry>,
+) -> laravel::Result<Redirect> {
     let collection = find_collection(&collection).await?;
-    let checked = check(&collection, &form, None).await?;
+    let websites = Website::all().await?;
+    let website = Website::chosen_in(&websites, &session);
+    let checked = check(&collection, &form, &website.handle, None).await?;
 
     let entry = Entry::create()
         .collection(&collection.handle)
+        .site(&website.handle)
         .slug(&checked.slug)
         .title(&checked.title)
         .published(checked.published)
@@ -146,15 +194,63 @@ pub async fn store(Params(collection): Params<String>, form: Valid<SaveEntry>) -
 pub async fn edit(Params((collection, entry)): Params<(String, i64)>, request: Request) -> laravel::Result<Page> {
     let collection = find_collection(&collection).await?;
     let entry = find_entry(&collection, entry).await?;
+    let origin = origin_of(&entry).await?;
+
+    // Opening an entry switches to its website, so the admin never shows one website's entry
+    // under another website's name.
+    if let Ok(session) = request.session() {
+        session.put(websites::SESSION_KEY, &entry.site);
+    }
 
     Ok(inertia::render(
         "Admin/Entries/Edit",
         props! {
             collection => collection.for_admin(locale::resolve(&request)),
+            counterparts => counterparts(&entry).await?,
+            // The values the entry takes over wherever it has none of its own.
+            origin => origin.map(|origin| json!({ "id": origin.id, "title": origin.title, "data": origin.data })),
             entry => entry,
             templates => site::templates().await?,
         },
     ))
+}
+
+/// The entry of the default website that an entry was made from.
+async fn origin_of(entry: &Entry) -> laravel::Result<Option<Entry>> {
+    match entry.origin_id {
+        Some(id) => Entry::find(id).await,
+        None => Ok(None),
+    }
+}
+
+/// Where the same entry stands on each website: its id there, or nothing where it wasn't made yet.
+///
+/// An entry that was started on another website than the default one exists there only.
+async fn counterparts(entry: &Entry) -> laravel::Result<Vec<Value>> {
+    let websites = Website::all().await?;
+
+    if entry.origin_id.is_none() && entry.site != websites::DEFAULT {
+        return Ok(Vec::new());
+    }
+
+    let origin = entry.origin_id.unwrap_or(entry.id);
+    let made = Entry::query()
+        .filter(Entry::id.eq(origin) | Entry::origin_id.eq(origin))
+        .get()
+        .await?;
+
+    Ok(websites
+        .iter()
+        .map(|website| {
+            json!({
+                "website": website.handle,
+                "name": website.name,
+                "entry": made.iter().find(|made| made.site == website.handle).map(|made| made.id),
+                // The entry of the default website, which the others are made from.
+                "origin": origin,
+            })
+        })
+        .collect())
 }
 
 pub async fn update(
@@ -163,7 +259,8 @@ pub async fn update(
 ) -> laravel::Result<Redirect> {
     let collection = find_collection(&collection).await?;
     let mut entry = find_entry(&collection, entry).await?;
-    let checked = check(&collection, &form, Some(&entry)).await?;
+    let site = entry.site.clone();
+    let checked = check(&collection, &form, &site, Some(&entry)).await?;
 
     entry
         .update()
@@ -182,8 +279,17 @@ pub async fn update(
 
 pub async fn destroy(Params((collection, entry)): Params<(String, i64)>) -> laravel::Result<Redirect> {
     let collection = find_collection(&collection).await?;
+    let entry = find_entry(&collection, entry).await?;
 
-    find_entry(&collection, entry).await?.delete().await?;
+    // What other websites took over from this entry stays with them.
+    for mut counterpart in Entry::query().filter(Entry::origin_id.eq(entry.id)).get().await? {
+        let mut whole = counterpart.clone();
+
+        whole.inherit(&entry);
+        counterpart.update().origin_id(None::<i64>).data(whole.data).await?;
+    }
+
+    entry.delete().await?;
 
     Ok(redirect!(index, collection.handle).with("status", "entries.deleted"))
 }
@@ -201,13 +307,36 @@ async fn find_entry(collection: &Collection, id: i64) -> laravel::Result<Entry> 
         .or_abort(404)
 }
 
-async fn check(collection: &Collection, form: &SaveEntry, editing: Option<&Entry>) -> laravel::Result<Checked> {
+async fn check(
+    collection: &Collection,
+    form: &SaveEntry,
+    site: &str,
+    editing: Option<&Entry>,
+) -> laravel::Result<Checked> {
     const MAX_LENGTH: usize = 255;
 
-    let submitted: Map<String, Value> = form.data.clone().unwrap_or_default().into_iter().collect();
+    let own: Map<String, Value> = form.data.clone().unwrap_or_default().into_iter().collect();
+    let origin = match editing {
+        Some(entry) => origin_of(entry).await?,
+        None => None,
+    };
+
+    // An entry made from another one is checked with the values it takes over, so a required
+    // field may be left to the origin. Only the values it was given itself are stored.
+    let mut submitted = origin
+        .as_ref()
+        .and_then(|origin| origin.data.as_object().cloned())
+        .unwrap_or_default();
+    submitted.extend(own.clone());
 
     let (data, mut errors) = match collection.validate(&submitted) {
-        Ok(data) => (data, InvalidInput::new()),
+        Ok(mut data) => {
+            if origin.is_some() {
+                data.retain(|handle, _| own.contains_key(handle));
+            }
+
+            (data, InvalidInput::new())
+        }
         Err(errors) => (Map::new(), errors),
     };
 
@@ -239,6 +368,7 @@ async fn check(collection: &Collection, form: &SaveEntry, editing: Option<&Entry
     } else {
         let taken = Entry::query()
             .filter(Entry::collection.eq(&collection.handle))
+            .filter(Entry::site.eq(site))
             .filter(Entry::slug.eq(&slug))
             .first()
             .await?

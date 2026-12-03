@@ -1,4 +1,6 @@
-import type { Collection, Entry } from '@/types';
+import { usePage } from '@inertiajs/react';
+
+import type { Collection, Entry, SharedProps } from '@/types';
 
 /** The slug of the entry that answers `/` in a collection whose entries sit at the top of the site. */
 const home = 'home';
@@ -16,11 +18,21 @@ export function isHome(collection: Collection, entry: Pick<Entry, 'slug'>) {
 /** The slug that makes an entry the home page. */
 export const homeSlug = home;
 
-/** The entry's page on the site, which only a published entry of a collection with an address has. */
-export function pageUrl(collection: Collection, entry: Pick<Entry, 'slug' | 'published'>) {
+/**
+ * The entry's page on the site, which only a published entry of a collection with an address has.
+ * `base` is what the addresses of the entry's website start with, such as `/en`.
+ */
+export function pageUrl(collection: Collection, entry: Pick<Entry, 'slug' | 'published'>, base = '') {
     if (!collection.route || !entry.published) {
         return null;
     }
 
-    return isHome(collection, entry) ? '/' : collection.route.replace('{slug}', entry.slug);
+    return isHome(collection, entry) ? base || '/' : base + collection.route.replace('{slug}', entry.slug);
+}
+
+/** The website being worked on in the admin. */
+export function useWebsite() {
+    const { websites, website } = usePage<SharedProps>().props;
+
+    return websites.find((option) => option.handle === website) ?? websites[0];
 }

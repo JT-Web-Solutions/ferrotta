@@ -3,44 +3,46 @@ use laravel::prelude::*;
 use crate::content::Collection;
 use crate::models::Entry;
 use crate::site;
+use crate::websites::Website;
 
 /// The most addresses one sitemap may hold.
 const LIMIT: usize = 50_000;
 
-/// Lists the site's pages for search engines: every published entry's page and every overview page.
+/// Lists the site's pages for search engines: every published entry's page and every overview
+/// page, of every website that's reached under the domain that was asked.
 ///
 /// A hidden site has no sitemap, and an entry that hides its page is left out.
-pub async fn show() -> laravel::Result<Response> {
+pub async fn show(request: Request) -> laravel::Result<Response> {
     if site::is_hidden().await? {
         laravel::abort!(404);
     }
 
-    let config = laravel::config();
-    let site = config.app.url.trim_end_matches('/');
+    let websites = Website::all().await?;
+    let collections = Collection::all().await?;
     let mut pages = Vec::new();
 
-    for collection in Collection::all().await? {
-        if collection.route.is_none() {
-            continue;
-        }
+    for website in Website::on_host(&websites, request.header("host")) {
+        for collection in collections.iter().filter(|collection| collection.route.is_some()) {
+            let entries = Entry::query()
+                .filter(Entry::collection.eq(&collection.handle))
+                .filter(Entry::site.eq(&website.handle))
+                .filter(Entry::published.eq(true))
+                .order_by(Entry::id.asc())
+                .get()
+                .await?;
+            let entries = Entry::inherited(entries).await?;
 
-        let entries = Entry::query()
-            .filter(Entry::collection.eq(&collection.handle))
-            .filter(Entry::published.eq(true))
-            .order_by(Entry::id.asc())
-            .get()
-            .await?;
+            if let Some(list) = collection.list_path() {
+                // The list changes whenever one of its entries does.
+                let changed = entries.iter().map(|entry| entry.updated_at).max();
 
-        if let Some(list) = collection.list_path() {
-            // The list changes whenever one of its entries does.
-            let changed = entries.iter().map(|entry| entry.updated_at).max();
+                pages.push(page(&website.absolute(list), changed.map(day)));
+            }
 
-            pages.push(page(site, list, changed.map(day)));
-        }
-
-        for entry in entries.iter().filter(|entry| !site::hides(entry)) {
-            if let Some(path) = collection.url_for(&entry.slug) {
-                pages.push(page(site, &path, Some(day(entry.updated_at))));
+            for entry in entries.iter().filter(|entry| !site::hides(entry)) {
+                if let Some(path) = collection.url_for(&entry.slug) {
+                    pages.push(page(&website.absolute(&path), Some(day(entry.updated_at))));
+                }
             }
         }
     }
@@ -55,11 +57,8 @@ pub async fn show() -> laravel::Result<Response> {
     Ok(xml.with_header("content-type", "application/xml; charset=utf-8"))
 }
 
-fn page(site: &str, path: &str, changed: Option<String>) -> String {
-    let address = format!("{site}{path}")
-        .replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;");
+fn page(address: &str, changed: Option<String>) -> String {
+    let address = address.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
     let changed = changed
         .map(|day| format!("<lastmod>{day}</lastmod>"))
         .unwrap_or_default();

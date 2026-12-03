@@ -1,5 +1,5 @@
-import { Head, router } from '@inertiajs/react';
-import { ExternalLinkIcon, EyeIcon, Trash2Icon } from 'lucide-react';
+import { Head, Link, router } from '@inertiajs/react';
+import { ExternalLinkIcon, EyeIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 
 import { EntryForm } from '@/components/entry-form';
 import {
@@ -15,22 +15,29 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminLayout from '@/layouts/admin-layout';
 import { useTranslation } from '@/lib/i18n';
-import { pageUrl } from '@/lib/site';
-import type { Collection, Entry } from '@/types';
+import { pageUrl, useWebsite } from '@/lib/site';
+import type { Collection, Entry, FieldValue } from '@/types';
 
 interface Props {
     collection: Collection;
     entry: Entry;
     /** The templates the entry's page can use, by name. */
     templates: string[];
+    /** The entry of the default website this one was made from, whose values it takes over. */
+    origin: { id: number; title: string; data: Record<string, FieldValue> } | null;
+    /** Where the same entry stands on each website. Empty for an entry that exists on one website only. */
+    counterparts: { website: string; name: string; entry: number | null; origin: number }[];
 }
 
-export default function Edit({ collection, entry, templates }: Props) {
+export default function Edit({ collection, entry, templates, origin, counterparts }: Props) {
     const { t, locale } = useTranslation();
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
-    const url = pageUrl(collection, entry);
+    const website = useWebsite();
+    const url = pageUrl(collection, entry, website.url);
+    const entriesUrl = `/admin/collections/${collection.handle}/entries`;
     const entryUrl = `/admin/collections/${collection.handle}/entries/${entry.id}`;
 
     return (
@@ -43,6 +50,55 @@ export default function Edit({ collection, entry, templates }: Props) {
                 collection={collection}
                 entry={entry}
                 templates={templates}
+                origin={origin ?? undefined}
+                aside={
+                    counterparts.length > 1 && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>{t('websites.title')}</CardTitle>
+                                <CardDescription>
+                                    {t(origin ? 'entries.websites.inherits' : 'entries.websites.description')}
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="flex flex-col gap-2">
+                                {counterparts.map((counterpart) => (
+                                    <div key={counterpart.website} className="flex min-h-10 items-center gap-3">
+                                        <span className="truncate text-sm font-medium">{counterpart.name}</span>
+                                        <span className="ml-auto">
+                                            {counterpart.entry === entry.id ? (
+                                                <Badge variant="secondary">{t('entries.websites.current')}</Badge>
+                                            ) : counterpart.entry !== null ? (
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    nativeButton={false}
+                                                    render={<Link href={`${entriesUrl}/${counterpart.entry}/edit`} />}
+                                                >
+                                                    {t('entries.websites.open')}
+                                                </Button>
+                                            ) : (
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={() =>
+                                                        router.post(
+                                                            `${entriesUrl}/${counterpart.origin}/localizations`,
+                                                            { website: counterpart.website },
+                                                        )
+                                                    }
+                                                >
+                                                    <PlusIcon />
+                                                    {t('entries.websites.create')}
+                                                </Button>
+                                            )}
+                                        </span>
+                                    </div>
+                                ))}
+                            </CardContent>
+                        </Card>
+                    )
+                }
                 heading={
                     <>
                         <h2 className="text-2xl font-semibold tracking-tight">{entry.title}</h2>

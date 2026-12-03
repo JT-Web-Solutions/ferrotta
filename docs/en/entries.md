@@ -13,6 +13,8 @@ To find an entry, type part of its title or slug into **Search** above the list,
 
 Sorting and filtering the list aren't possible yet.
 
+With more than one [website](websites.md), the list shows the entries of the website chosen at the top of the admin, and names that website next to the collection's title. Below the list, **Not yet on "…"** offers the entries of the default website that this website doesn't have.
+
 If **Collections** says **No collections yet**, [create a collection](collections.md#create-a-collection) first. To change which fields a collection's entries have, select **Edit blueprint** above the list.
 
 ## Create an entry
@@ -144,4 +146,4 @@ If two people edit the same entry at once, the one who saves last overwrites the
 - Earlier versions of an entry, or scheduling a date on which an entry is unpublished again.
 - Images, tables, and other embedded content in rich text.
 - Reordering linked entries. Remove them and link them again in the order you want.
-- Entries in more than one language.
+- Bringing several entries to another [website](websites.md) at once. Each entry is created there one by one.

@@ -1,6 +1,6 @@
 # Settings
 
-**Settings** in the sidebar is where you look after the installation itself: the page cache that makes your site fast, the logo, how email is sent, what the server runs on, and the license. It has five sections, which you switch between at the top of the page.
+**Settings** in the sidebar is where you look after the installation itself: the page cache that makes your site fast, the logo, the websites, how email is sent, what the server runs on, and the license. It has six sections, which you switch between at the top of the page.
 
 > [!NOTE]
 > **Settings** is open to administrators and to roles with the right **Settings**; see [Roles](users.md#roles).
@@ -91,6 +91,10 @@ To replace the logo, choose another file and select **Replace logo**. The old fi
 
 To go back to the name, select **Remove logo**.
 
+## Websites
+
+The **Websites** section lists the websites your installation serves, such as one per language, and is where you add, change, and delete them. [Websites](websites.md) explains how they work.
+
 ## Email
 
 The **Email** section shows how CRUST sends email, exactly as the `.env` file on the server says: the mailer, the sender, and the mailer's own values such as the SMTP server. Passwords and keys are never shown; the page only says **Set (hidden)** or **Not set**.
@@ -118,7 +122,7 @@ The **License** section shows the version you run and the text of the license CR
 
 ## What isn't possible yet
 
-- Changing email settings, the site's language, or other values from `.env` in the admin.
+- Changing email settings or other values from `.env` in the admin.
 - Leaving single pages out of the cache, or emptying only part of it.
 - Warming the cache automatically after it was emptied.
 - Viewing the log files in the admin.

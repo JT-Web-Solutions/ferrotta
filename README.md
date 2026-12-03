@@ -53,13 +53,15 @@ While developing, `npm run dev` runs the server, the queue worker, and Vite with
 
 ## Documentation
 
-The user documentation lives in [`docs/`](docs/README.md), starting at [docs/en/index.md](docs/en/index.md). It covers installation, signing in, passwords, the admin, collections, entries, the website, navigation, globals, assets, users, settings, and email. English is the source language and `docs/de/` is its German translation. The admin shows the documentation in the language it is used in, with a search, under **Documentation**.
+The user documentation lives in [`docs/`](docs/README.md), starting at [docs/en/index.md](docs/en/index.md). It covers installation, signing in, passwords, the admin, collections, entries, the website, navigation, globals, websites, assets, users, settings, and email. English is the source language and `docs/de/` is its German translation. The admin shows the documentation in the language it is used in, with a search, under **Documentation**.
 
 ## Content
 
 Collections and their fields are created under **Collections** in the admin, where fields are arranged by drag and drop. Each collection is stored as a YAML file in `content/collections`, so it can be versioned; entries are stored in SQLite. An entry can be published right away or scheduled for a date, which the queue worker (`cargo run -- queue:work`) carries out. See [Collections](docs/en/collections.md) and [Entries](docs/en/entries.md).
 
 A collection with an address such as `/blog/{slug}` shows its published entries as pages. The templates live in `resources/views/site`; `site/{handle}.html` overrides the stock `site/entry.html` for one collection, and an entry can choose any template in that folder. With **Overview page** turned on, the collection also lists its entries at `/blog`, drawn by `site/list.html` or `site/{handle}-list.html`. The stock templates are styled with Tailwind CSS 4; the site's stylesheet and script are `resources/css/site.css` and `resources/js/site.ts`, built by Vite. Any template lists entries of any collection with `entries("news", limit=3)`. Drafts can be previewed from the admin, and the site answers `/sitemap.xml` and `/robots.txt` on its own. See [Your website](docs/en/site.md).
+
+Several websites, such as one per language, share the collections and templates and are set up under **Settings**, **Websites**; they are stored in `content/websites.yaml`. An entry is created for another website one by one and takes over the values of the default website's entry wherever it isn't given its own. See [Websites](docs/en/websites.md).
 
 Menus are built under **Navigation** and stored as YAML files in `content/navigation`. Templates read them as `nav.{handle}`; the stock layout shows `nav.main` at the top and `nav.footer` in the footer. See [Navigation](docs/en/navigation.md).
 

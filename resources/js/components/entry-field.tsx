@@ -51,28 +51,69 @@ export function FieldGrid({
     values,
     errors,
     onChange,
+    inheritance,
 }: {
     fields: Field[];
     path: string;
     values: Record<string, FieldValue | undefined>;
     errors: Record<string, string | undefined>;
     onChange: (handle: string, value: FieldValue) => void;
+    /** Set for an entry that takes values over from another one: which fields have their own. */
+    inheritance?: Inheritance;
 }) {
+    const { t } = useTranslation();
+
     return (
         <div className="grid grid-cols-12 gap-x-4 gap-y-5">
-            {fields.map((field) => (
-                <div key={field.handle} className={cn('col-span-12', widthClasses[field.width])}>
-                    <EntryField
-                        field={field}
-                        path={`${path}.${field.handle}`}
-                        value={values[field.handle]}
-                        errors={errors}
-                        onChange={(value) => onChange(field.handle, value)}
-                    />
-                </div>
-            ))}
+            {fields.map((field) => {
+                const inherits = inheritance !== undefined && field.type !== 'section';
+                const own = inherits && inheritance.own.includes(field.handle);
+
+                return (
+                    <div
+                        key={field.handle}
+                        className={cn('col-span-12 flex flex-col gap-2', widthClasses[field.width])}
+                    >
+                        {/* A value that's taken over is shown, but can't be changed until the field gets its own. */}
+                        <div
+                            // Going back to the value that's taken over starts the control afresh with it.
+                            key={own ? 'own' : 'inherited'}
+                            inert={inherits && !own}
+                            className={cn(inherits && !own && 'opacity-60')}
+                        >
+                            <EntryField
+                                field={field}
+                                path={`${path}.${field.handle}`}
+                                value={values[field.handle]}
+                                errors={errors}
+                                onChange={(value) => onChange(field.handle, value)}
+                            />
+                        </div>
+                        {inherits && (
+                            <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+                                {t(own ? 'entries.inheritance.own' : 'entries.inheritance.inherited')}
+                                <button
+                                    type="button"
+                                    className="font-medium text-foreground underline underline-offset-4 outline-none hover:no-underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                                    onClick={() => inheritance.onChange(field.handle, !own)}
+                                >
+                                    {t(own ? 'entries.inheritance.reset' : 'entries.inheritance.change')}
+                                </button>
+                            </p>
+                        )}
+                    </div>
+                );
+            })}
         </div>
     );
+}
+
+/** Which fields of an entry have a value of their own, where the others take one over. */
+export interface Inheritance {
+    /** The handles of the fields with their own value. */
+    own: string[];
+    /** Gives a field its own value, or goes back to the one it takes over. */
+    onChange: (handle: string, own: boolean) => void;
 }
 
 /** One field of a collection, drawn with the control that fits its type. */

@@ -27,6 +27,10 @@ interface Props {
     links?: ReactNode;
     /** Extra actions next to the save button, such as deleting. */
     actions?: ReactNode;
+    /** The entry this one was made from. Fields without a value of their own show and keep its values. */
+    origin?: { data: Record<string, FieldValue> };
+    /** What stands below the settings, such as where the entry is on other websites. */
+    aside?: ReactNode;
 }
 
 /** A moment in time as a `datetime-local` input expects it: local time, to the minute. */
@@ -41,7 +45,7 @@ function toLocalInput(timestamp: string | null) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function EntryForm({ collection, entry, templates, heading, links, actions }: Props) {
+export function EntryForm({ collection, entry, templates, heading, links, actions, origin, aside }: Props) {
     const { t, message } = useTranslation();
     const entriesUrl = `/admin/collections/${collection.handle}/entries`;
 
@@ -56,9 +60,26 @@ export function EntryForm({ collection, entry, templates, heading, links, action
             collection.tabs
                 .flatMap((tab) => tab.fields)
                 .filter((field) => field.type !== 'section')
-                .map((field) => [field.handle, entry?.data[field.handle] ?? emptyValue(field)]),
+                .map((field) => [
+                    field.handle,
+                    entry?.data[field.handle] ?? origin?.data[field.handle] ?? emptyValue(field),
+                ]),
         ) as Record<string, FieldValue>,
     });
+
+    /** The fields that have a value of their own, in an entry that takes the others over. */
+    const [own, setOwn] = useState(() => Object.keys(entry?.data ?? {}));
+
+    function inherit(handle: string, wanted: boolean) {
+        const field = collection.tabs.flatMap((tab) => tab.fields).find((field) => field.handle === handle);
+
+        setOwn(wanted ? [...own, handle] : own.filter((other) => other !== handle));
+
+        // A field that goes back to taking its value over shows that value again.
+        if (!wanted && field) {
+            form.setData('data', { ...form.data.data, [handle]: origin?.data[handle] ?? emptyValue(field) });
+        }
+    }
 
     const home = isHome(collection, form.data);
     /** The slug the entry had before it became the home page, to go back to. */
@@ -93,6 +114,10 @@ export function EntryForm({ collection, entry, templates, heading, links, action
         // The browser edits the date in local time; the server stores a moment in time.
         form.transform((data) => ({
             ...data,
+            // Only the values the entry has of its own are stored; the others stay with the origin.
+            data: origin
+                ? Object.fromEntries(Object.entries(data.data).filter(([handle]) => own.includes(handle)))
+                : data.data,
             publish_at: data.published && data.publish_at ? new Date(data.publish_at).toISOString() : null,
         }));
 
@@ -168,6 +193,7 @@ export function EntryForm({ collection, entry, templates, heading, links, action
                                     onChange={(handle, value) =>
                                         form.setData('data', { ...form.data.data, [handle]: value })
                                     }
+                                    inheritance={origin ? { own, onChange: inherit } : undefined}
                                 />
                             </div>
                         ))}
@@ -176,100 +202,107 @@ export function EntryForm({ collection, entry, templates, heading, links, action
                     </CardContent>
                 </Card>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>{t('entries.settings')}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex flex-col gap-5">
-                        <div className="flex flex-col gap-2">
-                            <div className="flex items-center gap-3">
-                                <Switch
-                                    id="published"
-                                    checked={form.data.published}
-                                    onCheckedChange={(published) => form.setData('published', published)}
-                                    aria-describedby="published-hint"
-                                />
-                                <Label htmlFor="published">{t('entries.published')}</Label>
+                <div className="flex flex-col gap-6">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>{t('entries.settings')}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex flex-col gap-5">
+                            <div className="flex flex-col gap-2">
+                                <div className="flex items-center gap-3">
+                                    <Switch
+                                        id="published"
+                                        checked={form.data.published}
+                                        onCheckedChange={(published) => form.setData('published', published)}
+                                        aria-describedby="published-hint"
+                                    />
+                                    <Label htmlFor="published">{t('entries.published')}</Label>
+                                </div>
+                                <p id="published-hint" className="text-sm text-muted-foreground">
+                                    {t('entries.published.description')}
+                                </p>
                             </div>
-                            <p id="published-hint" className="text-sm text-muted-foreground">
-                                {t('entries.published.description')}
-                            </p>
-                        </div>
 
-                        {form.data.published && (
+                            {form.data.published && (
+                                <div className="flex flex-col gap-2">
+                                    <FormField
+                                        label={t('entries.publish_at')}
+                                        name="publish_at"
+                                        type="datetime-local"
+                                        value={form.data.publish_at}
+                                        onChange={(event) => form.setData('publish_at', event.target.value)}
+                                        error={errors.publish_at}
+                                    />
+                                    <p className="text-sm text-muted-foreground">
+                                        {t('entries.publish_at.description')}
+                                    </p>
+                                </div>
+                            )}
+
                             <div className="flex flex-col gap-2">
                                 <FormField
-                                    label={t('entries.publish_at')}
-                                    name="publish_at"
-                                    type="datetime-local"
-                                    value={form.data.publish_at}
-                                    onChange={(event) => form.setData('publish_at', event.target.value)}
-                                    error={errors.publish_at}
+                                    label={t('entries.slug')}
+                                    name="slug"
+                                    value={form.data.slug}
+                                    onChange={(event) => form.setData('slug', event.target.value)}
+                                    error={errors.slug}
+                                    readOnly={home}
                                 />
-                                <p className="text-sm text-muted-foreground">{t('entries.publish_at.description')}</p>
+                                <p className="text-sm text-muted-foreground">
+                                    {t(home ? 'entries.home.slug' : 'entries.slug.description')}
+                                </p>
                             </div>
-                        )}
 
-                        <div className="flex flex-col gap-2">
-                            <FormField
-                                label={t('entries.slug')}
-                                name="slug"
-                                value={form.data.slug}
-                                onChange={(event) => form.setData('slug', event.target.value)}
-                                error={errors.slug}
-                                readOnly={home}
-                            />
-                            <p className="text-sm text-muted-foreground">
-                                {t(home ? 'entries.home.slug' : 'entries.slug.description')}
-                            </p>
-                        </div>
-
-                        {hasHome(collection) && (
-                            <div className="flex flex-col gap-2">
-                                <div className="flex h-10 items-center gap-3">
-                                    <Switch
-                                        id="home"
-                                        checked={home}
-                                        onCheckedChange={makeHome}
-                                        aria-describedby="home-description"
-                                    />
-                                    <Label htmlFor="home">{t('entries.home')}</Label>
+                            {hasHome(collection) && (
+                                <div className="flex flex-col gap-2">
+                                    <div className="flex h-10 items-center gap-3">
+                                        <Switch
+                                            id="home"
+                                            checked={home}
+                                            onCheckedChange={makeHome}
+                                            aria-describedby="home-description"
+                                        />
+                                        <Label htmlFor="home">{t('entries.home')}</Label>
+                                    </div>
+                                    <p id="home-description" className="text-sm text-muted-foreground">
+                                        {t('entries.home.description')}
+                                    </p>
                                 </div>
-                                <p id="home-description" className="text-sm text-muted-foreground">
-                                    {t('entries.home.description')}
-                                </p>
-                            </div>
-                        )}
+                            )}
 
-                        {collection.route && (
-                            <div className="flex flex-col gap-2">
-                                <Label htmlFor="template">{t('entries.template')}</Label>
-                                <NativeSelect
-                                    id="template"
-                                    name="template"
-                                    className="w-full"
-                                    value={form.data.template}
-                                    onChange={(event) => form.setData('template', event.target.value)}
-                                    aria-invalid={errors.template !== undefined}
-                                    aria-describedby="template-hint"
-                                >
-                                    <NativeSelectOption value="">{t('entries.template.default')}</NativeSelectOption>
-                                    {templates.map((template) => (
-                                        <NativeSelectOption key={template} value={template}>
-                                            {template}
+                            {collection.route && (
+                                <div className="flex flex-col gap-2">
+                                    <Label htmlFor="template">{t('entries.template')}</Label>
+                                    <NativeSelect
+                                        id="template"
+                                        name="template"
+                                        className="w-full"
+                                        value={form.data.template}
+                                        onChange={(event) => form.setData('template', event.target.value)}
+                                        aria-invalid={errors.template !== undefined}
+                                        aria-describedby="template-hint"
+                                    >
+                                        <NativeSelectOption value="">
+                                            {t('entries.template.default')}
                                         </NativeSelectOption>
-                                    ))}
-                                </NativeSelect>
-                                {errors.template && (
-                                    <p className="text-sm text-destructive">{message(errors.template)}</p>
-                                )}
-                                <p id="template-hint" className="text-sm text-muted-foreground">
-                                    {t('entries.template.description')}
-                                </p>
-                            </div>
-                        )}
-                    </CardContent>
-                </Card>
+                                        {templates.map((template) => (
+                                            <NativeSelectOption key={template} value={template}>
+                                                {template}
+                                            </NativeSelectOption>
+                                        ))}
+                                    </NativeSelect>
+                                    {errors.template && (
+                                        <p className="text-sm text-destructive">{message(errors.template)}</p>
+                                    )}
+                                    <p id="template-hint" className="text-sm text-muted-foreground">
+                                        {t('entries.template.description')}
+                                    </p>
+                                </div>
+                            )}
+                        </CardContent>
+                    </Card>
+                    {aside}
+                </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-3">

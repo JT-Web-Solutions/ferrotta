@@ -36,6 +36,8 @@ pub fn routes(route: &mut Router) {
                 route.post("/logout", admin::session::destroy);
                 route.delete("/impersonation", admin::user_impersonations::destroy);
 
+                route.put("/website", admin::chosen_website::update);
+
                 route.get("/password", admin::password::edit);
                 route.put("/password", admin::password::update);
 
@@ -120,6 +122,12 @@ pub fn routes(route: &mut Router) {
                     route.get("/settings/logo", admin::logo::edit);
                     route.post("/settings/logo", admin::logo::update);
                     route.delete("/settings/logo", admin::logo::destroy);
+                    route.get("/settings/websites", admin::websites::index);
+                    route.get("/settings/websites/create", admin::websites::create);
+                    route.post("/settings/websites", admin::websites::store);
+                    route.get("/settings/websites/{website}/edit", admin::websites::edit);
+                    route.put("/settings/websites/{website}", admin::websites::update);
+                    route.delete("/settings/websites/{website}", admin::websites::destroy);
                     route.get("/settings/email", admin::mail_settings::show);
                     route
                         .post("/settings/email/tests", admin::test_emails::store)
@@ -159,6 +167,7 @@ pub fn routes(route: &mut Router) {
                         route.put("/{entry}", admin::entries::update);
                         route.delete("/{entry}", admin::entries::destroy);
                         route.get("/{entry}/preview", admin::entry_previews::show);
+                        route.post("/{entry}/localizations", admin::entry_localizations::store);
                     });
             });
     });

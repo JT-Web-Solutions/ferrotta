@@ -15,7 +15,7 @@ pub async fn show(Query(wanted): Query<Wanted>, request: Request) -> laravel::Re
     let path = request.path();
     let page = wanted.page.and_then(|page| page.parse().ok()).unwrap_or(1);
 
-    match pages::show(path, page).await? {
+    match pages::show(request.header("host"), path, page).await? {
         Some(Shown::Drawn(view)) => return Ok((*view).into_response()),
         Some(Shown::Stored(html)) => return Ok(Html::raw(html).into_response()),
         None => {}

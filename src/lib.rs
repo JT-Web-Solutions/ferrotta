@@ -24,5 +24,6 @@ pub mod settings;
 pub mod site;
 pub mod svg;
 pub mod testing;
+pub mod websites;
 
 pub use app::{configure, create};

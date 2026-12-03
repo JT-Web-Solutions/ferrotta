@@ -17,6 +17,7 @@ use serde_json::{Map, Value, json};
 use crate::content::Collection;
 use crate::models::Entry;
 use crate::site;
+use crate::websites::Website;
 
 /// Where a page's data holds the lists it asked for, by what was asked.
 const LISTS: &str = "_lists";
@@ -105,7 +106,12 @@ impl IntoResponse for Drawn {
 
 /// Draws a template with the lists it asks for: once when it asks for none, and again for every
 /// round of lists it turns out to need.
-pub async fn draw(collections: &[Collection], template: &str, mut data: Value, locale: &str) -> laravel::Result<Drawn> {
+pub async fn draw(
+    collections: &[Collection],
+    template: &str,
+    mut data: Value,
+    website: &Website,
+) -> laravel::Result<Drawn> {
     let mut lists = Map::new();
     let mut drawings = 0;
 
@@ -126,13 +132,17 @@ pub async fn draw(collections: &[Collection], template: &str, mut data: Value, l
 
         for wanted in missed {
             if !lists.contains_key(&wanted.key()) {
-                lists.insert(wanted.key(), json!(find(collections, &wanted, locale).await?));
+                lists.insert(wanted.key(), json!(find(collections, &wanted, website).await?));
             }
         }
     }
 }
 
-async fn find(collections: &[Collection], wanted: &Wanted, locale: &str) -> laravel::Result<Vec<Map<String, Value>>> {
+async fn find(
+    collections: &[Collection],
+    wanted: &Wanted,
+    website: &Website,
+) -> laravel::Result<Vec<Map<String, Value>>> {
     let problem = |problem: String| laravel::Error::msg(format!("entries(\"{}\"): {problem}", wanted.collection));
 
     let collection = collections
@@ -156,13 +166,15 @@ async fn find(collections: &[Collection], wanted: &Wanted, locale: &str) -> lara
         return Err(problem(format!("`{unknown}` is no field of the collection")));
     }
 
-    let mut entries = Entry::query()
+    let entries = Entry::query()
         .filter(Entry::collection.eq(&collection.handle))
+        .filter(Entry::site.eq(&website.handle))
         .filter(Entry::published.eq(true))
         .order_by(Entry::publish_at.desc())
         .order_by(Entry::id.desc())
         .get()
         .await?;
+    let mut entries = Entry::inherited(entries).await?;
 
     entries.retain(|entry| wanted.having.iter().all(|(handle, value)| has(entry, handle, value)));
 
@@ -181,7 +193,7 @@ async fn find(collections: &[Collection], wanted: &Wanted, locale: &str) -> lara
         .take(wanted.limit.unwrap_or(usize::MAX))
         .collect();
 
-    site::entries(collections, collection, &entries, locale).await
+    site::entries(collections, collection, &entries, website).await
 }
 
 /// Whether an entry's field holds a value. An empty field is the same as one that's switched off.

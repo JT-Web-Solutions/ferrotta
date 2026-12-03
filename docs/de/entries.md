@@ -13,6 +13,8 @@ Um einen Eintrag zu finden, tippe einen Teil seines Titels oder Slugs in das Fel
 
 Sortieren und Filtern der Liste sind noch nicht möglich.
 
+Mit mehr als einer [Website](websites.md) zeigt die Liste die Einträge der Website, die oben im Admin gewählt ist, und nennt diese Website neben dem Titel der Sammlung. Unter der Liste bietet **Noch nicht auf „…“** die Einträge der Standard-Website an, die diese Website nicht hat.
+
 Wenn unter **Sammlungen** der Hinweis **Noch keine Sammlungen** steht, [lege zuerst eine Sammlung an](collections.md#eine-sammlung-anlegen). Um zu ändern, welche Felder die Einträge einer Sammlung haben, wähle über der Liste **Blueprint bearbeiten**.
 
 ## Einen Eintrag anlegen
@@ -144,4 +146,4 @@ Bearbeiten zwei Personen denselben Eintrag gleichzeitig, überschreibt die Perso
 - Frühere Versionen eines Eintrags oder ein geplantes Datum, an dem ein Eintrag wieder unveröffentlicht wird.
 - Bilder, Tabellen und andere eingebettete Inhalte in formatiertem Text.
 - Das Umsortieren verknüpfter Einträge. Entferne sie und verknüpfe sie erneut in der gewünschten Reihenfolge.
-- Einträge in mehr als einer Sprache.
+- Mehrere Einträge auf einmal auf eine andere [Website](websites.md) bringen. Jeder Eintrag wird dort einzeln angelegt.

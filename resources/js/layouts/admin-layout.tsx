@@ -19,6 +19,7 @@ import { type ReactNode, useState } from 'react';
 
 import { DocsPanel } from '@/components/docs-panel';
 import { LocaleSwitcher } from '@/components/locale-switcher';
+import { WebsiteSwitcher } from '@/components/website-switcher';
 import { ShortcutHint } from '@/components/shortcut-hint';
 import { Button } from '@/components/ui/button';
 import {
@@ -301,6 +302,7 @@ export default function AdminLayout({ title, children }: Props) {
                                 <span className="hidden sm:inline">{t('docs.title')}</span>
                                 <ShortcutHint shortcut="k" className="hidden sm:inline" />
                             </Button>
+                            <WebsiteSwitcher />
                             <LocaleSwitcher />
                         </div>
                     </header>

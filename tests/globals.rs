@@ -188,18 +188,27 @@ async fn templates_are_given_the_globals_and_entries_override_the_seo_defaults(
     app.get("/about")
         .await
         .assert_ok()
-        .assert_view_has("globals.seo.site_name", "ACME")
-        .assert_view_has("seo.title", "About us | ACME")
-        .assert_view_has("seo.description", "We make everything.")
         .assert_see_html("<title>About us | ACME</title>")
         .assert_see_html(r#"<meta name="description" content="We make everything.">"#)
         .assert_see_html(r#"<meta name="robots" content="noindex, nofollow">"#);
 
+    let drawn = app::pages::draw("/about", 1).await?.unwrap();
+
+    assert_eq!(drawn.data.pointer("/globals/seo/site_name"), Some(&json!("ACME")));
+    assert_eq!(drawn.data.pointer("/seo/title"), Some(&json!("About us | ACME")));
+    assert_eq!(
+        drawn.data.pointer("/seo/description"),
+        Some(&json!("We make everything."))
+    );
+
     app.get("/jobs")
         .await
         .assert_ok()
-        .assert_view_has("seo.description", "Work with us.")
         .assert_see_html(r#"<meta name="description" content="Work with us.">"#);
+
+    let drawn = app::pages::draw("/jobs", 1).await?.unwrap();
+
+    assert_eq!(drawn.data.pointer("/seo/description"), Some(&json!("Work with us.")));
 
     Ok(())
 }
@@ -222,8 +231,14 @@ async fn a_site_without_globals_names_itself_after_the_application(app: Applicat
     app.get("/about")
         .await
         .assert_ok()
-        .assert_view_has("seo.title", format!("About us | {name}"))
         .assert_dont_see_html(r#"<meta name="robots""#);
+
+    let drawn = app::pages::draw("/about", 1).await?.unwrap();
+
+    assert_eq!(
+        drawn.data.pointer("/seo/title"),
+        Some(&json!(format!("About us | {name}")))
+    );
 
     Ok(())
 }

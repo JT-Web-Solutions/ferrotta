@@ -19,7 +19,7 @@ Select **Navigation** in the sidebar. The list shows each menu's **Name**, its *
 The handle is the menu's name in [templates](#show-a-menu-on-your-site). It may use lowercase letters, digits, and underscores, starts with a letter, and can't be changed later.
 
 > [!TIP]
-> Name your first menu's handle `main`. The layout CRUST comes with shows the menu called `main` at the top of every page, so it appears on your site without any template work.
+> Name your first menu's handle `main`. The layout CRUST comes with shows the menu called `main` at the top of every page, so it appears on your site without any template work. A menu called `footer` appears the same way, small at the bottom of every page, next to the year and your site's name.
 
 ## Add items
 
@@ -100,12 +100,12 @@ To delete it, open it, select **Delete menu** at the bottom right, and confirm. 
 
 ## Show a menu on your site
 
-Every page template is given all menus under `nav`, by handle. The menu with the handle `footer` is `nav.footer`:
+Every page template is given all menus under `nav`, by handle. The menu with the handle `social` is `nav.social`:
 
 ```html
-{% if nav.footer is defined %}
+{% if nav.social is defined %}
     <ul>
-        {% for item in nav.footer %}
+        {% for item in nav.social %}
             <li>
                 <a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a>
             </li>
@@ -114,7 +114,7 @@ Every page template is given all menus under `nav`, by handle. The menu with the
 {% endif %}
 ```
 
-Keep the `{% if nav.footer is defined %}` around it. Without it, the page fails with an error when the menu doesn't exist, for example after it was deleted.
+Keep the `{% if nav.social is defined %}` around it. Without it, the page fails with an error when the menu doesn't exist, for example after it was deleted.
 
 Each item has:
 
@@ -128,7 +128,7 @@ Each item has:
 | `item.new_tab` | `true` when **Open in a new tab** is on for the item |
 | `item.children` | The items below it, each with the same values. Empty for an item of the second level |
 
-`resources/views/site/layout.html` shows `nav.main` this way, including the second level, which opens when the pointer or the keyboard focus is on its parent. Its styles are under `.site-nav` in `resources/css/site.css`. See [Your website](site.md#change-what-a-page-looks-like) for how templates work.
+`resources/views/site/layout.html` shows `nav.main` this way, including the second level, which opens when the pointer or the keyboard focus is on its parent. It is styled with Tailwind CSS classes in the template itself. The layout shows `nav.footer` in the footer as one row of links, in which the items of the second level follow their parent. See [Your website](site.md#change-what-a-page-looks-like) for how templates work.
 
 ## Menus as files
 

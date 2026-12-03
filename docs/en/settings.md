@@ -1,6 +1,6 @@
 # Settings
 
-**Settings** in the sidebar is where you look after the installation itself: the page cache that makes your site fast, how email is sent, what the server runs on, and the license. It has four sections, which you switch between at the top of the page.
+**Settings** in the sidebar is where you look after the installation itself: the page cache that makes your site fast, the logo, how email is sent, what the server runs on, and the license. It has five sections, which you switch between at the top of the page.
 
 > [!NOTE]
 > **Settings** is open to administrators and to roles with the right **Settings**; see [Roles](users.md#roles).
@@ -62,6 +62,34 @@ The cache lives in the cache store your installation uses, which is the database
 
 > [!NOTE]
 > While the development server (`npm run dev`) is running, cached pages last only until the application restarts, and warming from the terminal doesn't reach the web server. Stop the development server to work with the cache as visitors get it.
+
+## Logo
+
+The **Logo** section gives the admin your own logo. It appears in two places:
+
+- above the form on the sign-in page, and on the pages for a forgotten password,
+- very small at the top left of the admin, next to the name.
+
+Without a logo, both places show the name of the installation, from `APP_NAME` in `.env`, as they did before.
+
+### Upload a logo
+
+1. Select **Settings**, then **Logo**.
+2. Choose a file under **Picture**.
+3. Select **Upload logo**.
+
+The logo is shown right away, also to everyone else who uses the admin. A few details worth knowing:
+
+- CRUST takes PNG, JPEG, GIF, BMP, WebP, and SVG pictures of at most 2 MB. Anything else is turned down with **Upload a JPEG, PNG, GIF, BMP, WebP, or SVG image.** or **The logo may be at most 2 MB.**
+- A picture with a transparent background that is wider than tall, or square, works best. On the sign-in page it is shown at most 64 pixels high and 224 pixels wide; in the sidebar at most 32 pixels high and 96 pixels wide.
+- An SVG is cleaned before it's stored, so scripts in it never run.
+- The file is public, because the sign-in page shows it to people who aren't signed in. It is not part of the [asset library](assets.md).
+
+### Replace or remove the logo
+
+To replace the logo, choose another file and select **Replace logo**. The old file is deleted.
+
+To go back to the name, select **Remove logo**.
 
 ## Email
 

@@ -3,12 +3,12 @@
 
 use laravel::cache;
 use laravel::prelude::*;
-use laravel::view::View;
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
 use crate::config::services::Site;
 use crate::content::Collection;
+use crate::lists::{self, Drawn};
 use crate::models::Entry;
 use crate::settings::Settings;
 use crate::site;
@@ -22,7 +22,7 @@ const GENERATION: &str = "site-pages:generation";
 
 /// A page of the site, either drawn for this request or taken from the cache.
 pub enum Shown {
-    Drawn(Box<View>),
+    Drawn(Box<Drawn>),
     Stored(String),
 }
 
@@ -32,7 +32,7 @@ pub async fn show(path: &str, page: u64) -> laravel::Result<Option<Shown>> {
     let settings = Settings::load().await?.cache;
 
     if !settings.enabled {
-        return Ok(draw(path, page).await?.map(|view| Shown::Drawn(Box::new(view))));
+        return Ok(draw(path, page).await?.map(|drawn| Shown::Drawn(Box::new(drawn))));
     }
 
     let key = key(path, page).await?;
@@ -41,15 +41,13 @@ pub async fn show(path: &str, page: u64) -> laravel::Result<Option<Shown>> {
         return Ok(Some(Shown::Stored(html)));
     }
 
-    let Some(view) = draw(path, page).await? else {
+    let Some(drawn) = draw(path, page).await? else {
         return Ok(None);
     };
 
-    let html = view.render()?.into_string();
+    cache::put(&key, &drawn.html, i64::from(settings.minutes).minutes()).await?;
 
-    cache::put(&key, &html, i64::from(settings.minutes).minutes()).await?;
-
-    Ok(Some(Shown::Stored(html)))
+    Ok(Some(Shown::Stored(drawn.html)))
 }
 
 /// Forgets every page the cache holds.
@@ -66,9 +64,7 @@ pub async fn warm() -> laravel::Result<usize> {
     let mut drawn = 0;
 
     for (path, page) in addresses {
-        if let Some(view) = draw(&path, page).await? {
-            let html = view.render()?.into_string();
-
+        if let Some(Drawn { html, .. }) = draw(&path, page).await? {
             cache::put(&key(&path, page).await?, html, i64::from(settings.minutes).minutes()).await?;
             drawn += 1;
         }
@@ -129,7 +125,7 @@ fn normalized(path: &str) -> &str {
 }
 
 /// Draws what a collection puts at a path: the list of its entries, or a published entry.
-async fn draw(path: &str, page: u64) -> laravel::Result<Option<View>> {
+pub async fn draw(path: &str, page: u64) -> laravel::Result<Option<Drawn>> {
     let collections = Collection::all().await?;
     let locale = laravel::config().section::<Site>().locale.clone();
 
@@ -158,7 +154,9 @@ async fn draw(path: &str, page: u64) -> laravel::Result<Option<View>> {
         if let Some(entry) = entry {
             let data = site::page(&collections, collection, &entry, &locale).await?;
 
-            return Ok(Some(view(site::template(collection, &entry), data)));
+            let template = site::template(collection, &entry);
+
+            return Ok(Some(lists::draw(&collections, &template, data, &locale).await?));
         }
     }
 
@@ -167,13 +165,13 @@ async fn draw(path: &str, page: u64) -> laravel::Result<Option<View>> {
 
 /// Draws an entry's page as it is saved, published or not, for someone working in the admin.
 /// Nothing of it is kept in the cache.
-pub async fn preview(collections: &[Collection], collection: &Collection, entry: &Entry) -> laravel::Result<View> {
+pub async fn preview(collections: &[Collection], collection: &Collection, entry: &Entry) -> laravel::Result<Drawn> {
     let locale = laravel::config().section::<Site>().locale.clone();
     let mut data = site::page(collections, collection, entry, &locale).await?;
 
     data["preview"] = json!(true);
 
-    Ok(view(site::template(collection, entry), data))
+    lists::draw(collections, &site::template(collection, entry), data, &locale).await
 }
 
 /// Draws one part of the list of a collection's published entries, newest first.
@@ -182,7 +180,7 @@ async fn draw_list(
     collection: &Collection,
     page: u64,
     locale: &str,
-) -> laravel::Result<Option<View>> {
+) -> laravel::Result<Option<Drawn>> {
     let published = Entry::query()
         .filter(Entry::collection.eq(&collection.handle))
         .filter(Entry::published.eq(true));
@@ -215,5 +213,7 @@ async fn draw_list(
 
     let data = site::listing(collections, collection, &entries, pagination, locale).await?;
 
-    Ok(Some(view(site::list_template(collection), data)))
+    let drawn = lists::draw(collections, &site::list_template(collection), data, locale).await?;
+
+    Ok(Some(drawn))
 }

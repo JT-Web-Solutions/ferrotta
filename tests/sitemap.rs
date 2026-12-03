@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use app::content::Collection;
 use app::models::{Entry, User};
 use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
@@ -141,11 +142,19 @@ async fn a_draft_can_be_previewed_in_the_admin(app: Application) -> laravel::Res
         .acting_as(&user)
         .await
         .assert_ok()
-        .assert_view_is("site.entry")
-        .assert_view_has("preview", true)
-        .assert_view_has("entry.url", "/soon")
         .assert_header("x-robots-tag", "noindex, nofollow")
         .assert_see("Coming soon");
+
+    let collections = Collection::all().await?;
+    let pages = collections
+        .iter()
+        .find(|collection| collection.handle == "pages")
+        .unwrap();
+    let drawn = app::pages::preview(&collections, pages, &draft).await?;
+
+    assert_eq!(drawn.template, "site.entry");
+    assert_eq!(drawn.data.pointer("/preview"), Some(&json!(true)));
+    assert_eq!(drawn.data.pointer("/entry/url"), Some(&json!("/soon")));
 
     // The preview is never kept for visitors.
     app.get("/soon").await.assert_not_found();

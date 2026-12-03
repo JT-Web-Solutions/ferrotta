@@ -14,7 +14,7 @@ interface Props {
 
 /** The centered card used by pages that are open to people who aren't signed in. */
 export default function GuestLayout({ title, description, children }: Props) {
-    const { name } = usePage<SharedProps>().props;
+    const { name, logo } = usePage<SharedProps>().props;
 
     return (
         <div className="flex min-h-svh flex-col bg-muted/40">
@@ -26,7 +26,11 @@ export default function GuestLayout({ title, description, children }: Props) {
 
             <main className="flex flex-1 items-center justify-center px-4 pb-16">
                 <div className="flex w-full max-w-sm flex-col gap-6">
-                    <p className="text-center text-lg font-semibold tracking-wide">{name}</p>
+                    {logo ? (
+                        <img src={logo} alt={name} className="mx-auto max-h-16 max-w-56 object-contain" />
+                    ) : (
+                        <p className="text-center text-lg font-semibold tracking-wide">{name}</p>
+                    )}
 
                     <Card>
                         <CardHeader>

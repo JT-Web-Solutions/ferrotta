@@ -117,6 +117,9 @@ pub fn routes(route: &mut Router) {
                     route.put("/settings/cache", admin::page_cache_settings::update);
                     route.post("/settings/cache/pages", admin::cached_pages::store);
                     route.delete("/settings/cache/pages", admin::cached_pages::destroy);
+                    route.get("/settings/logo", admin::logo::edit);
+                    route.post("/settings/logo", admin::logo::update);
+                    route.delete("/settings/logo", admin::logo::destroy);
                     route.get("/settings/email", admin::mail_settings::show);
                     route
                         .post("/settings/email/tests", admin::test_emails::store)

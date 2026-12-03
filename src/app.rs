@@ -5,6 +5,7 @@ use laravel::{Application, inertia, model};
 use crate::config::services::{Mailgun, Smtp};
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
 use crate::images;
+use crate::lists;
 use crate::locale;
 use crate::mail::mailgun::MailgunTransport;
 use crate::mail::smtp::SmtpTransport;
@@ -43,7 +44,9 @@ pub fn configure() -> ApplicationBuilder {
 
             views.minijinja(|environment| {
                 environment.add_function("trans", |key: &str, locale: &str| locale::translate(locale, key));
+                environment.add_function("year", || laravel::now().year());
                 environment.add_function("image", images::for_template);
+                environment.add_function("entries", lists::for_template);
                 environment.add_function("srcset", images::srcset_for_template);
                 environment.add_function("picture", images::tag_for_template);
                 environment.add_filter("filesize", site::file_size);

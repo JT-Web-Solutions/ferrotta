@@ -19,7 +19,7 @@ Wähle in der Seitenleiste **Navigation**. Die Liste zeigt zu jedem Menü **Name
 Das Handle ist der Name des Menüs in [Templates](#ein-menü-auf-deiner-website-anzeigen). Es darf Kleinbuchstaben, Ziffern und Unterstriche enthalten, beginnt mit einem Buchstaben und lässt sich später nicht mehr ändern.
 
 > [!TIP]
-> Gib deinem ersten Menü das Handle `main`. Das mitgelieferte Layout von CRUST zeigt das Menü namens `main` oben auf jeder Seite, sodass es ganz ohne Arbeit an den Templates auf deiner Website erscheint.
+> Gib deinem ersten Menü das Handle `main`. Das mitgelieferte Layout von CRUST zeigt das Menü namens `main` oben auf jeder Seite, sodass es ganz ohne Arbeit an den Templates auf deiner Website erscheint. Ein Menü namens `footer` erscheint genauso, klein am Ende jeder Seite, neben dem Jahr und dem Namen deiner Website.
 
 ## Menüpunkte hinzufügen
 
@@ -100,12 +100,12 @@ Um es zu löschen, öffne es, wähle unten rechts **Menü löschen** und bestät
 
 ## Ein Menü auf deiner Website anzeigen
 
-Jedes Seiten-Template erhält alle Menüs unter `nav`, nach Handle geordnet. Das Menü mit dem Handle `footer` ist `nav.footer`:
+Jedes Seiten-Template erhält alle Menüs unter `nav`, nach Handle geordnet. Das Menü mit dem Handle `social` ist `nav.social`:
 
 ```html
-{% if nav.footer is defined %}
+{% if nav.social is defined %}
     <ul>
-        {% for item in nav.footer %}
+        {% for item in nav.social %}
             <li>
                 <a href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a>
             </li>
@@ -114,7 +114,7 @@ Jedes Seiten-Template erhält alle Menüs unter `nav`, nach Handle geordnet. Das
 {% endif %}
 ```
 
-Behalte das `{% if nav.footer is defined %}` darum herum bei. Ohne es bricht die Seite mit einem Fehler ab, wenn es das Menü nicht gibt, zum Beispiel nachdem es gelöscht wurde.
+Behalte das `{% if nav.social is defined %}` darum herum bei. Ohne es bricht die Seite mit einem Fehler ab, wenn es das Menü nicht gibt, zum Beispiel nachdem es gelöscht wurde.
 
 Jeder Menüpunkt hat:
 
@@ -128,7 +128,7 @@ Jeder Menüpunkt hat:
 | `item.new_tab` | `true`, wenn **In neuem Tab öffnen** für den Menüpunkt eingeschaltet ist |
 | `item.children` | Die Menüpunkte darunter, jeweils mit denselben Werten. Leer bei einem Menüpunkt der zweiten Ebene |
 
-`resources/views/site/layout.html` zeigt `nav.main` auf diese Weise, einschließlich der zweiten Ebene, die sich öffnet, wenn der Zeiger oder der Tastaturfokus auf dem übergeordneten Menüpunkt liegt. Die zugehörigen Styles stehen unter `.site-nav` in `resources/css/site.css`. Wie Templates funktionieren, erklärt [Deine Website](site.md#das-aussehen-einer-seite-ändern).
+`resources/views/site/layout.html` zeigt `nav.main` auf diese Weise, einschließlich der zweiten Ebene, die sich öffnet, wenn der Zeiger oder der Tastaturfokus auf dem übergeordneten Menüpunkt liegt. Gestaltet ist es mit Tailwind-CSS-Klassen direkt im Template. `nav.footer` zeigt das Layout in der Fußzeile als eine Reihe von Links, in der die Menüpunkte der zweiten Ebene auf ihren übergeordneten folgen. Wie Templates funktionieren, erklärt [Deine Website](site.md#das-aussehen-einer-seite-ändern).
 
 ## Menüs als Dateien
 

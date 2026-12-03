@@ -129,18 +129,24 @@ async fn a_page_shows_its_gallery_and_its_downloads(app: Application) -> laravel
     app.get("/projects/harbor")
         .await
         .assert_ok()
-        .assert_view_has("entry.gallery.0.name", "Crane.png")
-        .assert_view_has("entry.gallery.1.name", "Pier.png")
-        .assert_view_missing("entry.gallery.2")
-        .assert_view_has("entry.downloads.0.name", "Plan.pdf")
-        .assert_view_has("entry.downloads.0.type", "application/pdf")
-        .assert_view_has("entry.downloads.0.is_image", false)
-        .assert_view_has("entry.downloads.1.name", "Crane.png")
         // The stock template draws a grid of pictures and a list of links with their sizes.
-        .assert_see_html("<div class=\"gallery\">")
+        .assert_see_html("<div class=\"grid grid-cols-2")
         .assert_see(&format!("/img/{crane_id}/"))
         .assert_see("Plan.pdf")
         .assert_see("1.4 MB");
+
+    let drawn = app::pages::draw("/projects/harbor", 1).await?.unwrap();
+
+    assert_eq!(drawn.data.pointer("/entry/gallery/0/name"), Some(&json!("Crane.png")));
+    assert_eq!(drawn.data.pointer("/entry/gallery/1/name"), Some(&json!("Pier.png")));
+    assert_eq!(drawn.data.pointer("/entry/gallery/2"), None);
+    assert_eq!(drawn.data.pointer("/entry/downloads/0/name"), Some(&json!("Plan.pdf")));
+    assert_eq!(
+        drawn.data.pointer("/entry/downloads/0/type"),
+        Some(&json!("application/pdf"))
+    );
+    assert_eq!(drawn.data.pointer("/entry/downloads/0/is_image"), Some(&json!(false)));
+    assert_eq!(drawn.data.pointer("/entry/downloads/1/name"), Some(&json!("Crane.png")));
 
     // A file knows the entries that show it in a list.
     app.get(format!("/admin/assets/{plan_id}/edit"))

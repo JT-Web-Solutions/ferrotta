@@ -1,6 +1,6 @@
 # Einstellungen
 
-Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installation selbst: den Seiten-Cache, der deine Website schnell macht, den Versand von E-Mails, das System, auf dem der Server läuft, und die Lizenz. Es gibt vier Bereiche, zwischen denen du oben auf der Seite wechselst.
+Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installation selbst: den Seiten-Cache, der deine Website schnell macht, das Logo, den Versand von E-Mails, das System, auf dem der Server läuft, und die Lizenz. Es gibt fünf Bereiche, zwischen denen du oben auf der Seite wechselst.
 
 > [!NOTE]
 > **Einstellungen** steht Administratoren offen und Rollen mit dem Recht **Einstellungen**; siehe [Rollen](users.md#rollen).
@@ -62,6 +62,34 @@ Der Cache liegt im Cache-Speicher deiner Installation. Das ist die Datenbank, so
 
 > [!NOTE]
 > Solange der Entwicklungsserver (`npm run dev`) läuft, bleiben Seiten nur im Cache, bis die Anwendung neu startet, und das Vorwärmen im Terminal erreicht den Webserver nicht. Beende den Entwicklungsserver, um mit dem Cache so zu arbeiten, wie Besucher ihn bekommen.
+
+## Logo
+
+Im Bereich **Logo** gibst du dem Admin dein eigenes Logo. Es erscheint an zwei Stellen:
+
+- über dem Formular auf der Anmeldeseite und auf den Seiten für ein vergessenes Passwort,
+- ganz klein oben links im Admin, neben dem Namen.
+
+Ohne Logo steht an beiden Stellen wie bisher der Name der Installation, aus `APP_NAME` in `.env`.
+
+### Ein Logo hochladen
+
+1. Wähle **Einstellungen** und dann **Logo**.
+2. Wähle unter **Bild** eine Datei.
+3. Wähle **Logo hochladen**.
+
+Das Logo ist sofort zu sehen, auch für alle anderen, die den Admin verwenden. Ein paar Details, die du kennen solltest:
+
+- CRUST nimmt PNG-, JPEG-, GIF-, BMP-, WebP- und SVG-Bilder bis höchstens 2 MB an. Alles andere wird abgelehnt mit **Lade ein JPEG-, PNG-, GIF-, BMP-, WebP- oder SVG-Bild hoch.** oder **Das Logo darf höchstens 2 MB groß sein.**
+- Am besten eignet sich ein Bild mit transparentem Hintergrund, das breiter als hoch oder quadratisch ist. Auf der Anmeldeseite wird es höchstens 64 Pixel hoch und 224 Pixel breit gezeigt, in der Seitenleiste höchstens 32 Pixel hoch und 96 Pixel breit.
+- Ein SVG wird vor dem Speichern bereinigt, sodass Skripte darin nie ausgeführt werden.
+- Die Datei ist öffentlich, weil die Anmeldeseite sie Personen zeigt, die nicht angemeldet sind. Sie gehört nicht zur [Asset-Bibliothek](assets.md).
+
+### Das Logo ersetzen oder entfernen
+
+Um das Logo zu ersetzen, wähle eine andere Datei und dann **Logo ersetzen**. Die alte Datei wird gelöscht.
+
+Um zum Namen zurückzukehren, wähle **Logo entfernen**.
 
 ## E-Mail
 

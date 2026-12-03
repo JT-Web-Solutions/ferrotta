@@ -145,7 +145,7 @@ interface Props {
 
 export default function AdminLayout({ title, children }: Props) {
     const { url, component, props } = usePage<SharedProps>();
-    const { name, auth } = props;
+    const { name, auth, logo } = props;
     const { t } = useTranslation();
     const [docsOpen, setDocsOpen] = useState(false);
     const can = useCan();
@@ -193,9 +193,17 @@ export default function AdminLayout({ title, children }: Props) {
                         <SidebarMenu>
                             <SidebarMenuItem>
                                 <SidebarMenuButton size="lg" render={<Link href="/admin" />}>
-                                    <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
-                                        {name.charAt(0).toUpperCase()}
-                                    </span>
+                                    {logo ? (
+                                        <img
+                                            src={logo}
+                                            alt=""
+                                            className="h-8 max-w-24 shrink-0 object-contain object-left"
+                                        />
+                                    ) : (
+                                        <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
+                                            {name.charAt(0).toUpperCase()}
+                                        </span>
+                                    )}
                                     <span className="truncate font-semibold tracking-wide">{name}</span>
                                 </SidebarMenuButton>
                             </SidebarMenuItem>

@@ -23,6 +23,6 @@ pub async fn show(Params((collection, entry)): Params<(String, i64)>) -> laravel
     let page = pages::preview(&collections, collection, &entry).await?;
 
     Ok(page
-        .with_headers([("x-robots-tag", "noindex, nofollow"), ("cache-control", "no-store")])
-        .into_response())
+        .into_response()
+        .with_headers([("x-robots-tag", "noindex, nofollow"), ("cache-control", "no-store")]))
 }

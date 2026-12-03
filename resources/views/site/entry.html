@@ -8,19 +8,19 @@
     {% if field.type == "markdown" or field.type == "richtext" %}
         {{ field.value|safe }}
     {% elif field.type == "textarea" %}
-        <p class="lead">{{ field.value }}</p>
+        <p class="text-xl whitespace-pre-line text-muted">{{ field.value }}</p>
     {% elif field.type == "image" %}
-        {{ picture(field.value, width=1600, sizes="(min-width: 47rem) 44rem, 100vw", loading="eager") }}
+        {{ picture(field.value, width=1600, sizes="(min-width: 67rem) 64rem, 100vw", loading="eager") }}
     {% elif field.type == "images" %}
-        <div class="gallery">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {% for item in field.value %}
-                <a href="{{ image(item, width=1600) }}">{{ picture(item, width=600, ratio="1:1", sizes="(min-width: 47rem) 14rem, 50vw") }}</a>
+                <a href="{{ image(item, width=1600) }}">{{ picture(item, width=600, ratio="1:1", sizes="(min-width: 64rem) 15rem, (min-width: 40rem) 33vw, 50vw", class="block w-full rounded-md") }}</a>
             {% endfor %}
         </div>
     {% elif field.type == "files" %}
-        <ul class="downloads">
+        <ul class="list-none divide-y divide-line border-y border-line pl-0">
             {% for file in field.value %}
-                <li><a href="{{ file.url }}" download>{{ file.name }}</a> <span>{{ file.size|filesize }}</span></li>
+                <li class="flex justify-between gap-4 py-2.5"><a href="{{ file.url }}" download>{{ file.name }}</a> <span class="text-sm whitespace-nowrap text-muted">{{ file.size|filesize }}</span></li>
             {% endfor %}
         </ul>
     {% elif field.type == "select" %}
@@ -41,7 +41,7 @@
 {% block content %}
     <article>
         {% if collection.url %}
-            <p class="back"><a href="{{ collection.url }}">← {{ collection.title }}</a></p>
+            <p class="mt-0 mb-4 text-sm"><a href="{{ collection.url }}">← {{ collection.title }}</a></p>
         {% endif %}
 
         <h1>{{ entry.title }}</h1>
@@ -52,16 +52,16 @@
             {% elif field.type == "group" %}
                 {% if field.label %}<h2>{{ field.label }}</h2>{% endif %}
                 {% for row in field.rows %}
-                    <div class="field">
+                    <div class="my-6">
                         {% for part in row %}
                             <div>{{ show(part) }}</div>
                         {% endfor %}
                     </div>
                 {% endfor %}
             {% else %}
-                <div class="field">
+                <div class="my-6">
                     {% if field.type not in ["markdown", "richtext", "textarea", "image", "text"] and field.label %}
-                        <p class="field-label">{{ field.label }}</p>
+                        <p class="mt-0 mb-1 text-sm text-muted">{{ field.label }}</p>
                     {% endif %}
                     {{ show(field) }}
                 </div>

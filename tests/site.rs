@@ -21,13 +21,16 @@ async fn a_published_entry_has_a_page_at_its_collections_route(app: Application)
     app.get("/articles/hello-world")
         .await
         .assert_ok()
-        .assert_view_is("site.entry")
-        .assert_view_has("entry.title", "Hello world")
-        .assert_view_has("entry.url", "/articles/hello-world")
-        .assert_view_has("entry.category.label", "News")
-        .assert_view_has("collection.handle", "articles")
         .assert_see("A first post")
         .assert_see("<strong>bold</strong>");
+
+    let drawn = app::pages::draw("/articles/hello-world", 1).await?.unwrap();
+
+    assert_eq!(drawn.template, "site.entry");
+    assert_eq!(drawn.data.pointer("/entry/title"), Some(&json!("Hello world")));
+    assert_eq!(drawn.data.pointer("/entry/url"), Some(&json!("/articles/hello-world")));
+    assert_eq!(drawn.data.pointer("/entry/category/label"), Some(&json!("News")));
+    assert_eq!(drawn.data.pointer("/collection/handle"), Some(&json!("articles")));
 
     Ok(())
 }
@@ -107,12 +110,12 @@ async fn the_entry_named_home_answers_at_the_top_of_the_site(app: Application) -
         .create()
         .await?;
 
-    app.get("/")
-        .await
-        .assert_ok()
-        .assert_view_is("site.entry")
-        .assert_view_has("entry.url", "/")
-        .assert_see("Welcome home");
+    app.get("/").await.assert_ok().assert_see("Welcome home");
+
+    let drawn = app::pages::draw("/", 1).await?.unwrap();
+
+    assert_eq!(drawn.template, "site.entry");
+    assert_eq!(drawn.data.pointer("/entry/url"), Some(&json!("/")));
 
     Ok(())
 }
@@ -221,10 +224,11 @@ async fn an_entry_can_choose_the_template_of_its_page(app: Application) -> larav
 
     assert_eq!(entry.template.as_deref(), Some("entry"));
 
-    app.get("/articles/hello")
-        .await
-        .assert_ok()
-        .assert_view_is("site.entry");
+    app.get("/articles/hello").await.assert_ok();
+
+    let drawn = app::pages::draw("/articles/hello", 1).await?.unwrap();
+
+    assert_eq!(drawn.template, "site.entry");
 
     Ok(())
 }
@@ -242,10 +246,11 @@ async fn a_page_falls_back_when_its_template_is_gone(app: Application) -> larave
         .create()
         .await?;
 
-    app.get("/articles/hello")
-        .await
-        .assert_ok()
-        .assert_view_is("site.entry");
+    app.get("/articles/hello").await.assert_ok();
+
+    let drawn = app::pages::draw("/articles/hello", 1).await?.unwrap();
+
+    assert_eq!(drawn.template, "site.entry");
 
     Ok(())
 }
@@ -278,25 +283,32 @@ async fn a_collection_lists_its_published_entries_newest_first(app: Application)
     app.get("/articles")
         .await
         .assert_ok()
-        .assert_view_is("site.list")
-        .assert_view_has("collection.url", "/articles")
-        .assert_view_has("entries.0.title", "Article 12")
-        .assert_view_has("entries.0.url", "/articles/article-12")
-        .assert_view_has("entries.0.category.label", "News")
-        .assert_view_has("entries.9.title", "Article 3")
-        .assert_view_missing("entries.10")
-        .assert_view_has("pagination.page", 1)
-        .assert_view_has("pagination.pages", 2)
-        .assert_view_has("pagination.total", 12)
         .assert_see("Article 12")
         .assert_dont_see("Article 13");
 
-    app.get("/articles/?page=2")
-        .await
-        .assert_ok()
-        .assert_view_has("entries.0.title", "Article 2")
-        .assert_view_has("entries.1.title", "Article 1")
-        .assert_view_missing("entries.2");
+    let drawn = app::pages::draw("/articles", 1).await?.unwrap();
+
+    assert_eq!(drawn.template, "site.list");
+    assert_eq!(drawn.data.pointer("/collection/url"), Some(&json!("/articles")));
+    assert_eq!(drawn.data.pointer("/entries/0/title"), Some(&json!("Article 12")));
+    assert_eq!(
+        drawn.data.pointer("/entries/0/url"),
+        Some(&json!("/articles/article-12"))
+    );
+    assert_eq!(drawn.data.pointer("/entries/0/category/label"), Some(&json!("News")));
+    assert_eq!(drawn.data.pointer("/entries/9/title"), Some(&json!("Article 3")));
+    assert_eq!(drawn.data.pointer("/entries/10"), None);
+    assert_eq!(drawn.data.pointer("/pagination/page"), Some(&json!(1)));
+    assert_eq!(drawn.data.pointer("/pagination/pages"), Some(&json!(2)));
+    assert_eq!(drawn.data.pointer("/pagination/total"), Some(&json!(12)));
+
+    app.get("/articles/?page=2").await.assert_ok();
+
+    let drawn = app::pages::draw("/articles/", 2).await?.unwrap();
+
+    assert_eq!(drawn.data.pointer("/entries/0/title"), Some(&json!("Article 2")));
+    assert_eq!(drawn.data.pointer("/entries/1/title"), Some(&json!("Article 1")));
+    assert_eq!(drawn.data.pointer("/entries/2"), None);
 
     app.get("/articles?page=3").await.assert_not_found();
 
@@ -304,19 +316,23 @@ async fn a_collection_lists_its_published_entries_newest_first(app: Application)
     app.get("/articles/article-1")
         .await
         .assert_ok()
-        .assert_view_has("collection.url", "/articles")
         .assert_see_html("href=\"/articles\"");
+
+    let drawn = app::pages::draw("/articles/article-1", 1).await?.unwrap();
+
+    assert_eq!(drawn.data.pointer("/collection/url"), Some(&json!("/articles")));
 
     Ok(())
 }
 
 #[laravel::test]
 async fn a_list_without_entries_is_still_a_page(app: Application) -> laravel::Result<()> {
-    app.get("/articles")
-        .await
-        .assert_ok()
-        .assert_view_is("site.list")
-        .assert_view_has("pagination.total", 0);
+    app.get("/articles").await.assert_ok();
+
+    let drawn = app::pages::draw("/articles", 1).await?.unwrap();
+
+    assert_eq!(drawn.template, "site.list");
+    assert_eq!(drawn.data.pointer("/pagination/total"), Some(&json!(0)));
 
     Ok(())
 }

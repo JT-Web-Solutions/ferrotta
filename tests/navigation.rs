@@ -193,20 +193,23 @@ async fn pages_are_given_the_menus_visitors_may_see(app: Application) -> laravel
     app.get("/team")
         .await
         .assert_ok()
-        .assert_view_has("nav.main.0.title", "About")
-        .assert_view_has("nav.main.0.url", "/about")
-        .assert_view_has("nav.main.0.active", false)
-        .assert_view_has("nav.main.0.open", true)
-        .assert_view_has("nav.main.0.children.0.title", "Team")
-        .assert_view_has("nav.main.0.children.0.active", true)
         // The draft, what's below it, and the entry without a page are left out.
-        .assert_view_has("nav.main.1.title", "GitHub")
-        .assert_view_has("nav.main.1.external", true)
-        .assert_view_has("nav.main.1.new_tab", true)
-        .assert_view_has("nav.main.0.new_tab", false)
         .assert_see_html("target=\"_blank\"")
-        .assert_view_missing("nav.main.2")
         .assert_see("GitHub");
+
+    let drawn = app::pages::draw("/team", 1).await?.unwrap();
+
+    assert_eq!(drawn.data.pointer("/nav/main/0/title"), Some(&json!("About")));
+    assert_eq!(drawn.data.pointer("/nav/main/0/url"), Some(&json!("/about")));
+    assert_eq!(drawn.data.pointer("/nav/main/0/active"), Some(&json!(false)));
+    assert_eq!(drawn.data.pointer("/nav/main/0/open"), Some(&json!(true)));
+    assert_eq!(drawn.data.pointer("/nav/main/0/children/0/title"), Some(&json!("Team")));
+    assert_eq!(drawn.data.pointer("/nav/main/0/children/0/active"), Some(&json!(true)));
+    assert_eq!(drawn.data.pointer("/nav/main/1/title"), Some(&json!("GitHub")));
+    assert_eq!(drawn.data.pointer("/nav/main/1/external"), Some(&json!(true)));
+    assert_eq!(drawn.data.pointer("/nav/main/1/new_tab"), Some(&json!(true)));
+    assert_eq!(drawn.data.pointer("/nav/main/0/new_tab"), Some(&json!(false)));
+    assert_eq!(drawn.data.pointer("/nav/main/2"), None);
 
     Ok(())
 }
@@ -287,14 +290,15 @@ async fn an_item_can_lead_to_a_collections_list(app: Application) -> laravel::Re
         .equals("menu.items.0.listed.url", "/blog")
         .equals("menu.items.2.listed.url", json!(null));
 
-    app.get("/blog")
-        .await
-        .assert_ok()
-        .assert_view_has("nav.main.0.title", "Blog")
-        .assert_view_has("nav.main.0.url", "/blog")
-        .assert_view_has("nav.main.0.active", true)
-        .assert_view_has("nav.main.1.title", "News")
-        .assert_view_missing("nav.main.2");
+    app.get("/blog").await.assert_ok();
+
+    let drawn = app::pages::draw("/blog", 1).await?.unwrap();
+
+    assert_eq!(drawn.data.pointer("/nav/main/0/title"), Some(&json!("Blog")));
+    assert_eq!(drawn.data.pointer("/nav/main/0/url"), Some(&json!("/blog")));
+    assert_eq!(drawn.data.pointer("/nav/main/0/active"), Some(&json!(true)));
+    assert_eq!(drawn.data.pointer("/nav/main/1/title"), Some(&json!("News")));
+    assert_eq!(drawn.data.pointer("/nav/main/2"), None);
 
     Ok(())
 }

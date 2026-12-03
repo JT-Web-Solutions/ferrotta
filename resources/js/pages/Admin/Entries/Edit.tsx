@@ -37,48 +37,51 @@ export default function Edit({ collection, entry, templates }: Props) {
         <AdminLayout title={collection.title}>
             <Head title={entry.title} />
 
-            <div className="flex flex-wrap items-center gap-3">
-                <h2 className="text-2xl font-semibold tracking-tight">{entry.title}</h2>
-                {entry.published ? (
-                    <Badge>{t('entries.published')}</Badge>
-                ) : entry.publish_at ? (
-                    <Badge variant="outline">
-                        {t('entries.scheduled_for', { date: dates.format(new Date(entry.publish_at)) })}
-                    </Badge>
-                ) : (
-                    <Badge variant="secondary">{t('entries.draft')}</Badge>
-                )}
-                {url ? (
-                    <Button
-                        variant="outline"
-                        className="ml-auto"
-                        nativeButton={false}
-                        render={<a href={url} target="_blank" rel="noreferrer" />}
-                    >
-                        <ExternalLinkIcon />
-                        {t('entries.view')}
-                    </Button>
-                ) : (
-                    collection.route && (
-                        <Button
-                            variant="outline"
-                            className="ml-auto"
-                            nativeButton={false}
-                            render={<a href={`${entryUrl}/preview`} target="_blank" rel="noreferrer" />}
-                        >
-                            <EyeIcon />
-                            {t('entries.preview')}
-                        </Button>
-                    )
-                )}
-            </div>
-
             <EntryForm
                 // A saved entry comes back with its cleaned values, so the form starts over from them.
                 key={entry.updated_at}
                 collection={collection}
                 entry={entry}
                 templates={templates}
+                heading={
+                    <>
+                        <h2 className="text-2xl font-semibold tracking-tight">{entry.title}</h2>
+                        {entry.published ? (
+                            <Badge>{t('entries.published')}</Badge>
+                        ) : entry.publish_at ? (
+                            <Badge variant="outline">
+                                {t('entries.scheduled_for', { date: dates.format(new Date(entry.publish_at)) })}
+                            </Badge>
+                        ) : (
+                            <Badge variant="secondary">{t('entries.draft')}</Badge>
+                        )}
+                    </>
+                }
+                links={
+                    <>
+                        {url ? (
+                            <Button
+                                variant="outline"
+                                nativeButton={false}
+                                render={<a href={url} target="_blank" rel="noreferrer" />}
+                            >
+                                <ExternalLinkIcon />
+                                {t('entries.view')}
+                            </Button>
+                        ) : (
+                            collection.route && (
+                                <Button
+                                    variant="outline"
+                                    nativeButton={false}
+                                    render={<a href={`${entryUrl}/preview`} target="_blank" rel="noreferrer" />}
+                                >
+                                    <EyeIcon />
+                                    {t('entries.preview')}
+                                </Button>
+                            )
+                        )}
+                    </>
+                }
                 actions={
                     <AlertDialog>
                         <AlertDialogTrigger render={<Button type="button" variant="ghost" />}>

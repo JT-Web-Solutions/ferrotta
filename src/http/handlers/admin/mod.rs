@@ -14,6 +14,7 @@ pub mod forgot_password;
 pub mod global_blueprints;
 pub mod globals;
 pub mod license;
+pub mod logo;
 pub mod mail_settings;
 pub mod navigation;
 pub mod page_cache_settings;

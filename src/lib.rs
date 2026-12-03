@@ -10,6 +10,7 @@ pub mod http;
 pub mod images;
 pub mod jobs;
 pub mod listeners;
+pub mod lists;
 pub mod locale;
 pub mod mail;
 pub mod models;

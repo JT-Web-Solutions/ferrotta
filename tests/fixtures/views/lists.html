@@ -1,0 +1,11 @@
+<p>
+    newest:{% for item in entries("articles", limit=2) %}[{{ item.title }}|{{ item.url }}|{{ item.category.label }}]{%
+    endfor %}.
+</p>
+<p>by-title:{% for item in entries("articles", sort="title") %}[{{ item.title }}]{% endfor %}.</p>
+<p>by-date:{% for item in entries("articles", sort="-published_on", offset=1) %}[{{ item.title }}]{% endfor %}.</p>
+<p>featured:{% for item in entries("articles", featured=true) %}[{{ item.title }}]{% endfor %}.</p>
+<p>
+    nested:{% for item in entries("articles", limit=1) %}{% for other in entries("pages", sort="title") %}[{{
+    other.title }}]{% endfor %}{% endfor %}.
+</p>

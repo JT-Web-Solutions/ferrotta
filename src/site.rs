@@ -113,14 +113,7 @@ pub async fn listing(
     locale: &str,
 ) -> laravel::Result<Value> {
     let nav = menus(collections, collection.list_path()).await?;
-    let fields: Vec<&Field> = collection.all_fields().collect();
-    let stored = entries.iter().filter_map(|entry| entry.data.as_object());
-    let site = Site::showing(collections, &fields, stored, locale).await?;
-    let shown: Vec<Map<String, Value>> = entries
-        .iter()
-        .map(|entry| site.entry(collection, &fields, entry))
-        .collect();
-
+    let shown = self::entries(collections, collection, entries, locale).await?;
     let globals = globals(collections, locale).await?;
     let mut title = collection.title.in_locale(locale);
 
@@ -137,6 +130,23 @@ pub async fn listing(
         "nav": nav,
         "globals": globals,
     }))
+}
+
+/// Entries of one collection as templates see them, with the values of all their fields.
+pub async fn entries(
+    collections: &[Collection],
+    collection: &Collection,
+    entries: &[Entry],
+    locale: &str,
+) -> laravel::Result<Vec<Map<String, Value>>> {
+    let fields: Vec<&Field> = collection.all_fields().collect();
+    let stored = entries.iter().filter_map(|entry| entry.data.as_object());
+    let site = Site::showing(collections, &fields, stored, locale).await?;
+
+    Ok(entries
+        .iter()
+        .map(|entry| site.entry(collection, &fields, entry))
+        .collect())
 }
 
 /// The handle of the global set that holds the site's search engine settings.

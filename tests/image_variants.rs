@@ -204,9 +204,12 @@ async fn templates_ask_for_variants(app: Application) -> laravel::Result<()> {
     app.get("/stories/photo")
         .await
         .assert_ok()
-        .assert_view_has("entry.cover.width", 3000)
-        .assert_view_has("entry.cover.focus", "10% 90%")
         .assert_see(&variant.url(photo.id)?);
+
+    let drawn = app::pages::draw("/stories/photo", 1).await?.unwrap();
+
+    assert_eq!(drawn.data.pointer("/entry/cover/width"), Some(&json!(3000)));
+    assert_eq!(drawn.data.pointer("/entry/cover/focus"), Some(&json!("10% 90%")));
 
     // No variant can be made of an SVG, so the stock template shows the file itself.
     app.get("/stories/drawing")
@@ -279,12 +282,12 @@ async fn a_picture_can_be_cropped(app: Application) -> laravel::Result<()> {
         .await?;
 
     // Templates see the picture as it's shown: cropped.
-    app.get("/stories/cropped")
-        .await
-        .assert_ok()
-        .assert_view_has("entry.cover.width", 32)
-        .assert_view_has("entry.cover.height", 24)
-        .assert_see("c32_0_32_24-");
+    app.get("/stories/cropped").await.assert_ok().assert_see("c32_0_32_24-");
+
+    let drawn = app::pages::draw("/stories/cropped", 1).await?.unwrap();
+
+    assert_eq!(drawn.data.pointer("/entry/cover/width"), Some(&json!(32)));
+    assert_eq!(drawn.data.pointer("/entry/cover/height"), Some(&json!(24)));
 
     // The whole picture is no crop at all.
     save("0,0,64,48").await.assert_session_has("status", "assets.updated");

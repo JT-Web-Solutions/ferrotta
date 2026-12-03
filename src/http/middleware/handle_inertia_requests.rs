@@ -7,6 +7,7 @@ use crate::http::handlers::admin::user_impersonations::SESSION_KEY;
 use crate::locale;
 use crate::models::User;
 use crate::roles::Role;
+use crate::settings::Settings;
 
 pub struct HandleInertiaRequests;
 
@@ -31,6 +32,7 @@ impl inertia::Middleware for HandleInertiaRequests {
         Ok(props! {
             name => laravel::config().app.name.clone(),
             version => env!("CARGO_PKG_VERSION"),
+            logo => Settings::load().await?.logo_url().await?,
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
             locale => locale::resolve(request),
             locales => locale::SUPPORTED,

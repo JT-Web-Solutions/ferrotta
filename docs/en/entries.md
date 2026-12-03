@@ -121,6 +121,8 @@ In a collection whose entries have pages on your website, **Template** under **S
 2. Change what you need.
 3. Select **Save**, or press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> on a Mac). The message **The entry was saved.** confirms it.
 
+**Save** and **Cancel** are at the top right of the page as well as below the form, so you don't have to scroll to the end of a long entry.
+
 Changes aren't saved automatically, and there's no warning when you leave the page with unsaved changes, so save before you move on. CRUST keeps no earlier versions of an entry; saving replaces what was there.
 
 If two people edit the same entry at once, the one who saves last overwrites the other's changes.

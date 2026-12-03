@@ -121,6 +121,8 @@ In einer Sammlung, deren Einträge Seiten auf deiner Website haben, legt **Templ
 2. Ändere, was du ändern möchtest.
 3. Wähle **Speichern** oder drücke <kbd>Strg</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> auf dem Mac). Die Meldung **Der Eintrag wurde gespeichert.** bestätigt es.
 
+**Speichern** und **Abbrechen** stehen sowohl oben rechts auf der Seite als auch unter dem Formular, du musst bei einem langen Eintrag also nicht bis zum Ende scrollen.
+
 Änderungen werden nicht automatisch gespeichert, und es gibt keine Warnung, wenn du die Seite mit ungespeicherten Änderungen verlässt. Speichere also, bevor du weitergehst. CRUST bewahrt keine früheren Versionen eines Eintrags auf; Speichern ersetzt den bisherigen Stand.
 
 Bearbeiten zwei Personen denselben Eintrag gleichzeitig, überschreibt die Person, die zuletzt speichert, die Änderungen der anderen.

@@ -21,6 +21,10 @@ interface Props {
     entry?: Entry;
     /** The templates the entry's page can use, by name. */
     templates: string[];
+    /** What stands above the form: the page's heading, next to which the form repeats its buttons. */
+    heading: ReactNode;
+    /** Links shown before the buttons above the form, such as the one to the entry's page. */
+    links?: ReactNode;
     /** Extra actions next to the save button, such as deleting. */
     actions?: ReactNode;
 }
@@ -37,7 +41,7 @@ function toLocalInput(timestamp: string | null) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function EntryForm({ collection, entry, templates, actions }: Props) {
+export function EntryForm({ collection, entry, templates, heading, links, actions }: Props) {
     const { t, message } = useTranslation();
     const entriesUrl = `/admin/collections/${collection.handle}/entries`;
 
@@ -102,6 +106,20 @@ export function EntryForm({ collection, entry, templates, actions }: Props) {
     return (
         // No browser validation: the server checks every field, including those on tabs that aren't showing.
         <form onSubmit={submit} data-save noValidate className="flex flex-col gap-6">
+            <div className="flex flex-wrap items-center gap-3">
+                {heading}
+                {/* Long entries are saved from here without scrolling to the end. */}
+                <div className="ml-auto flex flex-wrap items-center gap-3">
+                    {links}
+                    <Button variant="outline" nativeButton={false} render={<Link href={entriesUrl} />}>
+                        {t('common.cancel')}
+                    </Button>
+                    <Button type="submit" disabled={form.processing}>
+                        {t('common.save')}
+                    </Button>
+                </div>
+            </div>
+
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
                 {/* The list of an entries field's matches reaches past the card's edge. */}
                 <Card className="overflow-visible">

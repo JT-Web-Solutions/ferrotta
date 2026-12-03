@@ -182,6 +182,7 @@ Wird ein gewähltes Template gelöscht oder umbenannt, fällt die Seite des Eint
 | `preview` | `true`, solange die Seite als [Vorschau](entries.md#einen-eintrag-vor-dem-veröffentlichen-ansehen) im Admin gezeigt wird. Ein Template kann sie so kennzeichnen oder Tracking-Skripte weglassen |
 | `site.name` | Der Name deiner Website, aus `APP_NAME` in `.env` |
 | `site.locale` | Die Sprache der Website, aus `SITE_LOCALE` in `.env` |
+| `year()` | Das aktuelle Jahr, wie es die Fußzeile von `layout.html` zeigt: `&copy; {{ year() }} {{ site.name }}` |
 
 Was der Wert eines Feldes ist, hängt von seinem Typ ab:
 
@@ -203,6 +204,70 @@ Verknüpfte Einträge, die Entwürfe oder geplant sind, fehlen in der Liste. Die
 
 > [!WARNING]
 > Verwende `|safe` nur bei Feldern vom Typ **Markdown** und **Formatierter Text**. CRUST bereinigt diese, bevor sie angezeigt werden: In Markdown eingegebenes HTML erscheint als Text, und formatierter Text behält nur harmlose Formatierungen. Bei jedem anderen Feld würde `|safe` alles, was dort eingegeben wurde, auf deiner Website als HTML ausführen.
+
+## Listen von Einträgen in Templates
+
+Jedes Template kann Einträge jeder Sammlung zeigen: die neuesten News auf der Startseite, verwandte Produkte unter einem Artikel, das Team auf der Kontaktseite. Frage sie mit `entries()` und dem Handle der Sammlung ab:
+
+```html
+<h2>Neueste News</h2>
+
+<ul>
+    {% for item in entries("news", limit=3) %}
+        <li>
+            <a href="{{ item.url }}">{{ item.title }}</a>
+            <time datetime="{{ item.published_at }}">{{ item.published_at|date }}</time>
+        </li>
+    {% endfor %}
+</ul>
+```
+
+Die Liste enthält nur veröffentlichte Einträge. Jeder hat alles, was `entry` auf seiner eigenen Seite hat: `title`, `slug`, `url`, `published_at` und den Wert jedes Felds, etwa `item.photo` oder `item.teaser`.
+
+Ohne weitere Angaben liefert `entries("news")` alle veröffentlichten Einträge der Sammlung, die neuesten zuerst. Diese Optionen ändern das:
+
+| Option | Was sie bewirkt | Beispiel |
+| --- | --- | --- |
+| `limit` | Wie viele Einträge die Liste höchstens enthält | `entries("news", limit=3)` |
+| `offset` | Wie viele Einträge am Anfang übersprungen werden | `entries("news", limit=3, offset=1)` |
+| `sort` | Wonach die Einträge geordnet sind: `title`, `slug`, `published_at` oder das Handle eines Felds. Ein `-` davor kehrt die Reihenfolge um | `entries("team", sort="title")`, `entries("events", sort="-starts_on")` |
+| das Handle eines Felds | Nur Einträge, deren Feld diesen Wert hat | `entries("news", featured=true)`, `entries("products", category="shoes")` |
+
+Ein paar Details, die du kennen solltest:
+
+- Die übliche Reihenfolge ist `sort="-published_at"`: die neuesten zuerst.
+- Text wird ohne Rücksicht auf Großbuchstaben geordnet, Zahlen nach Größe und Daten nach Tag. Einträge, deren Feld leer ist, kommen zuletzt.
+- Der Wert eines Felds wird mit dem verglichen, was das Feld speichert: `true` oder `false` bei einem **Schalter**, der gespeicherte Wert der Option bei einer **Auswahl**, sonst der Text oder die Zahl. Ein Schalter, der nie eingeschaltet wurde, zählt als `false`.
+- Auch eine Sammlung ohne Adresse lässt sich auflisten. Ihre Einträge haben eine leere `url`.
+- Um den Eintrag auszulassen, den die Seite selbst zeigt, vergleiche die IDs: `{% if item.id != entry.id %}`.
+- Die Listen vertragen sich mit dem [Seiten-Cache](settings.md#seiten-cache): Jede im Admin gespeicherte Änderung leert ihn, eine Liste zeigt also nie veraltete Einträge.
+
+Gibt es die Sammlung nicht oder nennt `sort` oder ein Filter ein Feld, das die Sammlung nicht hat, antwortet die Seite mit einem Fehler, und das Log unter `storage/logs` nennt das fehlerhafte `entries()`.
+
+### Die Startseite mit den neuesten News
+
+Ein häufiger Fall: Die [Startseite](#die-startseite) ist ein Eintrag der Sammlung `pages` und soll unter ihrem eigenen Inhalt die drei neuesten Einträge von `news` zeigen.
+
+1. Lege `resources/views/site/home.html` an:
+
+    ```html
+    {% extends "site.layout" %}
+
+    {% block content %}
+        <h1>{{ entry.title }}</h1>
+        {{ entry.body|safe }}
+
+        <h2>Neueste News</h2>
+        {% for item in entries("news", limit=3) %}
+            <article>
+                <h3><a href="{{ item.url }}">{{ item.title }}</a></h3>
+                <time datetime="{{ item.published_at }}">{{ item.published_at|date }}</time>
+            </article>
+        {% endfor %}
+    {% endblock %}
+    ```
+
+2. Öffne den Eintrag der Startseite, wähle unter **Template** den Punkt **home** und speichere; siehe [Ein Template für einen einzelnen Eintrag](#ein-template-für-einen-einzelnen-eintrag).
 
 ## Bilder in Templates
 
@@ -297,7 +362,7 @@ Das mitgelieferte Template `site/entry.html` verwendet `picture` mit Kopien bis 
 Ein Feld vom Typ **Bilder** gibt einem Template eine Liste von Bildern in der Reihenfolge, die sie im Eintrag haben. Jedes funktioniert mit `image()`, `srcset()` und `picture()` wie das Bild eines Feldes vom Typ **Bild**:
 
 ```html
-<div class="gallery">
+<div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
     {% for item in entry.gallery %}
         <a href="{{ image(item, width=1600) }}">{{ picture(item, width=600, ratio="1:1") }}</a>
     {% endfor %}
@@ -315,7 +380,7 @@ Ein Feld vom Typ **Dateien** gibt eine Liste von Dateien jeder Art. Zusätzlich 
 | `file.is_image`, `file.is_video` | `true` bei einem Bild oder einem Video |
 
 ```html
-<ul class="downloads">
+<ul class="list-none pl-0">
     {% for file in entry.downloads %}
         <li><a href="{{ file.url }}" download>{{ file.name }}</a> ({{ file.size|filesize }})</li>
     {% endfor %}
@@ -326,19 +391,38 @@ Dateien, die aus den Assets gelöscht wurden, fehlen in beiden Listen, und ein F
 
 ## Farben, Schriften und Skripte
 
-Das Aussehen deiner Website steckt in einem einzigen Stylesheet, `resources/css/site.css`. Ganz oben legt es die Farben, die Schriften, die Breite des Inhalts und die Rundung der Ecken einmal fest:
+Die mitgelieferten Seiten sind mit [Tailwind CSS](https://tailwindcss.com) 4 gestaltet: Die Templates tragen Klassen wie `text-sm` oder `grid grid-cols-2`, und das Stylesheet `resources/css/site.css` macht daraus Styles. Ganz oben legt diese Datei die Farben, die Schriften und die Breite der Seite einmal fest:
 
 ```css
-:root {
-    --color-background: #ffffff;
-    --color-text: #1c1917;
-    --color-accent: #c2410c;
-    --font-body: system-ui, sans-serif;
-    --width-content: 44rem;
+@theme {
+    --color-page: light-dark(#ffffff, #0c0a09);
+    --color-ink: light-dark(#1c1917, #f5f5f4);
+    --color-accent: light-dark(#c2410c, #fb923c);
+    --font-sans: system-ui, sans-serif;
+    --container-page: 64rem;
 }
 ```
 
-Ändere dort einen Wert, und jede Seite zieht mit. Der Block darunter, unter `prefers-color-scheme: dark`, enthält die Farben für Besucher, deren Gerät auf den Dunkelmodus eingestellt ist. Der Rest der Datei gestaltet die mitgelieferten Seiten; ergänze dort deine eigenen Regeln.
+Ändere dort einen Wert, und jede Seite zieht mit. Von den zwei Werten einer Farbe gilt der erste im hellen Modus und der zweite für Besucher, deren Gerät auf den Dunkelmodus eingestellt ist.
+
+Jeder Name gibt dir außerdem Klassen für deine Templates:
+
+| Name | Klassen, die er ergibt |
+| --- | --- |
+| `--color-page`, `--color-ink`, `--color-muted`, `--color-line`, `--color-accent` | `bg-accent`, `text-accent`, `border-accent` und so weiter für jede Farbe |
+| `--font-sans`, `--font-heading` | `font-sans`, `font-heading` |
+| `--container-page` | `max-w-page`, die Breite von Kopfzeile, Inhalt und Fußzeile |
+
+Ergänze im Block einen eigenen Namen, etwa `--color-brand`, und `bg-brand` und `text-brand` funktionieren sofort.
+
+Der Rest der Datei gestaltet den Text, der im Admin geschrieben wird. Markdown und Rich Text kommen ohne Klassen an, deshalb werden Überschriften, Absätze, Listen, Links und Tabellen innerhalb von `main` über ihre Tags gestaltet. Jede Klasse in einem Template hat Vorrang vor diesen Regeln.
+
+Zwei Dinge solltest du beim Schreiben von Templates wissen:
+
+- Nur die Templates in `resources/views/site` werden nach Klassen durchsucht. Eine Klasse, die woanders steht, etwa im Text eines Eintrags, hat keine Wirkung.
+- Eine Klasse muss vollständig im Template stehen. `text-{{ color }}` wird nicht gefunden; schreibe die ganzen Namen aus und wähle mit `{% if %}` zwischen ihnen.
+
+Du musst Tailwind nicht verwenden. Gewöhnliche CSS-Regeln, die du in `site.css` schreibst, funktionieren ebenso.
 
 JavaScript für deine Seiten gehört in `resources/js/site.ts`. Die Datei ist anfangs leer, weil die mitgelieferten Seiten keines brauchen.
 
@@ -373,7 +457,8 @@ Die Einstellung füllt auch das Attribut `lang` der Seite. Starte CRUST nach ein
 
 ## Was noch nicht möglich ist
 
-- Andere Listen als die Übersichtsseite einer Sammlung: ein Archiv nach Monat oder Kategorie, eine Suche, Einträge einer anderen Sammlung auf einer Seite oder ein Feed. Auch lässt sich nicht ändern, wie viele Einträge eine Übersichtsseite fasst oder in welcher Reihenfolge sie stehen.
+- Eine Suche, ein Feed und über mehrere Seiten verteilte Listen außer der Übersichtsseite einer Sammlung. Auch lässt sich nicht ändern, wie viele Einträge eine Übersichtsseite fasst oder in welcher Reihenfolge sie stehen; ein eigenes Template mit [`entries()`](#listen-von-einträgen-in-templates) kann sie anders zeigen.
+- Eine Liste nach mehr als genauen Werten filtern: nach einem Zeitraum, nach einem Teil eines Texts oder nach verknüpften Einträgen.
 - Eigene Regeln in der `robots.txt` und mehr als 50.000 Adressen in der Sitemap.
 - Eine Website in mehreren Sprachen.
 - Das Bearbeiten von Templates, Stylesheet oder Skript im Admin. Es sind Dateien auf dem Server.

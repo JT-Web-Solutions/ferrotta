@@ -2,14 +2,21 @@
 
 use std::path::PathBuf;
 
+use laravel::storage;
 use serde::{Deserialize, Serialize};
 
 use crate::content;
+
+/// The sign-in page shows the logo to people who aren't signed in, so it has to be public.
+pub const LOGO_DISK: &str = "public";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct Settings {
     pub cache: PageCache,
+    /// Where the uploaded logo is kept on the public disk. Without one, the admin shows its name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub logo: Option<String>,
 }
 
 /// Whether and how long the site keeps the pages it has drawn.
@@ -62,6 +69,16 @@ impl Settings {
         tokio::fs::rename(&draft, &path).await?;
 
         Ok(())
+    }
+}
+
+impl Settings {
+    /// The address of the logo, for the sign-in page and the admin's sidebar.
+    pub async fn logo_url(&self) -> laravel::Result<Option<String>> {
+        match &self.logo {
+            Some(path) => Ok(Some(storage::disk(LOGO_DISK)?.url(path).await?)),
+            None => Ok(None),
+        }
     }
 }
 

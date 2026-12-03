@@ -7,6 +7,7 @@ import { cn } from 'cn';
 
 const sections: { title: TranslationKey; href: string }[] = [
     { title: 'settings.tabs.cache', href: '/admin/settings/cache' },
+    { title: 'settings.tabs.logo', href: '/admin/settings/logo' },
     { title: 'settings.tabs.email', href: '/admin/settings/email' },
     { title: 'settings.tabs.system', href: '/admin/settings/system' },
     { title: 'settings.tabs.license', href: '/admin/settings/license' },

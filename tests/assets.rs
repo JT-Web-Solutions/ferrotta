@@ -382,11 +382,14 @@ async fn a_picture_brings_its_description_to_the_site(app: Application) -> larav
     app.get("/stories/door")
         .await
         .assert_ok()
-        .assert_view_has("entry.cover.id", asset.id)
-        .assert_view_has("entry.cover.alt", "A red door")
         .assert_see_html("alt=\"A red door\"")
         // The stock template shows a smaller copy of the picture.
         .assert_see(&format!("/img/{}/", asset.id));
+
+    let drawn = app::pages::draw("/stories/door", 1).await?.unwrap();
+
+    assert_eq!(drawn.data.pointer("/entry/cover/id"), Some(&json!(asset.id)));
+    assert_eq!(drawn.data.pointer("/entry/cover/alt"), Some(&json!("A red door")));
 
     app.get("/stories/window")
         .await

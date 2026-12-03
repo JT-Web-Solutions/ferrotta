@@ -182,6 +182,7 @@ If a chosen template is deleted or renamed, the entry's page falls back to the c
 | `preview` | `true` while the page is shown as a [preview](entries.md#preview-an-entry-before-its-published) in the admin, so a template can mark it or leave out tracking scripts |
 | `site.name` | Your site's name, from `APP_NAME` in `.env` |
 | `site.locale` | The site's language, from `SITE_LOCALE` in `.env` |
+| `year()` | The current year, as the footer of `layout.html` shows it: `&copy; {{ year() }} {{ site.name }}` |
 
 What a field's value is depends on its type:
 
@@ -203,6 +204,70 @@ Linked entries that are drafts or scheduled are left out of the list. A linked e
 
 > [!WARNING]
 > Use `|safe` only on **Markdown** and **Rich text** fields. CRUST cleans those before they're shown: HTML typed into Markdown appears as text, and rich text keeps only harmless formatting. On any other field, `|safe` would let whatever was typed into it run as HTML on your site.
+
+## Lists of entries in templates
+
+Any template can show entries of any collection: the latest news on the home page, related products below an article, the team on the contact page. Ask for them with `entries()` and the collection's handle:
+
+```html
+<h2>Latest news</h2>
+
+<ul>
+    {% for item in entries("news", limit=3) %}
+        <li>
+            <a href="{{ item.url }}">{{ item.title }}</a>
+            <time datetime="{{ item.published_at }}">{{ item.published_at|date }}</time>
+        </li>
+    {% endfor %}
+</ul>
+```
+
+The list holds published entries only. Each one has everything `entry` has on its own page: `title`, `slug`, `url`, `published_at`, and the value of every field, such as `item.photo` or `item.teaser`.
+
+Without anything else, `entries("news")` gives all published entries of the collection, newest first. These options change that:
+
+| Option | What it does | Example |
+| --- | --- | --- |
+| `limit` | How many entries the list holds at most | `entries("news", limit=3)` |
+| `offset` | How many entries to skip from the start | `entries("news", limit=3, offset=1)` |
+| `sort` | What the entries are ordered by: `title`, `slug`, `published_at`, or a field's handle. A `-` in front turns the order around | `entries("team", sort="title")`, `entries("events", sort="-starts_on")` |
+| a field's handle | Only entries whose field has this value | `entries("news", featured=true)`, `entries("products", category="shoes")` |
+
+A few details worth knowing:
+
+- The default order is `sort="-published_at"`: newest first.
+- Text is ordered without regard to capital letters, numbers by size, and dates by day. Entries whose field is empty come last.
+- A field's value is compared with what the field stores: `true` or `false` for a **Toggle**, the option's stored value for a **Select**, the text or number otherwise. A toggle that was never switched on counts as `false`.
+- A collection without an address can be listed too. Its entries have an empty `url`.
+- To leave out the entry the page itself shows, compare the ids: `{% if item.id != entry.id %}`.
+- The lists work with the [page cache](settings.md#page-cache): every change saved in the admin empties it, so a list never shows outdated entries.
+
+If the collection doesn't exist, or `sort` or a filter names a field the collection doesn't have, the page answers with an error, and the log under `storage/logs` says which `entries()` was wrong.
+
+### The home page with the latest news
+
+A common case: the [home page](#the-home-page) is an entry of the `pages` collection, and should show the three newest entries of `news` below its own content.
+
+1. Create `resources/views/site/home.html`:
+
+    ```html
+    {% extends "site.layout" %}
+
+    {% block content %}
+        <h1>{{ entry.title }}</h1>
+        {{ entry.body|safe }}
+
+        <h2>Latest news</h2>
+        {% for item in entries("news", limit=3) %}
+            <article>
+                <h3><a href="{{ item.url }}">{{ item.title }}</a></h3>
+                <time datetime="{{ item.published_at }}">{{ item.published_at|date }}</time>
+            </article>
+        {% endfor %}
+    {% endblock %}
+    ```
+
+2. Open the home page's entry, choose **home** under **Template**, and save; see [A template for one entry](#a-template-for-one-entry).
 
 ## Pictures in templates
 
@@ -297,7 +362,7 @@ The stock template `site/entry.html` uses `picture` with copies up to 1600 pixel
 An **Images** field gives a template a list of pictures in the order they have in the entry. Each one works with `image()`, `srcset()`, and `picture()` like the picture of an **Image** field:
 
 ```html
-<div class="gallery">
+<div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
     {% for item in entry.gallery %}
         <a href="{{ image(item, width=1600) }}">{{ picture(item, width=600, ratio="1:1") }}</a>
     {% endfor %}
@@ -315,7 +380,7 @@ A **Files** field gives a list of files of any kind. Besides what a picture has,
 | `file.is_image`, `file.is_video` | `true` for a picture or a video |
 
 ```html
-<ul class="downloads">
+<ul class="list-none pl-0">
     {% for file in entry.downloads %}
         <li><a href="{{ file.url }}" download>{{ file.name }}</a> ({{ file.size|filesize }})</li>
     {% endfor %}
@@ -326,19 +391,38 @@ Files that were deleted from the assets are left out of both lists, and an **Ima
 
 ## Colors, fonts, and scripts
 
-Your site's look is kept in one stylesheet, `resources/css/site.css`. At its top it names the colors, fonts, the width of the content, and the roundness of corners once:
+The stock pages are styled with [Tailwind CSS](https://tailwindcss.com) 4: the templates carry classes such as `text-sm` or `grid grid-cols-2`, and the stylesheet `resources/css/site.css` turns them into styles. At its top that file names the colors, fonts, and the width of the page once:
 
 ```css
-:root {
-    --color-background: #ffffff;
-    --color-text: #1c1917;
-    --color-accent: #c2410c;
-    --font-body: system-ui, sans-serif;
-    --width-content: 44rem;
+@theme {
+    --color-page: light-dark(#ffffff, #0c0a09);
+    --color-ink: light-dark(#1c1917, #f5f5f4);
+    --color-accent: light-dark(#c2410c, #fb923c);
+    --font-sans: system-ui, sans-serif;
+    --container-page: 64rem;
 }
 ```
 
-Change a value there and every page follows. The block below it, under `prefers-color-scheme: dark`, holds the colors for visitors whose device is set to dark mode. The rest of the file styles the stock pages; add your own rules to it.
+Change a value there and every page follows. Of a color's two values, the first is for light mode and the second for visitors whose device is set to dark mode.
+
+Each name also gives you classes for your templates:
+
+| Name | Classes it gives |
+| --- | --- |
+| `--color-page`, `--color-ink`, `--color-muted`, `--color-line`, `--color-accent` | `bg-accent`, `text-accent`, `border-accent`, and so on for each color |
+| `--font-sans`, `--font-heading` | `font-sans`, `font-heading` |
+| `--container-page` | `max-w-page`, the width of the header, the content, and the footer |
+
+Add a name of your own to the block, such as `--color-brand`, and `bg-brand` and `text-brand` work right away.
+
+The rest of the file styles the text that is written in the admin. Markdown and rich text arrive without classes, so headings, paragraphs, lists, links, and tables inside `main` are styled by their tags. Any class in a template wins over these rules.
+
+Two things to know when you write templates:
+
+- Only the templates in `resources/views/site` are searched for classes. A class that stands anywhere else, such as in an entry's text, has no effect.
+- A class must stand in the template in full. `text-{{ color }}` isn't found; write the whole names out and choose between them with `{% if %}`.
+
+You don't have to use Tailwind. Ordinary CSS rules written into `site.css` work as well.
 
 JavaScript for your pages goes into `resources/js/site.ts`. It starts empty, because the stock pages need none.
 
@@ -373,7 +457,8 @@ The setting also fills the `lang` attribute of the page. Restart CRUST after cha
 
 ## What isn't possible yet
 
-- Lists other than a collection's overview page: an archive by month or category, a search, entries of another collection on a page, or a feed. Changing how many entries an overview page holds, or their order, isn't possible either.
+- A search, a feed, and lists spread over several pages other than a collection's overview page. Changing how many entries an overview page holds, or their order, isn't possible either; a template of your own with [`entries()`](#lists-of-entries-in-templates) can show them differently.
+- Filtering a list by more than exact values: by a date range, by part of a text, or by linked entries.
 - Rules of your own in `robots.txt`, and more than 50,000 addresses in the sitemap.
 - A site in several languages.
 - Editing templates, the stylesheet, or the script in the admin. They are files on the server.

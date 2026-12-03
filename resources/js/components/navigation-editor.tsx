@@ -285,7 +285,13 @@ export function NavigationEditor({ menu, collections, actions }: Props) {
                     <CardTitle>{t('navigation.settings')}</CardTitle>
                     <CardDescription>
                         {t('navigation.settings.description')} <code className="font-mono">nav.{menu.handle}</code>.{' '}
-                        {t(menu.handle === 'main' ? 'navigation.settings.shown' : 'navigation.settings.not_shown')}
+                        {t(
+                            menu.handle === 'main'
+                                ? 'navigation.settings.shown'
+                                : menu.handle === 'footer'
+                                  ? 'navigation.settings.shown_footer'
+                                  : 'navigation.settings.not_shown',
+                        )}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-4 sm:grid-cols-3">

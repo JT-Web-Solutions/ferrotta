@@ -4,6 +4,8 @@ export type Locale = 'en' | 'de';
 export interface SharedProps {
     [key: string]: unknown;
     name: string;
+    /** The version of the CMS itself. */
+    version: string;
     status: string | null;
     locale: Locale;
     locales: Locale[];

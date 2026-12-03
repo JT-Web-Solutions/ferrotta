@@ -253,6 +253,13 @@ export default function AdminLayout({ title, children }: Props) {
                         </div>
                     </header>
                     <main className="flex min-w-0 flex-1 flex-col gap-6 p-6">{children}</main>
+                    <footer className="flex flex-wrap gap-x-2 border-t px-6 py-3 text-xs text-muted-foreground">
+                        <span>© {new Date().getFullYear()} Jens Twesmann (JT Websolutions)</span>
+                        <span aria-hidden>·</span>
+                        <span>
+                            {t('settings.system.version')} {props.version}
+                        </span>
+                    </footer>
                 </SidebarInset>
             </SidebarProvider>
             <DocsPanel open={docsOpen} startPage={docsPageFor(component)} onOpenChange={setDocsOpen} />

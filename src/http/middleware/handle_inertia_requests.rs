@@ -14,6 +14,7 @@ impl inertia::Middleware for HandleInertiaRequests {
 
         Ok(props! {
             name => laravel::config().app.name.clone(),
+            version => env!("CARGO_PKG_VERSION"),
             status => request.session().ok().and_then(|session| session.get::<String>("status")),
             locale => locale::resolve(request),
             locales => locale::SUPPORTED,

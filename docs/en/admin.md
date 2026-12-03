@@ -26,6 +26,10 @@ To collapse the sidebar to a narrow strip of icons, select the button at the top
 
 On a phone or a narrow window, the sidebar is hidden. The same button slides it in over the page.
 
+## The footer
+
+At the bottom of every page, the footer shows the copyright notice and the version of the CMS you're running. Mention the version when you report a problem.
+
 ## Messages
 
 When you save, create, or delete something, a short message appears at the bottom right of the window and disappears again after five seconds. A green check mark confirms that it worked. A red mark means nothing was saved because something is missing or not valid; the fields to correct are marked in the form.

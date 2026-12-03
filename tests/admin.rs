@@ -31,7 +31,8 @@ async fn users_can_log_in(app: Application) -> laravel::Result<()> {
         .await
         .assert_inertia()
         .component("Admin/Dashboard")
-        .equals("auth.user.email", user.email.as_str());
+        .equals("auth.user.email", user.email.as_str())
+        .equals("version", env!("CARGO_PKG_VERSION"));
 
     Ok(())
 }

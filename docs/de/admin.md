@@ -26,6 +26,10 @@ Um die Seitenleiste auf einen schmalen Streifen mit Symbolen einzuklappen, wähl
 
 Auf einem Smartphone oder in einem schmalen Fenster ist die Seitenleiste ausgeblendet. Dieselbe Schaltfläche schiebt sie über die Seite.
 
+## Die Fußzeile
+
+Am unteren Rand jeder Seite zeigt die Fußzeile den Copyright-Hinweis und die Version des CMS, mit der du arbeitest. Nenne die Version, wenn du ein Problem meldest.
+
 ## Meldungen
 
 Wenn du etwas speicherst, anlegst oder löschst, erscheint unten rechts im Fenster eine kurze Meldung, die nach fünf Sekunden wieder verschwindet. Ein grünes Häkchen bestätigt, dass es geklappt hat. Ein rotes Zeichen bedeutet, dass nichts gespeichert wurde, weil etwas fehlt oder ungültig ist; die Felder, die du korrigieren musst, sind im Formular markiert.

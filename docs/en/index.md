@@ -26,6 +26,6 @@ CRUST (Content for Rust) is a content management system. You install it on a ser
 
 ## Managing your site
 
-- [Users](users.md): give other people access to the admin.
+- [Users](users.md): invite other people to the admin and decide what they may do.
 - [Settings](settings.md): make the site faster with the page cache, check how email is sent, and see what the installation runs on.
 - [Email](email.md): let CRUST send email through SMTP, Mailgun, or Resend.

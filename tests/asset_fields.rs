@@ -1,0 +1,166 @@
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+use app::models::{Asset, Entry, User};
+use laravel::testing::prelude::*;
+use serde_json::json;
+
+/// An application whose content folder belongs to one test. Its projects have a gallery of at
+/// most three pictures and a list of downloads.
+fn app_with_projects() -> Application {
+    static NEXT: AtomicU32 = AtomicU32::new(0);
+
+    let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!(
+        "asset-fields-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
+
+    let _ = std::fs::remove_dir_all(&folder);
+    std::fs::create_dir_all(folder.join("collections")).unwrap();
+    std::fs::write(
+        folder.join("collections/projects.yaml"),
+        "title: Projects\nroute: /projects/{slug}\nfields:\n  - handle: gallery\n    type: images\n    max: 3\n  - handle: downloads\n    type: files\n",
+    )
+    .unwrap();
+
+    app::testing::configure()
+        .with_env("CONTENT_PATH", folder.to_str().unwrap())
+        .create()
+}
+
+async fn picture(name: &'static str) -> laravel::Result<Asset> {
+    Asset::factory().state(move |asset, _| asset.name(name)).create().await
+}
+
+async fn pdf(name: &'static str) -> laravel::Result<Asset> {
+    Asset::factory()
+        .state(move |asset, _| asset.name(name).mime("application/pdf").size(1_500_000))
+        .create()
+        .await
+}
+
+#[laravel::test(app = app_with_projects)]
+async fn a_collection_can_have_fields_for_several_pictures_and_files(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.put("/admin/collections/projects")
+        .acting_as(&user)
+        .json(json!({
+            "title": { "en": "Projects" },
+            "route": "/projects/{slug}",
+            "tabs": [{ "fields": [
+                { "handle": "gallery", "type": "images", "max": 0 },
+                { "handle": "downloads", "type": "files", "max": 5 },
+            ] }],
+        }))
+        .header("x-inertia", "true")
+        .await
+        .assert_invalid_messages(&[("tabs.0.fields.0.max", "validation.invalid")]);
+
+    app.get("/admin/collections/projects/entries/create")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("collection.tabs.0.fields.0.type", "images")
+        .equals("collection.tabs.0.fields.0.max", 3)
+        .equals("collection.tabs.0.fields.1.type", "files");
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_projects)]
+async fn an_entry_keeps_its_files_in_the_order_they_were_given(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let save = |data: serde_json::Value| {
+        app.post("/admin/collections/projects/entries")
+            .acting_as(&user)
+            .json(json!({ "title": "Harbor", "data": data }))
+            .header("x-inertia", "true")
+    };
+
+    save(json!({ "gallery": [4, 3, 2, 1] }))
+        .await
+        .assert_invalid_messages(&[("data.gallery", "validation.too_many")]);
+
+    save(json!({ "downloads": ["a file"] }))
+        .await
+        .assert_invalid_messages(&[("data.downloads", "validation.invalid")]);
+
+    save(json!({ "gallery": [3, "1", 3, 2], "downloads": 7 }))
+        .await
+        .assert_session_has("status", "entries.created");
+
+    let entry = Entry::query().first().await?.unwrap();
+
+    assert_eq!(entry.data["gallery"], json!([3, 1, 2]));
+    assert_eq!(entry.data["downloads"], json!([7]));
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_projects)]
+async fn a_page_shows_its_gallery_and_its_downloads(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let pier = picture("Pier.png").await?;
+    let crane = picture("Crane.png").await?;
+    let plan = pdf("Plan.pdf").await?;
+    let gone = picture("Gone.png").await?;
+    let (pier_id, crane_id, plan_id, gone_id) = (pier.id, crane.id, plan.id, gone.id);
+
+    gone.delete().await?;
+
+    Entry::factory()
+        .state(move |entry, _| {
+            entry
+                .collection("projects")
+                .title("Harbor")
+                .slug("harbor")
+                .published(true)
+                .data(json!({
+                    // A file that isn't a picture, and one that was deleted, are left out of a gallery.
+                    "gallery": [crane_id, plan_id, gone_id, pier_id],
+                    "downloads": [plan_id, crane_id],
+                }))
+        })
+        .create()
+        .await?;
+
+    app.get("/projects/harbor")
+        .await
+        .assert_ok()
+        .assert_view_has("entry.gallery.0.name", "Crane.png")
+        .assert_view_has("entry.gallery.1.name", "Pier.png")
+        .assert_view_missing("entry.gallery.2")
+        .assert_view_has("entry.downloads.0.name", "Plan.pdf")
+        .assert_view_has("entry.downloads.0.type", "application/pdf")
+        .assert_view_has("entry.downloads.0.is_image", false)
+        .assert_view_has("entry.downloads.1.name", "Crane.png")
+        // The stock template draws a grid of pictures and a list of links with their sizes.
+        .assert_see_html("<div class=\"gallery\">")
+        .assert_see(&format!("/img/{crane_id}/"))
+        .assert_see("Plan.pdf")
+        .assert_see("1.4 MB");
+
+    // A file knows the entries that show it in a list.
+    app.get(format!("/admin/assets/{plan_id}/edit"))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("entries.0.title", "Harbor");
+
+    // A files field chooses among everything, an images field among pictures.
+    app.get("/admin/asset-options?kind=any&search=plan")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_json_count(1)
+        .assert_json_path("0.name", "Plan.pdf");
+    app.get("/admin/asset-options?search=plan")
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_json_count(0);
+
+    Ok(())
+}

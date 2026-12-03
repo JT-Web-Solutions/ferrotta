@@ -2,6 +2,9 @@
 
 **Settings** in the sidebar is where you look after the installation itself: the page cache that makes your site fast, how email is sent, what the server runs on, and the license. It has four sections, which you switch between at the top of the page.
 
+> [!NOTE]
+> Only administrators can open **Settings**; see [Roles](users.md#roles).
+
 ## Page cache
 
 Without a cache, CRUST builds a page every time someone asks for it. With the cache on, it builds each page once and answers every later visitor with the stored copy, which is much faster and spares the server.

@@ -4,6 +4,9 @@ Globals hold values that belong to your whole site rather than to one entry: wha
 
 Values are grouped into **global sets**. CRUST comes with one set, **Search engines**, and you can create as many more as you need.
 
+> [!NOTE]
+> Editors fill in the sets. Creating and deleting a set, and changing its fields, is up to administrators; see [Roles](users.md#roles).
+
 ## Set what search engines see
 
 1. Select **Globals** in the sidebar, then **Search engines**.
@@ -119,4 +122,4 @@ The set and its values are gone for good. Templates that still ask for them show
 
 - Different values per language. A set has one value per field.
 - Renaming a set's handle.
-- A sitemap or a `robots.txt` made from these settings.
+- Rules of your own in `robots.txt`. See [Sitemap and robots.txt](site.md#sitemap-and-robotstxt) for what CRUST writes.

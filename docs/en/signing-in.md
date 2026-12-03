@@ -2,7 +2,7 @@
 
 The admin is only open to people with a user account. This page covers signing in, staying signed in, and what to do when it doesn't work.
 
-If you don't have an account yet, someone with access to the server has to [create one for you](users.md).
+If you don't have an account yet, an administrator has to [invite you](users.md).
 
 ## Sign in
 

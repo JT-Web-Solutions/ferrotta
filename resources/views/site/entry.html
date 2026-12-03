@@ -11,6 +11,18 @@
         <p class="lead">{{ field.value }}</p>
     {% elif field.type == "image" %}
         {{ picture(field.value, width=1600, sizes="(min-width: 47rem) 44rem, 100vw", loading="eager") }}
+    {% elif field.type == "images" %}
+        <div class="gallery">
+            {% for item in field.value %}
+                <a href="{{ image(item, width=1600) }}">{{ picture(item, width=600, ratio="1:1", sizes="(min-width: 47rem) 14rem, 50vw") }}</a>
+            {% endfor %}
+        </div>
+    {% elif field.type == "files" %}
+        <ul class="downloads">
+            {% for file in field.value %}
+                <li><a href="{{ file.url }}" download>{{ file.name }}</a> <span>{{ file.size|filesize }}</span></li>
+            {% endfor %}
+        </ul>
     {% elif field.type == "select" %}
         {{ field.value.label or field.value.value }}
     {% elif field.type == "toggle" %}

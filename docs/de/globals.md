@@ -4,6 +4,9 @@ Globals enthalten Werte, die zu deiner ganzen Website gehören statt zu einem ei
 
 Die Werte sind in **Global-Sets** zusammengefasst. CRUST bringt ein Set mit, **Suchmaschinen**, und du kannst beliebig viele weitere anlegen.
 
+> [!NOTE]
+> Redakteure füllen die Sets aus. Ein Set anlegen, löschen oder seine Felder ändern dürfen nur Administratoren; siehe [Rollen](users.md#rollen).
+
 ## Festlegen, was Suchmaschinen sehen
 
 1. Wähle **Globals** in der Seitenleiste und dann **Suchmaschinen**.
@@ -119,4 +122,4 @@ Das Set und seine Werte sind endgültig weg. Templates, die noch danach fragen, 
 
 - Unterschiedliche Werte je Sprache. Ein Set hat einen Wert pro Feld.
 - Das Handle eines Sets umbenennen.
-- Eine Sitemap oder eine `robots.txt` aus diesen Einstellungen.
+- Eigene Regeln in der `robots.txt`. Was CRUST schreibt, steht unter [Sitemap und robots.txt](site.md#sitemap-und-robotstxt).

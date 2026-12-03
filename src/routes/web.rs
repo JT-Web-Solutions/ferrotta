@@ -2,12 +2,14 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::{LimitUploads, Throttle};
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, image_variants, locale, site};
-use crate::http::middleware::{forget_pages_after_changes, limit_asset_uploads};
+use crate::http::handlers::{admin, image_variants, locale, robots, site, sitemap};
+use crate::http::middleware::{administrators_only, forget_pages_after_changes, limit_asset_uploads};
 
 pub fn routes(route: &mut Router) {
     route.get("/", site::show);
     route.put("/locale", locale::update);
+    route.get("/sitemap.xml", sitemap::show);
+    route.get("/robots.txt", robots::show);
     route.get("/img/{asset}/{signature}/{name}", image_variants::show);
 
     route.prefix("/admin").group(|route| {
@@ -37,6 +39,7 @@ pub fn routes(route: &mut Router) {
 
                 route.get("/docs", admin::docs::index);
                 route.get("/docs/{page}", admin::docs::show);
+
                 route.get("/assets", admin::assets::index);
                 route
                     .post("/assets", admin::assets::store)
@@ -52,45 +55,59 @@ pub fn routes(route: &mut Router) {
                 route.post("/asset-folders", admin::asset_folders::store);
                 route.put("/asset-folders/{folder}", admin::asset_folders::update);
                 route.delete("/asset-folders/{folder}", admin::asset_folders::destroy);
-                route.get("/asset-containers/create", admin::asset_containers::create);
-                route.post("/asset-containers", admin::asset_containers::store);
-                route.get("/asset-containers/{container}/edit", admin::asset_containers::edit);
-                route.put("/asset-containers/{container}", admin::asset_containers::update);
-                route.delete("/asset-containers/{container}", admin::asset_containers::destroy);
 
                 route.get("/collections", admin::collections::index);
-                route.get("/collections/create", admin::collections::create);
-                route.post("/collections", admin::collections::store);
-                route.get("/collections/{collection}/edit", admin::collections::edit);
-                route.put("/collections/{collection}", admin::collections::update);
-                route.delete("/collections/{collection}", admin::collections::destroy);
                 route.get("/collections/{collection}/entry-options", admin::entry_options::index);
                 route.get("/globals", admin::globals::index);
-                route.get("/globals/create", admin::globals::create);
-                route.post("/globals", admin::globals::store);
                 route.get("/globals/{set}/edit", admin::globals::edit);
                 route.put("/globals/{set}", admin::globals::update);
-                route.delete("/globals/{set}", admin::globals::destroy);
-                route.get("/globals/{set}/blueprint", admin::global_blueprints::edit);
-                route.put("/globals/{set}/blueprint", admin::global_blueprints::update);
                 route.get("/navigation", admin::navigation::index);
-                route.get("/navigation/create", admin::navigation::create);
-                route.post("/navigation", admin::navigation::store);
                 route.get("/navigation/{menu}/edit", admin::navigation::edit);
                 route.put("/navigation/{menu}", admin::navigation::update);
-                route.delete("/navigation/{menu}", admin::navigation::destroy);
 
-                route.get("/settings", admin::settings::index);
-                route.get("/settings/cache", admin::page_cache_settings::edit);
-                route.put("/settings/cache", admin::page_cache_settings::update);
-                route.post("/settings/cache/pages", admin::cached_pages::store);
-                route.delete("/settings/cache/pages", admin::cached_pages::destroy);
-                route.get("/settings/email", admin::mail_settings::show);
-                route
-                    .post("/settings/email/tests", admin::test_emails::store)
-                    .middleware(Throttle::per_minute(5));
-                route.get("/settings/system", admin::system::show);
-                route.get("/settings/license", admin::license::show);
+                // What shapes the site, and who works on it, is up to administrators.
+                route.middleware(administrators_only).group(|route| {
+                    route.get("/asset-containers/create", admin::asset_containers::create);
+                    route.post("/asset-containers", admin::asset_containers::store);
+                    route.get("/asset-containers/{container}/edit", admin::asset_containers::edit);
+                    route.put("/asset-containers/{container}", admin::asset_containers::update);
+                    route.delete("/asset-containers/{container}", admin::asset_containers::destroy);
+
+                    route.get("/collections/create", admin::collections::create);
+                    route.post("/collections", admin::collections::store);
+                    route.get("/collections/{collection}/edit", admin::collections::edit);
+                    route.put("/collections/{collection}", admin::collections::update);
+                    route.delete("/collections/{collection}", admin::collections::destroy);
+
+                    route.get("/globals/create", admin::globals::create);
+                    route.post("/globals", admin::globals::store);
+                    route.delete("/globals/{set}", admin::globals::destroy);
+                    route.get("/globals/{set}/blueprint", admin::global_blueprints::edit);
+                    route.put("/globals/{set}/blueprint", admin::global_blueprints::update);
+
+                    route.get("/navigation/create", admin::navigation::create);
+                    route.post("/navigation", admin::navigation::store);
+                    route.delete("/navigation/{menu}", admin::navigation::destroy);
+
+                    route.get("/settings", admin::settings::index);
+                    route.get("/settings/cache", admin::page_cache_settings::edit);
+                    route.put("/settings/cache", admin::page_cache_settings::update);
+                    route.post("/settings/cache/pages", admin::cached_pages::store);
+                    route.delete("/settings/cache/pages", admin::cached_pages::destroy);
+                    route.get("/settings/email", admin::mail_settings::show);
+                    route
+                        .post("/settings/email/tests", admin::test_emails::store)
+                        .middleware(Throttle::per_minute(5));
+                    route.get("/settings/system", admin::system::show);
+                    route.get("/settings/license", admin::license::show);
+
+                    route.get("/users", admin::users::index);
+                    route.get("/users/create", admin::users::create);
+                    route.post("/users", admin::users::store);
+                    route.get("/users/{user}/edit", admin::users::edit);
+                    route.put("/users/{user}", admin::users::update);
+                    route.delete("/users/{user}", admin::users::destroy);
+                });
 
                 route.prefix("/collections/{collection}/entries").group(|route| {
                     route.get("/", admin::entries::index);
@@ -99,6 +116,7 @@ pub fn routes(route: &mut Router) {
                     route.get("/{entry}/edit", admin::entries::edit);
                     route.put("/{entry}", admin::entries::update);
                     route.delete("/{entry}", admin::entries::destroy);
+                    route.get("/{entry}/preview", admin::entry_previews::show);
                 });
             });
     });

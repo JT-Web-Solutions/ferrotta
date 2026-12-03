@@ -94,6 +94,8 @@ pub async fn page(
         "fields": listed(&fields, &shown, locale),
         "seo": seo(&globals, &entry.title, Some(&shown)),
         "entry": shown,
+        // Whether the page is shown to someone in the admin before it's published.
+        "preview": false,
         "collection": described(collection, locale),
         "site": { "name": laravel::config().app.name, "locale": locale },
         "nav": nav,
@@ -139,6 +141,8 @@ pub async fn listing(
 
 /// The handle of the global set that holds the site's search engine settings.
 const SEO: &str = "seo";
+/// The handle of the toggle that hides the site, in the set, or one page, in an entry.
+const NOINDEX: &str = "noindex";
 
 /// The values of the site's global sets as templates see them, by the set's handle.
 async fn globals(collections: &[Collection], locale: &str) -> laravel::Result<Map<String, Value>> {
@@ -152,6 +156,18 @@ async fn globals(collections: &[Collection], locale: &str) -> laravel::Result<Ma
     }
 
     Ok(shown)
+}
+
+/// Whether the site asks search engines to stay away from all of its pages.
+pub async fn is_hidden() -> laravel::Result<bool> {
+    let seo = GlobalSet::find(SEO).await?;
+
+    Ok(seo.is_some_and(|seo| seo.data.get(NOINDEX) == Some(&json!(true))))
+}
+
+/// Whether an entry asks search engines to leave its page out.
+pub fn hides(entry: &Entry) -> bool {
+    entry.data.get(NOINDEX) == Some(&json!(true))
 }
 
 /// What a page tells search engines and social networks.
@@ -181,7 +197,7 @@ fn seo(globals: &Map<String, Value>, title: &str, entry: Option<&Map<String, Val
         })
     };
     let is_hidden =
-        |values: Option<&Map<String, Value>>| values.and_then(|values| values.get("noindex")) == Some(&json!(true));
+        |values: Option<&Map<String, Value>>| values.and_then(|values| values.get(NOINDEX)) == Some(&json!(true));
 
     let site_name = text(defaults, "site_name").unwrap_or_else(|| config.app.name.clone());
     let page_title = text(entry, "meta_title").unwrap_or_else(|| title.trim().to_owned());
@@ -310,7 +326,7 @@ struct Site<'a> {
     linked: HashMap<i64, Value>,
     /// The address the uploads folder is served under.
     uploads: String,
-    /// The pictures in image fields as templates see them, by the asset's id.
+    /// The files in image, images, and files fields as templates see them, by the asset's id.
     pictures: HashMap<i64, Value>,
 }
 
@@ -344,6 +360,9 @@ impl<'a> Site<'a> {
                         "alt": asset.alt.as_deref().unwrap_or_default(),
                         "name": asset.name,
                         "type": asset.mime,
+                        "size": asset.size,
+                        "is_image": asset.is_image(),
+                        "is_video": asset.is_video(),
                         // Sizes and the focal point describe what's shown of the picture: its crop.
                         "width": asset.shown_size().map(|(width, _)| width),
                         "height": asset.shown_size().map(|(_, height)| height),
@@ -407,6 +426,16 @@ impl<'a> Site<'a> {
                 .cloned()
                 .unwrap_or_default(),
             FieldType::Entries => ids_in(stored).filter_map(|id| self.linked.get(&id)).cloned().collect(),
+            // A file that was deleted, or whose container is gone, is left out of the list.
+            FieldType::Files => ids_in(stored)
+                .filter_map(|id| self.pictures.get(&id))
+                .cloned()
+                .collect(),
+            FieldType::Images => ids_in(stored)
+                .filter_map(|id| self.pictures.get(&id))
+                .filter(|picture| picture["is_image"] == true)
+                .cloned()
+                .collect(),
             FieldType::Group => {
                 let fields: Vec<&Field> = field.fields.iter().collect();
 
@@ -466,6 +495,7 @@ fn image_ids(fields: &[&Field], data: &Map<String, Value>, ids: &mut Vec<i64>) {
 
         match field.kind {
             FieldType::Image => ids.extend(stored.and_then(Value::as_i64)),
+            FieldType::Images | FieldType::Files => ids.extend(ids_in(stored)),
             FieldType::Group => {
                 let fields: Vec<&Field> = field.fields.iter().collect();
 
@@ -512,4 +542,28 @@ fn summary(collection: &Collection, entry: &Entry) -> Map<String, Value> {
     });
 
     summary.as_object().cloned().unwrap_or_default()
+}
+
+/// A file's size for people to read, as in `{{ file.size|filesize }}`: `340 KB`, `1.4 MB`.
+pub fn file_size(bytes: f64) -> String {
+    const UNITS: [&str; 4] = ["KB", "MB", "GB", "TB"];
+
+    if bytes < 1024.0 {
+        return format!("{bytes:.0} B");
+    }
+
+    let mut size = bytes / 1024.0;
+    let mut unit = 0;
+
+    while size >= 1024.0 && unit < UNITS.len() - 1 {
+        size /= 1024.0;
+        unit += 1;
+    }
+
+    // Small numbers keep one decimal place, as in `1.4 MB`; larger ones read better without.
+    if size < 10.0 && unit > 0 {
+        format!("{size:.1} {}", UNITS[unit])
+    } else {
+        format!("{size:.0} {}", UNITS[unit])
+    }
 }

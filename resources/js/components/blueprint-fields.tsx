@@ -415,6 +415,16 @@ function FieldRow({
                         </div>
                     )}
 
+                    {(field.type === 'images' || field.type === 'files') && (
+                        <MaxField
+                            id={id('max')}
+                            label={t('blueprint.max_files')}
+                            value={field.max}
+                            error={errors.max}
+                            onChange={setMax}
+                        />
+                    )}
+
                     {field.type === 'group' && (
                         <>
                             <MaxField

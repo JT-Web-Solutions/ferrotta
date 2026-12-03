@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
+import { useAdministrator } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 
 interface Props {
@@ -13,8 +14,9 @@ interface Props {
 
 export default function Index({ menus }: Props) {
     const { t } = useTranslation();
+    const administrator = useAdministrator();
 
-    const createButton = (
+    const createButton = administrator && (
         <Button nativeButton={false} render={<Link href="/admin/navigation/create" />}>
             <PlusIcon />
             {t('navigation.create')}

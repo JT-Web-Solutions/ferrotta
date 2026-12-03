@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
+import { useAdministrator } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 
 interface Props {
@@ -15,13 +16,14 @@ interface Props {
 
 export default function Index({ collections }: Props) {
     const { t } = useTranslation();
+    const administrator = useAdministrator();
     const [search, setSearch] = useState('');
     const term = search.trim().toLowerCase();
     const matching = collections.filter(
         (collection) => collection.title.toLowerCase().includes(term) || collection.handle.includes(term),
     );
 
-    const createButton = (
+    const createButton = administrator && (
         <Button nativeButton={false} render={<Link href="/admin/collections/create" />}>
             <PlusIcon />
             {t('collections.create')}
@@ -84,14 +86,18 @@ export default function Index({ collections }: Props) {
                                         <TableCell className="text-right tabular-nums">{collection.fields}</TableCell>
                                         <TableCell className="text-right tabular-nums">{collection.entries}</TableCell>
                                         <TableCell className="text-right">
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                render={<Link href={`/admin/collections/${collection.handle}/edit`} />}
-                                            >
-                                                <SlidersHorizontalIcon />
-                                                {t('collections.edit')}
-                                            </Button>
+                                            {administrator && (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    render={
+                                                        <Link href={`/admin/collections/${collection.handle}/edit`} />
+                                                    }
+                                                >
+                                                    <SlidersHorizontalIcon />
+                                                    {t('collections.edit')}
+                                                </Button>
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 ))}

@@ -534,7 +534,7 @@ pub async fn used_by(collections: &[Collection], asset: i64) -> laravel::Result<
 
 fn has_images(fields: &[&Field]) -> bool {
     fields.iter().any(|field| match field.kind {
-        FieldType::Image => true,
+        FieldType::Image | FieldType::Images | FieldType::Files => true,
         FieldType::Group => has_images(&field.fields.iter().collect::<Vec<_>>()),
         _ => false,
     })
@@ -546,6 +546,9 @@ fn shows(fields: &[&Field], data: &Value, asset: i64) -> bool {
 
         match field.kind {
             FieldType::Image => stored.as_i64() == Some(asset),
+            FieldType::Images | FieldType::Files => stored
+                .as_array()
+                .is_some_and(|ids| ids.iter().any(|id| id.as_i64() == Some(asset))),
             FieldType::Group => {
                 let fields: Vec<&Field> = field.fields.iter().collect();
 

@@ -48,6 +48,16 @@ Ein Feld vom Typ **Bild** enthält ein einzelnes Bild. Wähle **Bild hochladen**
 
 Jedes hochgeladene Bild landet außerdem in deinen [Assets](assets.md). Dort kannst du beschreiben, was es zeigt, und es in anderen Einträgen verwenden.
 
+### Galerien und Downloads
+
+Ein Feld vom Typ **Bilder** enthält mehrere Bilder, etwa eine Galerie. Ein Feld vom Typ **Dateien** enthält mehrere Dateien jeder Art, etwa PDFs zum Herunterladen.
+
+1. Wähle **Hochladen** und suche eine oder mehrere Dateien aus, oder wähle **Aus Assets wählen**, um eine Datei zu nehmen, die du schon hochgeladen hast.
+2. Verschiebe eine Datei mit den Pfeilen daneben nach oben oder unten. Deine Website zeigt die Dateien in dieser Reihenfolge.
+3. Um eine Datei aus der Liste zu nehmen, wähle das **×** daneben. Die Datei bleibt in deinen [Assets](assets.md).
+
+Erlaubt das Feld nur eine bestimmte Zahl von Dateien, sind die Schaltflächen abgeschaltet, sobald diese Zahl erreicht ist. Eine Zeile mit dem Text **Diese Datei wurde gelöscht.** verweist auf eine Datei, die inzwischen aus den Assets entfernt wurde; nimm sie aus der Liste.
+
 ### Verknüpfungen zu anderen Einträgen
 
 Ein Feld vom Typ **Einträge** verknüpft diesen Eintrag mit anderen, zum Beispiel mit verwandten Artikeln.
@@ -93,6 +103,12 @@ Ein Eintrag mit einem Veröffentlichungsdatum in der Zukunft ist **geplant**: Di
 
 Nur veröffentlichte Einträge erscheinen auf [deiner Website](site.md), und auch nur, wenn ihre Sammlung dort eine Adresse hat. Entwürfe und geplante Einträge bleiben für Besucher verborgen. Sobald ein Eintrag veröffentlicht ist, öffnet **Im Frontend anzeigen** seine Seite in einem neuen Tab. Du findest die Schaltfläche neben dem Eintrag in der Liste und oben rechts im Eintrag selbst. Hat die Sammlung eine [Übersichtsseite](site.md#die-einträge-einer-sammlung-auflisten), öffnet **Übersicht im Frontend anzeigen** über der Liste diese Seite.
 
+### Einen Eintrag vor dem Veröffentlichen ansehen
+
+Ein Entwurf oder ein geplanter Eintrag hat oben rechts **Vorschau** statt **Im Frontend anzeigen**. Die Schaltfläche öffnet die Seite des Eintrags in einem neuen Tab, mit seinem Template gezeichnet, genau so, wie Besucher sie sehen werden. Nur wer im Admin angemeldet ist, kann eine Vorschau öffnen.
+
+Die Vorschau zeigt den Eintrag so, wie er zuletzt gespeichert wurde. Wähle erst **Speichern** und dann **Vorschau**, um deine letzten Änderungen zu sehen. Die Schaltfläche ist da, wenn die Sammlung des Eintrags eine Adresse auf der Website hat.
+
 ### Das Template für die Seite eines Eintrags
 
 In einer Sammlung mit der Adresse `/{slug}` zeigt **Startseite** unter **Einstellungen** den Eintrag unter der obersten Adresse deiner Website. Mehr dazu unter [Die Startseite](site.md#die-startseite).
@@ -120,7 +136,8 @@ Bearbeiten zwei Personen denselben Eintrag gleichzeitig, überschreibt die Perso
 
 ## Was noch nicht möglich ist
 
-- Die Vorschau eines Entwurfs oder eines geplanten Eintrags auf deiner Website.
+- Die Vorschau von Änderungen, bevor sie gespeichert sind, oder von Änderungen an einem veröffentlichten Eintrag, ohne sie zu veröffentlichen.
+- Eine Vorschau mit jemandem teilen, der kein Konto hat.
 - Die Suche im Inhalt der Felder, das Sortieren oder Filtern der Liste und das Löschen mehrerer Einträge auf einmal.
 - Frühere Versionen eines Eintrags oder ein geplantes Datum, an dem ein Eintrag wieder unveröffentlicht wird.
 - Bilder, Tabellen und andere eingebettete Inhalte in formatiertem Text.

@@ -13,10 +13,10 @@ Nach dem [Anmelden](signing-in.md) arbeitest du im Admin. Diese Seite erklärt, 
 | | **Navigation** | [Die Menüs deiner Website](navigation.md) | Verfügbar |
 | | **Globals** | [Werte, die die ganze Website teilt](globals.md), etwa die Einstellungen für Suchmaschinen | Verfügbar |
 | | **Assets** | Bilder und Dateien | Verfügbar |
-| **System** | **Benutzer** | Personen, die sich anmelden können | Geplant |
+| **System** | **Benutzer** | [Personen, die sich anmelden können](users.md), und ihre Rollen | Verfügbar |
 | | **Einstellungen** | [Der Seiten-Cache, E-Mail und das System](settings.md) | Verfügbar |
 
-Bereiche, die in der Seitenleiste mit **Bald** markiert sind, gibt es noch nicht; sie lassen sich nicht öffnen.
+**Benutzer** und **Einstellungen** sehen nur Administratoren. Ein Redakteur sieht die Bereiche unter **Übersicht** und **Inhalte**; siehe [Rollen](users.md#rollen).
 
 Oben in der Seitenleiste bringt dich der Name deiner Website zurück zum Dashboard. Unten öffnet dein Name ein Menü, in dem du [dein Passwort ändern](passwords.md#dein-passwort-ändern) und [dich abmelden](signing-in.md#abmelden) kannst.
 
@@ -59,7 +59,7 @@ Die Dokumentation folgt der Sprache des Admins: Sie ist auf Deutsch, wenn der Ad
 
 ## Das Dashboard
 
-Das Dashboard ist die erste Seite, die du siehst. Es zeigt für jeden Hauptbereich eine Karte: Wähle **Öffnen** auf der Karte **Sammlungen**, um zu deinen Inhalten zu gelangen. Bereiche, die es noch nicht gibt, sind mit **Geplant** markiert. Eine Übersicht über deine Inhalte folgt noch.
+Das Dashboard ist die erste Seite, die du siehst. Es zeigt für jeden Hauptbereich eine Karte: Wähle **Öffnen** auf der Karte **Sammlungen**, um zu deinen Inhalten zu gelangen. Eine Übersicht über deine Inhalte folgt noch.
 
 ## Die Sprache ändern
 

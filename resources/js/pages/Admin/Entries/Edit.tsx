@@ -1,5 +1,5 @@
 import { Head, router } from '@inertiajs/react';
-import { ExternalLinkIcon, Trash2Icon } from 'lucide-react';
+import { ExternalLinkIcon, EyeIcon, Trash2Icon } from 'lucide-react';
 
 import { EntryForm } from '@/components/entry-form';
 import {
@@ -48,7 +48,7 @@ export default function Edit({ collection, entry, templates }: Props) {
                 ) : (
                     <Badge variant="secondary">{t('entries.draft')}</Badge>
                 )}
-                {url && (
+                {url ? (
                     <Button
                         variant="outline"
                         className="ml-auto"
@@ -58,6 +58,18 @@ export default function Edit({ collection, entry, templates }: Props) {
                         <ExternalLinkIcon />
                         {t('entries.view')}
                     </Button>
+                ) : (
+                    collection.route && (
+                        <Button
+                            variant="outline"
+                            className="ml-auto"
+                            nativeButton={false}
+                            render={<a href={`${entryUrl}/preview`} target="_blank" rel="noreferrer" />}
+                        >
+                            <EyeIcon />
+                            {t('entries.preview')}
+                        </Button>
+                    )
                 )}
             </div>
 

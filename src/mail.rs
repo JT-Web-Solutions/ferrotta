@@ -29,6 +29,32 @@ impl ResetPassword {
     }
 }
 
+/// Asks someone who was given an account to choose their password.
+#[derive(Mailable)]
+#[mail(subject = "{subject}", view = "mail.invitation")]
+pub struct Invitation {
+    pub subject: String,
+    pub locale: &'static str,
+    pub url: String,
+    pub minutes: u32,
+    /// Where a new link can be asked for once this one has expired.
+    pub forgot_url: String,
+}
+
+impl Invitation {
+    pub fn new(locale: &'static str, url: String, forgot_url: String) -> Self {
+        let name = &laravel::config().app.name;
+
+        Self {
+            subject: locale::translate(locale, "mail.invitation.subject").replace(":name", name),
+            locale,
+            url,
+            minutes: RESET_LINK_MINUTES,
+            forgot_url,
+        }
+    }
+}
+
 /// A message that proves the mail settings work, sent by `mail:test`.
 #[derive(Mailable)]
 #[mail(subject = "{subject}", view = "mail.test")]

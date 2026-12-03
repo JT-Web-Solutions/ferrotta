@@ -2,6 +2,9 @@
 
 Ein Menü ist eine Liste von Links, die deine Website auf ihren Seiten zeigt, zum Beispiel das Hauptmenü oben oder die Links im Fußbereich. Unter **Navigation** in der Seitenleiste legst du Menüs an, füllst sie mit Menüpunkten und bringst die Menüpunkte in die richtige Reihenfolge.
 
+> [!NOTE]
+> Redakteure ordnen die Punkte eines Menüs an. Menüs anlegen und löschen dürfen nur Administratoren; siehe [Rollen](users.md#rollen).
+
 ## Deine Menüs ansehen
 
 Wähle in der Seitenleiste **Navigation**. Die Liste zeigt zu jedem Menü **Name**, **Handle** und die Zahl der **Menüpunkte**. Wähle den Namen eines Menüs oder **Bearbeiten**, um es zu öffnen.

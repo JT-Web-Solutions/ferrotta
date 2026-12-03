@@ -2,6 +2,9 @@
 
 A menu is a list of links that your website shows on its pages, such as the main menu at the top or the links in the footer. Under **Navigation** in the sidebar you create menus, fill them with items, and put the items in order.
 
+> [!NOTE]
+> Editors arrange a menu's items. Creating and deleting menus is up to administrators; see [Roles](users.md#roles).
+
 ## See your menus
 
 Select **Navigation** in the sidebar. The list shows each menu's **Name**, its **Handle**, and how many **Items** it has. Select a menu's name, or **Edit**, to open it.

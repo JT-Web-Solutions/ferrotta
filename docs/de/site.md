@@ -3,7 +3,7 @@
 CRUST zeigt veröffentlichte Einträge als Seiten deiner Website. Diese Seite erklärt, wie ein Eintrag eine Adresse bekommt, was Besucher sehen können und wie du mit Templates das Aussehen einer Seite änderst.
 
 > [!NOTE]
-> Die Website steht noch am Anfang. Jeder Eintrag bekommt eine eigene Seite, eine Sammlung kann ihre Einträge auf einer [Übersichtsseite](#die-einträge-einer-sammlung-auflisten) auflisten, und die Seiten teilen sich [Menüs](navigation.md) und [Globals](globals.md). Eine Vorschau für Entwürfe gibt es aber noch nicht. Siehe [Was noch nicht möglich ist](#was-noch-nicht-möglich-ist).
+> Die Website steht noch am Anfang. Jeder Eintrag bekommt eine eigene Seite, eine Sammlung kann ihre Einträge auf einer [Übersichtsseite](#die-einträge-einer-sammlung-auflisten) auflisten, und die Seiten teilen sich [Menüs](navigation.md) und [Globals](globals.md). Siehe [Was noch nicht möglich ist](#was-noch-nicht-möglich-ist).
 
 ## Einer Sammlung eine Adresse geben
 
@@ -66,11 +66,22 @@ Die Seite jedes Eintrags zeigt dann über dem Titel einen Link zurück zur Über
 
 ## Was Besucher sehen können
 
-Nur **veröffentlichte** Einträge haben eine Seite. Ein Entwurf oder ein [geplanter Eintrag](entries.md#geplante-einträge) antwortet mit der Seite „Nicht gefunden“ (404), auch für dich, während du angemeldet bist. Die Seite eines geplanten Eintrags funktioniert, sobald sein Veröffentlichungsdatum erreicht ist.
+Nur **veröffentlichte** Einträge haben eine Seite. Ein Entwurf oder ein [geplanter Eintrag](entries.md#geplante-einträge) antwortet mit der Seite „Nicht gefunden“ (404), auch für dich, während du angemeldet bist. Um einen solchen Eintrag vor dem Veröffentlichen zu sehen, nutze seine [Vorschau](entries.md#einen-eintrag-vor-dem-veröffentlichen-ansehen) im Admin. Die Seite eines geplanten Eintrags funktioniert, sobald sein Veröffentlichungsdatum erreicht ist.
 
 Änderungen sind sofort sichtbar: Sobald du einen veröffentlichten Eintrag speicherst, hat seine Seite den neuen Inhalt. Das gilt auch mit eingeschaltetem [Seiten-Cache](settings.md#seiten-cache), denn Speichern im Admin leert ihn.
 
 Um die Seite eines Eintrags aus dem Admin zu öffnen, wähle **Im Frontend anzeigen** neben dem Eintrag in der Liste der Sammlung oder oben rechts im Eintrag selbst. Die Seite öffnet sich in einem neuen Tab. Die Schaltfläche ist da, sobald der Eintrag veröffentlicht ist und seine Sammlung eine Adresse hat.
+
+## Sitemap und robots.txt
+
+CRUST teilt Suchmaschinen mit, welche Seiten deine Website hat. Dafür ist nichts einzurichten.
+
+- `/sitemap.xml` führt die Seite jedes veröffentlichten Eintrags und jede [Übersichtsseite](#die-einträge-einer-sammlung-auflisten) auf, jeweils mit dem Tag der letzten Änderung. Entwürfe, geplante Einträge und Einträge von Sammlungen ohne Adresse fehlen darin.
+- `/robots.txt` bittet Suchmaschinen, den Admin nicht zu besuchen, und nennt ihnen die Sitemap.
+
+Beide verwenden `APP_URL` aus `.env` für die Adressen, die sie schreiben. Trage dort die Adresse ein, die Besucher verwenden, etwa `https://example.com`.
+
+Um eine Seite aus der Sitemap herauszuhalten, gib ihrer Sammlung ein Feld vom Typ **Schalter** mit dem Handle `noindex` und schalte es im Eintrag ein; siehe [Einer Seite eigene Werte geben](globals.md#einer-seite-eigene-werte-geben). Ist unter [Globals](globals.md#festlegen-was-suchmaschinen-sehen) **Website vor Suchmaschinen verbergen** eingeschaltet, hat die Website keine Sitemap, und `robots.txt` erwähnt keine mehr.
 
 ## Das Aussehen einer Seite ändern
 
@@ -168,6 +179,7 @@ Wird ein gewähltes Template gelöscht oder umbenannt, fällt die Seite des Eint
 | `nav.` + das Handle eines Menüs | Die Menüpunkte dieses [Menüs](navigation.md#ein-menü-auf-deiner-website-anzeigen) |
 | `globals.` + das Handle eines Sets | Die Werte dieses [Global-Sets](globals.md#globals-in-templates-verwenden), etwa `globals.company.phone` |
 | `seo.title`, `seo.description`, … | Was die Seite Suchmaschinen mitteilt; siehe [Suchmaschinen-Einstellungen in Templates](globals.md#suchmaschinen-einstellungen-in-templates) |
+| `preview` | `true`, solange die Seite als [Vorschau](entries.md#einen-eintrag-vor-dem-veröffentlichen-ansehen) im Admin gezeigt wird. Ein Template kann sie so kennzeichnen oder Tracking-Skripte weglassen |
 | `site.name` | Der Name deiner Website, aus `APP_NAME` in `.env` |
 | `site.locale` | Die Sprache der Website, aus `SITE_LOCALE` in `.env` |
 
@@ -182,6 +194,8 @@ Was der Wert eines Feldes ist, hängt von seinem Typ ab:
 | **Datum** | Das Datum in der Form `2026-12-02`, oder nichts | `{{ entry.published_on\|date }}` |
 | **Auswahl** | Der gespeicherte `value` der Option und ihr `label` | `{{ entry.category.label }}` |
 | **Bild** | Die `url` des Bildes, sein `alt` (die [Beschreibung](assets.md#eine-datei-umbenennen-und-ein-bild-beschreiben), die es unter **Assets** bekommen hat) und mehr, siehe [Bilder in Templates](#bilder-in-templates); nichts, wenn es kein Bild gibt | `{% if entry.photo %}<img src="{{ image(entry.photo, width=800) }}" alt="{{ entry.photo.alt }}">{% endif %}` |
+| **Bilder** | Eine Liste von Bildern, jedes mit allem, was ein Feld vom Typ **Bild** liefert; siehe [Galerien und Downloads](#galerien-und-downloads) | `{% for item in entry.gallery %}{{ picture(item, width=600) }}{% endfor %}` |
+| **Dateien** | Eine Liste von Dateien, jede mit `url`, `name`, `type`, `size` und mehr | `{% for file in entry.downloads %}<a href="{{ file.url }}">{{ file.name }}</a>{% endfor %}` |
 | **Einträge** | Eine Liste der verknüpften Einträge, jeweils mit `title`, `slug` und `url` | `{% for item in entry.related %}…{% endfor %}` |
 | **Wiederholbare Gruppe** | Eine Liste von Zeilen; jede Zeile enthält ihre Felder nach Handle | `{% for step in entry.steps %}{{ step.name }}{% endfor %}` |
 
@@ -278,6 +292,38 @@ Gut zu wissen:
 
 Das mitgelieferte Template `site/entry.html` verwendet `picture` mit Kopien bis 1600 Pixel Breite.
 
+### Galerien und Downloads
+
+Ein Feld vom Typ **Bilder** gibt einem Template eine Liste von Bildern in der Reihenfolge, die sie im Eintrag haben. Jedes funktioniert mit `image()`, `srcset()` und `picture()` wie das Bild eines Feldes vom Typ **Bild**:
+
+```html
+<div class="gallery">
+    {% for item in entry.gallery %}
+        <a href="{{ image(item, width=1600) }}">{{ picture(item, width=600, ratio="1:1") }}</a>
+    {% endfor %}
+</div>
+```
+
+Ein Feld vom Typ **Dateien** gibt eine Liste von Dateien jeder Art. Zusätzlich zu dem, was ein Bild hat, hat jede Datei diese Werte:
+
+| Name | Was er enthält |
+| --- | --- |
+| `file.url` | Die Adresse der Datei |
+| `file.name` | Ihr Name in den Assets, etwa `Preisliste.pdf` |
+| `file.type` | Ihr Typ, etwa `application/pdf` |
+| `file.size` | Ihre Größe in Bytes. `{{ file.size\|filesize }}` schreibt sie als `340 KB` oder `1.4 MB` |
+| `file.is_image`, `file.is_video` | `true` bei einem Bild oder einem Video |
+
+```html
+<ul class="downloads">
+    {% for file in entry.downloads %}
+        <li><a href="{{ file.url }}" download>{{ file.name }}</a> ({{ file.size|filesize }})</li>
+    {% endfor %}
+</ul>
+```
+
+Dateien, die aus den Assets gelöscht wurden, fehlen in beiden Listen, und ein Feld vom Typ **Bilder** lässt alles weg, was kein Bild ist. Das mitgelieferte `entry.html` zeigt ein Feld vom Typ **Bilder** als Raster quadratischer Bilder und ein Feld vom Typ **Dateien** als Liste von Links.
+
 ## Farben, Schriften und Skripte
 
 Das Aussehen deiner Website steckt in einem einzigen Stylesheet, `resources/css/site.css`. Ganz oben legt es die Farben, die Schriften, die Breite des Inhalts und die Rundung der Ecken einmal fest:
@@ -328,7 +374,7 @@ Die Einstellung füllt auch das Attribut `lang` der Seite. Starte CRUST nach ein
 ## Was noch nicht möglich ist
 
 - Andere Listen als die Übersichtsseite einer Sammlung: ein Archiv nach Monat oder Kategorie, eine Suche, Einträge einer anderen Sammlung auf einer Seite oder ein Feed. Auch lässt sich nicht ändern, wie viele Einträge eine Übersichtsseite fasst oder in welcher Reihenfolge sie stehen.
-- Eine Vorschau für Entwürfe und geplante Einträge.
+- Eigene Regeln in der `robots.txt` und mehr als 50.000 Adressen in der Sitemap.
 - Eine Website in mehreren Sprachen.
 - Das Bearbeiten von Templates, Stylesheet oder Skript im Admin. Es sind Dateien auf dem Server.
 - Felder mit dem Namen `id` oder `url`: Wie `title`, `slug` und `published` sind diese Handles durch das belegt, was jeder Eintrag ohnehin hat.

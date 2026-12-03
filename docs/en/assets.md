@@ -2,6 +2,9 @@
 
 Assets are the pictures, videos, and files of your website. Under **Assets** in the sidebar you upload them, sort them into folders, tag them, describe your pictures, and delete what you no longer need. Every picture you upload in an entry appears here too.
 
+> [!NOTE]
+> Editors upload, sort, and edit files. Creating, changing, and deleting containers is up to administrators; see [Roles](users.md#roles).
+
 ## See your assets
 
 Select **Assets** in the sidebar. You see the folders and files of one container, the newest files first, each with a preview, its name, and its size. More than 24 files are split into pages; use **Previous** and **Next** below the list.
@@ -149,7 +152,7 @@ An entry can't hold a PDF or a video in a field of its own yet.
 
 ## See where a file is used
 
-Open a file. **Used in** lists the entries that show it in an **Image** field; select one to open it. Links to the file's address written into a text or a menu are not listed.
+Open a file. **Used in** lists the entries that show it in an **Image**, **Images**, or **Files** field; select one to open it. Links to the file's address written into a text or a menu are not listed.
 
 ## Delete a file
 
@@ -243,7 +246,7 @@ The limit is set in the `.env` file, in megabytes, and takes effect after a rest
 ASSETS_MAX_UPLOAD_MB=50
 ```
 
-It applies to the **Assets** page and to **Image** fields. A web server in front of CRUST, such as nginx, has a limit of its own that must be at least as high.
+It applies to the **Assets** page and to the **Image**, **Images**, and **Files** fields of entries. A web server in front of CRUST, such as nginx, has a limit of its own that must be at least as high.
 
 ## Set up the AI service
 
@@ -297,8 +300,7 @@ The command looks through every container, adds each accepted file that isn't li
 - Smaller copies of SVG files and GIFs, and copies in the AVIF format.
 - Describing pictures without being asked, such as on upload or for many pictures at once. A description is suggested for one picture at a time.
 - Other file types, such as Word documents or audio.
-- A field that holds a PDF, a video, or several pictures. An **Image** field holds one picture.
-- Choosing which container an **Image** field uploads to. Uploads from an entry go to the **Assets** container.
+- Choosing which container a field uploads to. Uploads from an entry go to the **Assets** container.
 - Moving a file to another container, or several files at once.
 - Replacing a file while keeping its address.
 - Deleting several files at once.

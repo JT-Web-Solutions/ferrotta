@@ -12,7 +12,14 @@ interface Props {
 }
 
 /** Sections without an href are planned but not built yet. */
-const sections: { title: TranslationKey; description: TranslationKey; icon: LucideIcon; href?: string }[] = [
+const sections: {
+    title: TranslationKey;
+    description: TranslationKey;
+    icon: LucideIcon;
+    href?: string;
+    /** Whether only administrators see the section. */
+    administrators?: boolean;
+}[] = [
     {
         title: 'nav.collections',
         description: 'dashboard.collections.description',
@@ -20,11 +27,18 @@ const sections: { title: TranslationKey; description: TranslationKey; icon: Luci
         href: '/admin/collections',
     },
     { title: 'nav.assets', description: 'dashboard.assets.description', icon: ImageIcon, href: '/admin/assets' },
-    { title: 'nav.users', description: 'dashboard.users.description', icon: UsersIcon },
+    {
+        title: 'nav.users',
+        description: 'dashboard.users.description',
+        icon: UsersIcon,
+        href: '/admin/users',
+        administrators: true,
+    },
 ];
 
 export default function Dashboard({ frameworkVersion }: Props) {
-    const { name } = usePage<SharedProps>().props;
+    const { name, auth } = usePage<SharedProps>().props;
+    const shown = sections.filter((section) => auth.can.administer || !section.administrators);
     const { t } = useTranslation();
 
     return (
@@ -37,7 +51,7 @@ export default function Dashboard({ frameworkVersion }: Props) {
             </div>
 
             <div className="grid gap-4 md:grid-cols-3">
-                {sections.map((section) => (
+                {shown.map((section) => (
                     <Card key={section.title}>
                         <CardHeader>
                             <div className="flex items-center justify-between gap-2">

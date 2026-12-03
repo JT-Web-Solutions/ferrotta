@@ -165,6 +165,17 @@ async fn draw(path: &str, page: u64) -> laravel::Result<Option<View>> {
     Ok(None)
 }
 
+/// Draws an entry's page as it is saved, published or not, for someone working in the admin.
+/// Nothing of it is kept in the cache.
+pub async fn preview(collections: &[Collection], collection: &Collection, entry: &Entry) -> laravel::Result<View> {
+    let locale = laravel::config().section::<Site>().locale.clone();
+    let mut data = site::page(collections, collection, entry, &locale).await?;
+
+    data["preview"] = json!(true);
+
+    Ok(view(site::template(collection, entry), data))
+}
+
 /// Draws one part of the list of a collection's published entries, newest first.
 async fn draw_list(
     collections: &[Collection],

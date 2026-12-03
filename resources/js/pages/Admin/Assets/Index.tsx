@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
 import { assetsUrl, assetTypes, fileSize, uploadAsset } from '@/lib/assets';
+import { useAdministrator } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 import type { Asset, AssetContainer, Paginator, SharedProps } from '@/types';
 import { cn } from 'cn';
@@ -42,6 +43,7 @@ interface Props {
 
 export default function Index({ assets, containers, container, folder, folders, tags, search, tag }: Props) {
     const { t, locale, message } = useTranslation();
+    const administrator = useAdministrator();
     const { max_upload_mb: maxUpload } = usePage<SharedProps>().props;
     const input = useRef<HTMLInputElement>(null);
     const [term, setTerm] = useState(search ?? '');
@@ -181,24 +183,26 @@ export default function Index({ assets, containers, container, folder, folders, 
                         {other.title}
                     </Button>
                 ))}
-                <div className="ml-auto flex gap-2">
-                    <Button
-                        variant="ghost"
-                        nativeButton={false}
-                        render={<Link href={`/admin/asset-containers/${container}/edit`} />}
-                    >
-                        <SettingsIcon />
-                        {t('assets.containers.edit')}
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        nativeButton={false}
-                        render={<Link href="/admin/asset-containers/create" />}
-                    >
-                        <PlusIcon />
-                        {t('assets.containers.create')}
-                    </Button>
-                </div>
+                {administrator && (
+                    <div className="ml-auto flex gap-2">
+                        <Button
+                            variant="ghost"
+                            nativeButton={false}
+                            render={<Link href={`/admin/asset-containers/${container}/edit`} />}
+                        >
+                            <SettingsIcon />
+                            {t('assets.containers.edit')}
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            nativeButton={false}
+                            render={<Link href="/admin/asset-containers/create" />}
+                        >
+                            <PlusIcon />
+                            {t('assets.containers.create')}
+                        </Button>
+                    </div>
+                )}
             </div>
 
             <div className="flex flex-wrap items-center gap-1 text-sm">

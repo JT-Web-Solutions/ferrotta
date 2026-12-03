@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminLayout from '@/layouts/admin-layout';
 import { emptyValue } from '@/lib/field-types';
+import { useAdministrator } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 import type { FieldValue, GlobalSet } from '@/types';
 import { cn } from 'cn';
@@ -18,6 +19,7 @@ interface Props {
 
 export default function Edit({ set }: Props) {
     const { t } = useTranslation();
+    const administrator = useAdministrator();
     const blueprintUrl = `/admin/globals/${set.handle}/blueprint`;
 
     const form = useForm({
@@ -54,15 +56,17 @@ export default function Edit({ set }: Props) {
 
             <div className="flex flex-wrap items-center gap-3">
                 <h2 className="text-2xl font-semibold tracking-tight">{set.title}</h2>
-                <Button
-                    variant="outline"
-                    className="ml-auto"
-                    nativeButton={false}
-                    render={<Link href={blueprintUrl} />}
-                >
-                    <SlidersHorizontalIcon />
-                    {t('globals.edit_fields')}
-                </Button>
+                {administrator && (
+                    <Button
+                        variant="outline"
+                        className="ml-auto"
+                        nativeButton={false}
+                        render={<Link href={blueprintUrl} />}
+                    >
+                        <SlidersHorizontalIcon />
+                        {t('globals.edit_fields')}
+                    </Button>
+                )}
             </div>
 
             {/* No browser validation: the server checks every field, including those on tabs that aren't showing. */}

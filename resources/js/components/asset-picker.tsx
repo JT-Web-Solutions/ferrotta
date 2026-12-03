@@ -11,10 +11,12 @@ interface Props {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onChoose: (asset: Asset) => void;
+    /** Whether every kind of file is offered. Otherwise only pictures are. */
+    any?: boolean;
 }
 
-/** Lets an image field take a picture that's already in the asset library. */
-export function AssetPicker({ open, onOpenChange, onChoose }: Props) {
+/** Lets a field take a file that's already in the asset library. */
+export function AssetPicker({ open, onOpenChange, onChoose, any = false }: Props) {
     const { t } = useTranslation();
     const [term, setTerm] = useState('');
     const [assets, setAssets] = useState<Asset[] | null>(null);
@@ -25,7 +27,10 @@ export function AssetPicker({ open, onOpenChange, onChoose }: Props) {
         }
 
         let current = true;
-        const query = new URLSearchParams(term.trim() ? { search: term.trim() } : {});
+        const query = new URLSearchParams({
+            ...(term.trim() ? { search: term.trim() } : {}),
+            ...(any ? { kind: 'any' } : {}),
+        });
         const pending = setTimeout(
             () => {
                 void fetch(`/admin/asset-options?${query}`, { headers: jsonHeaders() })
@@ -43,14 +48,16 @@ export function AssetPicker({ open, onOpenChange, onChoose }: Props) {
             current = false;
             clearTimeout(pending);
         };
-    }, [open, term]);
+    }, [open, term, any]);
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
             <SheetContent className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-2xl">
                 <SheetHeader className="border-b">
                     <SheetTitle>{t('assets.picker.title')}</SheetTitle>
-                    <SheetDescription>{t('assets.picker.description')}</SheetDescription>
+                    <SheetDescription>
+                        {t(any ? 'assets.picker.description_any' : 'assets.picker.description')}
+                    </SheetDescription>
                     <Input
                         type="search"
                         aria-label={t('common.search')}
@@ -63,7 +70,13 @@ export function AssetPicker({ open, onOpenChange, onChoose }: Props) {
                 <div className="flex-1 overflow-y-auto p-4">
                     {assets !== null && assets.length === 0 && (
                         <p className="rounded-lg border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
-                            {t(term.trim() ? 'assets.search.empty' : 'assets.picker.empty')}
+                            {t(
+                                term.trim()
+                                    ? 'assets.search.empty'
+                                    : any
+                                      ? 'assets.picker.empty_any'
+                                      : 'assets.picker.empty',
+                            )}
                         </p>
                     )}
                     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">

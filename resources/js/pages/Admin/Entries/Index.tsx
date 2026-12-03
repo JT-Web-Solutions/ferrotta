@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
+import { useAdministrator } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 import { isHome, pageUrl } from '@/lib/site';
 import type { Collection, Entry, Paginator } from '@/types';
@@ -22,6 +23,7 @@ interface Props {
 
 export default function Index({ collection, entries, search }: Props) {
     const { t, locale } = useTranslation();
+    const administrator = useAdministrator();
     const entriesUrl = `/admin/collections/${collection.handle}/entries`;
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
     const [term, setTerm] = useState(search ?? '');
@@ -65,14 +67,16 @@ export default function Index({ collection, entries, search }: Props) {
                             {t('entries.view_list')}
                         </Button>
                     )}
-                    <Button
-                        variant="outline"
-                        nativeButton={false}
-                        render={<Link href={`/admin/collections/${collection.handle}/edit`} />}
-                    >
-                        <SlidersHorizontalIcon />
-                        {t('collections.edit')}
-                    </Button>
+                    {administrator && (
+                        <Button
+                            variant="outline"
+                            nativeButton={false}
+                            render={<Link href={`/admin/collections/${collection.handle}/edit`} />}
+                        >
+                            <SlidersHorizontalIcon />
+                            {t('collections.edit')}
+                        </Button>
+                    )}
                     <Button nativeButton={false} render={<Link href={`${entriesUrl}/create`} />}>
                         <PlusIcon />
                         {t('entries.create')}

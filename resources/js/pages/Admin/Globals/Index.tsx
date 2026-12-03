@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
+import { useAdministrator } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 
 interface Props {
@@ -15,11 +16,12 @@ interface Props {
 
 export default function Index({ sets }: Props) {
     const { t } = useTranslation();
+    const administrator = useAdministrator();
     const [search, setSearch] = useState('');
     const term = search.trim().toLowerCase();
     const matching = sets.filter((set) => set.title.toLowerCase().includes(term) || set.handle.includes(term));
 
-    const createButton = (
+    const createButton = administrator && (
         <Button nativeButton={false} render={<Link href="/admin/globals/create" />}>
             <PlusIcon />
             {t('globals.create')}
@@ -78,14 +80,16 @@ export default function Index({ sets }: Props) {
                                         <TableCell className="font-mono text-muted-foreground">{set.handle}</TableCell>
                                         <TableCell className="text-right tabular-nums">{set.fields}</TableCell>
                                         <TableCell className="text-right">
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                render={<Link href={`/admin/globals/${set.handle}/blueprint`} />}
-                                            >
-                                                <SlidersHorizontalIcon />
-                                                {t('globals.edit_fields')}
-                                            </Button>
+                                            {administrator && (
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    render={<Link href={`/admin/globals/${set.handle}/blueprint`} />}
+                                                >
+                                                    <SlidersHorizontalIcon />
+                                                    {t('globals.edit_fields')}
+                                                </Button>
+                                            )}
                                         </TableCell>
                                     </TableRow>
                                 ))}

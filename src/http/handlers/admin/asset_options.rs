@@ -14,9 +14,11 @@ pub struct Wanted {
     container: Option<String>,
     /// Comma-separated ids to look up instead, such as the picture a field already holds.
     ids: Option<String>,
+    /// Set to `any` by a field that takes every kind of file. Otherwise only pictures are offered.
+    kind: Option<String>,
 }
 
-/// The pictures an image field can choose from, newest first.
+/// The files a field can choose from, newest first: pictures, unless every kind is asked for.
 pub async fn index(Query(wanted): Query<Wanted>) -> laravel::Result<Json<Vec<Shown>>> {
     let containers = Container::all().await?;
     let mut assets = Asset::query();
@@ -26,7 +28,9 @@ pub async fn index(Query(wanted): Query<Wanted>) -> laravel::Result<Json<Vec<Sho
 
         assets = assets.filter(Asset::id.is_in(ids));
     } else {
-        assets = assets.filter(Asset::mime.like("image/%"));
+        if wanted.kind.as_deref() != Some("any") {
+            assets = assets.filter(Asset::mime.like("image/%"));
+        }
 
         if let Some(container) = wanted.container.as_deref().filter(|container| !container.is_empty()) {
             assets = assets.filter(Asset::container.eq(container));

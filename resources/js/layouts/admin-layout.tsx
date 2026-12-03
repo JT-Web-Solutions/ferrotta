@@ -36,7 +36,6 @@ import {
     SidebarHeader,
     SidebarInset,
     SidebarMenu,
-    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarProvider,
@@ -51,8 +50,9 @@ import type { SharedProps } from '@/types';
 interface NavItem {
     title: TranslationKey;
     icon: LucideIcon;
-    /** Sections without an href are planned but not built yet. */
-    href?: string;
+    href: string;
+    /** Whether only administrators see the section. */
+    administrators?: boolean;
 }
 
 const navigation: { label: TranslationKey; items: NavItem[] }[] = [
@@ -72,8 +72,8 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
     {
         label: 'nav.system',
         items: [
-            { title: 'nav.users', icon: UsersIcon },
-            { title: 'nav.settings', icon: SettingsIcon, href: '/admin/settings' },
+            { title: 'nav.users', icon: UsersIcon, href: '/admin/users', administrators: true },
+            { title: 'nav.settings', icon: SettingsIcon, href: '/admin/settings', administrators: true },
         ],
     },
 ];
@@ -107,6 +107,10 @@ function docsPageFor(component: string) {
         return 'globals';
     }
 
+    if (component.startsWith('Admin/Users/')) {
+        return 'users';
+    }
+
     if (component.startsWith('Admin/Settings/')) {
         return 'settings';
     }
@@ -124,6 +128,14 @@ export default function AdminLayout({ title, children }: Props) {
     const { name, auth } = props;
     const { t } = useTranslation();
     const [docsOpen, setDocsOpen] = useState(false);
+
+    // A group whose sections are all for administrators disappears for everyone else.
+    const sections = navigation
+        .map((group) => ({
+            ...group,
+            items: group.items.filter((item) => auth.can.administer || !item.administrators),
+        }))
+        .filter((group) => group.items.length > 0);
 
     // Saving and searching only take the shortcut on pages that have something to save or search.
     useShortcut('s', () => {
@@ -167,36 +179,21 @@ export default function AdminLayout({ title, children }: Props) {
                     </SidebarHeader>
 
                     <SidebarContent>
-                        {navigation.map((group) => (
+                        {sections.map((group) => (
                             <SidebarGroup key={group.label}>
                                 <SidebarGroupLabel>{t(group.label)}</SidebarGroupLabel>
                                 <SidebarGroupContent>
                                     <SidebarMenu>
                                         {group.items.map((item) => (
                                             <SidebarMenuItem key={item.title}>
-                                                {item.href ? (
-                                                    <SidebarMenuButton
-                                                        tooltip={t(item.title)}
-                                                        isActive={isCurrent(url, item.href)}
-                                                        render={<Link href={item.href} />}
-                                                    >
-                                                        <item.icon />
-                                                        <span>{t(item.title)}</span>
-                                                    </SidebarMenuButton>
-                                                ) : (
-                                                    <>
-                                                        <SidebarMenuButton
-                                                            tooltip={t('nav.planned', { title: t(item.title) })}
-                                                            disabled
-                                                        >
-                                                            <item.icon />
-                                                            <span>{t(item.title)}</span>
-                                                        </SidebarMenuButton>
-                                                        <SidebarMenuBadge className="text-muted-foreground">
-                                                            {t('nav.soon')}
-                                                        </SidebarMenuBadge>
-                                                    </>
-                                                )}
+                                                <SidebarMenuButton
+                                                    tooltip={t(item.title)}
+                                                    isActive={isCurrent(url, item.href)}
+                                                    render={<Link href={item.href} />}
+                                                >
+                                                    <item.icon />
+                                                    <span>{t(item.title)}</span>
+                                                </SidebarMenuButton>
                                             </SidebarMenuItem>
                                         ))}
                                     </SidebarMenu>

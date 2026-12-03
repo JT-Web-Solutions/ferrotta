@@ -2,6 +2,9 @@
 
 A collection is a group of entries that share the same fields, such as your pages or your articles. This page explains how to create a collection and choose its fields, which CRUST calls the collection's **blueprint**. To write the content itself, see [Entries](entries.md).
 
+> [!NOTE]
+> Creating, changing, and deleting collections and their fields is up to administrators. Editors see the list and work on the [entries](entries.md); see [Roles](users.md#roles).
+
 ## See your collections
 
 Select **Collections** in the sidebar. The list shows every collection with its **Name**, its **Handle**, and how many **Fields** and **Entries** it has.
@@ -51,6 +54,8 @@ Nothing changes for editors until you save. To throw away what you changed, leav
 | **Select** | A dropdown with the options you define | The stored value of the chosen option |
 | **Entries** | A search box to link entries of a collection you choose | The linked entries, in the order they were picked |
 | **Image** | Buttons to upload one picture or choose one from the assets, with a preview | Which picture of the [assets](assets.md) it is |
+| **Images** | A list of pictures you upload or choose from the assets, with buttons to reorder them | Which pictures of the [assets](assets.md) they are, in your order: a gallery |
+| **Files** | The same list for files of any kind: pictures, PDFs, and videos | Which files of the [assets](assets.md) they are, in your order, such as downloads |
 | **Repeating group** | Rows that each hold the same fields, such as a list of downloads with a label and a file size | The rows, in their order |
 | **Section** | A heading, with optional text below it, that divides the form | Nothing |
 
@@ -77,6 +82,7 @@ Select a field in the list to open or close its settings.
 | **Options** | Only for **Select**: the choices the editor can pick from |
 | **Collection** | Only for **Entries**: the collection whose entries can be linked |
 | **Maximum number of entries** | Only for **Entries**: how many entries may be linked. Leave it empty for no limit, or enter `1` for a single link |
+| **Maximum number of files** | Only for **Images** and **Files**: how many files the field may hold. Leave it empty for no limit |
 | **Maximum number of rows** | Only for **Repeating group**: how many rows an entry may have. Leave it empty for no limit |
 | **Fields of each row** | Only for **Repeating group**: the fields every row has |
 | **Tab** | Only when the form has several tabs: the tab the field is on |
@@ -260,6 +266,6 @@ CRUST writes this message to its log. While `APP_DEBUG=true` is set in `.env`, t
 
 ## What isn't possible yet
 
-- Fields for several pictures or for other files, such as PDFs. An **Image** field holds one picture.
+- An **Images** or **Files** field that takes only some kinds of file, such as PDFs only, or that uploads to a container of your choice.
 - Groups inside groups, and dragging a field onto another tab instead of choosing the tab in its settings.
 - Changing a collection's handle, a saved field's handle, or a field's type.

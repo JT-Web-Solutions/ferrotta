@@ -10,6 +10,7 @@ use crate::mail::mailgun::MailgunTransport;
 use crate::mail::smtp::SmtpTransport;
 use crate::models::User;
 use crate::routes;
+use crate::site;
 
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
@@ -43,6 +44,7 @@ pub fn configure() -> ApplicationBuilder {
                 environment.add_function("image", images::for_template);
                 environment.add_function("srcset", images::srcset_for_template);
                 environment.add_function("picture", images::tag_for_template);
+                environment.add_filter("filesize", site::file_size);
             });
         })
         .with_middleware(|middleware, _| {

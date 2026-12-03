@@ -13,10 +13,10 @@ The sidebar on the left is how you move between the areas of the admin. It's gro
 | | **Navigation** | [Your site's menus](navigation.md) | Available |
 | | **Globals** | [Values the whole site shares](globals.md), such as search engine settings | Available |
 | | **Assets** | Images and files | Available |
-| **System** | **Users** | People who can sign in | Planned |
+| **System** | **Users** | [People who can sign in](users.md), and their roles | Available |
 | | **Settings** | [The page cache, email, and the system](settings.md) | Available |
 
-Areas marked **Soon** in the sidebar aren't built yet and can't be opened.
+**Users** and **Settings** are shown to administrators only. An editor sees the areas under **Overview** and **Content**; see [Roles](users.md#roles).
 
 At the top of the sidebar, your site's name takes you back to the dashboard. At the bottom, your name opens a menu where you can [change your password](passwords.md#change-your-password) and [sign out](signing-in.md#sign-out).
 
@@ -59,7 +59,7 @@ The documentation follows the admin's language: it is in German when the admin i
 
 ## The dashboard
 
-The dashboard is the first page you see. It shows a card for each main area: select **Open** on the **Collections** card to go to your content. Areas that aren't built yet are marked **Planned**. An overview of your content will follow.
+The dashboard is the first page you see. It shows a card for each main area: select **Open** on the **Collections** card to go to your content. An overview of your content will follow.
 
 ## Change the language
 

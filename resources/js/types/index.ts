@@ -11,7 +11,21 @@ export interface SharedProps {
     locales: Locale[];
     /** The largest file the asset library takes, in megabytes. */
     max_upload_mb: number;
-    auth: { user: { name: string; email: string } | null };
+    auth: {
+        user: User | null;
+        /** What the signed-in user may do. */
+        can: { administer: boolean };
+    };
+}
+
+/** What a user may do: an administrator everything, an editor everything about content. */
+export type Role = 'admin' | 'editor';
+
+export interface User {
+    id: number;
+    name: string;
+    email: string;
+    role: Role;
 }
 
 export type FieldType =
@@ -25,6 +39,8 @@ export type FieldType =
     | 'select'
     | 'entries'
     | 'image'
+    | 'images'
+    | 'files'
     | 'group'
     | 'section';
 
@@ -40,7 +56,7 @@ export interface Field {
     width: number;
     /** The collection an `entries` field links to. */
     collection: string | null;
-    /** The most entries or rows the field may hold. */
+    /** The most entries, files, or rows the field may hold. */
     max: number | null;
     /** The fields of each row of a `group` field. */
     fields: Field[];

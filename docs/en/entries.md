@@ -48,6 +48,16 @@ An **image** field holds one picture. Select **Upload image** and choose a JPEG,
 
 Every uploaded picture is also added to your [assets](assets.md), where you can describe what it shows and use it in other entries.
 
+### Galleries and downloads
+
+An **images** field holds several pictures, such as a gallery. A **files** field holds several files of any kind, such as PDFs to download.
+
+1. Select **Upload** and choose one or more files, or select **Choose from assets** to take a file you've already uploaded.
+2. Use the arrows next to a file to move it up or down. Your site shows the files in this order.
+3. To take a file out of the list, select the **×** next to it. The file stays in your [assets](assets.md).
+
+When the field allows only a certain number of files, the buttons are switched off once that number is reached. A row that says **This file was deleted.** points to a file that was removed from the assets since; take it out of the list.
+
 ### Links to other entries
 
 An **entries** field links this entry to others, such as related articles.
@@ -93,6 +103,12 @@ An entry with a publication date in the future is **scheduled**: the list and th
 
 Only published entries appear on [your website](site.md), and only when their collection has an address there. Drafts and scheduled entries stay hidden from visitors. Once an entry is published, **Show in frontend** opens its page in a new tab. You find the button next to the entry in the list and at the top right of the entry itself. When the collection has an [overview page](site.md#list-a-collections-entries), **Show overview in frontend** above the list opens it.
 
+### Preview an entry before it's published
+
+A draft or a scheduled entry has **Preview** at the top right instead of **Show in frontend**. It opens the entry's page in a new tab, drawn with its template exactly as visitors will see it. Only people who are signed in to the admin can open a preview.
+
+The preview shows the entry as it was last saved. Select **Save** first, then **Preview**, to see your latest changes. The button is there when the entry's collection has an address on the site.
+
 ### The template of an entry's page
 
 In a collection with the address `/{slug}`, **Home page** under **Settings** shows the entry at the top address of your site. See [The home page](site.md#the-home-page).
@@ -120,7 +136,8 @@ If two people edit the same entry at once, the one who saves last overwrites the
 
 ## What isn't possible yet
 
-- Previewing a draft or a scheduled entry on your website.
+- Previewing changes before they're saved, or previewing changes to a published entry without publishing them.
+- Sharing a preview with someone who has no account.
 - Searching inside the fields' content, sorting or filtering the list, and deleting several entries at once.
 - Earlier versions of an entry, or scheduling a date on which an entry is unpublished again.
 - Images, tables, and other embedded content in rich text.

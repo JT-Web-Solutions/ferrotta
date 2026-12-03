@@ -2,6 +2,9 @@
 
 Assets sind die Bilder, Videos und Dateien deiner Website. Unter **Assets** in der Seitenleiste lädst du sie hoch, sortierst sie in Ordner, versiehst sie mit Schlagworten, beschreibst deine Bilder und löschst, was du nicht mehr brauchst. Jedes Bild, das du in einem Eintrag hochlädst, erscheint ebenfalls hier.
 
+> [!NOTE]
+> Redakteure laden Dateien hoch, sortieren und bearbeiten sie. Container anlegen, ändern und löschen dürfen nur Administratoren; siehe [Rollen](users.md#rollen).
+
 ## Deine Assets ansehen
 
 Wähle **Assets** in der Seitenleiste. Du siehst die Ordner und Dateien eines Containers, die neuesten Dateien zuerst, jeweils mit Vorschau, Name und Größe. Mehr als 24 Dateien werden auf Seiten verteilt; nutze dann **Zurück** und **Weiter** unter der Liste.
@@ -149,7 +152,7 @@ Ein eigenes Feld für ein PDF oder ein Video gibt es in Einträgen noch nicht.
 
 ## Sehen, wo eine Datei verwendet wird
 
-Öffne eine Datei. **Verwendet in** listet die Einträge auf, die sie in einem **Bild**-Feld zeigen; wähle einen aus, um ihn zu öffnen. Links auf die Adresse der Datei, die in einem Text oder einem Menü stehen, werden nicht aufgeführt.
+Öffne eine Datei. **Verwendet in** listet die Einträge auf, die sie in einem Feld vom Typ **Bild**, **Bilder** oder **Dateien** zeigen; wähle einen aus, um ihn zu öffnen. Links auf die Adresse der Datei, die in einem Text oder einem Menü stehen, werden nicht aufgeführt.
 
 ## Eine Datei löschen
 
@@ -243,7 +246,7 @@ Die Grenze wird in der Datei `.env` in Megabyte festgelegt und gilt nach einem N
 ASSETS_MAX_UPLOAD_MB=50
 ```
 
-Sie gilt für die Seite **Assets** und für **Bild**-Felder. Ein Webserver vor CRUST, etwa nginx, hat eine eigene Grenze, die mindestens ebenso hoch sein muss.
+Sie gilt für die Seite **Assets** und für die Felder vom Typ **Bild**, **Bilder** und **Dateien** in Einträgen. Ein Webserver vor CRUST, etwa nginx, hat eine eigene Grenze, die mindestens ebenso hoch sein muss.
 
 ## Den KI-Dienst einrichten
 
@@ -297,8 +300,7 @@ Der Befehl durchsucht jeden Container, fügt jede zulässige Datei hinzu, die no
 - Kleinere Kopien von SVG-Dateien und GIFs sowie Kopien im AVIF-Format.
 - Bilder ungefragt beschreiben, etwa beim Hochladen oder für viele Bilder auf einmal. Eine Beschreibung wird immer nur für ein Bild vorgeschlagen.
 - Andere Dateitypen, etwa Word-Dokumente oder Audio.
-- Ein Feld, das ein PDF, ein Video oder mehrere Bilder aufnimmt. Ein **Bild**-Feld enthält ein Bild.
-- Wählen, in welchen Container ein **Bild**-Feld hochlädt. Uploads aus einem Eintrag landen im Container **Assets**.
+- Wählen, in welchen Container ein Feld hochlädt. Uploads aus einem Eintrag landen im Container **Assets**.
 - Eine Datei in einen anderen Container verschieben oder mehrere Dateien auf einmal verschieben.
 - Eine Datei ersetzen und dabei ihre Adresse behalten.
 - Mehrere Dateien auf einmal löschen.

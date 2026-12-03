@@ -18,6 +18,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { GripVerticalIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 import { useState } from 'react';
 
+import { AssetsField } from '@/components/assets-field';
 import { EntriesPicker } from '@/components/entries-picker';
 import { ImageField } from '@/components/image-field';
 import { MarkdownEditor } from '@/components/markdown-editor';
@@ -185,6 +186,16 @@ export function EntryField({ field, path, value, errors, onChange }: Props) {
                 <ImageField
                     id={id}
                     value={typeof value === 'number' || typeof value === 'string' ? value : null}
+                    invalid={error !== undefined}
+                    onChange={onChange}
+                />
+            )}
+            {(field.type === 'images' || field.type === 'files') && (
+                <AssetsField
+                    id={id}
+                    picturesOnly={field.type === 'images'}
+                    max={field.max}
+                    value={Array.isArray(value) ? (value as number[]) : []}
                     invalid={error !== undefined}
                     onChange={onChange}
                 />

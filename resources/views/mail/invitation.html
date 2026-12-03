@@ -1,0 +1,15 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    <h1>{{ trans("mail.invitation.heading", locale)|replace(":name", app_name) }}</h1>
+    <p>{{ trans("mail.invitation.intro", locale)|replace(":name", app_name) }}</p>
+
+    {{ mail.button(trans("mail.invitation.action", locale), url) }}
+
+    <p>{{ trans("mail.invitation.expiry", locale)|replace(":minutes", minutes|string) }} <a href="{{ forgot_url }}">{{ forgot_url }}</a></p>
+{% endblock %}
+
+{% block subcopy %}
+    {% call mail.subcopy() %}{{ trans("mail.reset.fallback", locale) }} <a href="{{ url }}">{{ url }}</a>{% endcall %}
+{% endblock %}

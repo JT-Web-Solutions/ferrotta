@@ -2,6 +2,9 @@
 
 Eine Sammlung ist eine Gruppe von Einträgen mit denselben Feldern, zum Beispiel deine Seiten oder deine Artikel. Diese Seite erklärt, wie du eine Sammlung anlegst und ihre Felder festlegst. CRUST nennt diese Felder den **Blueprint** der Sammlung. Wie du die Inhalte selbst schreibst, steht unter [Einträge](entries.md).
 
+> [!NOTE]
+> Sammlungen und ihre Felder anlegen, ändern und löschen dürfen nur Administratoren. Redakteure sehen die Liste und arbeiten an den [Einträgen](entries.md); siehe [Rollen](users.md#rollen).
+
 ## Deine Sammlungen ansehen
 
 Wähle in der Seitenleiste **Sammlungen**. Die Liste zeigt jede Sammlung mit **Name** und **Handle** und nennt, wie viele **Felder** und **Einträge** sie hat.
@@ -51,6 +54,8 @@ Für Redakteure ändert sich nichts, bis du speicherst. Um deine Änderungen zu 
 | **Auswahl** | Ein Dropdown mit den Optionen, die du festlegst | Der gespeicherte Wert der gewählten Option |
 | **Einträge** | Ein Suchfeld, um Einträge einer Sammlung deiner Wahl zu verknüpfen | Die verknüpften Einträge in der Reihenfolge, in der sie ausgewählt wurden |
 | **Bild** | Schaltflächen, um ein Bild hochzuladen oder eines aus den Assets zu wählen, mit Vorschau | Welches Bild aus den [Assets](assets.md) es ist |
+| **Bilder** | Eine Liste von Bildern, die du hochlädst oder aus den Assets wählst, mit Schaltflächen zum Umsortieren | Welche Bilder aus den [Assets](assets.md) es sind, in deiner Reihenfolge: eine Galerie |
+| **Dateien** | Dieselbe Liste für Dateien jeder Art: Bilder, PDFs und Videos | Welche Dateien aus den [Assets](assets.md) es sind, in deiner Reihenfolge, etwa Downloads |
 | **Wiederholbare Gruppe** | Zeilen mit jeweils denselben Feldern, zum Beispiel eine Liste von Downloads mit Bezeichnung und Dateigröße | Die Zeilen in ihrer Reihenfolge |
 | **Abschnitt** | Eine Überschrift, auf Wunsch mit Text darunter, die das Formular gliedert | Nichts |
 
@@ -77,6 +82,7 @@ Wähle ein Feld in der Liste, um seine Einstellungen zu öffnen oder zu schließ
 | **Optionen** | Nur bei **Auswahl**: die Optionen, aus denen der Redakteur wählen kann |
 | **Collection** | Nur bei **Einträge**: die Sammlung, deren Einträge verknüpft werden können |
 | **Höchstzahl an Einträgen** | Nur bei **Einträge**: wie viele Einträge verknüpft werden dürfen. Lass das Feld leer für keine Begrenzung oder gib `1` für eine einzelne Verknüpfung ein |
+| **Höchstzahl an Dateien** | Nur bei **Bilder** und **Dateien**: wie viele Dateien das Feld aufnehmen darf. Lass das Feld leer für keine Begrenzung |
 | **Höchstzahl an Zeilen** | Nur bei **Wiederholbare Gruppe**: wie viele Zeilen ein Eintrag haben darf. Lass das Feld leer für keine Begrenzung |
 | **Felder jeder Zeile** | Nur bei **Wiederholbare Gruppe**: die Felder, die jede Zeile hat |
 | **Tab** | Nur wenn das Formular mehrere Tabs hat: der Tab, auf dem das Feld liegt |
@@ -260,6 +266,6 @@ CRUST schreibt diese Meldung in sein Log. Solange in `.env` `APP_DEBUG=true` ges
 
 ## Was noch nicht möglich ist
 
-- Felder für mehrere Bilder oder für andere Dateien wie PDFs. Ein Feld vom Typ **Bild** enthält ein Bild.
+- Ein Feld vom Typ **Bilder** oder **Dateien**, das nur bestimmte Dateiarten annimmt, etwa nur PDFs, oder in einen Container deiner Wahl hochlädt.
 - Gruppen innerhalb von Gruppen sowie das Ziehen eines Feldes auf einen anderen Tab, statt den Tab in seinen Einstellungen zu wählen.
 - Das Handle einer Sammlung, das Handle eines gespeicherten Feldes oder den Typ eines Feldes zu ändern.

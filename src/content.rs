@@ -88,7 +88,8 @@ pub struct Field {
     /// The collection an `entries` field picks its entries from.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub collection: Option<String>,
-    /// The most entries an `entries` field may link, or rows a `group` field may have.
+    /// The most entries an `entries` field may link, files an `images` or `files` field may
+    /// hold, or rows a `group` field may have.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max: Option<u32>,
     /// The fields of each row of a `group` field.
@@ -111,6 +112,10 @@ pub enum FieldType {
     Entries,
     /// An uploaded image.
     Image,
+    /// Several pictures from the asset library, in an order of their own: a gallery.
+    Images,
+    /// Several files of any kind from the asset library, such as downloads.
+    Files,
     /// Rows that each hold the same set of fields.
     Group,
     /// A heading that divides the form; it stores nothing.
@@ -121,6 +126,11 @@ impl FieldType {
     /// Whether a field of this type may be part of a `group` field's rows.
     pub fn fits_in_group(self) -> bool {
         !matches!(self, Self::Group | Self::Section)
+    }
+
+    /// Whether a field of this type holds a list of assets, by their ids.
+    pub fn lists_assets(self) -> bool {
+        matches!(self, Self::Images | Self::Files)
     }
 }
 
@@ -575,8 +585,8 @@ impl Field {
         Ok(Value::Array(cleaned))
     }
 
-    /// Cleans the ids an `entries` field links, dropping repeats.
-    fn clean_entries(&self, value: Option<&Value>) -> Result<Value, &'static str> {
+    /// Cleans the ids of the entries or assets a field links, keeping their order and dropping repeats.
+    fn clean_ids(&self, value: Option<&Value>) -> Result<Value, &'static str> {
         let id = |value: &Value| match value {
             Value::Number(number) => number.as_i64(),
             Value::String(text) => text.trim().parse().ok(),
@@ -611,8 +621,8 @@ impl Field {
     }
 
     fn clean(&self, value: Option<&Value>) -> Result<Value, &'static str> {
-        if self.kind == FieldType::Entries {
-            return self.clean_entries(value);
+        if self.kind == FieldType::Entries || self.kind.lists_assets() {
+            return self.clean_ids(value);
         }
 
         if self.kind == FieldType::Toggle {

@@ -2,6 +2,9 @@
 
 Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installation selbst: den Seiten-Cache, der deine Website schnell macht, den Versand von E-Mails, das System, auf dem der Server läuft, und die Lizenz. Es gibt vier Bereiche, zwischen denen du oben auf der Seite wechselst.
 
+> [!NOTE]
+> Nur Administratoren können **Einstellungen** öffnen; siehe [Rollen](users.md#rollen).
+
 ## Seiten-Cache
 
 Ohne Cache baut CRUST eine Seite jedes Mal neu auf, wenn jemand sie aufruft. Mit eingeschaltetem Cache baut es jede Seite einmal auf und beantwortet jeden späteren Besuch mit der gespeicherten Kopie. Das ist deutlich schneller und schont den Server.

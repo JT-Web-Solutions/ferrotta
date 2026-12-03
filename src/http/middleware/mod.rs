@@ -4,6 +4,7 @@ use laravel::http::{Next, middleware};
 use laravel::prelude::*;
 
 use crate::config::services::Assets;
+use crate::models::UserPolicy;
 use crate::pages;
 
 pub use handle_inertia_requests::HandleInertiaRequests;
@@ -44,4 +45,12 @@ pub async fn forget_pages_after_changes(request: Request, next: Next) -> laravel
     }
 
     Ok(response)
+}
+
+/// Lets only administrators through to what shapes the site. Everyone else gets a "forbidden" page.
+#[middleware]
+pub async fn administrators_only(request: Request, next: Next) -> laravel::Result<Response> {
+    request.authorize(UserPolicy::administer, ()).await?;
+
+    Ok(next.run(request).await)
 }

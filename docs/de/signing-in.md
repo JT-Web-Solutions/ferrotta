@@ -2,7 +2,7 @@
 
 Der Admin steht nur Personen mit einem Benutzerkonto offen. Auf dieser Seite geht es darum, wie du dich anmeldest, wie du angemeldet bleibst und was du tust, wenn es nicht klappt.
 
-Wenn du noch kein Konto hast, muss jemand mit Zugriff auf den Server [eines für dich anlegen](users.md).
+Wenn du noch kein Konto hast, muss dich ein Administrator [einladen](users.md).
 
 ## Anmelden
 

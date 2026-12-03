@@ -230,3 +230,36 @@ td {
     border-radius: var(--radius);
     text-decoration: none;
 }
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 0.75rem;
+}
+
+.gallery img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 0.375rem;
+}
+
+.downloads {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.downloads li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.downloads span {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+    white-space: nowrap;
+}

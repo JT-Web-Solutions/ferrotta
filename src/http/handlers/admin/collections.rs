@@ -447,7 +447,7 @@ fn build_field(
         }
     }
 
-    let counts = matches!(kind, FieldType::Entries | FieldType::Group);
+    let counts = matches!(kind, FieldType::Entries | FieldType::Group) || kind.lists_assets();
 
     if counts && input.max == Some(0) {
         errors.add(at("max"), "validation.invalid");

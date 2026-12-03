@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
+import { useAdministrator } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 
 interface Props {
@@ -26,6 +27,7 @@ interface Props {
 export default function Edit({ menu, collections }: Props) {
     const { t, locale } = useTranslation();
     const title = menu.title[locale] || menu.title.en;
+    const administrator = useAdministrator();
 
     return (
         <AdminLayout title={t('navigation.title')}>
@@ -39,29 +41,31 @@ export default function Edit({ menu, collections }: Props) {
                 menu={menu}
                 collections={collections}
                 actions={
-                    <AlertDialog>
-                        <AlertDialogTrigger render={<Button type="button" variant="ghost" />}>
-                            <Trash2Icon />
-                            {t('navigation.delete')}
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>{t('navigation.delete.title')}</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    {t('navigation.delete.description', { title })}
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
-                                <AlertDialogAction
-                                    variant="destructive"
-                                    onClick={() => router.delete(`/admin/navigation/${menu.handle}`)}
-                                >
-                                    {t('navigation.delete')}
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
+                    administrator && (
+                        <AlertDialog>
+                            <AlertDialogTrigger render={<Button type="button" variant="ghost" />}>
+                                <Trash2Icon />
+                                {t('navigation.delete')}
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>{t('navigation.delete.title')}</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        {t('navigation.delete.description', { title })}
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                                    <AlertDialogAction
+                                        variant="destructive"
+                                        onClick={() => router.delete(`/admin/navigation/${menu.handle}`)}
+                                    >
+                                        {t('navigation.delete')}
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    )
                 }
             />
         </AdminLayout>

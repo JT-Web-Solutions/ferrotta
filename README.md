@@ -3,7 +3,7 @@
 CRUST (Content for Rust) is an open-source CMS built on [Laravel for Rust](https://laravel.com/rust/docs). The admin is an Inertia + React app using shadcn/ui, content is stored in SQLite, and the site frontend is rendered with MiniJinja templates.
 
 > [!NOTE]
-> CRUST is at an early feasibility stage. So far it has the admin shell, sign-in, password changes and resets, English and German translations, collections with entries you edit in the admin, pages for published entries rendered from MiniJinja templates, an overview page per collection, menus you arrange by drag and drop, and an asset library for pictures, videos, and PDFs with folders, tags, a crop editor, focal points, picture descriptions suggested by an AI service of your choice, resized and cropped copies for templates, and containers on local disks or S3. Globals hold site-wide values such as search engine settings, and a page cache keeps finished pages.
+> CRUST is at an early feasibility stage. So far it has the admin shell, sign-in, password changes and resets, users with roles who are invited by email, English and German translations, collections with entries you edit in the admin, pages for published entries rendered from MiniJinja templates, a preview for drafts, a sitemap, an overview page per collection, menus you arrange by drag and drop, and an asset library for pictures, videos, and PDFs with folders, tags, a crop editor, focal points, picture descriptions suggested by an AI service of your choice, resized and cropped copies for templates, and containers on local disks or S3. Globals hold site-wide values such as search engine settings, and a page cache keeps finished pages.
 
 ## Requirements
 
@@ -36,7 +36,7 @@ CRUST has no public registration. Create the first user from the command line; t
 cargo run -- user:create
 ```
 
-Run it again whenever you need another user.
+The user is an administrator, who invites everyone else under **Users** in the admin and gives them a role: administrators do everything, editors work on content. See [Users](docs/en/users.md).
 
 ### Running the app
 
@@ -59,7 +59,7 @@ The user documentation lives in [`docs/`](docs/README.md), starting at [docs/en/
 
 Collections and their fields are created under **Collections** in the admin, where fields are arranged by drag and drop. Each collection is stored as a YAML file in `content/collections`, so it can be versioned; entries are stored in SQLite. An entry can be published right away or scheduled for a date, which the queue worker (`cargo run -- queue:work`) carries out. See [Collections](docs/en/collections.md) and [Entries](docs/en/entries.md).
 
-A collection with an address such as `/blog/{slug}` shows its published entries as pages. The templates live in `resources/views/site`; `site/{handle}.html` overrides the stock `site/entry.html` for one collection, and an entry can choose any template in that folder. With **Overview page** turned on, the collection also lists its entries at `/blog`, drawn by `site/list.html` or `site/{handle}-list.html`. The site's styles and script are `resources/css/site.css` and `resources/js/site.ts`, built by Vite. See [Your website](docs/en/site.md).
+A collection with an address such as `/blog/{slug}` shows its published entries as pages. The templates live in `resources/views/site`; `site/{handle}.html` overrides the stock `site/entry.html` for one collection, and an entry can choose any template in that folder. With **Overview page** turned on, the collection also lists its entries at `/blog`, drawn by `site/list.html` or `site/{handle}-list.html`. The site's styles and script are `resources/css/site.css` and `resources/js/site.ts`, built by Vite. Drafts can be previewed from the admin, and the site answers `/sitemap.xml` and `/robots.txt` on its own. See [Your website](docs/en/site.md).
 
 Menus are built under **Navigation** and stored as YAML files in `content/navigation`. Templates read them as `nav.{handle}`; the stock layout shows `nav.main`. See [Navigation](docs/en/navigation.md).
 
@@ -67,7 +67,7 @@ Values the whole site shares are kept under **Globals**, in sets you define like
 
 **Settings** holds the page cache, which keeps finished pages until something is saved in the admin (`cargo run -- pages:clear` and `pages:warm` do the same from the terminal), the mail settings read from `.env` with a test email, system information, and the license. See [Settings](docs/en/settings.md).
 
-Pictures, videos, and PDFs are managed under **Assets**, sorted into folders and tagged. Containers decide where files are kept: `storage/app/public/uploads` by default, or an S3-compatible bucket; each container is a YAML file in `content/assets`. Templates ask for resized or cropped copies with `image(entry.photo, width=800)`, cropped around the focal point set in the admin, and `picture(entry.photo)` writes an `<img>` tag with WebP copies for every screen size. Copies are made on first request and cached. With `AI_API_URL`, `AI_API_KEY`, and `AI_MODEL` set to any OpenAI-compatible service, the admin suggests descriptions of pictures. `ASSETS_MAX_UPLOAD_MB` sets the largest upload, and `cargo run -- assets:import` adds files that are already on a disk. See [Assets](docs/en/assets.md).
+Pictures, videos, and PDFs are managed under **Assets**, sorted into folders and tagged. Containers decide where files are kept: `storage/app/public/uploads` by default, or an S3-compatible bucket; each container is a YAML file in `content/assets`. Fields of the types **Images** and **Files** hold galleries and downloads. Templates ask for resized or cropped copies with `image(entry.photo, width=800)`, cropped around the focal point set in the admin, and `picture(entry.photo)` writes an `<img>` tag with WebP copies for every screen size. Copies are made on first request and cached. With `AI_API_URL`, `AI_API_KEY`, and `AI_MODEL` set to any OpenAI-compatible service, the admin suggests descriptions of pictures. `ASSETS_MAX_UPLOAD_MB` sets the largest upload, and `cargo run -- assets:import` adds files that are already on a disk. See [Assets](docs/en/assets.md).
 
 ## Languages
 

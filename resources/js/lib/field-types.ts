@@ -6,6 +6,8 @@ import {
     Link2Icon,
     Rows3Icon,
     FileCodeIcon,
+    FilesIcon,
+    ImagesIcon,
     HashIcon,
     ListIcon,
     type LucideIcon,
@@ -44,6 +46,8 @@ export const fieldTypes: { type: FieldType; icon: LucideIcon; name: TranslationK
     { type: 'select', icon: ListIcon, name: 'fieldtypes.select', description: 'fieldtypes.select.description' },
     { type: 'entries', icon: Link2Icon, name: 'fieldtypes.entries', description: 'fieldtypes.entries.description' },
     { type: 'image', icon: ImageIcon, name: 'fieldtypes.image', description: 'fieldtypes.image.description' },
+    { type: 'images', icon: ImagesIcon, name: 'fieldtypes.images', description: 'fieldtypes.images.description' },
+    { type: 'files', icon: FilesIcon, name: 'fieldtypes.files', description: 'fieldtypes.files.description' },
     { type: 'group', icon: Rows3Icon, name: 'fieldtypes.group', description: 'fieldtypes.group.description' },
     { type: 'section', icon: HeadingIcon, name: 'fieldtypes.section', description: 'fieldtypes.section.description' },
 ];
@@ -89,5 +93,5 @@ export function emptyValue(field: Pick<Field, 'type'>): FieldValue {
         return null;
     }
 
-    return field.type === 'entries' || field.type === 'group' ? [] : '';
+    return ['entries', 'images', 'files', 'group'].includes(field.type) ? [] : '';
 }

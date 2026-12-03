@@ -3,7 +3,7 @@ use laravel::model::{create, update};
 
 use crate::models::User;
 
-/// Create a user who can sign in to the admin.
+/// Create an administrator who can sign in to the admin. Other users are invited from there.
 #[command("user:create")]
 async fn create_user(console: &mut Console) -> laravel::Result<u8> {
     let name = console.ask("What is the user's name?").required(true).await?;

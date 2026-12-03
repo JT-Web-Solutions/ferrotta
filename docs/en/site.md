@@ -3,7 +3,7 @@
 CRUST shows published entries as pages of your website. This page explains how an entry gets an address, what visitors can see, and how to change what a page looks like with templates.
 
 > [!NOTE]
-> The website is at an early stage. Every entry gets a page of its own, a collection can list its entries on an [overview page](#list-a-collections-entries), and pages share [menus](navigation.md) and [globals](globals.md), but a preview of drafts is not built yet. See [What isn't possible yet](#what-isnt-possible-yet).
+> The website is at an early stage. Every entry gets a page of its own, a collection can list its entries on an [overview page](#list-a-collections-entries), and pages share [menus](navigation.md) and [globals](globals.md). See [What isn't possible yet](#what-isnt-possible-yet).
 
 ## Give a collection an address
 
@@ -66,11 +66,22 @@ Each entry's page then shows a link back to the overview above its title.
 
 ## What visitors can see
 
-Only **published** entries have a page. A draft or a [scheduled entry](entries.md#scheduled-entries) answers with a "not found" page (404), also for you while you're signed in. A scheduled entry's page starts working when its publication date arrives.
+Only **published** entries have a page. A draft or a [scheduled entry](entries.md#scheduled-entries) answers with a "not found" page (404), also for you while you're signed in. To see one before it's published, use its [preview](entries.md#preview-an-entry-before-its-published) in the admin. A scheduled entry's page starts working when its publication date arrives.
 
 Changes show up right away: as soon as you save a published entry, its page has the new content. That also holds with the [page cache](settings.md#page-cache) turned on, because saving in the admin empties it.
 
 To open an entry's page from the admin, select **Show in frontend** next to the entry in the collection's list, or at the top right of the entry itself. The page opens in a new tab. The button is there once the entry is published and its collection has an address.
+
+## Sitemap and robots.txt
+
+CRUST tells search engines which pages your site has. There is nothing to set up.
+
+- `/sitemap.xml` lists the page of every published entry and every [overview page](#list-a-collections-entries), each with the day it last changed. Drafts, scheduled entries, and entries of collections without an address are left out.
+- `/robots.txt` asks search engines to stay out of the admin and tells them where the sitemap is.
+
+Both use `APP_URL` from `.env` for the addresses they write, so set it to the address visitors use, such as `https://example.com`.
+
+To keep a page out of the sitemap, give its collection a **Toggle** field with the handle `noindex` and turn it on in the entry; see [Give one page its own values](globals.md#give-one-page-its-own-values). With **Hide the site from search engines** turned on under [Globals](globals.md#set-what-search-engines-see), the site has no sitemap and `robots.txt` no longer mentions one.
 
 ## Change what a page looks like
 
@@ -168,6 +179,7 @@ If a chosen template is deleted or renamed, the entry's page falls back to the c
 | `nav.` + a menu's handle | The items of that [menu](navigation.md#show-a-menu-on-your-site) |
 | `globals.` + a set's handle | The values of that [global set](globals.md#use-globals-in-templates), such as `globals.company.phone` |
 | `seo.title`, `seo.description`, … | What the page tells search engines; see [Search engine settings in templates](globals.md#search-engine-settings-in-templates) |
+| `preview` | `true` while the page is shown as a [preview](entries.md#preview-an-entry-before-its-published) in the admin, so a template can mark it or leave out tracking scripts |
 | `site.name` | Your site's name, from `APP_NAME` in `.env` |
 | `site.locale` | The site's language, from `SITE_LOCALE` in `.env` |
 
@@ -182,6 +194,8 @@ What a field's value is depends on its type:
 | **Date** | The date as `2026-12-02`, or nothing | `{{ entry.published_on\|date }}` |
 | **Select** | The option's stored `value` and its `label` | `{{ entry.category.label }}` |
 | **Image** | The picture's `url`, its `alt` (the [description](assets.md#rename-a-file-and-describe-a-picture) it was given under **Assets**), and more, see [Pictures in templates](#pictures-in-templates); nothing when there is no picture | `{% if entry.photo %}<img src="{{ image(entry.photo, width=800) }}" alt="{{ entry.photo.alt }}">{% endif %}` |
+| **Images** | A list of pictures, each with everything an **Image** field gives; see [Galleries and downloads](#galleries-and-downloads) | `{% for item in entry.gallery %}{{ picture(item, width=600) }}{% endfor %}` |
+| **Files** | A list of files, each with `url`, `name`, `type`, `size`, and more | `{% for file in entry.downloads %}<a href="{{ file.url }}">{{ file.name }}</a>{% endfor %}` |
 | **Entries** | A list of the linked entries, each with `title`, `slug`, and `url` | `{% for item in entry.related %}…{% endfor %}` |
 | **Repeating group** | A list of rows; each row holds its fields by handle | `{% for step in entry.steps %}{{ step.name }}{% endfor %}` |
 
@@ -278,6 +292,38 @@ Good to know:
 
 The stock template `site/entry.html` uses `picture` with copies up to 1600 pixels wide.
 
+### Galleries and downloads
+
+An **Images** field gives a template a list of pictures in the order they have in the entry. Each one works with `image()`, `srcset()`, and `picture()` like the picture of an **Image** field:
+
+```html
+<div class="gallery">
+    {% for item in entry.gallery %}
+        <a href="{{ image(item, width=1600) }}">{{ picture(item, width=600, ratio="1:1") }}</a>
+    {% endfor %}
+</div>
+```
+
+A **Files** field gives a list of files of any kind. Besides what a picture has, each file has these values:
+
+| Name | What it holds |
+| --- | --- |
+| `file.url` | The file's address |
+| `file.name` | Its name in the assets, such as `Price list.pdf` |
+| `file.type` | Its type, such as `application/pdf` |
+| `file.size` | Its size in bytes. `{{ file.size\|filesize }}` writes it as `340 KB` or `1.4 MB` |
+| `file.is_image`, `file.is_video` | `true` for a picture or a video |
+
+```html
+<ul class="downloads">
+    {% for file in entry.downloads %}
+        <li><a href="{{ file.url }}" download>{{ file.name }}</a> ({{ file.size|filesize }})</li>
+    {% endfor %}
+</ul>
+```
+
+Files that were deleted from the assets are left out of both lists, and an **Images** field leaves out anything that isn't a picture. The stock `entry.html` shows an **Images** field as a grid of square pictures and a **Files** field as a list of links.
+
 ## Colors, fonts, and scripts
 
 Your site's look is kept in one stylesheet, `resources/css/site.css`. At its top it names the colors, fonts, the width of the content, and the roundness of corners once:
@@ -328,7 +374,7 @@ The setting also fills the `lang` attribute of the page. Restart CRUST after cha
 ## What isn't possible yet
 
 - Lists other than a collection's overview page: an archive by month or category, a search, entries of another collection on a page, or a feed. Changing how many entries an overview page holds, or their order, isn't possible either.
-- A preview of drafts and scheduled entries.
+- Rules of your own in `robots.txt`, and more than 50,000 addresses in the sitemap.
 - A site in several languages.
 - Editing templates, the stylesheet, or the script in the admin. They are files on the server.
 - Fields named `id` or `url`: like `title`, `slug`, and `published`, these handles are taken by what every entry already has.

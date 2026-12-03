@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, HashMap};
 
+use laravel::auth::Auth;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::validation::InvalidInput;
@@ -8,8 +9,9 @@ use serde_json::{Value, json};
 
 use crate::content::{Collection, Label};
 use crate::locale;
-use crate::models::Entry;
+use crate::models::{Entry, User};
 use crate::navigation::{Item, Navigation};
+use crate::websites::Workspace;
 
 const MAX_LENGTH: usize = 255;
 
@@ -55,12 +57,14 @@ struct Summary {
 
 pub async fn index(request: Request) -> laravel::Result<Page> {
     let locale = locale::resolve(&request);
+    let workspace = Workspace::of(&request).await?;
+    let website = workspace.current()?;
     let menus: Vec<Summary> = Navigation::all()
         .await?
         .into_iter()
         .map(|menu| Summary {
             title: menu.title.in_locale(locale),
-            items: menu.items.iter().map(|item| 1 + item.children.len()).sum(),
+            items: menu.items_on(website).iter().map(|item| 1 + item.children.len()).sum(),
             handle: menu.handle,
         })
         .collect();
@@ -94,8 +98,10 @@ pub async fn store(form: Valid<SaveNavigation>) -> laravel::Result<Redirect> {
 pub async fn edit(Params(menu): Params<String>, request: Request) -> laravel::Result<Page> {
     let locale = locale::resolve(&request);
     let menu = Navigation::find(&menu).await?.or_abort(404)?;
+    let workspace = Workspace::of(&request).await?;
+    let website = workspace.current()?;
     let collections = Collection::all().await?;
-    let linked = linked(&collections, menu.entry_ids().collect(), locale).await?;
+    let linked = linked(&collections, menu.entry_ids(website).collect(), locale).await?;
 
     let describe = |item: &Item| {
         let listed = item.collection.as_deref().and_then(|handle| {
@@ -118,7 +124,7 @@ pub async fn edit(Params(menu): Params<String>, request: Request) -> laravel::Re
     };
 
     let items: Vec<Value> = menu
-        .items
+        .items_on(website)
         .iter()
         .map(|item| {
             let mut described = describe(item);
@@ -137,16 +143,36 @@ pub async fn edit(Params(menu): Params<String>, request: Request) -> laravel::Re
         "Admin/Navigation/Edit",
         props! {
             menu => json!({ "handle": menu.handle, "title": menu.title.texts(), "items": items }),
+            // On another website than the default one: whether it has a menu of its own, or
+            // shows the default website's until this one is saved.
+            own => (!website.is_default()).then(|| menu.is_own_on(website)),
             // The collections whose entries an item can lead to.
             collections => targets,
         },
     ))
 }
 
-pub async fn update(Params(menu): Params<String>, form: Valid<SaveNavigation>) -> laravel::Result<Redirect> {
-    let menu = Navigation::find(&menu).await?.or_abort(404)?;
+pub async fn update(
+    Params(menu): Params<String>,
+    auth: Auth<User>,
+    session: Session,
+    form: Valid<SaveNavigation>,
+) -> laravel::Result<Redirect> {
+    let mut menu = Navigation::find(&menu).await?.or_abort(404)?;
+    let workspace = Workspace::with(&auth, &session).await?;
+    let website = workspace.current()?;
+    let saved = build(menu.handle.clone(), &form, InvalidInput::new()).await?;
 
-    build(menu.handle, &form, InvalidInput::new()).await?.save().await?;
+    menu.title = saved.title;
+
+    // Saving on another website gives that website its own menu and leaves the others alone.
+    if website.is_default() {
+        menu.items = saved.items;
+    } else {
+        menu.websites.insert(website.handle.clone(), saved.items);
+    }
+
+    menu.save().await?;
 
     Ok(Redirect::back().with("status", "navigation.updated"))
 }
@@ -252,6 +278,7 @@ async fn build(handle: String, form: &SaveNavigation, mut errors: InvalidInput) 
         handle,
         title: title.unwrap_or_else(|| Label::Plain(String::new())),
         items,
+        websites: Default::default(),
     })
 }
 

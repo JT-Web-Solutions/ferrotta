@@ -8,7 +8,7 @@ use crate::locale;
 use crate::models::User;
 use crate::roles::Role;
 use crate::settings::Settings;
-use crate::websites::Website;
+use crate::websites::Workspace;
 
 pub struct HandleInertiaRequests;
 
@@ -30,12 +30,12 @@ impl inertia::Middleware for HandleInertiaRequests {
             None => None,
         };
 
-        let websites = Website::all().await?;
-        let website = Website::chosen(&websites, request).handle.clone();
+        let workspace = Workspace::of(request).await?;
+        let website = workspace.current().ok().map(|website| website.handle.clone());
 
         Ok(props! {
-            // The websites the installation has, and the one being worked on in the admin.
-            websites => websites.iter().map(|website| json!({
+            // The websites the user's role works on, and the one being worked on right now.
+            websites => workspace.websites.iter().map(|website| json!({
                 "handle": website.handle,
                 "name": website.name,
                 "lang": website.lang,

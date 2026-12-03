@@ -44,6 +44,20 @@ A few details worth knowing:
 > [!WARNING]
 > Whoever has **Users and roles** can give themselves every other right. Give it only to people you would make an administrator.
 
+### Limit a role to websites
+
+With more than one [website](websites.md), the form of a role has a group **Websites**. **All websites** is ticked at first: the role works on every website, including those added later.
+
+Untick **All websites** and tick the websites the role should work on. Users with this role then:
+
+- see only these websites in the menu at the top of the admin, and nothing of the others;
+- can open, create, edit, and delete entries of these websites only;
+- change the global values and menus of these websites only.
+
+A role limited to other websites than the default one still sees the default website's entries where they are offered to be created for its website, and the values its entries take over. It can't change them.
+
+The limit applies to content. **Manage collections**, **Settings**, and the other rights under **Structure** and **System** are for the whole installation, whatever websites a role has.
+
 ### Create a role
 
 1. Select **Users** in the sidebar, then **Roles**, then **Create role**.

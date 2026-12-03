@@ -1,6 +1,6 @@
 import { usePage } from '@inertiajs/react';
 
-import type { Collection, Entry, SharedProps } from '@/types';
+import type { Collection, Entry, SharedProps, Website } from '@/types';
 
 /** The slug of the entry that answers `/` in a collection whose entries sit at the top of the site. */
 const home = 'home';
@@ -31,8 +31,11 @@ export function pageUrl(collection: Collection, entry: Pick<Entry, 'slug' | 'pub
 }
 
 /** The website being worked on in the admin. */
-export function useWebsite() {
+export function useWebsite(): Website {
     const { websites, website } = usePage<SharedProps>().props;
 
-    return websites.find((option) => option.handle === website) ?? websites[0];
+    return (
+        websites.find((option) => option.handle === website) ??
+        websites[0] ?? { handle: 'default', name: '', lang: 'en', url: '' }
+    );
 }

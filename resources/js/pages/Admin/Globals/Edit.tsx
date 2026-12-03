@@ -1,24 +1,30 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { SlidersHorizontalIcon } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
 import { FieldGrid } from '@/components/entry-field';
 import { ShortcutHint } from '@/components/shortcut-hint';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminLayout from '@/layouts/admin-layout';
 import { emptyValue } from '@/lib/field-types';
 import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
-import type { FieldValue, GlobalSet } from '@/types';
+import { useWebsite } from '@/lib/site';
+import type { FieldValue, GlobalSet, SharedProps } from '@/types';
 import { cn } from 'cn';
 
 interface Props {
     set: GlobalSet;
+    /** On another website than the default one: the default website's values, which are taken over. */
+    origin: { data: Record<string, FieldValue> } | null;
 }
 
-export default function Edit({ set }: Props) {
+export default function Edit({ set, origin }: Props) {
     const { t } = useTranslation();
+    const website = useWebsite();
+    const { websites } = usePage<SharedProps>().props;
     const administrator = useCan()('globals.manage');
     const blueprintUrl = `/admin/globals/${set.handle}/blueprint`;
 
@@ -27,9 +33,26 @@ export default function Edit({ set }: Props) {
             set.tabs
                 .flatMap((tab) => tab.fields)
                 .filter((field) => field.type !== 'section')
-                .map((field) => [field.handle, set.data[field.handle] ?? emptyValue(field)]),
+                .map((field) => [
+                    field.handle,
+                    set.data[field.handle] ?? origin?.data[field.handle] ?? emptyValue(field),
+                ]),
         ) as Record<string, FieldValue>,
     });
+
+    /** The fields this website has its own value for, where it takes the others over. */
+    const [own, setOwn] = useState(() => Object.keys(set.data));
+
+    function inherit(handle: string, wanted: boolean) {
+        const field = set.tabs.flatMap((tab) => tab.fields).find((field) => field.handle === handle);
+
+        setOwn(wanted ? [...own, handle] : own.filter((other) => other !== handle));
+
+        // A field that goes back to taking its value over shows that value again.
+        if (!wanted && field) {
+            form.setData('data', { ...form.data.data, [handle]: origin?.data[handle] ?? emptyValue(field) });
+        }
+    }
 
     // Field errors arrive under `data.{handle}`, which the form's own types don't describe.
     const errors = form.errors as Record<string, string | undefined>;
@@ -47,6 +70,13 @@ export default function Edit({ set }: Props) {
 
     function submit(event: FormEvent) {
         event.preventDefault();
+
+        // Only the values the website has of its own are stored; the others stay with the default website.
+        form.transform((data) => ({
+            data: origin
+                ? Object.fromEntries(Object.entries(data.data).filter(([handle]) => own.includes(handle)))
+                : data.data,
+        }));
         form.put(`/admin/globals/${set.handle}`, { preserveScroll: true });
     }
 
@@ -55,7 +85,10 @@ export default function Edit({ set }: Props) {
             <Head title={set.title} />
 
             <div className="flex flex-wrap items-center gap-3">
-                <h2 className="text-2xl font-semibold tracking-tight">{set.title}</h2>
+                <h2 className="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight">
+                    {set.title}
+                    {websites.length > 1 && <Badge variant="outline">{website.name}</Badge>}
+                </h2>
                 {administrator && (
                     <Button
                         variant="outline"
@@ -110,6 +143,7 @@ export default function Edit({ set }: Props) {
                                     onChange={(handle, value) =>
                                         form.setData('data', { ...form.data.data, [handle]: value })
                                     }
+                                    inheritance={origin ? { own, onChange: inherit } : undefined}
                                 />
                             </div>
                         ))}

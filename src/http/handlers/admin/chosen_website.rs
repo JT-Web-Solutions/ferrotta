@@ -1,6 +1,8 @@
+use laravel::auth::Auth;
 use laravel::prelude::*;
 
-use crate::websites::{SESSION_KEY, Website};
+use crate::models::User;
+use crate::websites::{SESSION_KEY, Workspace};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -10,10 +12,10 @@ pub struct ChooseWebsite {
 }
 
 /// Switches the website someone works on in the admin.
-pub async fn update(session: Session, form: Valid<ChooseWebsite>) -> laravel::Result<Redirect> {
-    let website = Website::find(&form.website).await?.or_abort(404)?;
+pub async fn update(auth: Auth<User>, session: Session, form: Valid<ChooseWebsite>) -> laravel::Result<Redirect> {
+    Workspace::with(&auth, &session).await?.check(&form.website)?;
 
-    session.put(SESSION_KEY, &website.handle);
+    session.put(SESSION_KEY, &form.website);
 
     Ok(Redirect::back())
 }

@@ -3,7 +3,7 @@ use serde::Serialize;
 
 use crate::content::Collection;
 use crate::models::Entry;
-use crate::websites::Website;
+use crate::websites::Workspace;
 
 const LIMIT: u64 = 20;
 
@@ -37,9 +37,9 @@ pub async fn index(
 
         entries = entries.filter(Entry::id.is_in(ids));
     } else {
-        let websites = Website::all().await?;
+        let workspace = Workspace::of(&request).await?;
 
-        entries = entries.filter(Entry::site.eq(&Website::chosen(&websites, &request).handle));
+        entries = entries.filter(Entry::site.eq(&workspace.current()?.handle));
 
         if let Some(search) = wanted
             .search

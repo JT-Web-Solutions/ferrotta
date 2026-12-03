@@ -68,6 +68,16 @@ Ein Set hat keinen eigenen Titel oder Slug, deshalb dürfen seine Felder jedes H
 
 Änderungen sind sofort auf der Website sichtbar.
 
+## Unterschiedliche Werte pro Website
+
+Mit mehr als einer [Website](websites.md) hat ein Set die Werte der Standard-Website, und jede andere Website übernimmt sie. Um einen Wert für eine Website zu ändern:
+
+1. Wähle oben im Admin die Website und öffne das Set. Der Name der Website steht neben dem Titel des Sets.
+2. Wähle **Anpassen** unter dem Feld und gib den eigenen Wert der Website ein.
+3. Wähle **Speichern**.
+
+Felder mit dem Hinweis **Von der Standard-Website übernommen.** folgen weiter der Standard-Website. **Wieder übernehmen** verwirft den eigenen Wert einer Website. Die Felder eines Sets sind auf jeder Website dieselben.
+
 ## Globals in Templates verwenden
 
 Jedes Template bekommt `globals`: jedes Set unter seinem Handle und jeden Wert unter dem Handle seines Feldes. Ein Set mit dem Handle `company` und einem Feld `phone` schreibst du so:
@@ -120,6 +130,5 @@ Das Set und seine Werte sind endgültig weg. Templates, die noch danach fragen, 
 
 ## Was noch nicht möglich ist
 
-- Unterschiedliche Werte je Sprache. Ein Set hat einen Wert pro Feld.
 - Das Handle eines Sets umbenennen.
 - Eigene Regeln in der `robots.txt`. Was CRUST schreibt, steht unter [Sitemap und robots.txt](site.md#sitemap-und-robotstxt).

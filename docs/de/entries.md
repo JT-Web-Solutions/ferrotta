@@ -11,7 +11,7 @@ Die Liste zeigt zu jedem Eintrag **Titel**, **Slug**, **Status** (**Veröffentli
 
 Um einen Eintrag zu finden, tippe einen Teil seines Titels oder Slugs in das Feld **Suchen** über der Liste. Mit <kbd>Strg</kbd> + <kbd>F</kbd> (<kbd>⌘</kbd> + <kbd>F</kbd> auf dem Mac) springst du direkt dorthin. Die Liste wird schon beim Tippen kürzer; leere das Feld, um wieder alles zu sehen. Die Suche berücksichtigt Titel und Slugs, nicht den Inhalt der Felder.
 
-Sortieren und Filtern der Liste sind noch nicht möglich.
+Um die Liste zu sortieren, wähle die Überschrift von **Titel**, **Slug**, **Angelegt** oder **Zuletzt geändert**. Ein Pfeil zeigt die Reihenfolge; wähle die Überschrift erneut, um sie umzukehren. **Angelegt** ist nur auf breiten Bildschirmen zu sehen. Das Filtern der Liste ist noch nicht möglich.
 
 Mit mehr als einer [Website](websites.md) zeigt die Liste die Einträge der Website, die oben im Admin gewählt ist, und nennt diese Website neben dem Titel der Sammlung. Unter der Liste bietet **Noch nicht auf „…“** die Einträge der Standard-Website an, die diese Website nicht hat.
 
@@ -142,7 +142,7 @@ Bearbeiten zwei Personen denselben Eintrag gleichzeitig, überschreibt die Perso
 
 - Die Vorschau von Änderungen, bevor sie gespeichert sind, oder von Änderungen an einem veröffentlichten Eintrag, ohne sie zu veröffentlichen.
 - Eine Vorschau mit jemandem teilen, der kein Konto hat.
-- Die Suche im Inhalt der Felder, das Sortieren oder Filtern der Liste und das Löschen mehrerer Einträge auf einmal.
+- Die Suche im Inhalt der Felder, das Filtern der Liste und das Löschen mehrerer Einträge auf einmal.
 - Frühere Versionen eines Eintrags oder ein geplantes Datum, an dem ein Eintrag wieder unveröffentlicht wird.
 - Bilder, Tabellen und andere eingebettete Inhalte in formatiertem Text.
 - Das Umsortieren verknüpfter Einträge. Entferne sie und verknüpfe sie erneut in der gewünschten Reihenfolge.

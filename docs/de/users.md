@@ -44,6 +44,20 @@ Ein paar Details, die du kennen solltest:
 > [!WARNING]
 > Wer **Benutzer und Rollen** hat, kann sich selbst jedes andere Recht geben. Gib es nur Personen, die du auch zum Administrator machen würdest.
 
+### Eine Rolle auf Websites beschränken
+
+Mit mehr als einer [Website](websites.md) hat das Formular einer Rolle die Gruppe **Websites**. **Alle Websites** ist zunächst angehakt: Die Rolle arbeitet an jeder Website, auch an später hinzugefügten.
+
+Entferne das Häkchen bei **Alle Websites** und hake die Websites an, an denen die Rolle arbeiten soll. Benutzer mit dieser Rolle:
+
+- sehen im Menü oben im Admin nur diese Websites und nichts von den anderen;
+- können nur Einträge dieser Websites öffnen, anlegen, bearbeiten und löschen;
+- ändern nur die Global-Werte und Menüs dieser Websites.
+
+Eine Rolle, die auf andere Websites als die Standard-Website beschränkt ist, sieht die Einträge der Standard-Website weiterhin dort, wo sie zum Anlegen für ihre Website angeboten werden, und die Werte, die ihre Einträge übernehmen. Ändern kann sie sie nicht.
+
+Die Beschränkung gilt für Inhalte. **Sammlungen verwalten**, **Einstellungen** und die anderen Rechte unter **Struktur** und **System** gelten für die ganze Installation, welche Websites eine Rolle auch hat.
+
 ### Eine Rolle anlegen
 
 1. Wähle **Benutzer** in der Seitenleiste, dann **Rollen** und dann **Rolle anlegen**.

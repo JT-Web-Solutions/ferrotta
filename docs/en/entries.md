@@ -11,7 +11,7 @@ The list shows each entry's **Title**, **Slug**, **Status** (**Published**, **Dr
 
 To find an entry, type part of its title or slug into **Search** above the list, or press <kbd>Ctrl</kbd> + <kbd>F</kbd> (<kbd>⌘</kbd> + <kbd>F</kbd> on a Mac) to jump there. The list narrows as you type; clear the box to see everything again. The search looks at titles and slugs, not at the content of the fields.
 
-Sorting and filtering the list aren't possible yet.
+To sort the list, select the heading of **Title**, **Slug**, **Created**, or **Last changed**. An arrow shows the order; select the heading again to turn it around. **Created** is shown on wide screens only. Filtering the list isn't possible yet.
 
 With more than one [website](websites.md), the list shows the entries of the website chosen at the top of the admin, and names that website next to the collection's title. Below the list, **Not yet on "…"** offers the entries of the default website that this website doesn't have.
 
@@ -142,7 +142,7 @@ If two people edit the same entry at once, the one who saves last overwrites the
 
 - Previewing changes before they're saved, or previewing changes to a published entry without publishing them.
 - Sharing a preview with someone who has no account.
-- Searching inside the fields' content, sorting or filtering the list, and deleting several entries at once.
+- Searching inside the fields' content, filtering the list, and deleting several entries at once.
 - Earlier versions of an entry, or scheduling a date on which an entry is unpublished again.
 - Images, tables, and other embedded content in rich text.
 - Reordering linked entries. Remove them and link them again in the order you want.

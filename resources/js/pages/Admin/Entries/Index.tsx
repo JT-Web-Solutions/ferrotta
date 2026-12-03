@@ -1,5 +1,5 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ExternalLinkIcon, PlusIcon, SlidersHorizontalIcon } from 'lucide-react';
+import { ArrowDownIcon, ArrowUpIcon, ExternalLinkIcon, PlusIcon, SlidersHorizontalIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Pagination } from '@/components/pagination';
@@ -19,11 +19,13 @@ interface Props {
     entries: Paginator<Omit<Entry, 'data'>>;
     /** The text the list is filtered by, if any. */
     search: string | null;
+    /** What the list is ordered by, such as `title` or, turned around, `-updated_at`. */
+    sort: string;
     /** Entries of the default website that the website being worked on doesn't have yet. */
     missing: { id: number; title: string; published: boolean }[];
 }
 
-export default function Index({ collection, entries, search, missing }: Props) {
+export default function Index({ collection, entries, search, sort, missing }: Props) {
     const { t, locale } = useTranslation();
     const administrator = useCan()('collections.manage');
     const entriesUrl = `/admin/collections/${collection.handle}/entries`;
@@ -41,13 +43,47 @@ export default function Index({ collection, entries, search, missing }: Props) {
         clearTimeout(pending.current);
 
         pending.current = setTimeout(() => {
-            router.get(entriesUrl, next.trim() ? { search: next.trim() } : {}, {
-                preserveState: true,
-                preserveScroll: true,
-                replace: true,
-            });
+            show(next, sort);
         }, 250);
     }
+
+    /** Asks the server for the list with a search text and an order. The usual order isn't named. */
+    function show(text: string, order: string) {
+        const query: Record<string, string> = {};
+
+        if (text.trim()) {
+            query.search = text.trim();
+        }
+
+        if (order !== '-updated_at') {
+            query.sort = order;
+        }
+
+        router.get(entriesUrl, query, { preserveState: true, preserveScroll: true, replace: true });
+    }
+
+    /** A column's heading that orders the list by the column, and turns the order around when chosen again. */
+    function sortable(column: string, label: string, descendingFirst = false) {
+        const ascending = sort === column;
+        const descending = sort === `-${column}`;
+        const next = ascending ? `-${column}` : descending ? column : descendingFirst ? `-${column}` : column;
+
+        return (
+            <button
+                type="button"
+                className="-mx-2 inline-flex h-8 items-center gap-1.5 rounded-md px-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
+                aria-label={t('entries.sort_by', { column: label })}
+                onClick={() => show(term, next)}
+            >
+                {label}
+                {ascending && <ArrowUpIcon className="size-3.5" />}
+                {descending && <ArrowDownIcon className="size-3.5" />}
+            </button>
+        );
+    }
+
+    const sorted = (column: string) =>
+        sort === column ? 'ascending' : sort === `-${column}` ? 'descending' : undefined;
 
     return (
         <AdminLayout title={collection.title}>
@@ -103,10 +139,22 @@ export default function Index({ collection, entries, search, missing }: Props) {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>{t('entries.title')}</TableHead>
-                                    <TableHead>{t('entries.slug')}</TableHead>
+                                    <TableHead aria-sort={sorted('title')}>
+                                        {sortable('title', t('entries.title'))}
+                                    </TableHead>
+                                    <TableHead aria-sort={sorted('slug')}>
+                                        {sortable('slug', t('entries.slug'))}
+                                    </TableHead>
                                     <TableHead>{t('entries.status')}</TableHead>
-                                    <TableHead className="text-right">{t('entries.updated_at')}</TableHead>
+                                    <TableHead
+                                        className="hidden text-right xl:table-cell"
+                                        aria-sort={sorted('created_at')}
+                                    >
+                                        {sortable('created_at', t('entries.created_at'), true)}
+                                    </TableHead>
+                                    <TableHead className="text-right" aria-sort={sorted('updated_at')}>
+                                        {sortable('updated_at', t('entries.updated_at'), true)}
+                                    </TableHead>
                                     {collection.route && (
                                         <TableHead>
                                             <span className="sr-only">{t('entries.view')}</span>
@@ -148,6 +196,9 @@ export default function Index({ collection, entries, search, missing }: Props) {
                                                 ) : (
                                                     <Badge variant="secondary">{t('entries.draft')}</Badge>
                                                 )}
+                                            </TableCell>
+                                            <TableCell className="hidden text-right text-muted-foreground tabular-nums xl:table-cell">
+                                                {dates.format(new Date(entry.created_at))}
                                             </TableCell>
                                             <TableCell className="text-right text-muted-foreground tabular-nums">
                                                 {dates.format(new Date(entry.updated_at))}

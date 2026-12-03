@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use laravel::auth::Auth;
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
@@ -10,9 +11,9 @@ use serde_json::{Map, Value, json};
 use crate::content::Collection;
 use crate::jobs::PublishEntry;
 use crate::locale;
-use crate::models::Entry;
+use crate::models::{Entry, User};
 use crate::site;
-use crate::websites::{self, Website};
+use crate::websites::{self, Website, Workspace};
 
 const PER_PAGE: u64 = 25;
 
@@ -61,7 +62,14 @@ impl Checked {
 pub struct EntryFilters {
     /// Text to look for in titles and slugs.
     search: Option<String>,
+    /// What the list is ordered by: `title`, `slug`, `updated_at`, or `created_at`. A `-` in
+    /// front turns the order around. Without it, the entry changed last comes first.
+    sort: Option<String>,
 }
+
+/// What the list of entries can be ordered by.
+const SORTS: [&str; 4] = ["title", "slug", "updated_at", "created_at"];
+const NEWEST: &str = "-updated_at";
 
 #[derive(Serialize)]
 struct EntrySummary {
@@ -71,6 +79,7 @@ struct EntrySummary {
     published: bool,
     publish_at: Option<Timestamp>,
     updated_at: Timestamp,
+    created_at: Timestamp,
 }
 
 pub async fn index(
@@ -85,8 +94,13 @@ pub async fn index(
         .map(str::trim)
         .filter(|search| !search.is_empty());
 
-    let websites = Website::all().await?;
-    let website = Website::chosen(&websites, &request);
+    let workspace = Workspace::of(&request).await?;
+    let website = workspace.current()?;
+    let sort = filters
+        .sort
+        .as_deref()
+        .filter(|sort| SORTS.contains(&sort.trim_start_matches('-')))
+        .unwrap_or(NEWEST);
 
     let mut entries = Entry::query()
         .filter(Entry::collection.eq(&collection.handle))
@@ -96,8 +110,18 @@ pub async fn index(
         entries = entries.filter(Entry::title.contains(search) | Entry::slug.contains(search));
     }
 
+    let entries = match sort {
+        "title" => entries.order_by(Entry::title.asc()),
+        "-title" => entries.order_by(Entry::title.desc()),
+        "slug" => entries.order_by(Entry::slug.asc()),
+        "-slug" => entries.order_by(Entry::slug.desc()),
+        "created_at" => entries.order_by(Entry::created_at.asc()),
+        "-created_at" => entries.order_by(Entry::created_at.desc()),
+        "updated_at" => entries.order_by(Entry::updated_at.asc()),
+        _ => entries.order_by(Entry::updated_at.desc()),
+    };
+
     let entries = entries
-        .order_by(Entry::updated_at.desc())
         .order_by(Entry::id.desc())
         .paginate(PER_PAGE)
         .await?
@@ -109,6 +133,7 @@ pub async fn index(
             published: entry.published,
             publish_at: entry.publish_at,
             updated_at: entry.updated_at,
+            created_at: entry.created_at,
         });
 
     Ok(inertia::render(
@@ -117,6 +142,7 @@ pub async fn index(
             collection => collection.for_admin(locale::resolve(&request)),
             entries => entries,
             search => search,
+            sort => sort,
             missing => missing(&collection, website).await?,
         },
     ))
@@ -167,12 +193,13 @@ pub async fn create(Params(collection): Params<String>, request: Request) -> lar
 
 pub async fn store(
     Params(collection): Params<String>,
+    auth: Auth<User>,
     session: Session,
     form: Valid<SaveEntry>,
 ) -> laravel::Result<Redirect> {
     let collection = find_collection(&collection).await?;
-    let websites = Website::all().await?;
-    let website = Website::chosen_in(&websites, &session);
+    let workspace = Workspace::with(&auth, &session).await?;
+    let website = workspace.current()?;
     let checked = check(&collection, &form, &website.handle, None).await?;
 
     let entry = Entry::create()
@@ -195,6 +222,9 @@ pub async fn edit(Params((collection, entry)): Params<(String, i64)>, request: R
     let collection = find_collection(&collection).await?;
     let entry = find_entry(&collection, entry).await?;
     let origin = origin_of(&entry).await?;
+    let workspace = Workspace::of(&request).await?;
+
+    workspace.check(&entry.site)?;
 
     // Opening an entry switches to its website, so the admin never shows one website's entry
     // under another website's name.
@@ -206,7 +236,7 @@ pub async fn edit(Params((collection, entry)): Params<(String, i64)>, request: R
         "Admin/Entries/Edit",
         props! {
             collection => collection.for_admin(locale::resolve(&request)),
-            counterparts => counterparts(&entry).await?,
+            counterparts => counterparts(&entry, &workspace).await?,
             // The values the entry takes over wherever it has none of its own.
             origin => origin.map(|origin| json!({ "id": origin.id, "title": origin.title, "data": origin.data })),
             entry => entry,
@@ -226,8 +256,9 @@ async fn origin_of(entry: &Entry) -> laravel::Result<Option<Entry>> {
 /// Where the same entry stands on each website: its id there, or nothing where it wasn't made yet.
 ///
 /// An entry that was started on another website than the default one exists there only.
-async fn counterparts(entry: &Entry) -> laravel::Result<Vec<Value>> {
-    let websites = Website::all().await?;
+/// Only the websites the person works on are named.
+async fn counterparts(entry: &Entry, workspace: &Workspace) -> laravel::Result<Vec<Value>> {
+    let websites = &workspace.websites;
 
     if entry.origin_id.is_none() && entry.site != websites::DEFAULT {
         return Ok(Vec::new());
@@ -255,10 +286,14 @@ async fn counterparts(entry: &Entry) -> laravel::Result<Vec<Value>> {
 
 pub async fn update(
     Params((collection, entry)): Params<(String, i64)>,
+    auth: Auth<User>,
+    session: Session,
     form: Valid<SaveEntry>,
 ) -> laravel::Result<Redirect> {
     let collection = find_collection(&collection).await?;
     let mut entry = find_entry(&collection, entry).await?;
+
+    Workspace::with(&auth, &session).await?.check(&entry.site)?;
     let site = entry.site.clone();
     let checked = check(&collection, &form, &site, Some(&entry)).await?;
 
@@ -277,9 +312,14 @@ pub async fn update(
     Ok(Redirect::back().with("status", "entries.updated"))
 }
 
-pub async fn destroy(Params((collection, entry)): Params<(String, i64)>) -> laravel::Result<Redirect> {
+pub async fn destroy(
+    Params((collection, entry)): Params<(String, i64)>,
+    request: Request,
+) -> laravel::Result<Redirect> {
     let collection = find_collection(&collection).await?;
     let entry = find_entry(&collection, entry).await?;
+
+    Workspace::of(&request).await?.check(&entry.site)?;
 
     // What other websites took over from this entry stays with them.
     for mut counterpart in Entry::query().filter(Entry::origin_id.eq(entry.id)).get().await? {

@@ -1,10 +1,12 @@
 //! The site's menus, each defined in `content/navigation/{handle}.yaml`.
 
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
 use crate::content::{self, Label};
+use crate::websites::Website;
 
 /// How deep a menu goes: items, and items below them.
 pub const LEVELS: usize = 2;
@@ -19,6 +21,10 @@ pub struct Navigation {
     pub title: Label,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub items: Vec<Item>,
+    /// The items of websites that have a menu of their own, by the website's handle. A website
+    /// without one shows the default website's `items`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub websites: BTreeMap<String, Vec<Item>>,
 }
 
 /// One line of a menu: a link to an entry, to the list of a collection's entries, or to an address
@@ -140,16 +146,31 @@ impl Navigation {
         Ok(menu)
     }
 
-    /// The ids of every entry the menu leads to.
-    pub fn entry_ids(&self) -> impl Iterator<Item = i64> {
-        self.items
+    /// The items a website shows: its own menu, or the default website's.
+    pub fn items_on(&self, website: &Website) -> &[Item] {
+        match self.websites.get(&website.handle) {
+            Some(own) if !website.is_default() => own,
+            _ => &self.items,
+        }
+    }
+
+    /// Whether a website has a menu of its own rather than the default website's.
+    pub fn is_own_on(&self, website: &Website) -> bool {
+        !website.is_default() && self.websites.contains_key(&website.handle)
+    }
+
+    /// The ids of every entry the menu leads to on a website.
+    pub fn entry_ids(&self, website: &Website) -> impl Iterator<Item = i64> {
+        self.items_on(website)
             .iter()
             .flat_map(|item| std::iter::once(item).chain(&item.children))
             .filter_map(|item| item.entry)
     }
 
     fn check(&self) -> Result<(), String> {
-        check_items(&self.items, 1)
+        check_items(&self.items, 1)?;
+
+        self.websites.values().try_for_each(|items| check_items(items, 1))
     }
 }
 

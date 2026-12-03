@@ -1,10 +1,11 @@
+use laravel::auth::Auth;
 use laravel::prelude::*;
 use serde_json::json;
 
 use super::entries;
 use crate::content::Collection;
-use crate::models::Entry;
-use crate::websites::{SESSION_KEY, Website};
+use crate::models::{Entry, User};
+use crate::websites::{SESSION_KEY, Website, Workspace};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -18,6 +19,7 @@ pub struct Localize {
 /// value until it's given its own.
 pub async fn store(
     Params((collection, entry)): Params<(String, i64)>,
+    auth: Auth<User>,
     session: Session,
     form: Valid<Localize>,
 ) -> laravel::Result<Redirect> {
@@ -26,6 +28,8 @@ pub async fn store(
         .await?
         .filter(|website| !website.is_default())
         .or_abort(404)?;
+
+    Workspace::with(&auth, &session).await?.check(&website.handle)?;
 
     let origin = Entry::query()
         .filter(Entry::collection.eq(&collection.handle))

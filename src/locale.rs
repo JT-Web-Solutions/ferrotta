@@ -48,7 +48,8 @@ static TRANSLATIONS: LazyLock<HashMap<&str, HashMap<String, String>>> = LazyLock
 
 /// Translates a key from `resources/lang`, falling back to English and then to the key itself.
 pub fn translate(locale: &str, key: &str) -> String {
-    [locale, DEFAULT]
+    // A language tag such as `de-AT` is answered in its language.
+    [supported(locale).unwrap_or(DEFAULT), DEFAULT]
         .into_iter()
         .find_map(|locale| TRANSLATIONS.get(locale)?.get(key))
         .map_or_else(|| key.to_owned(), Clone::clone)

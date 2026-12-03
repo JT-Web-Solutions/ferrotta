@@ -92,8 +92,10 @@ pub async fn page(
     let site = Site::showing(collections, &fields, entry.data.as_object(), website).await?;
     let shown = site.entry(collection, &fields, entry);
     let globals = globals(collections, website).await?;
+    let translations = translations_of(collection, entry, website).await?;
 
     Ok(json!({
+        "translations": translations,
         "fields": listed(&fields, &shown, locale),
         "seo": seo(&globals, &entry.title, Some(&shown)),
         "entry": shown,
@@ -104,6 +106,47 @@ pub async fn page(
         "nav": nav,
         "globals": globals,
     }))
+}
+
+/// The same page on every website that has it, the page being shown included, in the websites'
+/// order. A language switcher and the `hreflang` links of the layout are made from it.
+async fn translations_of(collection: &Collection, entry: &Entry, website: &Website) -> laravel::Result<Vec<Value>> {
+    let websites = Website::all().await?;
+    let origin = entry.origin_id.unwrap_or(entry.id);
+
+    let versions = Entry::query()
+        .filter(Entry::id.eq(origin) | Entry::origin_id.eq(origin))
+        .filter(Entry::published.eq(true))
+        .get()
+        .await?;
+
+    Ok(websites
+        .iter()
+        .filter_map(|other| {
+            // The page being shown is its own version, also while it's a draft in a preview.
+            let version = if other.handle == website.handle {
+                entry
+            } else {
+                versions.iter().find(|version| version.site == other.handle)?
+            };
+
+            let path = collection.url_for(&version.slug)?;
+
+            Some(translation(other, &path, other.handle == website.handle))
+        })
+        .collect())
+}
+
+fn translation(website: &Website, path: &str, current: bool) -> Value {
+    json!({
+        "handle": website.handle,
+        "title": website.name,
+        "locale": website.lang,
+        "url": website.address(path),
+        // With the domain, as `hreflang` links need it.
+        "absolute_url": website.absolute(path),
+        "current": current,
+    })
 }
 
 /// What templates know about the website a page belongs to.
@@ -138,7 +181,20 @@ pub async fn listing(
         title = format!("{title} ({}/{})", pagination["page"], pagination["pages"]);
     }
 
+    let websites = Website::all().await?;
+    let translations: Vec<Value> = websites
+        .iter()
+        .filter_map(|other| {
+            Some(translation(
+                other,
+                collection.list_path()?,
+                other.handle == website.handle,
+            ))
+        })
+        .collect();
+
     Ok(json!({
+        "translations": translations,
         "entries": shown,
         "seo": seo(&globals, &title, None),
         "pagination": pagination,
@@ -177,9 +233,10 @@ async fn globals(collections: &[Collection], website: &Website) -> laravel::Resu
 
     for set in GlobalSet::all().await? {
         let fields: Vec<&Field> = set.all_fields().collect();
-        let site = Site::showing(collections, &fields, [&set.data], website).await?;
+        let data = set.data_on(website);
+        let site = Site::showing(collections, &fields, [&data], website).await?;
 
-        shown.insert(set.handle.clone(), Value::Object(site.values(&fields, &set.data)));
+        shown.insert(set.handle.clone(), Value::Object(site.values(&fields, &data)));
     }
 
     Ok(shown)
@@ -262,7 +319,7 @@ pub async fn menus(
     website: &Website,
 ) -> laravel::Result<Map<String, Value>> {
     let menus = Navigation::all().await?;
-    let ids: Vec<i64> = menus.iter().flat_map(Navigation::entry_ids).collect();
+    let ids: Vec<i64> = menus.iter().flat_map(|menu| menu.entry_ids(website)).collect();
     let pages = linked_entries(collections, ids, website).await?;
 
     let targets = Targets {
@@ -274,9 +331,13 @@ pub async fn menus(
     Ok(menus
         .into_iter()
         .map(|menu| {
-            let items = menu.items.iter().filter_map(|item| menu_item(item, &targets, current));
+            let items: Value = menu
+                .items_on(website)
+                .iter()
+                .filter_map(|item| menu_item(item, &targets, current))
+                .collect();
 
-            (menu.handle, items.collect())
+            (menu.handle, items)
         })
         .collect())
 }

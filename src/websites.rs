@@ -4,12 +4,15 @@
 
 use std::path::PathBuf;
 
+use laravel::auth::Auth;
 use laravel::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::config::services::Site;
 use crate::content;
 use crate::locale;
+use crate::models::User;
+use crate::roles::Role;
 
 /// The handle of the website every installation has. Entries made before there were websites
 /// belong to it.
@@ -116,24 +119,6 @@ impl Website {
         tokio::fs::rename(&draft, &path).await?;
 
         Ok(())
-    }
-
-    /// The website someone works on in the admin: the one they chose, or the default one.
-    pub fn chosen<'a>(websites: &'a [Self], request: &Request) -> &'a Self {
-        match request.session() {
-            Ok(session) => Self::chosen_in(websites, session),
-            Err(_) => &websites[0],
-        }
-    }
-
-    /// The website a session says someone works on, or the default one.
-    pub fn chosen_in<'a>(websites: &'a [Self], session: &Session) -> &'a Self {
-        let chosen = session.get::<String>(SESSION_KEY);
-
-        websites
-            .iter()
-            .find(|website| Some(&website.handle) == chosen.as_ref())
-            .unwrap_or(&websites[0])
     }
 
     /// The website an address belongs to, and the path inside that website.
@@ -299,4 +284,65 @@ impl Website {
 
 fn path() -> PathBuf {
     content::folder("websites.yaml")
+}
+
+/// The websites someone works on in the admin, and the one they are on right now.
+pub struct Workspace {
+    /// The websites the person's role works on, in the order the installation has them.
+    pub websites: Vec<Website>,
+    chosen: Option<String>,
+}
+
+impl Workspace {
+    /// The workspace of whoever sent a request. Someone who isn't signed in has none.
+    pub async fn of(request: &Request) -> laravel::Result<Self> {
+        let user: Option<User> = request.user().await?;
+        let chosen = request
+            .session()
+            .ok()
+            .and_then(|session| session.get::<String>(SESSION_KEY));
+
+        Self::open(user.as_ref(), chosen).await
+    }
+
+    /// The workspace of the signed-in user, for handlers that can't take the whole request.
+    pub async fn with(auth: &Auth<User>, session: &Session) -> laravel::Result<Self> {
+        let user = auth.user().await?;
+
+        Self::open(user.as_ref(), session.get::<String>(SESSION_KEY)).await
+    }
+
+    async fn open(user: Option<&User>, chosen: Option<String>) -> laravel::Result<Self> {
+        let websites = match user {
+            Some(user) => {
+                let role = Role::of(user).await?;
+                let mut websites = Website::all().await?;
+
+                websites.retain(|website| role.works_on(&website.handle));
+                websites
+            }
+            None => Vec::new(),
+        };
+
+        Ok(Self { websites, chosen })
+    }
+
+    /// The website being worked on: the one that was chosen, or the first one the role works on.
+    /// A role whose websites are all gone works on nothing.
+    pub fn current(&self) -> laravel::Result<&Website> {
+        self.websites
+            .iter()
+            .find(|website| Some(&website.handle) == self.chosen.as_ref())
+            .or(self.websites.first())
+            .or_abort(403)
+    }
+
+    pub fn includes(&self, website: &str) -> bool {
+        self.websites.iter().any(|known| known.handle == website)
+    }
+
+    /// Turns away whoever doesn't work on a website.
+    pub fn check(&self, website: &str) -> laravel::Result<()> {
+        laravel::abort_unless(self.includes(website), 403)
+    }
 }

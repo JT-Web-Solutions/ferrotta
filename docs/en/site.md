@@ -183,6 +183,7 @@ If a chosen template is deleted or renamed, the entry's page falls back to the c
 | `site.name` | Your site's name, from `APP_NAME` in `.env` |
 | `site.locale` | The language of the website being shown, such as `en` or `en-GB`; see [The site's language](#the-sites-language) |
 | `site.handle`, `site.title`, `site.url` | The [website](websites.md#websites-in-templates) being shown: its handle, its name, and the address of its home page |
+| `translations` | The same page on every [website](websites.md#link-the-versions-of-a-page) that has it, for a language switcher |
 | `year()` | The current year, as the footer of `layout.html` shows it: `&copy; {{ year() }} {{ site.name }}` |
 
 What a field's value is depends on its type:
@@ -463,6 +464,5 @@ Once you set a language for the default website under **Settings**, then **Websi
 - A search, a feed, and lists spread over several pages other than a collection's overview page. Changing how many entries an overview page holds, or their order, isn't possible either; a template of your own with [`entries()`](#lists-of-entries-in-templates) can show them differently.
 - Filtering a list by more than exact values: by a date range, by part of a text, or by linked entries.
 - Rules of your own in `robots.txt`, and more than 50,000 addresses in the sitemap.
-- A language switcher and `hreflang` links between the versions of a page on several [websites](websites.md#what-isnt-possible-yet).
 - Editing templates, the stylesheet, or the script in the admin. They are files on the server.
 - Fields named `id` or `url`: like `title`, `slug`, and `published`, these handles are taken by what every entry already has.

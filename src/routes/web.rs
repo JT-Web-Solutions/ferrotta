@@ -106,6 +106,7 @@ pub fn routes(route: &mut Router) {
                 route.middleware(permitted(&["navigation.edit"])).group(|route| {
                     route.get("/navigation/{menu}/edit", admin::navigation::edit);
                     route.put("/navigation/{menu}", admin::navigation::update);
+                    route.delete("/navigation/{menu}/own", admin::website_menus::destroy);
                 });
                 route.middleware(permitted(&["navigation.manage"])).group(|route| {
                     route.get("/navigation/create", admin::navigation::create);

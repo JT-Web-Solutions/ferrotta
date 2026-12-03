@@ -29,4 +29,5 @@ pub mod system;
 pub mod test_emails;
 pub mod user_impersonations;
 pub mod users;
+pub mod website_menus;
 pub mod websites;

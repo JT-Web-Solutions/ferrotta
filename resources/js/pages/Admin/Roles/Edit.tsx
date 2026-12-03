@@ -21,9 +21,10 @@ import { useTranslation } from '@/lib/i18n';
 interface Props {
     role: RoleValues & { users: number };
     collections: { handle: string; title: string }[];
+    every_website: { handle: string; name: string }[];
 }
 
-export default function Edit({ role, collections }: Props) {
+export default function Edit({ role, collections, every_website }: Props) {
     const { t, locale } = useTranslation();
     const title = role.title[locale] || role.title.en;
 
@@ -40,6 +41,7 @@ export default function Edit({ role, collections }: Props) {
                     <RoleForm
                         role={role}
                         collections={collections}
+                        everyWebsite={every_website}
                         submitLabel={t('common.save')}
                         actions={
                             <AlertDialog>

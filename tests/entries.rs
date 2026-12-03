@@ -225,3 +225,33 @@ async fn entries_are_only_reachable_through_their_own_collection(app: Applicatio
 
     Ok(())
 }
+
+#[laravel::test]
+async fn entries_can_be_sorted(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    for (title, slug) in [("Banana", "c"), ("apple", "b"), ("Cherry", "a")] {
+        Entry::factory()
+            .state(move |entry, _| entry.collection("articles").title(title).slug(slug))
+            .create()
+            .await?;
+    }
+
+    for (sort, first, named) in [
+        ("slug", "Cherry", "slug"),
+        ("-slug", "Banana", "-slug"),
+        ("-title", "apple", "-title"),
+        ("created_at", "Banana", "created_at"),
+        // An order the list doesn't know is the usual one.
+        ("password", "Cherry", "-updated_at"),
+    ] {
+        app.get(format!("{ENTRIES}?sort={sort}"))
+            .acting_as(&user)
+            .await
+            .assert_inertia()
+            .equals("sort", named)
+            .equals("entries.data.0.title", first);
+    }
+
+    Ok(())
+}

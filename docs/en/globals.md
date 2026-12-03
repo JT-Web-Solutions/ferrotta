@@ -68,6 +68,16 @@ A set has no title or slug of its own, so its fields may use any handle, includi
 
 Changes show up on the site right away.
 
+## Different values per website
+
+With more than one [website](websites.md), a set has the default website's values, and every other website takes them over. To change a value for one website:
+
+1. Choose the website at the top of the admin and open the set. The website's name stands next to the set's title.
+2. Select **Change** below the field and enter the website's own value.
+3. Select **Save**.
+
+Fields that say **Taken over from the default website.** keep following the default website. **Take over again** drops a website's own value. A set's fields are the same on every website.
+
 ## Use globals in templates
 
 Every template is given `globals`: each set under its handle, and each value under its field's handle. A set with the handle `company` and a field `phone` is written like this:
@@ -120,6 +130,5 @@ The set and its values are gone for good. Templates that still ask for them show
 
 ## What isn't possible yet
 
-- Different values per language. A set has one value per field.
 - Renaming a set's handle.
 - Rules of your own in `robots.txt`. See [Sitemap and robots.txt](site.md#sitemap-and-robotstxt) for what CRUST writes.

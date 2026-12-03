@@ -13,10 +13,10 @@ export interface SharedProps {
     max_upload_mb: number;
     /** The address of the uploaded logo. Without one, the admin shows its name. */
     logo: string | null;
-    /** The websites the installation has, the default one first. */
+    /** The websites the user's role works on, the default one first where it's among them. */
     websites: Website[];
-    /** The handle of the website being worked on. */
-    website: string;
+    /** The handle of the website being worked on. Nothing for a role that works on no website. */
+    website: string | null;
     auth: {
         user: User | null;
         /** What the user's role allows, such as `settings` or `entries:blog`. `*` stands for everything. */
@@ -149,6 +149,7 @@ export interface Entry {
     template: string | null;
     data: Record<string, FieldValue>;
     updated_at: string;
+    created_at: string;
     /** The handle of the website the entry belongs to. */
     site: string;
     /** The entry of the default website this one was made from, if any. */

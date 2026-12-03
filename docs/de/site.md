@@ -183,6 +183,7 @@ Wird ein gewähltes Template gelöscht oder umbenannt, fällt die Seite des Eint
 | `site.name` | Der Name deiner Website, aus `APP_NAME` in `.env` |
 | `site.locale` | Die Sprache der gezeigten Website, etwa `en` oder `en-GB`; siehe [Die Sprache der Website](#die-sprache-der-website) |
 | `site.handle`, `site.title`, `site.url` | Die gezeigte [Website](websites.md#websites-in-templates): ihr Handle, ihr Name und die Adresse ihrer Startseite |
+| `translations` | Dieselbe Seite auf jeder [Website](websites.md#die-fassungen-einer-seite-verlinken), die sie hat, für einen Sprachumschalter |
 | `year()` | Das aktuelle Jahr, wie es die Fußzeile von `layout.html` zeigt: `&copy; {{ year() }} {{ site.name }}` |
 
 Was der Wert eines Feldes ist, hängt von seinem Typ ab:
@@ -463,6 +464,5 @@ Sobald du unter **Einstellungen**, dann **Websites** eine Sprache für die Stand
 - Eine Suche, ein Feed und über mehrere Seiten verteilte Listen außer der Übersichtsseite einer Sammlung. Auch lässt sich nicht ändern, wie viele Einträge eine Übersichtsseite fasst oder in welcher Reihenfolge sie stehen; ein eigenes Template mit [`entries()`](#listen-von-einträgen-in-templates) kann sie anders zeigen.
 - Eine Liste nach mehr als genauen Werten filtern: nach einem Zeitraum, nach einem Teil eines Texts oder nach verknüpften Einträgen.
 - Eigene Regeln in der `robots.txt` und mehr als 50.000 Adressen in der Sitemap.
-- Ein Sprachumschalter und `hreflang`-Links zwischen den Fassungen einer Seite auf mehreren [Websites](websites.md#was-noch-nicht-möglich-ist).
 - Das Bearbeiten von Templates, Stylesheet oder Skript im Admin. Es sind Dateien auf dem Server.
 - Felder mit dem Namen `id` oder `url`: Wie `title`, `slug` und `published` sind diese Handles durch das belegt, was jeder Eintrag ohnehin hat.

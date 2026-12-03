@@ -98,6 +98,19 @@ To delete it, open it, select **Delete menu** at the bottom right, and confirm. 
 > [!WARNING]
 > A deleted menu is gone for good. A template that still asks for it shows nothing in its place.
 
+## A menu of its own for a website
+
+With more than one [website](websites.md), every website shows the default website's menus. A link to an entry leads to that entry's version on the website, and is left out where the website has none; the name of a collection is shown in the website's language.
+
+To give a website different items, or texts in its language:
+
+1. Choose the website at the top of the admin and open the menu. A note above the items says whether the website shows the default website's menu or has its own.
+2. Change the items and select **Save**. From now on the website has its own menu, and changes to the default website's menu don't reach it.
+
+When you add a link to an entry here, the search offers the entries of the website you are on.
+
+To go back, select **Use the default website's menu again**. The website's own items are dropped. A menu's name and handle are the same on every website.
+
 ## Show a menu on your site
 
 Every page template is given all menus under `nav`, by handle. The menu with the handle `social` is `nav.social`:
@@ -161,6 +174,6 @@ When a file has a mistake, the admin and your site's pages show an error page in
 
 - More than two levels.
 - Menus that fill themselves, such as every entry of a collection.
-- One text per language for an item. An item has a single text.
+- One text per language for a single item. Give the [website a menu of its own](#a-menu-of-its-own-for-a-website) instead.
 - Giving an item its own CSS class from the admin. A template can add one, for example for items where `item.external` is `true`.
 - A menu on the "not found" page and on the welcome page, which don't use your site's templates.

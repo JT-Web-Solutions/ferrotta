@@ -23,6 +23,8 @@ export interface RoleValues {
     handle: string;
     title: Texts;
     permissions: string[];
+    /** The websites the role works on. None of them means all of them. */
+    websites: string[];
 }
 
 interface Props {
@@ -30,18 +32,21 @@ interface Props {
     role?: RoleValues;
     /** The collections whose entries can be allowed one by one. */
     collections: { handle: string; title: string }[];
+    /** Every website of the installation, to limit the role to some of them. */
+    everyWebsite: { handle: string; name: string }[];
     submitLabel: string;
     /** Extra actions next to the save button, such as deleting. */
     actions?: ReactNode;
 }
 
-export function RoleForm({ role, collections, submitLabel, actions }: Props) {
+export function RoleForm({ role, collections, everyWebsite, submitLabel, actions }: Props) {
     const { t, message } = useTranslation();
     const { locales } = usePage<SharedProps>().props;
     const form = useForm<RoleValues>({
         handle: role?.handle ?? '',
         title: role?.title ?? { en: '', de: '' },
         permissions: role?.permissions ?? [],
+        websites: role?.websites ?? [],
     });
     const errors = form.errors as Record<string, string | undefined>;
     const allowed = form.data.permissions;
@@ -142,6 +147,44 @@ export function RoleForm({ role, collections, submitLabel, actions }: Props) {
             ))}
 
             {errors.permissions && <p className="text-sm text-destructive">{message(errors.permissions)}</p>}
+
+            {everyWebsite.length > 1 && (
+                <fieldset className="flex flex-col">
+                    <legend className="mb-1 text-sm font-semibold">{t('roles.group.websites')}</legend>
+                    <label className="flex items-start gap-3 py-1.5">
+                        <Checkbox
+                            className="mt-0.5"
+                            checked={form.data.websites.length === 0}
+                            onCheckedChange={(on) =>
+                                form.setData('websites', on ? [] : everyWebsite.map((website) => website.handle))
+                            }
+                        />
+                        <span className="flex flex-col gap-0.5">
+                            <span className="text-sm font-medium">{t('roles.websites.all')}</span>
+                            <span className="text-sm text-muted-foreground">{t('roles.websites.all.description')}</span>
+                        </span>
+                    </label>
+                    {everyWebsite.map((website) => (
+                        <label key={website.handle} className="flex items-start gap-3 py-1.5">
+                            <Checkbox
+                                className="mt-0.5"
+                                checked={form.data.websites.length === 0 || form.data.websites.includes(website.handle)}
+                                disabled={form.data.websites.length === 0}
+                                onCheckedChange={(on) =>
+                                    form.setData(
+                                        'websites',
+                                        on
+                                            ? [...form.data.websites, website.handle]
+                                            : form.data.websites.filter((other) => other !== website.handle),
+                                    )
+                                }
+                            />
+                            <span className="text-sm font-medium">{website.name}</span>
+                        </label>
+                    ))}
+                    {errors.websites && <p className="text-sm text-destructive">{message(errors.websites)}</p>}
+                </fieldset>
+            )}
 
             <div className="flex flex-wrap gap-3">
                 <Button type="submit" disabled={form.processing}>

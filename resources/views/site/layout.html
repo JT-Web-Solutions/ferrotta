@@ -11,6 +11,12 @@
         <meta property="og:site_name" content="{{ seo.site_name }}">
         {% if seo.description %}<meta property="og:description" content="{{ seo.description }}">{% endif %}
         {% if seo.image %}<meta property="og:image" content="{{ seo.image }}">{% endif %}
+        {# Tells search engines where the same page is in other languages, once more than one website has it. #}
+        {% if translations is defined and translations|length > 1 %}
+            {% for translation in translations %}
+                <link rel="alternate" hreflang="{{ translation.locale }}" href="{{ translation.absolute_url }}">
+            {% endfor %}
+        {% endif %}
         {{ vite("resources/css/site.css", "resources/js/site.ts") }}
         {% block head %}{% endblock %}
     </head>
@@ -36,6 +42,17 @@
                                         </ul>
                                     {% endif %}
                                 </li>
+                            {% endfor %}
+                        </ul>
+                    </nav>
+                {% endif %}
+
+                {# The same page on the other websites, such as its other languages. #}
+                {% if translations is defined and translations|length > 1 %}
+                    <nav aria-label="{{ trans("site.websites", site.locale) }}">
+                        <ul class="flex flex-wrap gap-x-3 gap-y-1 text-sm">
+                            {% for translation in translations %}
+                                <li><a class="{{ 'text-ink' if translation.current else 'text-muted' }} hover:text-ink" href="{{ translation.url }}" hreflang="{{ translation.locale }}" lang="{{ translation.locale }}"{% if translation.current %} aria-current="true"{% endif %}>{{ translation.title }}</a></li>
                             {% endfor %}
                         </ul>
                     </nav>

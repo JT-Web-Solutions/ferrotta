@@ -1,5 +1,5 @@
-import { Head, router } from '@inertiajs/react';
-import { Trash2Icon } from 'lucide-react';
+import { Head, router, usePage } from '@inertiajs/react';
+import { Trash2Icon, Undo2Icon } from 'lucide-react';
 
 import { type Menu, NavigationEditor, type Target } from '@/components/navigation-editor';
 import {
@@ -13,31 +13,66 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
 import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
+import { useWebsite } from '@/lib/site';
+import type { SharedProps } from '@/types';
 
 interface Props {
     menu: Menu;
     /** The collections whose entries an item can lead to. */
     collections: Target[];
+    /**
+     * On another website than the default one: whether it has a menu of its own. Without one it
+     * shows the default website's until this one is saved. Nothing on the default website.
+     */
+    own: boolean | null;
 }
 
-export default function Edit({ menu, collections }: Props) {
+export default function Edit({ menu, collections, own }: Props) {
     const { t, locale } = useTranslation();
     const title = menu.title[locale] || menu.title.en;
     const administrator = useCan()('navigation.manage');
+    const website = useWebsite();
+    const { websites } = usePage<SharedProps>().props;
 
     return (
         <AdminLayout title={t('navigation.title')}>
             <Head title={title} />
 
-            <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
+            <h2 className="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight">
+                {title}
+                {websites.length > 1 && <Badge variant="outline">{website.name}</Badge>}
+            </h2>
+
+            {own !== null && (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-dashed px-4 py-3 text-sm text-muted-foreground">
+                    <p className="max-w-3xl">
+                        {t(own ? 'navigation.own.yes' : 'navigation.own.no', { website: website.name })}
+                    </p>
+                    {own && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="ml-auto"
+                            onClick={() =>
+                                router.delete(`/admin/navigation/${menu.handle}/own`, { preserveScroll: true })
+                            }
+                        >
+                            <Undo2Icon />
+                            {t('navigation.own.remove')}
+                        </Button>
+                    )}
+                </div>
+            )}
 
             <NavigationEditor
                 // A saved menu comes back cleaned up, so the editor starts over from it.
-                key={JSON.stringify(menu)}
+                key={JSON.stringify([menu, own])}
                 menu={menu}
                 collections={collections}
                 actions={

@@ -98,6 +98,19 @@ Um es zu löschen, öffne es, wähle unten rechts **Menü löschen** und bestät
 > [!WARNING]
 > Ein gelöschtes Menü ist endgültig weg. Ein Template, das es noch abruft, zeigt an seiner Stelle nichts.
 
+## Ein eigenes Menü für eine Website
+
+Mit mehr als einer [Website](websites.md) zeigt jede Website die Menüs der Standard-Website. Ein Link zu einem Eintrag führt zur Fassung dieses Eintrags auf der Website und entfällt, wo die Website keine hat; der Name einer Sammlung erscheint in der Sprache der Website.
+
+Um einer Website andere Menüpunkte oder Texte in ihrer Sprache zu geben:
+
+1. Wähle oben im Admin die Website und öffne das Menü. Ein Hinweis über den Menüpunkten sagt, ob die Website das Menü der Standard-Website zeigt oder ein eigenes hat.
+2. Ändere die Menüpunkte und wähle **Speichern**. Von nun an hat die Website ein eigenes Menü, und Änderungen am Menü der Standard-Website kommen dort nicht mehr an.
+
+Wenn du hier einen Link zu einem Eintrag hinzufügst, bietet die Suche die Einträge der Website an, auf der du gerade bist.
+
+Um zurückzugehen, wähle **Wieder das Menü der Standard-Website verwenden**. Die eigenen Menüpunkte der Website werden verworfen. Name und Handle eines Menüs sind auf jeder Website dieselben.
+
 ## Ein Menü auf deiner Website anzeigen
 
 Jedes Seiten-Template erhält alle Menüs unter `nav`, nach Handle geordnet. Das Menü mit dem Handle `social` ist `nav.social`:
@@ -161,6 +174,6 @@ Enthält eine Datei einen Fehler, zeigen der Admin und die Seiten deiner Website
 
 - Mehr als zwei Ebenen.
 - Menüs, die sich selbst füllen, zum Beispiel mit allen Einträgen einer Sammlung.
-- Ein Text pro Sprache für einen Menüpunkt. Ein Menüpunkt hat einen einzigen Text.
+- Ein Text pro Sprache für einen einzelnen Menüpunkt. Gib stattdessen der [Website ein eigenes Menü](#ein-eigenes-menü-für-eine-website).
 - Einem Menüpunkt im Admin eine eigene CSS-Klasse geben. Ein Template kann eine ergänzen, zum Beispiel für Menüpunkte, bei denen `item.external` den Wert `true` hat.
 - Ein Menü auf der „Nicht gefunden“-Seite und auf der Willkommensseite, die die Templates deiner Website nicht verwenden.

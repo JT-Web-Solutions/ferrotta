@@ -7,9 +7,10 @@ import { useTranslation } from '@/lib/i18n';
 
 interface Props {
     collections: { handle: string; title: string }[];
+    every_website: { handle: string; name: string }[];
 }
 
-export default function Create({ collections }: Props) {
+export default function Create({ collections, every_website }: Props) {
     const { t } = useTranslation();
 
     return (
@@ -22,7 +23,11 @@ export default function Create({ collections }: Props) {
                     <CardDescription>{t('roles.create.description')}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <RoleForm collections={collections} submitLabel={t('roles.create.submit')} />
+                    <RoleForm
+                        collections={collections}
+                        everyWebsite={every_website}
+                        submitLabel={t('roles.create.submit')}
+                    />
                 </CardContent>
             </Card>
         </AdminLayout>

@@ -45,6 +45,9 @@ pub struct Role {
     pub title: Label,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub permissions: Vec<String>,
+    /// The handles of the websites the role works on. A role without any works on all of them.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub websites: Vec<String>,
 }
 
 impl Role {
@@ -58,6 +61,7 @@ impl Role {
                 title.map(|(locale, text)| (locale.to_owned(), text.to_owned())),
             )),
             permissions: Vec::new(),
+            websites: Vec::new(),
         }
     }
 
@@ -130,6 +134,7 @@ impl Role {
             handle: user.role.clone(),
             title: Label::Plain(user.role.clone()),
             permissions: Vec::new(),
+            websites: Vec::new(),
         }))
     }
 
@@ -150,7 +155,20 @@ impl Role {
     pub fn covers(&self, other: &Self) -> bool {
         self.allows(IMPERSONATE)
             && (self.is_admin()
-                || (!other.is_admin() && other.permissions.iter().all(|permission| self.allows(permission))))
+                || (!other.is_admin()
+                    && other.permissions.iter().all(|permission| self.allows(permission))
+                    && self.works_on_all_of(other)))
+    }
+
+    /// Whether the role works on a website: every role does, unless it's limited to some.
+    pub fn works_on(&self, website: &str) -> bool {
+        self.is_admin() || self.websites.is_empty() || self.websites.iter().any(|allowed| allowed == website)
+    }
+
+    /// Whether the role works on every website another role works on.
+    fn works_on_all_of(&self, other: &Self) -> bool {
+        self.websites.is_empty()
+            || (!other.websites.is_empty() && other.websites.iter().all(|website| self.works_on(website)))
     }
 
     /// Whether the role may work on the entries of a collection.

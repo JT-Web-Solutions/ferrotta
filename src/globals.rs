@@ -1,6 +1,7 @@
 //! Values that belong to the whole site rather than to one entry, such as its search engine
 //! settings. Each set is defined and filled in `content/globals/{handle}.yaml`.
 
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 
 use laravel::validation::InvalidInput;
@@ -8,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::content::{self, Field, FieldType, Label, Tab};
+use crate::websites::Website;
 
 /// A set of global values with the fields that describe them.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -26,6 +28,10 @@ pub struct GlobalSet {
     /// The values of the fields, keyed by field handle.
     #[serde(default, skip_serializing_if = "Map::is_empty")]
     pub data: Map<String, Value>,
+    /// The values other websites have of their own, by the website's handle. Where a website
+    /// has none for a field, the default website's value in `data` counts.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub websites: BTreeMap<String, Map<String, Value>>,
 }
 
 impl GlobalSet {
@@ -91,6 +97,12 @@ impl GlobalSet {
 
         self.data.retain(|handle, _| handles.contains(handle));
 
+        for own in self.websites.values_mut() {
+            own.retain(|handle, _| handles.contains(handle));
+        }
+
+        self.websites.retain(|_, own| !own.is_empty());
+
         let yaml = serde_norway::to_string(self).map_err(|error| laravel::Error::msg(error.to_string()))?;
         let directory = directory();
         let path = directory.join(format!("{}.yaml", self.handle));
@@ -118,6 +130,17 @@ impl GlobalSet {
         set.check()?;
 
         Ok(set)
+    }
+
+    /// The values a website shows: its own, and the default website's wherever it has none.
+    pub fn data_on(&self, website: &Website) -> Map<String, Value> {
+        let mut data = self.data.clone();
+
+        if !website.is_default() {
+            data.extend(self.websites.get(&website.handle).cloned().unwrap_or_default());
+        }
+
+        data
     }
 
     /// Every field of the set, across all tabs, in the order the form shows them.

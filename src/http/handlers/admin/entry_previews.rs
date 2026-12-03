@@ -3,9 +3,10 @@ use laravel::prelude::*;
 use crate::content::Collection;
 use crate::models::Entry;
 use crate::pages;
+use crate::websites::Workspace;
 
 /// Shows an entry's page as it is saved, whether it's published or not.
-pub async fn show(Params((collection, entry)): Params<(String, i64)>) -> laravel::Result<Response> {
+pub async fn show(Params((collection, entry)): Params<(String, i64)>, request: Request) -> laravel::Result<Response> {
     let collections = Collection::all().await?;
     let collection = collections
         .iter()
@@ -19,6 +20,8 @@ pub async fn show(Params((collection, entry)): Params<(String, i64)>) -> laravel
         .first()
         .await?
         .or_abort(404)?;
+
+    Workspace::of(&request).await?.check(&entry.site)?;
 
     let page = pages::preview(&collections, collection, &entry).await?;
 

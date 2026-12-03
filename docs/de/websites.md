@@ -12,6 +12,7 @@ Jede Installation hat eine Website, die **Standard**-Website. Solange sie die ei
 - Ein Eintrag gehört zu einer Website. Auf einer anderen Website erscheint er erst, nachdem du ihn für diese Website angelegt hast; von selbst taucht dort nichts auf.
 - Ein Eintrag, der aus einem Eintrag der Standard-Website angelegt wurde, übernimmt dessen Werte. Du änderst nur die Felder, die abweichen sollen, etwa die übersetzten Texte. Alles andere folgt der Standard-Website, auch wenn sie sich später ändert.
 - Titel, Slug, Veröffentlichung und Template gehören immer dem Eintrag selbst. Ein neuer Eintrag für eine Website beginnt als Entwurf, damit nichts Unübersetztes versehentlich live geht.
+- [Global-Werte](globals.md#unterschiedliche-werte-pro-website) funktionieren genauso: Eine Website übernimmt die Werte der Standard-Website und ändert einzelne. Ein [Menü](navigation.md#ein-eigenes-menü-für-eine-website) wird geteilt, bis eine Website ihr eigenes bekommt.
 - Bilder und Dateien werden geteilt. Ein Asset hat eine Beschreibung für alle Websites.
 
 ## Eine Website hinzufügen
@@ -46,6 +47,10 @@ Wähle **Einstellungen**, dann **Websites**, dann die mit **Standard** markierte
 ## Zwischen Websites wechseln
 
 Sobald es zwei Websites gibt, erscheint oben im Admin neben dem Sprachmenü ein Menü mit dem Namen der aktuellen Website. Wähle dort eine andere Website, und die Listen der Einträge zeigen die Einträge dieser Website. Neue Einträge werden für die Website angelegt, auf der du gerade bist.
+
+Ab zehn Websites hat das Menü ein Suchfeld. Tippe einen Teil von Name, Handle, Sprache oder Adresse einer Website; <kbd>Enter</kbd> wählt die Website, wenn nur noch eine übrig ist.
+
+Du siehst die Websites, an denen deine Rolle arbeitet; siehe [Eine Rolle auf Websites beschränken](users.md#eine-rolle-auf-websites-beschränken). Bleibt nur eine Website, ist das Menü ausgeblendet.
 
 Die Sprache des Admins selbst ist davon unabhängig: Du kannst an der französischen Website arbeiten und den Admin auf Deutsch nutzen.
 
@@ -107,13 +112,41 @@ Um etwas nur auf einer Website zu zeigen, vergleiche das Handle:
 {% if site.handle == "en" %}<p>Prices include VAT.</p>{% endif %}
 ```
 
+### Die Fassungen einer Seite verlinken
+
+`translations` listet dieselbe Seite auf jeder Website auf, die sie veröffentlicht hat, einschließlich der gezeigten Seite, in der Reihenfolge der Websites. Auf einer Übersichtsseite listet es die Übersichtsseite jeder Website auf.
+
+| Name | Was er enthält |
+| --- | --- |
+| `translation.title` | Der Name der Website, etwa `English` |
+| `translation.locale` | Die Sprache der Website, etwa `en-GB` |
+| `translation.handle` | Das Handle der Website |
+| `translation.url` | Die Adresse der Seite auf dieser Website |
+| `translation.absolute_url` | Dieselbe Adresse mit Domain |
+| `translation.current` | `true` bei der gezeigten Seite |
+
+Das mitgelieferte `layout.html` verwendet die Liste zweimal, jeweils nur, wenn sie mehr als einen Eintrag hat:
+
+- In der Kopfzeile zeigt es einen Link pro Website, das ist der Sprachumschalter deiner Website. Benenne deine Websites so, wie die Links lauten sollen, etwa `Deutsch` und `English`.
+- Im `<head>` der Seite schreibt es für jede Fassung ein `<link rel="alternate" hreflang="…">`, das Suchmaschinen sagt, dass die Seiten zusammengehören.
+
+Ein eigener Umschalter ist eine Schleife:
+
+```html
+{% for translation in translations %}
+    <a href="{{ translation.url }}" hreflang="{{ translation.locale }}"{% if translation.current %} aria-current="true"{% endif %}>{{ translation.title }}</a>
+{% endfor %}
+```
+
+Eine Seite, die es nur auf einer Website gibt, hat einen einzigen Eintrag; das mitgelieferte Layout zeigt dort also keinen Umschalter.
+
 Die [Sitemap](site.md#sitemap-und-robotstxt) listet die Seiten jeder Website auf, die unter der Domain erreichbar ist, unter der sie abgerufen wurde.
 
 ## Was noch nicht möglich ist
 
-- Eine Liste der Fassungen eines Eintrags in Templates, wie sie ein Sprachumschalter und `hreflang`-Links brauchen. Ein Link zur Startseite einer anderen Website funktioniert mit einer festen Adresse.
-- Unterschiedliche [Globals](globals.md) oder [Menüs](navigation.md) pro Website. Alle Websites teilen sie; ein Menüpunkt mit von Hand eingegebener Adresse führt überall zur selben Adresse.
-- Rechte pro Website. Eine Rolle, die die Einträge einer Sammlung bearbeiten darf, darf das auf jeder Website.
+- Ein Link zur Startseite einer anderen Website von einer Seite aus, die die andere Website nicht hat. `translations` lässt diese Website aus.
+- Unterschiedliche Felder, Sammlungen oder Templates pro Website.
+- Ein `x-default`-Eintrag unter den `hreflang`-Links.
 - Einen Eintrag automatisch auf eine Website bringen oder mehrere Einträge auf einmal.
 - Werte von einer anderen Website als der Standard-Website übernehmen oder einen Eintrag auf eine andere Website verschieben.
 - Beschreibungen von Bildern pro Sprache.

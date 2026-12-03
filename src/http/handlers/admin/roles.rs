@@ -9,6 +9,7 @@ use crate::content::{Collection, Label};
 use crate::locale;
 use crate::models::User;
 use crate::roles::{PERMISSIONS, Role};
+use crate::websites::Website;
 
 /// One text per locale. A text left empty arrives as nothing.
 type Texts = BTreeMap<String, Option<String>>;
@@ -21,6 +22,8 @@ pub struct SaveRole {
     handle: Option<String>,
     title: Option<Texts>,
     permissions: Option<Vec<String>>,
+    /// The websites the role works on. None of them means all of them.
+    websites: Option<Vec<String>>,
 }
 
 pub async fn index(request: Request) -> laravel::Result<Page> {
@@ -43,7 +46,11 @@ pub async fn index(request: Request) -> laravel::Result<Page> {
 pub async fn create(request: Request) -> laravel::Result<Page> {
     Ok(inertia::render(
         "Admin/Roles/Create",
-        props! { permissions => PERMISSIONS, collections => collections(&request).await? },
+        props! {
+            permissions => PERMISSIONS,
+            collections => collections(&request).await?,
+            every_website => every_website().await?,
+        },
     ))
 }
 
@@ -59,7 +66,7 @@ pub async fn store(form: Valid<SaveRole>) -> laravel::Result<Redirect> {
         errors.add("handle", "validation.role_taken");
     }
 
-    let role = build(handle, &form, errors)?;
+    let role = build(handle, &form, errors).await?;
 
     role.save().await?;
 
@@ -76,17 +83,28 @@ pub async fn edit(Params(role): Params<String>, request: Request) -> laravel::Re
                 "handle": role.handle,
                 "title": role.title.texts(),
                 "permissions": role.permissions,
+                "websites": role.websites,
                 "users": User::query().filter(User::role.eq(&role.handle)).count().await?,
             }),
             permissions => PERMISSIONS,
             collections => collections(&request).await?,
+            every_website => every_website().await?,
         },
     ))
 }
 
+/// The websites a role can be limited to, whichever of them the person editing the role works on.
+async fn every_website() -> laravel::Result<Vec<Value>> {
+    Ok(Website::all()
+        .await?
+        .into_iter()
+        .map(|website| json!({ "handle": website.handle, "name": website.name }))
+        .collect())
+}
+
 pub async fn update(Params(role): Params<String>, form: Valid<SaveRole>) -> laravel::Result<Redirect> {
     let role = find(&role).await?;
-    let role = build(role.handle, &form, InvalidInput::new())?;
+    let role = build(role.handle, &form, InvalidInput::new()).await?;
 
     role.save().await?;
 
@@ -125,7 +143,7 @@ async fn collections(request: &Request) -> laravel::Result<Vec<Value>> {
         .collect())
 }
 
-fn build(handle: String, form: &SaveRole, mut errors: InvalidInput) -> laravel::Result<Role> {
+async fn build(handle: String, form: &SaveRole, mut errors: InvalidInput) -> laravel::Result<Role> {
     let title = form.title.as_ref().and_then(Label::from_texts);
 
     if form
@@ -152,6 +170,17 @@ fn build(handle: String, form: &SaveRole, mut errors: InvalidInput) -> laravel::
         permissions.retain(|permission| !permission.starts_with("entries:"));
     }
 
+    let known = Website::all().await?;
+    let mut websites: Vec<String> = Vec::new();
+
+    for website in form.websites.iter().flatten() {
+        if !known.iter().any(|known| &known.handle == website) {
+            errors.add("websites", "validation.invalid");
+        } else if !websites.contains(website) {
+            websites.push(website.clone());
+        }
+    }
+
     let Some(title) = title.filter(|_| errors.is_empty()) else {
         return Err(errors.into());
     };
@@ -160,5 +189,6 @@ fn build(handle: String, form: &SaveRole, mut errors: InvalidInput) -> laravel::
         handle,
         title,
         permissions,
+        websites,
     })
 }

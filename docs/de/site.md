@@ -29,7 +29,7 @@ CRUST lehnt eine Adresse mit einer dieser Meldungen ab:
 | --- | --- |
 | **Die Adresse wie /{slug} oder /blog/{slug} schreiben: Kleinbuchstaben, Ziffern und Bindestriche, am Ende {slug}.** | Beginne mit `/` und ende mit `{slug}` |
 | **Diese Adresse gehört zum Admin oder zur Anwendung selbst.** | Beginne nicht mit `/admin`, `/api`, `/build`, `/storage` oder `/up` |
-| **Eine andere Collection verwendet diese Adresse bereits.** | Gib jeder Sammlung eine eigene Adresse |
+| **Eine andere Sammlung verwendet diese Adresse bereits.** | Gib jeder Sammlung eine eigene Adresse |
 
 ### Die Startseite
 
@@ -41,7 +41,7 @@ Eine Sammlung mit der Adresse `/{slug}` kann deine Startseite enthalten, die unt
 
 Die Startseite ist einfach der Eintrag mit dem Slug `home`. Wenn du `home` in das Feld **Slug** eingibst, erreichst du also dasselbe. In der Eintragsliste der Sammlung trägt er die Markierung **Startseite**.
 
-- Nur ein Eintrag kann die Startseite sein. Ist es bereits ein anderer, antwortet das Speichern mit **Ein anderer Eintrag dieser Collection verwendet diesen Slug bereits.** Schalte den Schalter zuerst beim anderen Eintrag aus.
+- Nur ein Eintrag kann die Startseite sein. Ist es bereits ein anderer, antwortet das Speichern mit **Ein anderer Eintrag dieser Sammlung verwendet diesen Slug bereits.** Schalte den Schalter zuerst beim anderen Eintrag aus.
 - Wenn du den Schalter ausschaltest, bekommt der Eintrag seinen früheren Slug zurück oder einen, der aus dem Titel gebildet wird.
 - Der Schalter erscheint nur in Sammlungen mit der Adresse `/{slug}`.
 
@@ -161,7 +161,7 @@ Ein Eintrag kann ein anderes Template verwenden als der Rest seiner Sammlung, et
 
 **Template** führt jede HTML-Datei im Ordner auf, außer `layout.html`, den Übersichts-Templates (`list.html` und Dateien, deren Name auf `-list` endet) und Dateien, deren Name mit `_` beginnt. Beginne den Namen einer Datei mit `_`, wenn sie ein Baustein ist, den andere Templates einbinden, und keine eigene Seite.
 
-**Template der Collection**, die erste Wahl in der Liste, führt zurück zu dem, was die Sammlung verwendet: `site/{handle}.html`, wenn es diese Datei gibt, und sonst `entry.html`. Die Einstellung erscheint nur bei Sammlungen, die eine [Adresse auf der Website](#einer-sammlung-eine-adresse-geben) haben.
+**Template der Sammlung**, die erste Wahl in der Liste, führt zurück zu dem, was die Sammlung verwendet: `site/{handle}.html`, wenn es diese Datei gibt, und sonst `entry.html`. Die Einstellung erscheint nur bei Sammlungen, die eine [Adresse auf der Website](#einer-sammlung-eine-adresse-geben) haben.
 
 Wird ein gewähltes Template gelöscht oder umbenannt, fällt die Seite des Eintrags auf das Template der Sammlung zurück. Wenn du den Eintrag das nächste Mal speicherst, fordert CRUST dich mit **Dieses Template gibt es nicht mehr. Bitte ein anderes wählen.** auf, ein anderes auszusuchen.
 

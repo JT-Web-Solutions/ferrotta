@@ -22,6 +22,7 @@ async fn create_user(console: &mut Console) -> laravel::Result<u8> {
         name: &name,
         email: &email,
         email_verified_at: laravel::now(),
+        role: crate::roles::ADMIN,
         password: &password,
     })
     .await?;

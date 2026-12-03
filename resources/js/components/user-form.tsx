@@ -7,13 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { useTranslation } from '@/lib/i18n';
-import type { Role, User } from '@/types';
-
-const roles: Role[] = ['admin', 'editor'];
+import type { RoleOption, User } from '@/types';
 
 interface Props {
     /** The user being edited. Without one, the form invites a new user. */
     user?: User;
+    /** The roles a user can be given. */
+    roles: RoleOption[];
     /** Whether the role can be chosen. Nobody changes their own. */
     roleLocked?: boolean;
     submitLabel: string;
@@ -21,12 +21,13 @@ interface Props {
     actions?: ReactNode;
 }
 
-export function UserForm({ user, roleLocked = false, submitLabel, actions }: Props) {
+export function UserForm({ user, roles, roleLocked = false, submitLabel, actions }: Props) {
     const { t, message } = useTranslation();
-    const form = useForm<{ name: string; email: string; role: Role }>({
+    const form = useForm<{ name: string; email: string; role: string }>({
         name: user?.name ?? '',
         email: user?.email ?? '',
-        role: user?.role ?? 'editor',
+        // A new user starts with the first role that isn't the administrator's, if there is one.
+        role: user?.role ?? (roles.find((role) => role.handle !== 'admin') ?? roles[0])?.handle ?? '',
     });
 
     function submit(event: FormEvent) {
@@ -70,18 +71,22 @@ export function UserForm({ user, roleLocked = false, submitLabel, actions }: Pro
                     className="w-full"
                     disabled={roleLocked}
                     value={form.data.role}
-                    onChange={(event) => form.setData('role', event.target.value as Role)}
+                    onChange={(event) => form.setData('role', event.target.value)}
                     aria-invalid={form.errors.role !== undefined}
                     aria-describedby="role-hint"
                 >
+                    {/* A user whose role was deleted keeps its handle until they're given another. */}
+                    {!roles.some((role) => role.handle === form.data.role) && (
+                        <NativeSelectOption value={form.data.role}>{form.data.role}</NativeSelectOption>
+                    )}
                     {roles.map((role) => (
-                        <NativeSelectOption key={role} value={role}>
-                            {t(`users.roles.${role}`)}
+                        <NativeSelectOption key={role.handle} value={role.handle}>
+                            {role.title}
                         </NativeSelectOption>
                     ))}
                 </NativeSelect>
                 <p id="role-hint" className="text-sm text-muted-foreground">
-                    {roleLocked ? t('users.own_role') : t(`users.roles.${form.data.role}.description`)}
+                    {roleLocked ? t('users.own_role') : t('users.role.description')}
                 </p>
                 {form.errors.role && <p className="text-sm text-destructive">{message(form.errors.role)}</p>}
             </div>

@@ -3,7 +3,7 @@
 Assets are the pictures, videos, and files of your website. Under **Assets** in the sidebar you upload them, sort them into folders, tag them, describe your pictures, and delete what you no longer need. Every picture you upload in an entry appears here too.
 
 > [!NOTE]
-> Editors upload, sort, and edit files. Creating, changing, and deleting containers is up to administrators; see [Roles](users.md#roles).
+> What you can do here depends on your role. Sorting and editing files needs the right **Manage assets**, creating, changing, and deleting containers the right **Manage asset containers**. The editor role that comes with CRUST has the first; see [Roles](users.md#roles).
 
 ## See your assets
 

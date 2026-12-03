@@ -13,7 +13,7 @@ Um einen Eintrag zu finden, tippe einen Teil seines Titels oder Slugs in das Fel
 
 Sortieren und Filtern der Liste sind noch nicht möglich.
 
-Wenn unter **Sammlungen** der Hinweis **Noch keine Collections** steht, [lege zuerst eine Sammlung an](collections.md#eine-sammlung-anlegen). Um zu ändern, welche Felder die Einträge einer Sammlung haben, wähle über der Liste **Blueprint bearbeiten**.
+Wenn unter **Sammlungen** der Hinweis **Noch keine Sammlungen** steht, [lege zuerst eine Sammlung an](collections.md#eine-sammlung-anlegen). Um zu ändern, welche Felder die Einträge einer Sammlung haben, wähle über der Liste **Blueprint bearbeiten**.
 
 ## Einen Eintrag anlegen
 
@@ -113,7 +113,7 @@ Die Vorschau zeigt den Eintrag so, wie er zuletzt gespeichert wurde. Wähle erst
 
 In einer Sammlung mit der Adresse `/{slug}` zeigt **Startseite** unter **Einstellungen** den Eintrag unter der obersten Adresse deiner Website. Mehr dazu unter [Die Startseite](site.md#die-startseite).
 
-In einer Sammlung, deren Einträge Seiten auf deiner Website haben, legt **Template** unter **Einstellungen** fest, wie die Seite dieses Eintrags aussieht. Belasse es bei **Template der Collection**, solange dieser Eintrag kein eigenes Aussehen braucht. [Deine Website](site.md#ein-template-für-einen-einzelnen-eintrag) erklärt, woher die Templates in der Liste kommen.
+In einer Sammlung, deren Einträge Seiten auf deiner Website haben, legt **Template** unter **Einstellungen** fest, wie die Seite dieses Eintrags aussieht. Belasse es bei **Template der Sammlung**, solange dieser Eintrag kein eigenes Aussehen braucht. [Deine Website](site.md#ein-template-für-einen-einzelnen-eintrag) erklärt, woher die Templates in der Liste kommen.
 
 ## Einen Eintrag bearbeiten
 

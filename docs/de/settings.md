@@ -3,7 +3,7 @@
 Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installation selbst: den Seiten-Cache, der deine Website schnell macht, den Versand von E-Mails, das System, auf dem der Server läuft, und die Lizenz. Es gibt vier Bereiche, zwischen denen du oben auf der Seite wechselst.
 
 > [!NOTE]
-> Nur Administratoren können **Einstellungen** öffnen; siehe [Rollen](users.md#rollen).
+> **Einstellungen** steht Administratoren offen und Rollen mit dem Recht **Einstellungen**; siehe [Rollen](users.md#rollen).
 
 ## Seiten-Cache
 

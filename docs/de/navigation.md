@@ -3,7 +3,7 @@
 Ein Menü ist eine Liste von Links, die deine Website auf ihren Seiten zeigt, zum Beispiel das Hauptmenü oben oder die Links im Fußbereich. Unter **Navigation** in der Seitenleiste legst du Menüs an, füllst sie mit Menüpunkten und bringst die Menüpunkte in die richtige Reihenfolge.
 
 > [!NOTE]
-> Redakteure ordnen die Punkte eines Menüs an. Menüs anlegen und löschen dürfen nur Administratoren; siehe [Rollen](users.md#rollen).
+> Was du hier tun kannst, hängt von deiner Rolle ab. Die Punkte eines Menüs anordnen braucht das Recht **Menüs bearbeiten**, Menüs anlegen und löschen das Recht **Menüs anlegen und löschen**. Die mitgelieferte Rolle Redakteur hat das erste; siehe [Rollen](users.md#rollen).
 
 ## Deine Menüs ansehen
 
@@ -81,7 +81,7 @@ Ein Link zu einem Eintrag erscheint nur auf deiner Website, solange der Eintrag 
 | **Keine Seite** | Die Sammlung des Eintrags hat keine Adresse auf der Website | [Gib der Sammlung eine Adresse](site.md#einer-sammlung-eine-adresse-geben) |
 | **Eintrag gelöscht** | Den Eintrag gibt es nicht mehr | Entferne den Menüpunkt. CRUST verlangt das beim Speichern |
 | **Keine Übersichtsseite** | Die Übersichtsseite der Sammlung ist ausgeschaltet, oder ihre Adresse hat keinen Ordner mehr | [Schalte die Übersichtsseite ein](site.md#die-einträge-einer-sammlung-auflisten) |
-| **Collection gelöscht** | Die Sammlung gibt es nicht mehr | Entferne den Menüpunkt. CRUST verlangt das beim Speichern |
+| **Sammlung gelöscht** | Die Sammlung gibt es nicht mehr | Entferne den Menüpunkt. CRUST verlangt das beim Speichern |
 
 Menüpunkte unter einem verborgenen Menüpunkt sind zusammen mit ihm verborgen.
 

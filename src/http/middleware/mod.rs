@@ -1,11 +1,13 @@
 mod handle_inertia_requests;
 
+use laravel::auth::Auth;
 use laravel::http::{Next, middleware};
 use laravel::prelude::*;
 
 use crate::config::services::Assets;
-use crate::models::UserPolicy;
+use crate::models::User;
 use crate::pages;
+use crate::roles::Role;
 
 pub use handle_inertia_requests::HandleInertiaRequests;
 
@@ -47,10 +49,36 @@ pub async fn forget_pages_after_changes(request: Request, next: Next) -> laravel
     Ok(response)
 }
 
-/// Lets only administrators through to what shapes the site. Everyone else gets a "forbidden" page.
+/// Lets a user through whose role includes one of these permissions. Everyone else gets a
+/// "forbidden" page.
 #[middleware]
-pub async fn administrators_only(request: Request, next: Next) -> laravel::Result<Response> {
-    request.authorize(UserPolicy::administer, ()).await?;
+pub async fn permitted(
+    auth: Auth<User>,
+    request: Request,
+    next: Next,
+    permissions: &'static [&'static str],
+) -> laravel::Result<Response> {
+    let role = role_of(&auth).await?;
+
+    laravel::abort_unless(permissions.iter().any(|permission| role.allows(permission)), 403)?;
 
     Ok(next.run(request).await)
+}
+
+/// Lets a user through to the entries of the collection in the address,
+/// `/admin/collections/{collection}/entries`, when their role includes that collection.
+#[middleware]
+pub async fn permitted_to_edit_entries(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
+    let role = role_of(&auth).await?;
+    let collection = request.path().split('/').nth(3).unwrap_or_default();
+
+    laravel::abort_unless(role.edits_entries_of(collection), 403)?;
+
+    Ok(next.run(request).await)
+}
+
+async fn role_of(auth: &Auth<User>) -> laravel::Result<Role> {
+    let user = auth.user().await?.or_abort(403)?;
+
+    Role::of(&user).await
 }

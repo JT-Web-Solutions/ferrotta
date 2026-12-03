@@ -3,7 +3,7 @@
 A collection is a group of entries that share the same fields, such as your pages or your articles. This page explains how to create a collection and choose its fields, which CRUST calls the collection's **blueprint**. To write the content itself, see [Entries](entries.md).
 
 > [!NOTE]
-> Creating, changing, and deleting collections and their fields is up to administrators. Editors see the list and work on the [entries](entries.md); see [Roles](users.md#roles).
+> Creating, changing, and deleting collections and their fields needs the right **Manage collections**. Without it, you see the collections whose [entries](entries.md) your role may work on; see [Roles](users.md#roles).
 
 ## See your collections
 

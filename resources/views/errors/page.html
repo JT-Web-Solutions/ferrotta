@@ -1,0 +1,54 @@
+{#- Stands in for the admin's error page when that one can't be drawn, so it needs nothing but itself. -#}
+{%- set known = [403, 404, 419, 429, 500, 503] -%}
+{%- set text = status|string if status in known else ("5xx" if status >= 500 else "4xx") -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{{ trans("errors." ~ text ~ ".title", "en") }} · {{ app_name }}</title>
+    <style>
+        :root { --bg: #fafafa; --card: #fff; --line: #e5e5e5; --text: #0a0a0a; --muted: #737373; --button: #171717; --button-text: #fafafa; }
+        [hidden] { display: none !important; }
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100svh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 16px/1.5 ui-sans-serif, system-ui, sans-serif; }
+        header { padding: 1.25rem 1.5rem; font-weight: 600; letter-spacing: .025em; }
+        main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; padding: 0 1.5rem 6rem; text-align: center; }
+        .mark { display: flex; align-items: center; justify-content: center; width: 4rem; height: 4rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); color: var(--muted); font: 600 1.5rem ui-monospace, monospace; }
+        .status { margin: 0; color: var(--muted); font: .875rem ui-monospace, monospace; letter-spacing: .1em; }
+        h1 { margin: .75rem 0; max-width: 28rem; font-size: 1.875rem; font-weight: 600; line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; }
+        p { margin: 0; max-width: 28rem; color: var(--muted); text-wrap: pretty; }
+        nav { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+        a { display: inline-flex; align-items: center; height: 2.5rem; padding: 0 1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--card); color: var(--text); font-size: .875rem; font-weight: 500; text-decoration: none; }
+        a.primary { border-color: var(--button); background: var(--button); color: var(--button-text); }
+        a:focus-visible { outline: 2px solid var(--muted); outline-offset: 2px; }
+    </style>
+</head>
+<body>
+    <header>{{ app_name }}</header>
+    <main>
+        <span class="mark" aria-hidden="true">!</span>
+        {% for locale in ["en", "de"] %}
+            <div lang="{{ locale }}"{% if locale != "en" %} hidden{% endif %}>
+                <p class="status">{{ trans("errors.status", locale)|replace(":status", status|string) }}</p>
+                <h1>{{ trans("errors." ~ text ~ ".title", locale) }}</h1>
+                <p>{{ trans("errors." ~ text ~ ".description", locale) }}</p>
+            </div>
+            <nav lang="{{ locale }}"{% if locale != "en" %} hidden{% endif %}>
+                <a href="javascript:location.reload()">{{ trans("errors.reload", locale) }}</a>
+                <a class="primary" href="/">{{ trans("errors.home", locale) }}</a>
+            </nav>
+        {% endfor %}
+    </main>
+    <script>
+        // The page is written in every language; the visitor's browser picks one.
+        const wanted = navigator.language.slice(0, 2);
+
+        if (document.querySelector(`main [lang="${wanted}"]`)) {
+            document.documentElement.lang = wanted;
+            document.querySelectorAll('main [lang]').forEach((part) => (part.hidden = part.lang !== wanted));
+        }
+    </script>
+</body>
+</html>

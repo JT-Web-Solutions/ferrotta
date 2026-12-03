@@ -3,14 +3,30 @@ use laravel::prelude::*;
 use serde_json::json;
 
 use crate::config::services::Assets;
+use crate::http::handlers::admin::user_impersonations::SESSION_KEY;
 use crate::locale;
-use crate::models::{User, UserPolicy};
+use crate::models::User;
+use crate::roles::Role;
 
 pub struct HandleInertiaRequests;
 
 impl inertia::Middleware for HandleInertiaRequests {
     async fn share(&self, request: &Request) -> laravel::Result<Props> {
         let user: Option<User> = request.user().await?;
+
+        let impersonator = match request
+            .session()
+            .ok()
+            .and_then(|session| session.get::<i64>(SESSION_KEY))
+        {
+            Some(id) if user.is_some() => User::find(id).await?,
+            _ => None,
+        };
+
+        let role = match &user {
+            Some(user) => Some(Role::of(user).await?),
+            None => None,
+        };
 
         Ok(props! {
             name => laravel::config().app.name.clone(),
@@ -26,7 +42,14 @@ impl inertia::Middleware for HandleInertiaRequests {
                     "email": user.email,
                     "role": user.role,
                 })),
-                "can": { "administer": request.can(UserPolicy::administer, ()).await? },
+                // What the user's role allows. The administrator's list is `*`, which stands for everything.
+                "permissions": match &role {
+                    Some(role) if role.is_admin() => vec!["*".to_owned()],
+                    Some(role) => role.permissions.clone(),
+                    None => Vec::new(),
+                },
+                // Who is really working here, while they are signed in as someone else.
+                "impersonator": impersonator.map(|user| json!({ "name": user.name })),
             }),
         })
     }

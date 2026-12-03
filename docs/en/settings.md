@@ -3,7 +3,7 @@
 **Settings** in the sidebar is where you look after the installation itself: the page cache that makes your site fast, how email is sent, what the server runs on, and the license. It has four sections, which you switch between at the top of the page.
 
 > [!NOTE]
-> Only administrators can open **Settings**; see [Roles](users.md#roles).
+> **Settings** is open to administrators and to roles with the right **Settings**; see [Roles](users.md#roles).
 
 ## Page cache
 

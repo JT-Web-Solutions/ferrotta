@@ -3,7 +3,7 @@
 CRUST (Content for Rust) is an open-source CMS built on [Laravel for Rust](https://laravel.com/rust/docs). The admin is an Inertia + React app using shadcn/ui, content is stored in SQLite, and the site frontend is rendered with MiniJinja templates.
 
 > [!NOTE]
-> CRUST is at an early feasibility stage. So far it has the admin shell, sign-in, password changes and resets, users with roles who are invited by email, English and German translations, collections with entries you edit in the admin, pages for published entries rendered from MiniJinja templates, a preview for drafts, a sitemap, an overview page per collection, menus you arrange by drag and drop, and an asset library for pictures, videos, and PDFs with folders, tags, a crop editor, focal points, picture descriptions suggested by an AI service of your choice, resized and cropped copies for templates, and containers on local disks or S3. Globals hold site-wide values such as search engine settings, and a page cache keeps finished pages.
+> CRUST is at an early feasibility stage. So far it has the admin shell, sign-in, password changes and resets, users who are invited by email, with roles you define, signing in as another user, English and German translations, collections with entries you edit in the admin, pages for published entries rendered from MiniJinja templates, a preview for drafts, a sitemap, an overview page per collection, menus you arrange by drag and drop, and an asset library for pictures, videos, and PDFs with folders, tags, a crop editor, focal points, picture descriptions suggested by an AI service of your choice, resized and cropped copies for templates, and containers on local disks or S3. Globals hold site-wide values such as search engine settings, and a page cache keeps finished pages.
 
 ## Requirements
 
@@ -36,7 +36,7 @@ CRUST has no public registration. Create the first user from the command line; t
 cargo run -- user:create
 ```
 
-The user is an administrator, who invites everyone else under **Users** in the admin and gives them a role: administrators do everything, editors work on content. See [Users](docs/en/users.md).
+The user is an administrator, who invites everyone else under **Users** in the admin and gives them a role: administrators do everything, editors work on content, and you can change what editors may do or add roles of your own; each role is a YAML file in `content/roles`. See [Users](docs/en/users.md).
 
 ### Running the app
 

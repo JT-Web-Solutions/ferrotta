@@ -5,7 +5,7 @@ Globals enthalten Werte, die zu deiner ganzen Website gehören statt zu einem ei
 Die Werte sind in **Global-Sets** zusammengefasst. CRUST bringt ein Set mit, **Suchmaschinen**, und du kannst beliebig viele weitere anlegen.
 
 > [!NOTE]
-> Redakteure füllen die Sets aus. Ein Set anlegen, löschen oder seine Felder ändern dürfen nur Administratoren; siehe [Rollen](users.md#rollen).
+> Was du hier tun kannst, hängt von deiner Rolle ab. Die Sets ausfüllen braucht das Recht **Globals ausfüllen**; ein Set anlegen, löschen oder seine Felder ändern braucht **Global-Sets verwalten**. Die mitgelieferte Rolle Redakteur hat das erste; siehe [Rollen](users.md#rollen).
 
 ## Festlegen, was Suchmaschinen sehen
 

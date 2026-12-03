@@ -1,27 +1,78 @@
 # Users
 
-A user is a person who can sign in to the admin. This page explains how to give someone access, what each role may do, and how to change or remove a user.
+A user is a person who can sign in to the admin. This page explains how to give someone access, how roles decide what each user may do, and how to change or remove a user.
 
-Only administrators see **Users** in the sidebar.
+**Users** is in the sidebar for administrators and for roles with the right **Users and roles**.
 
 ## Roles
 
-Every user has one of two roles:
+Every user has one role, and the role decides what the user may do. A new site comes with two:
 
 | Role | What the user may do |
 | --- | --- |
-| **Administrator** | Everything the admin offers |
+| **Administrator** | Everything the admin offers. This role is built in: it can't be changed or deleted |
 | **Editor** | Work on content: create, edit, publish, and delete [entries](entries.md), arrange [menus](navigation.md), fill in [globals](globals.md), and manage [assets](assets.md) with their folders |
 
-What shapes the site is left to administrators. An editor can't:
+You can change what the editor may do, and add roles of your own, such as an author who only works on the news.
 
-- create, change, or delete collections and their fields,
-- create or delete global sets, or change their fields,
-- create or delete menus,
-- create, change, or delete asset containers,
-- open **Settings** or **Users**.
+The admin hides the buttons and sidebar entries a role doesn't allow. A user who opens one of these addresses directly gets the page **You don't have access to this page** (error 403).
 
-The admin hides these buttons and sidebar entries from editors. An editor who opens one of these addresses directly gets a "forbidden" page (403).
+### What a role can allow
+
+| Group | Right | What it allows |
+| --- | --- | --- |
+| Entries | **Entries of all collections** | Create, edit, publish, and delete entries, including those of collections added later |
+| Entries | **Entries of "…"** | The same, for one collection. There is one checkbox per collection |
+| Other content | **Edit menus** | Add, change, and arrange a menu's items |
+| Other content | **Fill in globals** | Change the values of the global sets |
+| Other content | **Manage assets** | Browse, edit, move, and delete files and folders |
+| Structure | **Manage collections** | Create and delete collections and change their fields and settings |
+| Structure | **Create and delete menus** | Add and remove whole menus |
+| Structure | **Manage global sets** | Create and delete sets and change their fields |
+| Structure | **Manage asset containers** | Create, change, and delete the places files are stored in |
+| System | **Settings** | The page cache, email, system information, and the license |
+| System | **Users and roles** | Everything on this page, except signing in as another user |
+| System | **Sign in as another user** | [See the admin the way a user sees it](#sign-in-as-another-user). Needs **Users and roles** as well, because that's where the button is |
+
+A few details worth knowing:
+
+- Every user can open the dashboard and this documentation, and change their own password.
+- Every user who works on entries can upload files from an entry and pick existing ones, even without **Manage assets**.
+- A role sees only the collections whose entries it may work on. With **Manage collections** it sees all of them.
+- The rights under **Structure** don't include the ones under **Other content**. A role that should create menus and arrange their items needs both.
+
+> [!WARNING]
+> Whoever has **Users and roles** can give themselves every other right. Give it only to people you would make an administrator.
+
+### Create a role
+
+1. Select **Users** in the sidebar, then **Roles**, then **Create role**.
+2. Enter the **Name** in English and, if you like, in German. The admin shows the name that matches the user's language.
+3. Check the **Handle**. CRUST suggests one from the English name. It may contain lowercase letters, digits, and underscores, and can't be changed later.
+4. Tick what the role may do.
+5. Select **Create role**.
+
+The role can now be chosen for users.
+
+### Change a role
+
+1. Select **Users**, then **Roles**, then the role.
+2. Change the names or the rights and select **Save**.
+
+Changes apply to every user with this role from their next click. The **Administrator** role can't be opened: it always allows everything.
+
+### Delete a role
+
+1. Select **Users**, then **Roles**, then the role.
+2. Select **Delete role** and confirm.
+
+A role that users still have can't be deleted. Give them another role first.
+
+### Where roles are stored
+
+Each role is a file in `content/roles`, named after its handle, such as `content/roles/editor.yaml`. Like collections and menus, roles travel with the site's content, so they can be kept in version control. The administrator role has no file.
+
+If a role's file is removed by hand while users still have the role, those users can still sign in but may only open the dashboard, until you give them another role.
 
 ## Invite a user
 
@@ -48,7 +99,7 @@ A few details worth knowing:
 2. Change the **Name**, the **Email address**, or the **Role**.
 3. Select **Save**.
 
-A changed role applies from the user's next click. You can't change your own role, so a site never loses its last administrator by accident. Ask another administrator, or make someone else an administrator first.
+A changed role applies from the user's next click. You can't change your own role, so a site never loses its last administrator by accident. Ask another administrator to do it.
 
 To give a user a new password, they use **Forgot your password?** themselves, or you set one from the terminal; see [Passwords](passwords.md).
 
@@ -58,6 +109,24 @@ To give a user a new password, they use **Forgot your password?** themselves, or
 2. Select **Delete user** and confirm.
 
 The user is signed out and can no longer sign in. Entries, assets, and everything else they worked on stay. You can't delete yourself.
+
+## Sign in as another user
+
+To see what a user sees, or to follow a problem they describe, sign in as them. You don't need their password, and they don't notice.
+
+1. Select **Users**.
+2. Select **Sign in as** in the user's row, or open the user and select **Sign in as this user**.
+
+You now work in the admin as that user, with their role. A yellow bar stays at the top of every page and names the user. To return, select **Back to …** with your own name in that bar. Signing out ends it as well.
+
+Everything you do while signed in as someone else happens as that user. Take care with what you save.
+
+Who may do this:
+
+- Administrators, for every user but themselves. In a new site, nobody else can.
+- Other roles, once you give them **Sign in as another user** together with **Users and roles**. They only reach users whose role allows nothing their own role doesn't. That rules out administrators, and it means the right never gives anyone more than they already have.
+
+While you are signed in as someone else, you can't switch to a third user. Go back first.
 
 ## Create a user from the terminal
 
@@ -75,13 +144,15 @@ Answer the three questions:
 | What is their email address? | The address the user signs in with |
 | Choose a password | The user's password. Nothing appears on screen while you type |
 
-When the command prints ``User `Ada Lovelace` created.``, the person can [sign in](signing-in.md) right away. A user created this way is an **Administrator**; change the role under **Users** if they should be an editor. CRUST doesn't email them, so pass on the email address and password yourself, over a channel you trust, and ask them to [change the password](passwords.md#change-your-password) after signing in.
+When the command prints ``User `Ada Lovelace` created.``, the person can [sign in](signing-in.md) right away. A user created this way is an **Administrator**; change the role under **Users** if they should have another one. CRUST doesn't email them, so pass on the email address and password yourself, over a channel you trust, and ask them to [change the password](passwords.md#change-your-password) after signing in.
 
 If the address is already taken, the command says so and creates nothing. CRUST stores passwords only in hashed form, so nobody can look a password up later.
 
 ## What you can't do yet
 
-- **Roles of your own, or rights per collection.** There are the two roles above.
-- **Change your own name or email address** as an editor. An administrator changes them under **Users**.
+- **Rights per entry, per global set, per menu, or per asset container.** Entries can be allowed per collection; the other rights cover their whole area.
+- **Let a role edit entries but not publish or delete them.**
+- **Give a user more than one role.**
+- **Change your own name or email address** without the right **Users and roles**. Someone who has it changes them under **Users**.
 - **Send an invitation again.** The person asks for a new link with **Forgot your password?** on the sign-in page.
-- **See who changed an entry or when a user last signed in.**
+- **See who changed an entry, when a user last signed in, or who signed in as whom.**

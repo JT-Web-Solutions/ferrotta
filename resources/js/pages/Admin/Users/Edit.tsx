@@ -1,5 +1,5 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Trash2Icon } from 'lucide-react';
+import { Trash2Icon, VenetianMaskIcon } from 'lucide-react';
 
 import {
     AlertDialog,
@@ -17,13 +17,16 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { UserForm } from '@/components/user-form';
 import AdminLayout from '@/layouts/admin-layout';
 import { useTranslation } from '@/lib/i18n';
-import type { SharedProps, User } from '@/types';
+import type { RoleOption, SharedProps, User } from '@/types';
 
 interface Props {
     user: User;
+    roles: RoleOption[];
+    /** Whether the signed-in user may sign in as this one. */
+    impersonable: boolean;
 }
 
-export default function Edit({ user }: Props) {
+export default function Edit({ user, roles, impersonable }: Props) {
     const { t } = useTranslation();
     const { auth } = usePage<SharedProps>().props;
     const isMe = auth.user?.id === user.id;
@@ -33,12 +36,23 @@ export default function Edit({ user }: Props) {
             <Head title={user.name} />
 
             <Card className="w-full max-w-xl">
-                <CardHeader>
+                <CardHeader className="flex flex-wrap items-center justify-between gap-3">
                     <CardTitle>{user.name}</CardTitle>
+                    {impersonable && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => router.post(`/admin/users/${user.id}/impersonation`)}
+                        >
+                            <VenetianMaskIcon />
+                            {t('users.impersonate')}
+                        </Button>
+                    )}
                 </CardHeader>
                 <CardContent>
                     <UserForm
                         user={user}
+                        roles={roles}
                         roleLocked={isMe}
                         submitLabel={t('common.save')}
                         actions={

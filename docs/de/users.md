@@ -1,27 +1,78 @@
 # Benutzer
 
-Ein Benutzer ist eine Person, die sich im Admin anmelden kann. Diese Seite erklärt, wie du jemandem Zugang gibst, was jede Rolle darf und wie du einen Benutzer änderst oder entfernst.
+Ein Benutzer ist eine Person, die sich im Admin anmelden kann. Diese Seite erklärt, wie du jemandem Zugang gibst, wie Rollen bestimmen, was jeder Benutzer darf, und wie du einen Benutzer änderst oder entfernst.
 
-Nur Administratoren sehen **Benutzer** in der Seitenleiste.
+**Benutzer** steht in der Seitenleiste für Administratoren und für Rollen mit dem Recht **Benutzer und Rollen**.
 
 ## Rollen
 
-Jeder Benutzer hat eine von zwei Rollen:
+Jeder Benutzer hat eine Rolle, und die Rolle bestimmt, was er darf. Eine neue Website bringt zwei mit:
 
 | Rolle | Was der Benutzer darf |
 | --- | --- |
-| **Administrator** | Alles, was der Admin bietet |
+| **Administrator** | Alles, was der Admin bietet. Diese Rolle ist eingebaut: Sie lässt sich weder ändern noch löschen |
 | **Redakteur** | An Inhalten arbeiten: [Einträge](entries.md) anlegen, bearbeiten, veröffentlichen und löschen, [Menüs](navigation.md) anordnen, [Globals](globals.md) ausfüllen und [Assets](assets.md) mit ihren Ordnern verwalten |
 
-Was die Website formt, bleibt Administratoren vorbehalten. Ein Redakteur kann nicht:
+Du kannst ändern, was der Redakteur darf, und eigene Rollen hinzufügen, etwa einen Autor, der nur an den News arbeitet.
 
-- Sammlungen und ihre Felder anlegen, ändern oder löschen,
-- Global-Sets anlegen oder löschen oder ihre Felder ändern,
-- Menüs anlegen oder löschen,
-- Asset-Container anlegen, ändern oder löschen,
-- **Einstellungen** oder **Benutzer** öffnen.
+Der Admin blendet die Schaltflächen und Einträge der Seitenleiste aus, die eine Rolle nicht erlaubt. Öffnet ein Benutzer eine dieser Adressen direkt, bekommt er die Seite **Du hast keinen Zugriff auf diese Seite** (Fehler 403).
 
-Der Admin blendet diese Schaltflächen und Einträge der Seitenleiste für Redakteure aus. Öffnet ein Redakteur eine dieser Adressen direkt, bekommt er die Seite „Verboten“ (403).
+### Was eine Rolle erlauben kann
+
+| Gruppe | Recht | Was es erlaubt |
+| --- | --- | --- |
+| Einträge | **Einträge aller Sammlungen** | Einträge anlegen, bearbeiten, veröffentlichen und löschen, auch in Sammlungen, die später dazukommen |
+| Einträge | **Einträge von „…“** | Dasselbe für eine Sammlung. Es gibt ein Kästchen je Sammlung |
+| Weitere Inhalte | **Menüs bearbeiten** | Die Punkte eines Menüs hinzufügen, ändern und anordnen |
+| Weitere Inhalte | **Globals ausfüllen** | Die Werte der Global-Sets ändern |
+| Weitere Inhalte | **Assets verwalten** | Dateien und Ordner durchsehen, bearbeiten, verschieben und löschen |
+| Struktur | **Sammlungen verwalten** | Sammlungen anlegen und löschen und ihre Felder und Einstellungen ändern |
+| Struktur | **Menüs anlegen und löschen** | Ganze Menüs hinzufügen und entfernen |
+| Struktur | **Global-Sets verwalten** | Sets anlegen und löschen und ihre Felder ändern |
+| Struktur | **Asset-Container verwalten** | Die Orte anlegen, ändern und löschen, an denen Dateien gespeichert werden |
+| System | **Einstellungen** | Der Seiten-Cache, E-Mail, Systeminformationen und die Lizenz |
+| System | **Benutzer und Rollen** | Alles auf dieser Seite, außer sich als anderer Benutzer anzumelden |
+| System | **Als anderer Benutzer anmelden** | [Den Admin so sehen, wie ein Benutzer ihn sieht](#als-anderer-benutzer-anmelden). Braucht zusätzlich **Benutzer und Rollen**, weil dort die Schaltfläche ist |
+
+Ein paar Details, die du kennen solltest:
+
+- Jeder Benutzer kann das Dashboard und diese Dokumentation öffnen und sein eigenes Passwort ändern.
+- Jeder Benutzer, der an Einträgen arbeitet, kann aus einem Eintrag Dateien hochladen und vorhandene auswählen, auch ohne **Assets verwalten**.
+- Eine Rolle sieht nur die Sammlungen, an deren Einträgen sie arbeiten darf. Mit **Sammlungen verwalten** sieht sie alle.
+- Die Rechte unter **Struktur** schließen die unter **Weitere Inhalte** nicht ein. Eine Rolle, die Menüs anlegen und ihre Punkte anordnen soll, braucht beide.
+
+> [!WARNING]
+> Wer **Benutzer und Rollen** hat, kann sich selbst jedes andere Recht geben. Gib es nur Personen, die du auch zum Administrator machen würdest.
+
+### Eine Rolle anlegen
+
+1. Wähle **Benutzer** in der Seitenleiste, dann **Rollen** und dann **Rolle anlegen**.
+2. Gib den **Namen** auf Englisch und, wenn du magst, auf Deutsch ein. Der Admin zeigt den Namen, der zur Sprache des Benutzers passt.
+3. Prüfe das **Handle**. CRUST schlägt eines aus dem englischen Namen vor. Es darf Kleinbuchstaben, Ziffern und Unterstriche enthalten und lässt sich später nicht ändern.
+4. Hake an, was die Rolle darf.
+5. Wähle **Rolle anlegen**.
+
+Die Rolle steht jetzt für Benutzer zur Auswahl.
+
+### Eine Rolle ändern
+
+1. Wähle **Benutzer**, dann **Rollen** und dann die Rolle.
+2. Ändere die Namen oder die Rechte und wähle **Speichern**.
+
+Änderungen gelten für jeden Benutzer mit dieser Rolle ab seinem nächsten Klick. Die Rolle **Administrator** lässt sich nicht öffnen: Sie erlaubt immer alles.
+
+### Eine Rolle löschen
+
+1. Wähle **Benutzer**, dann **Rollen** und dann die Rolle.
+2. Wähle **Rolle löschen** und bestätige.
+
+Eine Rolle, die noch Benutzer haben, lässt sich nicht löschen. Gib ihnen zuerst eine andere Rolle.
+
+### Wo Rollen gespeichert werden
+
+Jede Rolle ist eine Datei in `content/roles`, benannt nach ihrem Handle, zum Beispiel `content/roles/editor.yaml`. Wie Sammlungen und Menüs gehören Rollen zum Inhalt der Website und lassen sich so in der Versionsverwaltung führen. Die Administrator-Rolle hat keine Datei.
+
+Wird die Datei einer Rolle von Hand entfernt, während Benutzer die Rolle noch haben, können sich diese Benutzer weiter anmelden, aber nur das Dashboard öffnen, bis du ihnen eine andere Rolle gibst.
 
 ## Einen Benutzer einladen
 
@@ -48,7 +99,7 @@ Ein paar Details, die du kennen solltest:
 2. Ändere **Name**, **E-Mail-Adresse** oder **Rolle**.
 3. Wähle **Speichern**.
 
-Eine geänderte Rolle gilt ab dem nächsten Klick des Benutzers. Deine eigene Rolle kannst du nicht ändern, damit eine Website nie versehentlich ihren letzten Administrator verliert. Bitte einen anderen Administrator darum oder mache zuerst jemand anderen zum Administrator.
+Eine geänderte Rolle gilt ab dem nächsten Klick des Benutzers. Deine eigene Rolle kannst du nicht ändern, damit eine Website nie versehentlich ihren letzten Administrator verliert. Bitte einen anderen Administrator darum.
 
 Ein neues Passwort bekommt ein Benutzer, indem er selbst **Passwort vergessen?** verwendet oder du im Terminal eines setzt; siehe [Passwörter](passwords.md).
 
@@ -58,6 +109,24 @@ Ein neues Passwort bekommt ein Benutzer, indem er selbst **Passwort vergessen?**
 2. Wähle **Benutzer löschen** und bestätige.
 
 Der Benutzer wird abgemeldet und kann sich nicht mehr anmelden. Einträge, Assets und alles andere, woran er gearbeitet hat, bleiben erhalten. Dich selbst kannst du nicht löschen.
+
+## Als anderer Benutzer anmelden
+
+Um zu sehen, was ein Benutzer sieht, oder einem Problem nachzugehen, das er beschreibt, meldest du dich als dieser Benutzer an. Du brauchst sein Passwort nicht, und er merkt davon nichts.
+
+1. Wähle **Benutzer**.
+2. Wähle **Anmelden als** in der Zeile des Benutzers, oder öffne den Benutzer und wähle **Als dieser Benutzer anmelden**.
+
+Du arbeitest jetzt als dieser Benutzer im Admin, mit seiner Rolle. Eine gelbe Leiste bleibt oben auf jeder Seite stehen und nennt den Benutzer. Um zurückzukehren, wähle in dieser Leiste **Zurück zu …** mit deinem eigenen Namen. Abmelden beendet es ebenfalls.
+
+Alles, was du als jemand anderes tust, geschieht als dieser Benutzer. Achte darauf, was du speicherst.
+
+Wer das darf:
+
+- Administratoren, bei jedem Benutzer außer sich selbst. In einer neuen Website kann es sonst niemand.
+- Andere Rollen, sobald du ihnen **Als anderer Benutzer anmelden** zusammen mit **Benutzer und Rollen** gibst. Sie erreichen nur Benutzer, deren Rolle nichts erlaubt, was ihre eigene nicht erlaubt. Das schließt Administratoren aus und heißt: Das Recht gibt niemandem mehr, als er schon hat.
+
+Solange du als jemand anderes angemeldet bist, kannst du nicht zu einem dritten Benutzer wechseln. Kehre zuerst zurück.
 
 ## Einen Benutzer im Terminal anlegen
 
@@ -75,13 +144,15 @@ Beantworte die drei Fragen:
 | What is their email address? | Die Adresse, mit der sich der Benutzer anmeldet |
 | Choose a password | Das Passwort des Benutzers. Beim Tippen erscheint nichts auf dem Bildschirm |
 
-Sobald der Befehl ``User `Ada Lovelace` created.`` ausgibt, kann sich die Person sofort [anmelden](signing-in.md). Ein so angelegter Benutzer ist **Administrator**; ändere die Rolle unter **Benutzer**, wenn er Redakteur sein soll. CRUST schickt ihm keine E-Mail. Gib E-Mail-Adresse und Passwort also selbst weiter, über einen Kanal, dem du vertraust, und bitte die Person, [das Passwort nach dem Anmelden zu ändern](passwords.md#dein-passwort-ändern).
+Sobald der Befehl ``User `Ada Lovelace` created.`` ausgibt, kann sich die Person sofort [anmelden](signing-in.md). Ein so angelegter Benutzer ist **Administrator**; ändere die Rolle unter **Benutzer**, wenn er eine andere haben soll. CRUST schickt ihm keine E-Mail. Gib E-Mail-Adresse und Passwort also selbst weiter, über einen Kanal, dem du vertraust, und bitte die Person, [das Passwort nach dem Anmelden zu ändern](passwords.md#dein-passwort-ändern).
 
 Ist die Adresse schon vergeben, meldet der Befehl das und legt nichts an. CRUST speichert Passwörter nur als Hash, niemand kann ein Passwort später nachschlagen.
 
 ## Was noch nicht geht
 
-- **Eigene Rollen oder Rechte je Sammlung.** Es gibt die beiden Rollen oben.
-- **Als Redakteur den eigenen Namen oder die eigene E-Mail-Adresse ändern.** Ein Administrator ändert sie unter **Benutzer**.
+- **Rechte je Eintrag, je Global-Set, je Menü oder je Asset-Container.** Einträge lassen sich je Sammlung erlauben, die anderen Rechte gelten für ihren ganzen Bereich.
+- **Einer Rolle erlauben, Einträge zu bearbeiten, aber nicht zu veröffentlichen oder zu löschen.**
+- **Einem Benutzer mehr als eine Rolle geben.**
+- **Den eigenen Namen oder die eigene E-Mail-Adresse ändern** ohne das Recht **Benutzer und Rollen**. Wer es hat, ändert sie unter **Benutzer**.
 - **Eine Einladung erneut senden.** Die Person fordert auf der Anmeldeseite mit **Passwort vergessen?** einen neuen Link an.
-- **Sehen, wer einen Eintrag geändert hat oder wann sich ein Benutzer zuletzt angemeldet hat.**
+- **Sehen, wer einen Eintrag geändert hat, wann sich ein Benutzer zuletzt angemeldet hat oder wer sich als wer angemeldet hat.**

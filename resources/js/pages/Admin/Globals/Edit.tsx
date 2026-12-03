@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminLayout from '@/layouts/admin-layout';
 import { emptyValue } from '@/lib/field-types';
-import { useAdministrator } from '@/lib/auth';
+import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 import type { FieldValue, GlobalSet } from '@/types';
 import { cn } from 'cn';
@@ -19,7 +19,7 @@ interface Props {
 
 export default function Edit({ set }: Props) {
     const { t } = useTranslation();
-    const administrator = useAdministrator();
+    const administrator = useCan()('globals.manage');
     const blueprintUrl = `/admin/globals/${set.handle}/blueprint`;
 
     const form = useForm({

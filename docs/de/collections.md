@@ -3,7 +3,7 @@
 Eine Sammlung ist eine Gruppe von Einträgen mit denselben Feldern, zum Beispiel deine Seiten oder deine Artikel. Diese Seite erklärt, wie du eine Sammlung anlegst und ihre Felder festlegst. CRUST nennt diese Felder den **Blueprint** der Sammlung. Wie du die Inhalte selbst schreibst, steht unter [Einträge](entries.md).
 
 > [!NOTE]
-> Sammlungen und ihre Felder anlegen, ändern und löschen dürfen nur Administratoren. Redakteure sehen die Liste und arbeiten an den [Einträgen](entries.md); siehe [Rollen](users.md#rollen).
+> Sammlungen und ihre Felder anlegen, ändern und löschen braucht das Recht **Sammlungen verwalten**. Ohne es siehst du die Sammlungen, an deren [Einträgen](entries.md) deine Rolle arbeiten darf; siehe [Rollen](users.md#rollen).
 
 ## Deine Sammlungen ansehen
 
@@ -17,10 +17,10 @@ CRUST bringt eine Sammlung mit, **Seiten**, die du ändern oder löschen kannst.
 
 ## Eine Sammlung anlegen
 
-1. Wähle in der Seitenleiste **Sammlungen** und dann **Neue Collection**.
+1. Wähle in der Seitenleiste **Sammlungen** und dann **Neue Sammlung**.
 2. Gib einen **Name** auf Englisch ein, zum Beispiel `Articles`. Der deutsche Name ist optional; wer den Admin auf Deutsch nutzt, sieht ihn anstelle des englischen.
 3. Prüfe das **Handle**. CRUST schlägt eines aus dem englischen Namen vor.
-4. Wähle **Collection anlegen**.
+4. Wähle **Sammlung anlegen**.
 
 CRUST öffnet den Blueprint der neuen Sammlung, damit du ihre Felder hinzufügen kannst.
 
@@ -80,7 +80,7 @@ Wähle ein Feld in der Liste, um seine Einstellungen zu öffnen oder zu schließ
 | **Pflichtfeld** | Schalte es ein, wenn sich Einträge nicht speichern lassen sollen, solange das Feld leer ist. Ein **Schalter** ist immer ein oder aus und hat diese Einstellung deshalb nicht |
 | **Breite** | Wie viel von der Breite des Formulars das Feld einnimmt: 25, 33, 50, 66, 75 oder 100 %. Siehe [Felder nebeneinander anordnen](#felder-nebeneinander-anordnen) |
 | **Optionen** | Nur bei **Auswahl**: die Optionen, aus denen der Redakteur wählen kann |
-| **Collection** | Nur bei **Einträge**: die Sammlung, deren Einträge verknüpft werden können |
+| **Sammlung** | Nur bei **Einträge**: die Sammlung, deren Einträge verknüpft werden können |
 | **Höchstzahl an Einträgen** | Nur bei **Einträge**: wie viele Einträge verknüpft werden dürfen. Lass das Feld leer für keine Begrenzung oder gib `1` für eine einzelne Verknüpfung ein |
 | **Höchstzahl an Dateien** | Nur bei **Bilder** und **Dateien**: wie viele Dateien das Feld aufnehmen darf. Lass das Feld leer für keine Begrenzung |
 | **Höchstzahl an Zeilen** | Nur bei **Wiederholbare Gruppe**: wie viele Zeilen ein Eintrag haben darf. Lass das Feld leer für keine Begrenzung |
@@ -169,8 +169,8 @@ Bei einer Adresse mit Ordner, zum Beispiel `/blog/{slug}`, kannst du außerdem *
 ## Eine Sammlung löschen
 
 1. Öffne den Blueprint der Sammlung.
-2. Wähle unten rechts **Collection löschen**.
-3. Bestätige mit **Collection löschen**. Der Dialog nennt, wie viele Einträge entfernt werden.
+2. Wähle unten rechts **Sammlung löschen**.
+3. Bestätige mit **Sammlung löschen**. Der Dialog nennt, wie viele Einträge entfernt werden.
 
 > [!WARNING]
 > Wenn du eine Sammlung löschst, werden auch alle ihre Einträge gelöscht, und zwar endgültig. Es gibt keinen Papierkorb, aus dem du sie wiederherstellen könntest.

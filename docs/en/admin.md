@@ -16,7 +16,7 @@ The sidebar on the left is how you move between the areas of the admin. It's gro
 | **System** | **Users** | [People who can sign in](users.md), and their roles | Available |
 | | **Settings** | [The page cache, email, and the system](settings.md) | Available |
 
-**Users** and **Settings** are shown to administrators only. An editor sees the areas under **Overview** and **Content**; see [Roles](users.md#roles).
+The sidebar shows the areas your role allows. An administrator sees all of them; the editor role that comes with CRUST sees those under **Overview** and **Content**; see [Roles](users.md#roles).
 
 At the top of the sidebar, your site's name takes you back to the dashboard. At the bottom, your name opens a menu where you can [change your password](passwords.md#change-your-password) and [sign out](signing-in.md#sign-out).
 
@@ -33,6 +33,23 @@ At the bottom of every page, the footer shows the copyright notice and the versi
 ## Messages
 
 When you save, create, or delete something, a short message appears at the bottom right of the window and disappears again after five seconds. A green check mark confirms that it worked. A red mark means nothing was saved because something is missing or not valid; the fields to correct are marked in the form.
+
+## Error pages
+
+When a page can't be shown, CRUST explains why on a page of its own, with the error's number above the explanation:
+
+| Number | Page | What it means |
+| --- | --- | --- |
+| 403 | **You don't have access to this page** | Your [role](users.md#roles) doesn't include this area |
+| 404 | **This page doesn't exist** | The address is wrong, or what it led to was deleted |
+| 419 | **This page has expired** | The page was open for too long. Select **Reload the page** and repeat your last step |
+| 429 | **Too many requests** | Too much happened in a short time, such as several sign-in attempts. Wait a moment |
+| 500 | **Something went wrong** | The server couldn't finish the request. The cause is in the log under `storage/logs` |
+| 503 | **Back in a moment** | The site is being worked on |
+
+**Go back** returns to where you came from, **To the dashboard** opens the dashboard. Visitors of your website see the same pages, with **To the home page** instead.
+
+While `APP_DEBUG` is `true`, as it is during development, a server error shows a technical page with the cause instead of **Something went wrong**.
 
 ## Keyboard shortcuts
 

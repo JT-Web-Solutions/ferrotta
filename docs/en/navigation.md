@@ -3,7 +3,7 @@
 A menu is a list of links that your website shows on its pages, such as the main menu at the top or the links in the footer. Under **Navigation** in the sidebar you create menus, fill them with items, and put the items in order.
 
 > [!NOTE]
-> Editors arrange a menu's items. Creating and deleting menus is up to administrators; see [Roles](users.md#roles).
+> What you can do here depends on your role. Arranging a menu's items needs the right **Edit menus**, creating and deleting menus the right **Create and delete menus**. The editor role that comes with CRUST has the first; see [Roles](users.md#roles).
 
 ## See your menus
 

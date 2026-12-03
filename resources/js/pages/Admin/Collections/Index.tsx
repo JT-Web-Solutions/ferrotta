@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
-import { useAdministrator } from '@/lib/auth';
+import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 
 interface Props {
@@ -16,7 +16,7 @@ interface Props {
 
 export default function Index({ collections }: Props) {
     const { t } = useTranslation();
-    const administrator = useAdministrator();
+    const administrator = useCan()('collections.manage');
     const [search, setSearch] = useState('');
     const term = search.trim().toLowerCase();
     const matching = collections.filter(

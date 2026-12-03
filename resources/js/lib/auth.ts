@@ -2,7 +2,22 @@ import { usePage } from '@inertiajs/react';
 
 import type { SharedProps } from '@/types';
 
-/** Whether the signed-in user is an administrator, who may change how the site is built and who works on it. */
-export function useAdministrator() {
-    return usePage<SharedProps>().props.auth.can.administer;
+/**
+ * Says whether the signed-in user's role includes a permission, such as `settings` or
+ * `entries:blog`. The administrator's `*` includes everything, and `entries` every collection.
+ */
+export function useCan() {
+    const { permissions } = usePage<SharedProps>().props.auth;
+
+    return (permission: string) =>
+        permissions.includes('*') ||
+        permissions.includes(permission) ||
+        (permission.startsWith('entries:') && permissions.includes('entries'));
+}
+
+/** Whether the user's role includes the entries of at least one collection. */
+export function editsEntries(permissions: string[]) {
+    return permissions.some(
+        (permission) => permission === '*' || permission === 'entries' || permission.startsWith('entries:'),
+    );
 }

@@ -38,7 +38,9 @@ pub fn configure() -> ApplicationBuilder {
                 SmtpTransport::new(app.config().section::<Smtp>())
             });
         })
-        .with_views(|views, _| {
+        .with_views(|views, config| {
+            views.share("app_name", config.app.name.clone());
+
             views.minijinja(|environment| {
                 environment.add_function("trans", |key: &str, locale: &str| locale::translate(locale, key));
                 environment.add_function("image", images::for_template);

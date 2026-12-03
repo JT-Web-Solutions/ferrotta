@@ -1,0 +1,8 @@
+title:
+    en: Editor
+    de: Redakteur
+permissions:
+    - entries
+    - navigation.edit
+    - globals.edit
+    - assets.edit

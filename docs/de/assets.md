@@ -3,7 +3,7 @@
 Assets sind die Bilder, Videos und Dateien deiner Website. Unter **Assets** in der Seitenleiste lädst du sie hoch, sortierst sie in Ordner, versiehst sie mit Schlagworten, beschreibst deine Bilder und löschst, was du nicht mehr brauchst. Jedes Bild, das du in einem Eintrag hochlädst, erscheint ebenfalls hier.
 
 > [!NOTE]
-> Redakteure laden Dateien hoch, sortieren und bearbeiten sie. Container anlegen, ändern und löschen dürfen nur Administratoren; siehe [Rollen](users.md#rollen).
+> Was du hier tun kannst, hängt von deiner Rolle ab. Dateien sortieren und bearbeiten braucht das Recht **Assets verwalten**, Container anlegen, ändern und löschen das Recht **Asset-Container verwalten**. Die mitgelieferte Rolle Redakteur hat das erste; siehe [Rollen](users.md#rollen).
 
 ## Deine Assets ansehen
 

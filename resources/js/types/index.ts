@@ -13,19 +13,25 @@ export interface SharedProps {
     max_upload_mb: number;
     auth: {
         user: User | null;
-        /** What the signed-in user may do. */
-        can: { administer: boolean };
+        /** What the user's role allows, such as `settings` or `entries:blog`. `*` stands for everything. */
+        permissions: string[];
+        /** Who is really working here, while they are signed in as someone else. */
+        impersonator: { name: string } | null;
     };
 }
 
-/** What a user may do: an administrator everything, an editor everything about content. */
-export type Role = 'admin' | 'editor';
+/** A role a user can be given, by its handle. */
+export interface RoleOption {
+    handle: string;
+    title: string;
+}
 
 export interface User {
     id: number;
     name: string;
     email: string;
-    role: Role;
+    /** The handle of the user's role. */
+    role: string;
 }
 
 export type FieldType =

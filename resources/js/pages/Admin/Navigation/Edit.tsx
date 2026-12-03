@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
-import { useAdministrator } from '@/lib/auth';
+import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 
 interface Props {
@@ -27,7 +27,7 @@ interface Props {
 export default function Edit({ menu, collections }: Props) {
     const { t, locale } = useTranslation();
     const title = menu.title[locale] || menu.title.en;
-    const administrator = useAdministrator();
+    const administrator = useCan()('navigation.manage');
 
     return (
         <AdminLayout title={t('navigation.title')}>

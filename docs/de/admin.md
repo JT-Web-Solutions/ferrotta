@@ -16,7 +16,7 @@ Nach dem [Anmelden](signing-in.md) arbeitest du im Admin. Diese Seite erklärt, 
 | **System** | **Benutzer** | [Personen, die sich anmelden können](users.md), und ihre Rollen | Verfügbar |
 | | **Einstellungen** | [Der Seiten-Cache, E-Mail und das System](settings.md) | Verfügbar |
 
-**Benutzer** und **Einstellungen** sehen nur Administratoren. Ein Redakteur sieht die Bereiche unter **Übersicht** und **Inhalte**; siehe [Rollen](users.md#rollen).
+Die Seitenleiste zeigt die Bereiche, die deine Rolle erlaubt. Ein Administrator sieht alle; die mitgelieferte Rolle Redakteur sieht die unter **Übersicht** und **Inhalte**; siehe [Rollen](users.md#rollen).
 
 Oben in der Seitenleiste bringt dich der Name deiner Website zurück zum Dashboard. Unten öffnet dein Name ein Menü, in dem du [dein Passwort ändern](passwords.md#dein-passwort-ändern) und [dich abmelden](signing-in.md#abmelden) kannst.
 
@@ -33,6 +33,23 @@ Am unteren Rand jeder Seite zeigt die Fußzeile den Copyright-Hinweis und die Ve
 ## Meldungen
 
 Wenn du etwas speicherst, anlegst oder löschst, erscheint unten rechts im Fenster eine kurze Meldung, die nach fünf Sekunden wieder verschwindet. Ein grünes Häkchen bestätigt, dass es geklappt hat. Ein rotes Zeichen bedeutet, dass nichts gespeichert wurde, weil etwas fehlt oder ungültig ist; die Felder, die du korrigieren musst, sind im Formular markiert.
+
+## Fehlerseiten
+
+Kann eine Seite nicht gezeigt werden, erklärt CRUST auf einer eigenen Seite, warum, mit der Nummer des Fehlers über der Erklärung:
+
+| Nummer | Seite | Was sie bedeutet |
+| --- | --- | --- |
+| 403 | **Du hast keinen Zugriff auf diese Seite** | Deine [Rolle](users.md#rollen) umfasst diesen Bereich nicht |
+| 404 | **Diese Seite gibt es nicht** | Die Adresse stimmt nicht, oder ihr Ziel wurde gelöscht |
+| 419 | **Diese Seite ist abgelaufen** | Die Seite war zu lange geöffnet. Wähle **Seite neu laden** und wiederhole deinen letzten Schritt |
+| 429 | **Zu viele Anfragen** | Zu viel in kurzer Zeit, etwa mehrere Anmeldeversuche. Warte einen Moment |
+| 500 | **Etwas ist schiefgelaufen** | Der Server konnte die Anfrage nicht abschließen. Die Ursache steht im Log unter `storage/logs` |
+| 503 | **Gleich wieder da** | An der Website wird gerade gearbeitet |
+
+**Zurück** führt dorthin, woher du gekommen bist, **Zum Dashboard** öffnet das Dashboard. Besucher deiner Website sehen dieselben Seiten, mit **Zur Startseite** stattdessen.
+
+Solange `APP_DEBUG` auf `true` steht, wie während der Entwicklung, zeigt ein Serverfehler statt **Etwas ist schiefgelaufen** eine technische Seite mit der Ursache.
 
 ## Tastenkürzel
 

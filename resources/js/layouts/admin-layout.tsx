@@ -11,7 +11,9 @@ import {
     type LucideIcon,
     NavigationIcon,
     SettingsIcon,
+    Undo2Icon,
     UsersIcon,
+    VenetianMaskIcon,
 } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
@@ -43,6 +45,7 @@ import {
     SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { editsEntries, useCan } from '@/lib/auth';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
 import { useShortcut } from '@/lib/shortcuts';
 import type { SharedProps } from '@/types';
@@ -51,8 +54,10 @@ interface NavItem {
     title: TranslationKey;
     icon: LucideIcon;
     href: string;
-    /** Whether only administrators see the section. */
-    administrators?: boolean;
+    /** Another address whose pages belong to the section. */
+    also?: string;
+    /** The permissions of which the user's role needs one to see the section. Without any, everyone sees it. */
+    needs?: string[];
 }
 
 const navigation: { label: TranslationKey; items: NavItem[] }[] = [
@@ -63,17 +68,32 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
     {
         label: 'nav.content',
         items: [
-            { title: 'nav.collections', icon: FileTextIcon, href: '/admin/collections' },
-            { title: 'nav.navigation', icon: NavigationIcon, href: '/admin/navigation' },
-            { title: 'nav.globals', icon: GlobeIcon, href: '/admin/globals' },
-            { title: 'nav.assets', icon: ImageIcon, href: '/admin/assets' },
+            {
+                title: 'nav.collections',
+                icon: FileTextIcon,
+                href: '/admin/collections',
+                needs: ['entries', 'collections.manage'],
+            },
+            {
+                title: 'nav.navigation',
+                icon: NavigationIcon,
+                href: '/admin/navigation',
+                needs: ['navigation.edit', 'navigation.manage'],
+            },
+            {
+                title: 'nav.globals',
+                icon: GlobeIcon,
+                href: '/admin/globals',
+                needs: ['globals.edit', 'globals.manage'],
+            },
+            { title: 'nav.assets', icon: ImageIcon, href: '/admin/assets', needs: ['assets.edit', 'assets.manage'] },
         ],
     },
     {
         label: 'nav.system',
         items: [
-            { title: 'nav.users', icon: UsersIcon, href: '/admin/users', administrators: true },
-            { title: 'nav.settings', icon: SettingsIcon, href: '/admin/settings', administrators: true },
+            { title: 'nav.users', icon: UsersIcon, href: '/admin/users', also: '/admin/roles', needs: ['users'] },
+            { title: 'nav.settings', icon: SettingsIcon, href: '/admin/settings', needs: ['settings'] },
         ],
     },
 ];
@@ -107,7 +127,7 @@ function docsPageFor(component: string) {
         return 'globals';
     }
 
-    if (component.startsWith('Admin/Users/')) {
+    if (component.startsWith('Admin/Users/') || component.startsWith('Admin/Roles/')) {
         return 'users';
     }
 
@@ -128,12 +148,16 @@ export default function AdminLayout({ title, children }: Props) {
     const { name, auth } = props;
     const { t } = useTranslation();
     const [docsOpen, setDocsOpen] = useState(false);
+    const can = useCan();
+    // The entries of a single collection are enough to see the collections.
+    const allowed = (permission: string) =>
+        permission === 'entries' ? editsEntries(auth.permissions) : can(permission);
 
-    // A group whose sections are all for administrators disappears for everyone else.
+    // A group disappears when the user's role includes none of its sections.
     const sections = navigation
         .map((group) => ({
             ...group,
-            items: group.items.filter((item) => auth.can.administer || !item.administrators),
+            items: group.items.filter((item) => !item.needs || item.needs.some(allowed)),
         }))
         .filter((group) => group.items.length > 0);
 
@@ -188,7 +212,10 @@ export default function AdminLayout({ title, children }: Props) {
                                             <SidebarMenuItem key={item.title}>
                                                 <SidebarMenuButton
                                                     tooltip={t(item.title)}
-                                                    isActive={isCurrent(url, item.href)}
+                                                    isActive={
+                                                        isCurrent(url, item.href) ||
+                                                        (item.also !== undefined && isCurrent(url, item.also))
+                                                    }
                                                     render={<Link href={item.href} />}
                                                 >
                                                     <item.icon />
@@ -236,6 +263,26 @@ export default function AdminLayout({ title, children }: Props) {
                 </Sidebar>
 
                 <SidebarInset className="min-w-0">
+                    {auth.user && auth.impersonator && (
+                        <div
+                            role="status"
+                            className="sticky top-0 z-20 flex min-h-11 flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-amber-400 px-4 py-1.5 text-sm font-medium text-amber-950"
+                        >
+                            <span className="flex items-center gap-2">
+                                <VenetianMaskIcon className="size-4" aria-hidden />
+                                {t('users.impersonating', { name: auth.user.name })}
+                            </span>
+                            <Button
+                                size="sm"
+                                variant="outline"
+                                className="border-amber-950/25 bg-transparent text-amber-950 hover:bg-amber-950/10 hover:text-amber-950"
+                                onClick={() => router.delete('/admin/impersonation')}
+                            >
+                                <Undo2Icon />
+                                {t('users.impersonation.leave', { name: auth.impersonator.name })}
+                            </Button>
+                        </div>
+                    )}
                     <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
                         <SidebarTrigger className="-ml-1" />
                         <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />

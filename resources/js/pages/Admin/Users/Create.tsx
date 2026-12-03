@@ -4,8 +4,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { UserForm } from '@/components/user-form';
 import AdminLayout from '@/layouts/admin-layout';
 import { useTranslation } from '@/lib/i18n';
+import type { RoleOption } from '@/types';
 
-export default function Create() {
+interface Props {
+    roles: RoleOption[];
+}
+
+export default function Create({ roles }: Props) {
     const { t } = useTranslation();
 
     return (
@@ -18,7 +23,7 @@ export default function Create() {
                     <CardDescription>{t('users.invite.description')}</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <UserForm submitLabel={t('users.invite.submit')} />
+                    <UserForm roles={roles} submitLabel={t('users.invite.submit')} />
                 </CardContent>
             </Card>
         </AdminLayout>

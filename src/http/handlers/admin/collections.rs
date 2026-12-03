@@ -8,7 +8,8 @@ use serde::Serialize;
 
 use crate::content::{Collection, Field, FieldType, Label, Tab, WIDTHS};
 use crate::locale;
-use crate::models::Entry;
+use crate::models::{Entry, User};
+use crate::roles::Role;
 
 /// One text per locale. A text left empty arrives as nothing.
 pub(super) type Texts = BTreeMap<String, Option<String>>;
@@ -126,11 +127,18 @@ struct CollectionSummary {
     entries: u64,
 }
 
-pub async fn index(request: Request) -> laravel::Result<Page> {
+/// Lists the collections whose entries the user may work on, or all of them for someone who
+/// manages collections.
+pub async fn index(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Page> {
     let locale = locale::resolve(&request);
+    let role = Role::of(&user).await?;
     let mut collections = Vec::new();
 
     for collection in Collection::all().await? {
+        if !role.allows("collections.manage") && !role.edits_entries_of(&collection.handle) {
+            continue;
+        }
+
         collections.push(CollectionSummary {
             title: collection.title.in_locale(locale),
             fields: collection.count_fields(),

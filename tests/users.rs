@@ -1,5 +1,5 @@
 use app::mail::Invitation;
-use app::models::{Role, User};
+use app::models::User;
 use laravel::mail;
 use laravel::testing::prelude::*;
 use serde_json::json;
@@ -15,7 +15,7 @@ async fn the_user_create_command_creates_a_user_who_can_log_in(app: Application)
 
     let user = User::query().first().await?.expect("the user exists");
 
-    assert_eq!(user.role, Role::Admin);
+    assert_eq!(user.role, "admin");
 
     app.post("/admin/login")
         .form([("email", "taylor@example.com"), ("password", "secret-password")])
@@ -88,7 +88,7 @@ async fn an_administrator_invites_a_user_who_chooses_their_password(app: Applica
         .await?
         .expect("the user exists");
 
-    assert_eq!(ada.role, Role::Editor);
+    assert_eq!(ada.role, "editor");
 
     app.get("/admin/users")
         .acting_as(&admin)
@@ -143,10 +143,17 @@ async fn a_user_needs_a_name_a_role_and_an_email_address_of_their_own(app: Appli
 
     app.post("/admin/users")
         .acting_as(&admin)
-        .json(json!({ "name": "Ada", "email": "not an address", "role": "owner" }))
+        .json(json!({ "name": "Ada", "email": "not an address", "role": "editor" }))
         .header("x-inertia", "true")
         .await
-        .assert_invalid(&["email", "role"]);
+        .assert_invalid_messages(&[("email", "validation.email")]);
+
+    app.post("/admin/users")
+        .acting_as(&admin)
+        .json(json!({ "name": "Ada", "email": "ada@example.com", "role": "owner" }))
+        .header("x-inertia", "true")
+        .await
+        .assert_invalid_messages(&[("role", "validation.option")]);
 
     assert_eq!(User::query().count().await?, 1);
     assert!(mail.queued::<Invitation>().is_empty());
@@ -172,7 +179,7 @@ async fn an_administrator_changes_and_deletes_other_users_but_keeps_their_own_ro
 
     assert_eq!(grace.name, "Grace Hopper");
     assert_eq!(grace.email, "grace@example.com");
-    assert_eq!(grace.role, Role::Admin);
+    assert_eq!(grace.role, "admin");
 
     app.put(format!("/admin/users/{}", admin.id))
         .acting_as(&admin)
@@ -193,7 +200,7 @@ async fn an_administrator_changes_and_deletes_other_users_but_keeps_their_own_ro
         .assert_session_has("status", "users.deleted");
 
     assert_eq!(User::query().count().await?, 1);
-    assert_eq!(User::find(admin.id).await?.unwrap().role, Role::Admin);
+    assert_eq!(User::find(admin.id).await?.unwrap().role, "admin");
 
     Ok(())
 }
@@ -250,7 +257,10 @@ async fn an_editor_works_on_content_but_not_on_what_shapes_the_site(app: Applica
         .await
         .assert_inertia()
         .equals("auth.user.role", "editor")
-        .equals("auth.can.administer", false);
+        .equals(
+            "auth.permissions",
+            json!(["entries", "navigation.edit", "globals.edit", "assets.edit"]),
+        );
 
     Ok(())
 }

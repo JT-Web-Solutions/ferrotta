@@ -49,6 +49,7 @@ function toSaved(field: EditorField): object {
         collection: field.collection,
         max: field.max,
         fields: field.fields.map(toSaved),
+        sets: field.sets.map((set) => ({ handle: set.handle, label: set.label, fields: set.fields.map(toSaved) })),
     };
 }
 

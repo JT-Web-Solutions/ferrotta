@@ -201,6 +201,7 @@ Was der Wert eines Feldes ist, hängt von seinem Typ ab:
 | **Dateien** | Eine Liste von Dateien, jede mit `url`, `name`, `type`, `size` und mehr | `{% for file in entry.downloads %}<a href="{{ file.url }}">{{ file.name }}</a>{% endfor %}` |
 | **Einträge** | Eine Liste der verknüpften Einträge, jeweils mit `title`, `slug` und `url` | `{% for item in entry.related %}…{% endfor %}` |
 | **Wiederholbare Gruppe** | Eine Liste von Zeilen; jede Zeile enthält ihre Felder nach Handle | `{% for step in entry.steps %}{{ step.name }}{% endfor %}` |
+| **Inhaltsblöcke** | Eine Liste von Blöcken; jeder Block enthält seinen Typ als `type` und seine Felder nach Handle, siehe [Inhaltsblöcke in Templates](#inhaltsblöcke-in-templates) | `{% for block in entry.content %}…{% endfor %}` |
 
 Verknüpfte Einträge, die Entwürfe oder geplant sind, fehlen in der Liste. Die `url` eines verknüpften Eintrags ist leer, wenn seine Sammlung keine Adresse hat.
 
@@ -208,6 +209,33 @@ Verknüpfte Einträge, die Entwürfe oder geplant sind, fehlen in der Liste. Die
 > Verwende `|safe` nur bei Feldern vom Typ **Markdown** und **Formatierter Text**. CRUST bereinigt diese, bevor sie angezeigt werden: In Markdown eingegebenes HTML erscheint als Text, und formatierter Text behält nur harmlose Formatierungen. Bei jedem anderen Feld würde `|safe` alles, was dort eingegeben wurde, auf deiner Website als HTML ausführen.
 
 Ein Bild in einem Feld vom Typ **Formatierter Text** kommt als fertiges `<img>`-Tag an, mit der Beschreibung des Assets und einer Auswahl an Größen bis 1600 Pixel Breite, wie [`picture()`](#die-richtige-größe-für-jeden-bildschirm) sie schreibt. Es hat keine Klasse; gestalte es über sein Tag.
+
+### Inhaltsblöcke in Templates
+
+Ein Feld vom Typ **Inhaltsblöcke** kommt als Liste seiner Blöcke an, in der Reihenfolge des Redakteurs. Jeder Block nennt in `block.type` seinen Typ, also das Handle des [Blocktyps](collections.md#blocktypen), und enthält die Werte der Felder dieses Typs unter ihren Handles. Die Werte sind aufbereitet wie bei jedem anderen Feld: Ein **Markdown**-Feld ist HTML, ein **Bild**-Feld ist ein Bild und so weiter.
+
+Gehe die Blöcke durch und entscheide anhand ihres Typs, was gezeichnet wird:
+
+```jinja
+{% for block in entry.content %}
+    {% if block.type == "text" %}
+        <section>
+            <h2>{{ block.heading }}</h2>
+            {{ block.body|safe }}
+        </section>
+    {% elif block.type == "gallery" %}
+        <div class="gallery">
+            {% for item in block.pictures %}{{ picture(item, width=600) }}{% endfor %}
+        </div>
+    {% elif block.type == "divider" %}
+        <hr>
+    {% endif %}
+{% endfor %}
+```
+
+Hier ist `content` das Handle des Feldes, und `text`, `gallery` und `divider` sind die Handles seiner Blocktypen. Blöcke eines Typs, der aus dem Blueprint entfernt wurde, fehlen in der Liste.
+
+Das mitgelieferte Template kennt deine Blocktypen nicht und zeigt deshalb die Felder jedes Blocks untereinander. Gib der Sammlung [ein eigenes Template](#ein-template-für-eine-sammlung), um jeden Typ so zu zeichnen, wie er aussehen soll.
 
 ## Listen von Einträgen in Templates
 

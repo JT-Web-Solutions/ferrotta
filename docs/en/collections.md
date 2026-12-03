@@ -57,6 +57,7 @@ Nothing changes for editors until you save. To throw away what you changed, leav
 | **Images** | A list of pictures you upload or choose from the assets, with buttons to reorder them | Which pictures of the [assets](assets.md) they are, in your order: a gallery |
 | **Files** | The same list for files of any kind: pictures, PDFs, and videos | Which files of the [assets](assets.md) they are, in your order, such as downloads |
 | **Repeating group** | Rows that each hold the same fields, such as a list of downloads with a label and a file size | The rows, in their order |
+| **Content blocks** | Blocks of different kinds that editors add and arrange freely, such as text, a gallery, or a quote: a page builder | The blocks, in their order, each with its kind |
 | **Section** | A heading, with optional text below it, that divides the form | Nothing |
 
 A few details worth knowing:
@@ -85,6 +86,8 @@ Select a field in the list to open or close its settings.
 | **Maximum number of files** | Only for **Images** and **Files**: how many files the field may hold. Leave it empty for no limit |
 | **Maximum number of rows** | Only for **Repeating group**: how many rows an entry may have. Leave it empty for no limit |
 | **Fields of each row** | Only for **Repeating group**: the fields every row has |
+| **Maximum number of blocks** | Only for **Content blocks**: how many blocks an entry may have. Leave it empty for no limit |
+| **Kinds of blocks** | Only for **Content blocks**: the blocks editors can choose from, each with its own fields |
 | **Tab** | Only when the form has several tabs: the tab the field is on |
 
 A **Section** has a **Heading** and a **Text below the heading** instead, in English and optionally in German, and none of the other settings.
@@ -116,6 +119,28 @@ A **Repeating group** lets editors add as many rows as they need, each with the 
 A row can hold every type except another **Repeating group** and **Section**. Handles only have to be unique within the group, so two groups may both have a field called `label`.
 
 Turn on **Required** for the group if every entry needs at least one row. **Required** on a field of the row applies to each row that exists.
+
+### Kinds of blocks
+
+A **Content blocks** field lets editors build a page from pieces: they add a block, choose what kind it is, and drag the blocks into the order they want. You decide which kinds there are and which fields each kind has.
+
+1. Add a field of the type **Content blocks** and open its settings.
+2. Under **Kinds of blocks**, select **Add a kind of block**.
+3. Enter its **Name**, in English and optionally in German. Editors see this name when they add a block. The **Handle** follows the English name; it is what [templates](site.md#content-blocks-in-templates) tell the kinds apart by.
+4. Under **Fields of each block**, add and arrange the fields exactly as you do for the collection.
+5. Repeat this for every kind, then select **Save**.
+
+A typical set of kinds is a text block with a heading and a **Rich text** field, a gallery with an **Images** field, and a quote with a **Textarea** and a **Text** field for the author.
+
+- A block can hold every type except **Repeating group**, **Content blocks**, and **Section**.
+- A kind may have no fields at all. Such a block only marks a place, for example a divider line.
+- Handles of fields only have to be unique within their kind. `type` can't be used as a field's handle, because a block keeps its kind under that name.
+- To change the order in which the kinds are offered, drag a kind by the handle at its left edge.
+- A kind's handle can't be changed once it's saved.
+- Turn on **Required** for the field if every entry needs at least one block.
+
+> [!WARNING]
+> When you remove a kind of block, the blocks of that kind stay in their entries until someone saves the entry again. The site no longer shows them, the entry form marks them as **Unknown block**, and saving the entry removes them for good.
 
 ## Put fields side by side
 
@@ -205,12 +230,30 @@ fields:
 ```
 
 - The types are written `text`, `textarea`, `richtext`, `markdown`, `number`, `toggle`, `date`, and `select`.
-- The types are completed by `entries`, `image`, `group`, and `section`.
+- The types are completed by `entries`, `image`, `images`, `files`, `group`, `blocks`, and `section`.
 - `route` is the collection's [address on the site](site.md#give-a-collection-an-address). Leave the line out for a collection without pages.
 - `list: true` turns on the [overview page](site.md#list-a-collections-entries) at the address's folder, here `/articles`. It needs a `route` with a folder.
 - A text is written either once, for every language, or as one text per language under `en` and `de`.
 - A field's `width` is a number: `25`, `33`, `50`, `66`, `75`, or `100`.
 - An `entries` field names its `collection` and may set `max`. A `group` field lists the fields of its rows under `fields` and may set `max`.
+- A `blocks` field lists its kinds of blocks under `sets` and may set `max`. Each kind has a `handle`, an optional `label`, and its `fields`:
+
+  ```yaml
+  - handle: content
+    type: blocks
+    sets:
+      - handle: text
+        label:
+          en: Text
+          de: Text
+        fields:
+          - handle: heading
+            type: text
+          - handle: body
+            type: richtext
+      - handle: divider
+  ```
+
 - A form with several tabs has `tabs` instead of `fields`; each tab has a `title` and its own `fields`:
 
   ```yaml
@@ -267,5 +310,6 @@ CRUST writes this message to its log. While `APP_DEBUG=true` is set in `.env`, t
 ## What isn't possible yet
 
 - An **Images** or **Files** field that takes only some kinds of file, such as PDFs only, or that uploads to a container of your choice.
-- Groups inside groups, and dragging a field onto another tab instead of choosing the tab in its settings.
+- Groups or content blocks inside groups or blocks, and dragging a field onto another tab instead of choosing the tab in its settings.
+- Copying a kind of block to another field or collection, and blocks that several collections share.
 - Changing a collection's handle, a saved field's handle, or a field's type.

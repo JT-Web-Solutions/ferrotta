@@ -201,6 +201,7 @@ What a field's value is depends on its type:
 | **Files** | A list of files, each with `url`, `name`, `type`, `size`, and more | `{% for file in entry.downloads %}<a href="{{ file.url }}">{{ file.name }}</a>{% endfor %}` |
 | **Entries** | A list of the linked entries, each with `title`, `slug`, and `url` | `{% for item in entry.related %}…{% endfor %}` |
 | **Repeating group** | A list of rows; each row holds its fields by handle | `{% for step in entry.steps %}{{ step.name }}{% endfor %}` |
+| **Content blocks** | A list of blocks; each block holds its kind as `type` and its fields by handle, see [Content blocks in templates](#content-blocks-in-templates) | `{% for block in entry.content %}…{% endfor %}` |
 
 Linked entries that are drafts or scheduled are left out of the list. A linked entry's `url` is empty when its collection has no address.
 
@@ -208,6 +209,33 @@ Linked entries that are drafts or scheduled are left out of the list. A linked e
 > Use `|safe` only on **Markdown** and **Rich text** fields. CRUST cleans those before they're shown: HTML typed into Markdown appears as text, and rich text keeps only harmless formatting. On any other field, `|safe` would let whatever was typed into it run as HTML on your site.
 
 A picture in a **Rich text** field arrives as a finished `<img>` tag with the asset's description and a choice of sizes up to 1600 pixels wide, like the ones [`picture()`](#the-right-size-for-every-screen) writes. It has no class; style it by its tag.
+
+### Content blocks in templates
+
+A **Content blocks** field arrives as the list of its blocks, in the editor's order. Each block says which kind it is in `block.type`, which is the handle of the [kind of block](collections.md#kinds-of-blocks), and holds the values of that kind's fields by their handles. The values are prepared like those of any other field: a **Markdown** field is HTML, an **Image** field is a picture, and so on.
+
+Go through the blocks and decide by their kind what to draw:
+
+```jinja
+{% for block in entry.content %}
+    {% if block.type == "text" %}
+        <section>
+            <h2>{{ block.heading }}</h2>
+            {{ block.body|safe }}
+        </section>
+    {% elif block.type == "gallery" %}
+        <div class="gallery">
+            {% for item in block.pictures %}{{ picture(item, width=600) }}{% endfor %}
+        </div>
+    {% elif block.type == "divider" %}
+        <hr>
+    {% endif %}
+{% endfor %}
+```
+
+Here `content` is the field's handle, and `text`, `gallery`, and `divider` are the handles of its kinds. Blocks of a kind that was removed from the blueprint are left out.
+
+The stock template knows nothing about your kinds, so it shows the fields of each block one below the other. Give the collection [a template of its own](#a-template-for-one-collection) to draw each kind the way it should look.
 
 ## Lists of entries in templates
 

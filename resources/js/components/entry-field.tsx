@@ -15,8 +15,8 @@ import {
     verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GripVerticalIcon, PlusIcon, Trash2Icon } from 'lucide-react';
-import { useState } from 'react';
+import { ChevronDownIcon, GripVerticalIcon, PlusIcon, Trash2Icon } from 'lucide-react';
+import React, { useState } from 'react';
 
 import { AssetsField } from '@/components/assets-field';
 import { EntriesPicker } from '@/components/entries-picker';
@@ -24,6 +24,12 @@ import { ImageField } from '@/components/image-field';
 import { MarkdownEditor } from '@/components/markdown-editor';
 import { RichtextEditor } from '@/components/richtext-editor';
 import { Button } from '@/components/ui/button';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
@@ -31,7 +37,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { emptyValue, widthClasses } from '@/lib/field-types';
 import { useTranslation } from '@/lib/i18n';
-import type { Field, FieldRow, FieldValue } from '@/types';
+import type { BlockSet, Field, FieldRow, FieldValue } from '@/types';
 import { cn } from 'cn';
 
 interface Props {
@@ -260,6 +266,15 @@ export function EntryField({ field, path, value, errors, onChange }: Props) {
                     onChange={onChange}
                 />
             )}
+            {field.type === 'blocks' && (
+                <BlocksField
+                    field={field}
+                    path={path}
+                    blocks={Array.isArray(value) ? (value as FieldRow[]) : []}
+                    errors={errors}
+                    onChange={onChange}
+                />
+            )}
 
             {hint && (
                 <p id={hintId} className="text-sm text-muted-foreground">
@@ -291,12 +306,7 @@ function GroupField({ field, path, rows, errors, onChange }: GroupProps) {
         useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
     );
 
-    // Rows have no identity of their own, so each gets a key for as long as the form is open.
-    const [keys, setKeys] = useState<string[]>(() => rows.map(() => crypto.randomUUID()));
-
-    if (keys.length !== rows.length) {
-        setKeys(rows.map((_, index) => keys[index] ?? crypto.randomUUID()));
-    }
+    const [keys, setKeys] = useRowKeys(rows.length);
 
     const full = field.max !== null && rows.length >= field.max;
 
@@ -331,10 +341,11 @@ function GroupField({ field, path, rows, errors, onChange }: GroupProps) {
                     <SortableContext items={keys} strategy={verticalListSortingStrategy}>
                         <ul className="flex flex-col gap-3">
                             {rows.map((row, index) => (
-                                <GroupRow
+                                <SortableRow
                                     key={keys[index] ?? index}
                                     sortKey={keys[index] ?? String(index)}
-                                    number={index + 1}
+                                    title={t('entries.rows.row', { number: index + 1 })}
+                                    removeLabel={t('entries.rows.remove')}
                                     onRemove={() => remove(index)}
                                 >
                                     <FieldGrid
@@ -350,7 +361,7 @@ function GroupField({ field, path, rows, errors, onChange }: GroupProps) {
                                             )
                                         }
                                     />
-                                </GroupRow>
+                                </SortableRow>
                             ))}
                         </ul>
                     </SortableContext>
@@ -369,14 +380,166 @@ function GroupField({ field, path, rows, errors, onChange }: GroupProps) {
     );
 }
 
-function GroupRow({
+/** Rows and blocks have no identity of their own, so each gets a key for as long as the form is open. */
+function useRowKeys(count: number) {
+    const [keys, setKeys] = useState<string[]>(() => Array.from({ length: count }, () => crypto.randomUUID()));
+
+    if (keys.length !== count) {
+        setKeys(Array.from({ length: count }, (_, index) => keys[index] ?? crypto.randomUUID()));
+    }
+
+    return [keys, setKeys] as const;
+}
+
+interface BlocksProps {
+    field: Field;
+    path: string;
+    blocks: FieldRow[];
+    errors: Record<string, string | undefined>;
+    onChange: (blocks: FieldRow[]) => void;
+}
+
+/** Blocks of the kinds the field offers; blocks are added, removed, folded away, and reordered by dragging. */
+function BlocksField({ field, path, blocks, errors, onChange }: BlocksProps) {
+    const { t } = useTranslation();
+    const sensors = useSensors(
+        useSensor(PointerSensor),
+        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    );
+    const [keys, setKeys] = useRowKeys(blocks.length);
+    const [folded, setFolded] = useState<string[]>([]);
+
+    const full = field.max !== null && blocks.length >= field.max;
+
+    function move({ active, over }: DragEndEvent) {
+        if (over && active.id !== over.id) {
+            const from = keys.indexOf(String(active.id));
+            const to = keys.indexOf(String(over.id));
+
+            setKeys(arrayMove(keys, from, to));
+            onChange(arrayMove(blocks, from, to));
+        }
+    }
+
+    function remove(index: number) {
+        setKeys(keys.filter((_, other) => other !== index));
+        onChange(blocks.filter((_, other) => other !== index));
+    }
+
+    function add(set: BlockSet) {
+        setKeys([...keys, crypto.randomUUID()]);
+        onChange([
+            ...blocks,
+            { ...Object.fromEntries(set.fields.map((inner) => [inner.handle, emptyValue(inner)])), type: set.handle },
+        ]);
+    }
+
+    function toggle(key: string) {
+        setFolded(folded.includes(key) ? folded.filter((other) => other !== key) : [...folded, key]);
+    }
+
+    return (
+        <div className="flex flex-col gap-3">
+            {blocks.length === 0 ? (
+                <p className="rounded-lg border border-dashed px-4 py-5 text-center text-sm text-muted-foreground">
+                    {t('entries.blocks.empty')}
+                </p>
+            ) : (
+                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={move}>
+                    <SortableContext items={keys} strategy={verticalListSortingStrategy}>
+                        <ul className="flex flex-col gap-3">
+                            {blocks.map((block, index) => {
+                                const key = keys[index] ?? String(index);
+                                const set = field.sets.find((set) => set.handle === block.type);
+                                const blockPath = `${path}.${index}`;
+                                // A block with a problem stays open, so the message can be seen.
+                                const hasErrors = Object.entries(errors).some(
+                                    ([at, error]) => error !== undefined && at.startsWith(`${blockPath}.`),
+                                );
+
+                                return (
+                                    <SortableRow
+                                        key={key}
+                                        sortKey={key}
+                                        title={set?.label ?? t('entries.blocks.unknown')}
+                                        removeLabel={t('entries.blocks.remove')}
+                                        folded={folded.includes(key) && !hasErrors}
+                                        onToggle={set && set.fields.length > 0 ? () => toggle(key) : undefined}
+                                        onRemove={() => remove(index)}
+                                    >
+                                        {set === undefined && (
+                                            <p className="text-sm text-muted-foreground">
+                                                {t('entries.blocks.unknown.description')}
+                                            </p>
+                                        )}
+                                        {set && set.fields.length > 0 && (
+                                            <FieldGrid
+                                                fields={set.fields}
+                                                path={blockPath}
+                                                values={block}
+                                                errors={errors}
+                                                onChange={(handle, value) =>
+                                                    onChange(
+                                                        blocks.map((other, position) =>
+                                                            position === index ? { ...other, [handle]: value } : other,
+                                                        ),
+                                                    )
+                                                }
+                                            />
+                                        )}
+                                    </SortableRow>
+                                );
+                            })}
+                        </ul>
+                    </SortableContext>
+                </DndContext>
+            )}
+
+            {!full && (
+                <div>
+                    {field.sets.length === 1 ? (
+                        <Button type="button" variant="outline" onClick={() => add(field.sets[0])}>
+                            <PlusIcon />
+                            {t('entries.blocks.add_one', { name: field.sets[0].label })}
+                        </Button>
+                    ) : (
+                        <DropdownMenu>
+                            <DropdownMenuTrigger render={<Button type="button" variant="outline" />}>
+                                <PlusIcon />
+                                {t('entries.blocks.add')}
+                                <ChevronDownIcon />
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start">
+                                {field.sets.map((set) => (
+                                    <DropdownMenuItem key={set.handle} onClick={() => add(set)}>
+                                        {set.label}
+                                    </DropdownMenuItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+}
+
+/** A row of a group or a block, with a handle to drag it by, its name, and a button to remove it. */
+function SortableRow({
     sortKey,
-    number,
+    title,
+    removeLabel,
+    folded = false,
+    onToggle,
     onRemove,
     children,
 }: {
     sortKey: string;
-    number: number;
+    title: string;
+    removeLabel: string;
+    folded?: boolean;
+    /** Folds the row's fields away or shows them again; a row without it is always open. */
+    onToggle?: () => void;
     onRemove: () => void;
     children: React.ReactNode;
 }) {
@@ -384,6 +547,7 @@ function GroupRow({
     const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
         id: sortKey,
     });
+    const hasBody = !folded && React.Children.toArray(children).length > 0;
 
     return (
         <li
@@ -391,7 +555,7 @@ function GroupRow({
             style={{ transform: CSS.Translate.toString(transform), transition }}
             className={cn('rounded-lg border bg-card', isDragging && 'relative z-10 shadow-lg')}
         >
-            <div className="flex items-center gap-2 border-b px-2 py-1.5">
+            <div className={cn('flex items-center gap-2 px-2 py-1.5', hasBody && 'border-b')}>
                 <button
                     type="button"
                     ref={setActivatorNodeRef}
@@ -403,20 +567,34 @@ function GroupRow({
                 >
                     <GripVerticalIcon className="size-4" />
                 </button>
-                <span className="text-sm font-medium text-muted-foreground">{t('entries.rows.row', { number })}</span>
+                {onToggle ? (
+                    <button
+                        type="button"
+                        onClick={onToggle}
+                        aria-expanded={!folded}
+                        className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                        <span className="truncate">{title}</span>
+                        <ChevronDownIcon
+                            className={cn('size-4 text-muted-foreground transition-transform', !folded && 'rotate-180')}
+                        />
+                    </button>
+                ) : (
+                    <span className="text-sm font-medium text-muted-foreground">{title}</span>
+                )}
                 <Button
                     type="button"
                     variant="ghost"
                     size="icon-sm"
                     className="ml-auto"
-                    aria-label={t('entries.rows.remove')}
-                    title={t('entries.rows.remove')}
+                    aria-label={removeLabel}
+                    title={removeLabel}
                     onClick={onRemove}
                 >
                     <Trash2Icon />
                 </Button>
             </div>
-            <div className="p-4">{children}</div>
+            {hasBody && <div className="p-4">{children}</div>}
         </li>
     );
 }

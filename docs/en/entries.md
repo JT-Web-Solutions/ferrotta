@@ -95,6 +95,19 @@ A **repeating group** holds rows that each have the same fields, such as a list 
 - Drag a row by the handle at its top left to change the order.
 - Select the trash icon at a row's top right to remove it.
 
+### Content blocks
+
+A **content blocks** field builds a page from pieces of different kinds, such as text, a gallery, or a quote. Which kinds there are is [set in the collection's blueprint](collections.md#kinds-of-blocks).
+
+- Select **Add block** and choose the kind of block. It is added at the end; fill in its fields. When the field offers only one kind, the button names it and adds it right away.
+- Drag a block by the handle at its top left to change the order.
+- Select a block's name to fold its fields away, and again to show them. This helps to keep an overview of a long page. Folding changes nothing about what is saved, and a block with a mistake in it stays open.
+- Select the trash icon at a block's top right to remove it.
+
+When the field allows only a certain number of blocks, the button disappears once that number is reached.
+
+A block shown as **Unknown block** is of a kind that was removed from the blueprint. Your site no longer shows it, and it's removed when you save the entry.
+
 ## Publish an entry
 
 An entry is a **Draft** until you publish it. Under **Settings**:

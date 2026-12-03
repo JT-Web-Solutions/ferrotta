@@ -64,6 +64,7 @@ export type FieldType =
     | 'images'
     | 'files'
     | 'group'
+    | 'blocks'
     | 'section';
 
 /** A collection's field, with its texts already in the admin's language. */
@@ -81,6 +82,15 @@ export interface Field {
     /** The most entries, files, or rows the field may hold. */
     max: number | null;
     /** The fields of each row of a `group` field. */
+    fields: Field[];
+    /** The kinds of block a `blocks` field offers. */
+    sets: BlockSet[];
+}
+
+/** A kind of block, such as a quote or a gallery, with the fields a block of that kind holds. */
+export interface BlockSet {
+    handle: string;
+    label: string;
     fields: Field[];
 }
 
@@ -110,6 +120,7 @@ export interface BlueprintField {
     collection: string | null;
     max: number | null;
     fields: BlueprintField[];
+    sets: { handle: string; label: Texts; fields: BlueprintField[] }[];
 }
 
 export interface Blueprint {
@@ -131,7 +142,7 @@ export interface GlobalSet {
     data: Record<string, FieldValue>;
 }
 
-/** One row of a `group` field: the values of its fields. */
+/** One row of a `group` field or one block of a `blocks` field: the values of its fields. A block also names its kind under `type`. */
 export interface FieldRow {
     [handle: string]: FieldValue;
 }

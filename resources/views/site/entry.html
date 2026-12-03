@@ -49,7 +49,7 @@
         {% for field in fields %}
             {% if field.type == "section" %}
                 <h2>{{ field.label }}</h2>
-            {% elif field.type == "group" %}
+            {% elif field.type == "group" or field.type == "blocks" %}
                 {% if field.label %}<h2>{{ field.label }}</h2>{% endif %}
                 {% for row in field.rows %}
                     <div class="my-6">

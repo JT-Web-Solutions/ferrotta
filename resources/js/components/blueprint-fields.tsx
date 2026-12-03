@@ -36,8 +36,19 @@ export interface EditorOption {
     label: Texts;
 }
 
+/** A kind of block while it's being edited. */
+export interface EditorSet {
+    key: string;
+    handle: string;
+    label: Texts;
+    fields: EditorField[];
+    /** Kinds that aren't saved yet may still change their handle, which otherwise follows the name. */
+    isNew: boolean;
+    handleEdited: boolean;
+}
+
 /** A field while it's being edited, with what the editor itself needs to know about it. */
-export interface EditorField extends Omit<BlueprintField, 'options' | 'fields'> {
+export interface EditorField extends Omit<BlueprintField, 'options' | 'fields' | 'sets'> {
     /** Identifies the row while it's dragged and edited; never sent to the server. */
     key: string;
     /** Fields that aren't saved yet may still change their handle, which otherwise follows the label. */
@@ -45,6 +56,7 @@ export interface EditorField extends Omit<BlueprintField, 'options' | 'fields'> 
     handleEdited: boolean;
     options: EditorOption[];
     fields: EditorField[];
+    sets: EditorSet[];
 }
 
 /** Validation messages keyed by the path below some point, such as `0.handle` below a list of fields. */
@@ -67,6 +79,13 @@ export function toEditorField(field: BlueprintField): EditorField {
         handleEdited: true,
         options: field.options.map((option) => ({ ...option, key: crypto.randomUUID() })),
         fields: field.fields.map(toEditorField),
+        sets: field.sets.map((set) => ({
+            ...set,
+            key: crypto.randomUUID(),
+            isNew: false,
+            handleEdited: true,
+            fields: set.fields.map(toEditorField),
+        })),
     };
 }
 
@@ -86,6 +105,7 @@ function newField(type: FieldType): EditorField {
         collection: null,
         max: null,
         fields: [],
+        sets: [],
         isNew: true,
         handleEdited: type === 'section',
     };
@@ -455,6 +475,27 @@ function FieldRow({
                         </>
                     )}
 
+                    {field.type === 'blocks' && (
+                        <>
+                            <MaxField
+                                id={id('max')}
+                                label={t('blueprint.max_blocks')}
+                                value={field.max}
+                                error={errors.max}
+                                onChange={setMax}
+                            />
+                            <SetsEditor
+                                sets={field.sets}
+                                errors={errorsBelow(errors, 'sets.')}
+                                listError={errors.sets}
+                                locales={locales}
+                                collections={collections}
+                                onChange={(sets) => onChange({ ...field, sets })}
+                                onReorder={onReorder}
+                            />
+                        </>
+                    )}
+
                     {field.type === 'select' && (
                         <OptionsEditor
                             options={field.options}
@@ -565,6 +606,228 @@ export function DragHandle({
         >
             <GripVerticalIcon className="size-4" />
         </button>
+    );
+}
+
+interface SetsProps {
+    sets: EditorSet[];
+    /** Messages for the kinds, keyed from the kind's position, such as `0.handle`. */
+    errors: Errors;
+    listError?: string;
+    locales: Locale[];
+    collections: { handle: string; title: string }[];
+    onChange: (sets: EditorSet[]) => void;
+    onReorder: () => void;
+}
+
+/** The kinds of block a blocks field offers, each with its own fields; reordered by dragging. */
+function SetsEditor({ sets, errors, listError, locales, collections, onChange, onReorder }: SetsProps) {
+    const { t, message } = useTranslation();
+    const [open, setOpen] = useState<string | null>(null);
+    const sensors = useSortSensors();
+
+    function move({ active, over }: DragEndEvent) {
+        if (over && active.id !== over.id) {
+            const from = sets.findIndex((set) => set.key === active.id);
+            const to = sets.findIndex((set) => set.key === over.id);
+
+            onReorder();
+            onChange(arrayMove(sets, from, to));
+        }
+    }
+
+    function add() {
+        const key = crypto.randomUUID();
+
+        onChange([
+            ...sets,
+            { key, handle: '', label: { en: '', de: '' }, fields: [], isNew: true, handleEdited: false },
+        ]);
+        setOpen(key);
+    }
+
+    return (
+        <fieldset className="flex flex-col gap-3 rounded-lg bg-muted/40 p-4">
+            <legend className="float-left mb-1 text-sm font-medium">{t('blueprint.sets')}</legend>
+            <p className="clear-both text-sm text-muted-foreground">{t('blueprint.sets.description')}</p>
+
+            {sets.length === 0 ? (
+                <p className="rounded-lg border border-dashed px-6 py-8 text-center text-sm text-muted-foreground">
+                    {t('blueprint.sets.empty')}
+                </p>
+            ) : (
+                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={move}>
+                    <SortableContext items={sets.map((set) => set.key)} strategy={verticalListSortingStrategy}>
+                        <ul className="flex flex-col gap-2">
+                            {sets.map((set, index) => {
+                                const setErrors = errorsBelow(errors, `${index}.`);
+
+                                return (
+                                    <SetRow
+                                        key={set.key}
+                                        set={set}
+                                        locales={locales}
+                                        collections={collections}
+                                        errors={setErrors}
+                                        open={open === set.key || Object.keys(setErrors).length > 0}
+                                        onToggle={() => setOpen(open === set.key ? null : set.key)}
+                                        onChange={(changed) =>
+                                            onChange(sets.map((other) => (other.key === set.key ? changed : other)))
+                                        }
+                                        onRemove={() => {
+                                            onReorder();
+                                            onChange(sets.filter((other) => other.key !== set.key));
+                                        }}
+                                        onReorder={onReorder}
+                                    />
+                                );
+                            })}
+                        </ul>
+                    </SortableContext>
+                </DndContext>
+            )}
+
+            {listError && <p className="text-sm text-destructive">{message(listError)}</p>}
+
+            <div>
+                <Button type="button" variant="outline" onClick={add}>
+                    <PlusIcon />
+                    {t('blueprint.add_set')}
+                </Button>
+            </div>
+        </fieldset>
+    );
+}
+
+function SetRow({
+    set,
+    open,
+    locales,
+    collections,
+    errors,
+    onToggle,
+    onChange,
+    onRemove,
+    onReorder,
+}: {
+    set: EditorSet;
+    open: boolean;
+    locales: Locale[];
+    collections: { handle: string; title: string }[];
+    /** Messages for this kind, keyed by the path below it, such as `handle` or `fields.0.handle`. */
+    errors: Errors;
+    onToggle: () => void;
+    onChange: (set: EditorSet) => void;
+    onRemove: () => void;
+    onReorder: () => void;
+}) {
+    const { t, locale } = useTranslation();
+    const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+        id: set.key,
+    });
+
+    const name = set.label[locale] || set.label.en || set.handle || t('blueprint.set.unnamed');
+    const hasErrors = Object.values(errors).some((error) => error !== undefined);
+    const id = (part: string) => `set-${set.key}-${part}`;
+
+    function setLabel(language: Locale, text: string) {
+        const label = { ...set.label, [language]: text };
+        const followsLabel = set.isNew && !set.handleEdited && language === 'en';
+
+        onChange({ ...set, label, handle: followsLabel ? toHandle(text) : set.handle });
+    }
+
+    return (
+        <li
+            ref={setNodeRef}
+            style={{ transform: CSS.Translate.toString(transform), transition }}
+            className={cn(
+                '@container rounded-lg border bg-card',
+                isDragging && 'relative z-10 shadow-lg',
+                hasErrors && 'border-destructive',
+            )}
+        >
+            <div className="flex items-center gap-2 px-2 py-2">
+                <DragHandle setRef={setActivatorNodeRef} attributes={attributes} listeners={listeners} />
+
+                <button
+                    type="button"
+                    onClick={onToggle}
+                    aria-expanded={open}
+                    aria-label={t(open ? 'blueprint.collapse' : 'blueprint.expand')}
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-md px-1 py-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                    <span className="truncate text-sm font-medium">{name}</span>
+                    <span className="hidden truncate font-mono text-xs text-muted-foreground @md:inline">
+                        {set.handle}
+                    </span>
+                    <span className="ml-auto flex shrink-0 items-center gap-2">
+                        <Badge variant="secondary" className="hidden @sm:inline-flex">
+                            {t('blueprint.set.fields', { count: set.fields.length })}
+                        </Badge>
+                        <ChevronDownIcon
+                            className={cn('size-4 text-muted-foreground transition-transform', open && 'rotate-180')}
+                        />
+                    </span>
+                </button>
+
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t('blueprint.set.remove')}
+                    title={t('blueprint.set.remove')}
+                    onClick={onRemove}
+                >
+                    <Trash2Icon />
+                </Button>
+            </div>
+
+            {open && (
+                <div className="flex flex-col gap-5 border-t px-4 py-5">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        {locales.map((language) => (
+                            <FormField
+                                key={language}
+                                label={`${t('blueprint.set.name')} (${t(`locales.${language}`)})`}
+                                name={id(`label-${language}`)}
+                                value={set.label[language]}
+                                onChange={(event) => setLabel(language, event.target.value)}
+                            />
+                        ))}
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                        <FormField
+                            label={t('blueprint.handle')}
+                            name={id('handle')}
+                            className="font-mono"
+                            value={set.handle}
+                            disabled={!set.isNew}
+                            onChange={(event) => onChange({ ...set, handle: event.target.value, handleEdited: true })}
+                            error={errors.handle}
+                        />
+                        <p className="text-sm text-muted-foreground">
+                            {t(set.isNew ? 'blueprint.set.handle.description' : 'blueprint.set.handle.locked')}
+                        </p>
+                    </div>
+
+                    <div className="flex flex-col gap-3">
+                        <h4 className="text-sm font-medium">{t('blueprint.set.block_fields')}</h4>
+                        <BlueprintFields
+                            nested
+                            fields={set.fields}
+                            errors={errorsBelow(errors, 'fields.')}
+                            locales={locales}
+                            collections={collections}
+                            emptyText={t('blueprint.set.block_fields.empty')}
+                            onChange={(fields) => onChange({ ...set, fields })}
+                            onReorder={onReorder}
+                        />
+                    </div>
+                </div>
+            )}
+        </li>
     );
 }
 

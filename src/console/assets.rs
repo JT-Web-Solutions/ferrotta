@@ -126,6 +126,14 @@ fn link(fields: &[&Field], data: &mut Value, assets: &[Asset]) -> bool {
                     changed |= link(&fields, row, assets);
                 }
             }
+            FieldType::Blocks => {
+                for block in stored.as_array_mut().into_iter().flatten() {
+                    let set = block.as_object().and_then(|block| field.set_of(block));
+                    let fields: Vec<&Field> = set.iter().flat_map(|set| set.fields.iter()).collect();
+
+                    changed |= link(&fields, block, assets);
+                }
+            }
             _ => {}
         }
     }

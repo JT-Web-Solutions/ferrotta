@@ -6,7 +6,7 @@ use laravel::prelude::*;
 use laravel::validation::InvalidInput;
 use serde::Serialize;
 
-use crate::content::{Collection, Field, FieldType, Label, Tab, WIDTHS};
+use crate::content::{BLOCK_TYPE, BlockSet, Collection, Field, FieldType, Label, Tab, WIDTHS};
 use crate::locale;
 use crate::models::{Entry, User};
 use crate::roles::Role;
@@ -48,6 +48,15 @@ pub struct FieldInput {
     max: Option<u32>,
     /// The fields of a group's rows.
     fields: Option<Vec<RowFieldInput>>,
+    /// The kinds of block a blocks field offers.
+    sets: Option<Vec<SetInput>>,
+}
+
+#[laravel::input]
+pub struct SetInput {
+    handle: Option<String>,
+    label: Option<Texts>,
+    fields: Option<Vec<RowFieldInput>>,
 }
 
 /// A field inside a group. It has every setting of a field except rows of its own.
@@ -83,6 +92,7 @@ struct Described<'a> {
     collection: &'a Option<String>,
     max: Option<u32>,
     rows: &'a [RowFieldInput],
+    sets: &'a [SetInput],
 }
 
 impl FieldInput {
@@ -98,6 +108,7 @@ impl FieldInput {
             collection: &self.collection,
             max: self.max,
             rows: self.fields.as_deref().unwrap_or_default(),
+            sets: self.sets.as_deref().unwrap_or_default(),
         }
     }
 }
@@ -115,6 +126,7 @@ impl RowFieldInput {
             collection: &self.collection,
             max: self.max,
             rows: &[],
+            sets: &[],
         }
     }
 }
@@ -455,7 +467,49 @@ fn build_field(
         }
     }
 
-    let counts = matches!(kind, FieldType::Entries | FieldType::Group) || kind.lists_assets();
+    let mut sets = Vec::new();
+
+    if kind == FieldType::Blocks {
+        for (position, set) in input.sets.iter().enumerate() {
+            let path = format!("{path}.sets.{position}");
+            let handle = set.handle.as_deref().unwrap_or_default().trim().to_owned();
+
+            if handle.is_empty() {
+                errors.add(format!("{path}.handle"), "validation.required");
+            } else if handle.len() > 64 || !Collection::is_field_handle(&handle) {
+                errors.add(format!("{path}.handle"), "validation.field_handle");
+            } else if sets.iter().any(|earlier: &BlockSet| earlier.handle == handle) {
+                errors.add(format!("{path}.handle"), "validation.set_handle_taken");
+            }
+
+            // A block stores its kind next to its values, so no field may take that name.
+            let mut taken_in_set = vec![BLOCK_TYPE.to_owned()];
+            let mut fields = Vec::new();
+
+            for (index, field) in set.fields.iter().flatten().enumerate() {
+                fields.extend(build_field(
+                    &field.described(),
+                    &format!("{path}.fields.{index}"),
+                    &mut taken_in_set,
+                    false,
+                    false,
+                    errors,
+                ));
+            }
+
+            sets.push(BlockSet {
+                handle,
+                label: set.label.as_ref().and_then(Label::from_texts),
+                fields,
+            });
+        }
+
+        if sets.is_empty() {
+            errors.add(at("sets"), "validation.sets_required");
+        }
+    }
+
+    let counts = matches!(kind, FieldType::Entries | FieldType::Group | FieldType::Blocks) || kind.lists_assets();
 
     if counts && input.max == Some(0) {
         errors.add(at("max"), "validation.invalid");
@@ -473,6 +527,7 @@ fn build_field(
         collection,
         max: input.max.filter(|_| counts),
         fields: rows,
+        sets,
     })
 }
 

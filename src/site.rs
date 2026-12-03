@@ -7,7 +7,7 @@ use markdown::Options;
 use serde_json::{Map, Value, json};
 
 use crate::assets::Container;
-use crate::content::{Collection, Field, FieldType, UPLOADS};
+use crate::content::{BLOCK_TYPE, Collection, Field, FieldType, UPLOADS};
 use crate::globals::GlobalSet;
 use crate::models::{Asset, Entry};
 use crate::navigation::{Item, Navigation};
@@ -397,8 +397,11 @@ fn listed(fields: &[&Field], values: &Map<String, Value>, locale: &str) -> Vec<V
         .iter()
         .map(|field| {
             let value = values.get(&field.handle);
-            let row_fields: Vec<&Field> = field.fields.iter().collect();
-            let rows: Vec<Vec<Value>> = rows_in(value).map(|row| listed(&row_fields, row, locale)).collect();
+            let rows: Vec<Vec<Value>> = field
+                .rows(value)
+                .iter()
+                .map(|(fields, row)| listed(fields, row, locale))
+                .collect();
 
             json!({
                 "handle": field.handle,
@@ -527,13 +530,22 @@ impl<'a> Site<'a> {
                 .filter(|picture| picture["is_image"] == true)
                 .cloned()
                 .collect(),
-            FieldType::Group => {
-                let fields: Vec<&Field> = field.fields.iter().collect();
+            FieldType::Group => field
+                .rows(stored)
+                .iter()
+                .map(|(fields, row)| Value::Object(self.values(fields, row)))
+                .collect(),
+            // A block says which kind it is, so a template can tell a quote from a gallery.
+            FieldType::Blocks => field
+                .rows(stored)
+                .iter()
+                .map(|(fields, block)| {
+                    let mut values = self.values(fields, block);
 
-                rows_in(stored)
-                    .map(|row| Value::Object(self.values(&fields, row)))
-                    .collect()
-            }
+                    values.extend(block.get(BLOCK_TYPE).map(|kind| (BLOCK_TYPE.to_owned(), kind.clone())));
+                    Value::Object(values)
+                })
+                .collect(),
             FieldType::Toggle => json!(stored.and_then(Value::as_bool).unwrap_or_default()),
             FieldType::Number | FieldType::Date => stored.cloned().unwrap_or_default(),
             FieldType::Richtext => json!(richtext::shown(text, &self.pictures)),
@@ -555,24 +567,14 @@ fn ids_in(stored: Option<&Value>) -> impl Iterator<Item = i64> {
         .filter_map(Value::as_i64)
 }
 
-fn rows_in(stored: Option<&Value>) -> impl Iterator<Item = &Map<String, Value>> {
-    stored
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_object)
-}
-
 fn linked_ids(fields: &[&Field], data: &Map<String, Value>, ids: &mut Vec<i64>) {
     for field in fields {
         let stored = data.get(&field.handle);
 
         match field.kind {
             FieldType::Entries => ids.extend(ids_in(stored)),
-            FieldType::Group => {
-                let fields: Vec<&Field> = field.fields.iter().collect();
-
-                for row in rows_in(stored) {
+            FieldType::Group | FieldType::Blocks => {
+                for (fields, row) in field.rows(stored) {
                     linked_ids(&fields, row, ids);
                 }
             }
@@ -589,10 +591,8 @@ fn image_ids(fields: &[&Field], data: &Map<String, Value>, ids: &mut Vec<i64>) {
             FieldType::Image => ids.extend(stored.and_then(Value::as_i64)),
             FieldType::Images | FieldType::Files => ids.extend(ids_in(stored)),
             FieldType::Richtext => ids.extend(richtext::asset_ids(stored.and_then(Value::as_str).unwrap_or_default())),
-            FieldType::Group => {
-                let fields: Vec<&Field> = field.fields.iter().collect();
-
-                for row in rows_in(stored) {
+            FieldType::Group | FieldType::Blocks => {
+                for (fields, row) in field.rows(stored) {
                     image_ids(&fields, row, ids);
                 }
             }

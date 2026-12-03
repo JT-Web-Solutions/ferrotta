@@ -57,6 +57,7 @@ Für Redakteure ändert sich nichts, bis du speicherst. Um deine Änderungen zu 
 | **Bilder** | Eine Liste von Bildern, die du hochlädst oder aus den Assets wählst, mit Schaltflächen zum Umsortieren | Welche Bilder aus den [Assets](assets.md) es sind, in deiner Reihenfolge: eine Galerie |
 | **Dateien** | Dieselbe Liste für Dateien jeder Art: Bilder, PDFs und Videos | Welche Dateien aus den [Assets](assets.md) es sind, in deiner Reihenfolge, etwa Downloads |
 | **Wiederholbare Gruppe** | Zeilen mit jeweils denselben Feldern, zum Beispiel eine Liste von Downloads mit Bezeichnung und Dateigröße | Die Zeilen in ihrer Reihenfolge |
+| **Inhaltsblöcke** | Blöcke verschiedener Art, die Redakteure frei hinzufügen und anordnen, etwa Text, eine Galerie oder ein Zitat: ein Seitenbaukasten | Die Blöcke in ihrer Reihenfolge, jeder mit seinem Typ |
 | **Abschnitt** | Eine Überschrift, auf Wunsch mit Text darunter, die das Formular gliedert | Nichts |
 
 Ein paar Einzelheiten, die du kennen solltest:
@@ -85,6 +86,8 @@ Wähle ein Feld in der Liste, um seine Einstellungen zu öffnen oder zu schließ
 | **Höchstzahl an Dateien** | Nur bei **Bilder** und **Dateien**: wie viele Dateien das Feld aufnehmen darf. Lass das Feld leer für keine Begrenzung |
 | **Höchstzahl an Zeilen** | Nur bei **Wiederholbare Gruppe**: wie viele Zeilen ein Eintrag haben darf. Lass das Feld leer für keine Begrenzung |
 | **Felder jeder Zeile** | Nur bei **Wiederholbare Gruppe**: die Felder, die jede Zeile hat |
+| **Höchstzahl an Blöcken** | Nur bei **Inhaltsblöcke**: wie viele Blöcke ein Eintrag haben darf. Lass das Feld leer für keine Begrenzung |
+| **Blocktypen** | Nur bei **Inhaltsblöcke**: die Blöcke, aus denen Redakteure wählen können, jeder mit eigenen Feldern |
 | **Tab** | Nur wenn das Formular mehrere Tabs hat: der Tab, auf dem das Feld liegt |
 
 Ein **Abschnitt** hat stattdessen eine **Überschrift** und einen **Text unter der Überschrift**, auf Englisch und optional auf Deutsch, und keine der anderen Einstellungen.
@@ -116,6 +119,28 @@ Mit einer **Wiederholbaren Gruppe** können Redakteure so viele Zeilen hinzufüg
 Eine Zeile kann jeden Typ enthalten, außer einer weiteren **Wiederholbaren Gruppe** und einem **Abschnitt**. Handles müssen nur innerhalb der Gruppe eindeutig sein, zwei Gruppen dürfen also beide ein Feld namens `label` haben.
 
 Schalte **Pflichtfeld** für die Gruppe ein, wenn jeder Eintrag mindestens eine Zeile braucht. **Pflichtfeld** bei einem Feld der Zeile gilt für jede vorhandene Zeile.
+
+### Blocktypen
+
+Mit einem Feld vom Typ **Inhaltsblöcke** bauen Redakteure eine Seite aus Bausteinen: Sie fügen einen Block hinzu, wählen seinen Typ und ziehen die Blöcke in die gewünschte Reihenfolge. Du legst fest, welche Typen es gibt und welche Felder jeder Typ hat.
+
+1. Füge ein Feld vom Typ **Inhaltsblöcke** hinzu und öffne seine Einstellungen.
+2. Wähle unter **Blocktypen** die Schaltfläche **Blocktyp hinzufügen**.
+3. Gib den **Name** ein, auf Englisch und wahlweise auf Deutsch. Diesen Namen sehen Redakteure, wenn sie einen Block hinzufügen. Das **Handle** folgt dem englischen Namen; daran unterscheiden [Templates](site.md#inhaltsblöcke-in-templates) die Typen.
+4. Füge unter **Felder jedes Blocks** die Felder hinzu und ordne sie an, genau wie bei der Sammlung.
+5. Wiederhole das für jeden Typ und wähle dann **Speichern**.
+
+Typische Blocktypen sind ein Textblock mit einer Überschrift und einem Feld vom Typ **Formatierter Text**, eine Galerie mit einem Feld vom Typ **Bilder** und ein Zitat mit einem **Textbereich** und einem **Text**-Feld für den Autor.
+
+- Ein Block kann jeden Typ enthalten, außer **Wiederholbare Gruppe**, **Inhaltsblöcke** und **Abschnitt**.
+- Ein Blocktyp darf auch gar keine Felder haben. Ein solcher Block markiert nur eine Stelle, zum Beispiel als Trennlinie.
+- Handles von Feldern müssen nur innerhalb ihres Blocktyps eindeutig sein. `type` kann kein Handle eines Feldes sein, weil ein Block unter diesem Namen seinen Typ speichert.
+- Um die Reihenfolge zu ändern, in der die Typen angeboten werden, ziehe einen Blocktyp am Griff an seinem linken Rand.
+- Das Handle eines Blocktyps lässt sich nach dem Speichern nicht mehr ändern.
+- Schalte **Pflichtfeld** für das Feld ein, wenn jeder Eintrag mindestens einen Block braucht.
+
+> [!WARNING]
+> Wenn du einen Blocktyp entfernst, bleiben die Blöcke dieses Typs in ihren Einträgen, bis jemand den Eintrag erneut speichert. Die Website zeigt sie nicht mehr, das Eintragsformular kennzeichnet sie als **Unbekannter Block**, und beim Speichern des Eintrags werden sie endgültig entfernt.
 
 ## Felder nebeneinander anordnen
 
@@ -205,12 +230,30 @@ fields:
 ```
 
 - Die Typen heißen `text`, `textarea`, `richtext`, `markdown`, `number`, `toggle`, `date` und `select`.
-- Dazu kommen die Typen `entries`, `image`, `group` und `section`.
+- Dazu kommen die Typen `entries`, `image`, `images`, `files`, `group`, `blocks` und `section`.
 - `route` ist die [Adresse auf der Website](site.md#einer-sammlung-eine-adresse-geben) der Sammlung. Lass die Zeile weg, wenn die Sammlung keine Seiten hat.
 - `list: true` schaltet die [Übersichtsseite](site.md#die-einträge-einer-sammlung-auflisten) im Ordner der Adresse ein, hier `/articles`. Dafür braucht es eine `route` mit Ordner.
 - Ein Text wird entweder einmal für alle Sprachen geschrieben oder als je ein Text pro Sprache unter `en` und `de`.
 - Die `width` eines Feldes ist eine Zahl: `25`, `33`, `50`, `66`, `75` oder `100`.
 - Ein `entries`-Feld nennt seine `collection` und kann `max` setzen. Ein `group`-Feld führt die Felder seiner Zeilen unter `fields` auf und kann `max` setzen.
+- Ein `blocks`-Feld führt seine Blocktypen unter `sets` auf und kann `max` setzen. Jeder Blocktyp hat ein `handle`, wahlweise ein `label` und seine `fields`:
+
+  ```yaml
+  - handle: content
+    type: blocks
+    sets:
+      - handle: text
+        label:
+          en: Text
+          de: Text
+        fields:
+          - handle: heading
+            type: text
+          - handle: body
+            type: richtext
+      - handle: divider
+  ```
+
 - Ein Formular mit mehreren Tabs hat `tabs` statt `fields`; jeder Tab hat einen `title` und eigene `fields`:
 
   ```yaml
@@ -267,5 +310,6 @@ CRUST schreibt diese Meldung in sein Log. Solange in `.env` `APP_DEBUG=true` ges
 ## Was noch nicht möglich ist
 
 - Ein Feld vom Typ **Bilder** oder **Dateien**, das nur bestimmte Dateiarten annimmt, etwa nur PDFs, oder in einen Container deiner Wahl hochlädt.
-- Gruppen innerhalb von Gruppen sowie das Ziehen eines Feldes auf einen anderen Tab, statt den Tab in seinen Einstellungen zu wählen.
+- Gruppen oder Inhaltsblöcke innerhalb von Gruppen oder Blöcken sowie das Ziehen eines Feldes auf einen anderen Tab, statt den Tab in seinen Einstellungen zu wählen.
+- Einen Blocktyp in ein anderes Feld oder eine andere Sammlung kopieren sowie Blöcke, die sich mehrere Sammlungen teilen.
 - Das Handle einer Sammlung, das Handle eines gespeicherten Feldes oder den Typ eines Feldes zu ändern.

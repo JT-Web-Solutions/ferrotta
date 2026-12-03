@@ -90,13 +90,30 @@ pub struct Field {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub collection: Option<String>,
     /// The most entries an `entries` field may link, files an `images` or `files` field may
-    /// hold, or rows a `group` field may have.
+    /// hold, rows a `group` field may have, or blocks a `blocks` field may have.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max: Option<u32>,
     /// The fields of each row of a `group` field.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fields: Vec<Field>,
+    /// The kinds of block a `blocks` field offers.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub sets: Vec<BlockSet>,
 }
+
+/// A kind of block, such as a quote or a gallery, with the fields a block of that kind holds.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct BlockSet {
+    pub handle: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub label: Option<Label>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub fields: Vec<Field>,
+}
+
+/// Where a stored block names its kind, which is why no field of a block may use that handle.
+pub const BLOCK_TYPE: &str = "type";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -119,14 +136,16 @@ pub enum FieldType {
     Files,
     /// Rows that each hold the same set of fields.
     Group,
+    /// Blocks of different kinds in an order of the editor's choice, each with its kind's fields.
+    Blocks,
     /// A heading that divides the form; it stores nothing.
     Section,
 }
 
 impl FieldType {
-    /// Whether a field of this type may be part of a `group` field's rows.
+    /// Whether a field of this type may be part of a `group` field's rows or of a block.
     pub fn fits_in_group(self) -> bool {
-        !matches!(self, Self::Group | Self::Section)
+        !matches!(self, Self::Group | Self::Blocks | Self::Section)
     }
 
     /// Whether a field of this type holds a list of assets, by their ids.
@@ -494,7 +513,7 @@ pub(crate) fn check_fields(fields: &[&Field], top_level: bool, reserved: &[&str]
         }
 
         if !top_level && !field.kind.fits_in_group() {
-            return Err(format!("the field `{handle}` can't be part of a group"));
+            return Err(format!("the field `{handle}` can't be part of a group or a block"));
         }
 
         match field.kind {
@@ -512,6 +531,27 @@ pub(crate) fn check_fields(fields: &[&Field], top_level: bool, reserved: &[&str]
                 let rows: Vec<&Field> = field.fields.iter().collect();
 
                 check_fields(&rows, false, &[])?;
+            }
+            FieldType::Blocks => {
+                if field.sets.is_empty() {
+                    return Err(format!("the blocks field `{handle}` needs `sets`"));
+                }
+
+                for (index, set) in field.sets.iter().enumerate() {
+                    let kind = set.handle.as_str();
+
+                    if !Collection::is_field_handle(kind) {
+                        return Err(format!("the set handle `{kind}` may only use a-z, 0-9, and `_`"));
+                    }
+
+                    if field.sets[..index].iter().any(|earlier| earlier.handle == kind) {
+                        return Err(format!("the set handle `{kind}` is used twice"));
+                    }
+
+                    let fields: Vec<&Field> = set.fields.iter().collect();
+
+                    check_fields(&fields, false, &[BLOCK_TYPE])?;
+                }
             }
             _ => {}
         }
@@ -535,6 +575,7 @@ pub(crate) fn clean_fields<'a>(
 
         let cleaned = match field.kind {
             FieldType::Group => field.clean_rows(value, &path, errors),
+            FieldType::Blocks => field.clean_blocks(value, &path, errors),
             _ => field.clean(value),
         };
 
@@ -584,6 +625,82 @@ impl Field {
         }
 
         Ok(Value::Array(cleaned))
+    }
+
+    /// Cleans the blocks of a blocks field. Problems inside a block are collected under
+    /// `{path}.{position}.{handle}`, counting every block that was sent.
+    ///
+    /// A block of a kind the field no longer offers is dropped, like any value without a field.
+    fn clean_blocks(
+        &self,
+        value: Option<&Value>,
+        path: &str,
+        errors: &mut InvalidInput,
+    ) -> Result<Value, &'static str> {
+        let blocks = match value {
+            None | Some(Value::Null) => &Vec::new(),
+            Some(Value::Array(blocks)) => blocks,
+            Some(_) => return Err("validation.invalid"),
+        };
+
+        let mut cleaned = Vec::with_capacity(blocks.len());
+
+        for (index, block) in blocks.iter().enumerate() {
+            let Some(block) = block.as_object() else {
+                return Err("validation.invalid");
+            };
+
+            let Some(set) = self.set_of(block) else {
+                continue;
+            };
+
+            let mut values = clean_fields(set.fields.iter(), block, &format!("{path}.{index}"), errors);
+
+            values.insert(BLOCK_TYPE.to_owned(), Value::String(set.handle.clone()));
+            cleaned.push(Value::Object(values));
+        }
+
+        if cleaned.is_empty() && self.required {
+            return Err("validation.required");
+        }
+
+        if self.max.is_some_and(|max| cleaned.len() > max as usize) {
+            return Err("validation.too_many");
+        }
+
+        Ok(Value::Array(cleaned))
+    }
+
+    /// The kind of a stored block, if the field still offers it.
+    pub fn set_of(&self, block: &Map<String, Value>) -> Option<&BlockSet> {
+        let kind = block.get(BLOCK_TYPE)?.as_str()?;
+
+        self.sets.iter().find(|set| set.handle == kind)
+    }
+
+    /// The rows of a group or the blocks of a blocks field, each with the fields it holds.
+    /// Any other field has none.
+    pub fn rows<'a>(&'a self, stored: Option<&'a Value>) -> Vec<(Vec<&'a Field>, &'a Map<String, Value>)> {
+        let rows = stored
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_object);
+
+        match self.kind {
+            FieldType::Group => rows.map(|row| (self.fields.iter().collect(), row)).collect(),
+            FieldType::Blocks => rows
+                .filter_map(|block| Some((self.set_of(block)?.fields.iter().collect(), block)))
+                .collect(),
+            _ => Vec::new(),
+        }
+    }
+
+    /// Every field that rows or blocks of this field can hold.
+    pub fn inner_fields(&self) -> impl Iterator<Item = &Field> {
+        self.fields
+            .iter()
+            .chain(self.sets.iter().flat_map(|set| set.fields.iter()))
     }
 
     /// Cleans the ids of the entries or assets a field links, keeping their order and dropping repeats.
@@ -714,6 +831,19 @@ impl Field {
             .map(|(value, label)| serde_json::json!({ "value": value, "label": label.in_locale(locale) }))
             .collect();
         let fields: Vec<Value> = self.fields.iter().map(|field| field.for_admin(locale)).collect();
+        let sets: Vec<Value> = self
+            .sets
+            .iter()
+            .map(|set| {
+                let fields: Vec<Value> = set.fields.iter().map(|field| field.for_admin(locale)).collect();
+
+                serde_json::json!({
+                    "handle": set.handle,
+                    "label": set.label.as_ref().map_or_else(|| set.handle.headline(), |label| label.in_locale(locale)),
+                    "fields": fields,
+                })
+            })
+            .collect();
 
         serde_json::json!({
             "handle": self.handle,
@@ -726,6 +856,7 @@ impl Field {
             "collection": self.collection,
             "max": self.max,
             "fields": fields,
+            "sets": sets,
         })
     }
 
@@ -737,6 +868,15 @@ impl Field {
             .map(|(value, label)| serde_json::json!({ "value": value, "label": label.texts() }))
             .collect();
         let fields: Vec<Value> = self.fields.iter().map(Self::for_editing).collect();
+        let sets: Vec<Value> = self
+            .sets
+            .iter()
+            .map(|set| {
+                let fields: Vec<Value> = set.fields.iter().map(Self::for_editing).collect();
+
+                serde_json::json!({ "handle": set.handle, "label": texts(set.label.as_ref()), "fields": fields })
+            })
+            .collect();
 
         serde_json::json!({
             "handle": self.handle,
@@ -749,6 +889,7 @@ impl Field {
             "collection": self.collection,
             "max": self.max,
             "fields": fields,
+            "sets": sets,
         })
     }
 }

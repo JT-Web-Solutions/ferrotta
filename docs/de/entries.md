@@ -95,6 +95,19 @@ Ein Feld vom Typ **Wiederholbare Gruppe** enthält Zeilen mit jeweils denselben 
 - Ziehe eine Zeile am Griff oben links, um die Reihenfolge zu ändern.
 - Wähle das Papierkorb-Symbol oben rechts in einer Zeile, um sie zu entfernen.
 
+### Inhaltsblöcke
+
+Ein Feld vom Typ **Inhaltsblöcke** baut eine Seite aus Bausteinen verschiedener Art, etwa Text, einer Galerie oder einem Zitat. Welche Blocktypen es gibt, wird [im Blueprint der Sammlung festgelegt](collections.md#blocktypen).
+
+- Wähle **Block hinzufügen** und dann den Blocktyp. Der Block wird am Ende angefügt; fülle seine Felder aus. Bietet das Feld nur einen Typ an, nennt die Schaltfläche ihn und fügt ihn sofort hinzu.
+- Ziehe einen Block am Griff oben links, um die Reihenfolge zu ändern.
+- Wähle den Namen eines Blocks, um seine Felder einzuklappen, und noch einmal, um sie wieder zu zeigen. Das hilft, bei einer langen Seite den Überblick zu behalten. Das Einklappen ändert nichts an dem, was gespeichert wird, und ein Block mit einem Fehler bleibt offen.
+- Wähle das Papierkorb-Symbol oben rechts in einem Block, um ihn zu entfernen.
+
+Erlaubt das Feld nur eine bestimmte Zahl von Blöcken, verschwindet die Schaltfläche, sobald diese Zahl erreicht ist.
+
+Ein Block, der als **Unbekannter Block** angezeigt wird, gehört zu einem Typ, der aus dem Blueprint entfernt wurde. Deine Website zeigt ihn nicht mehr, und beim Speichern des Eintrags wird er entfernt.
+
 ## Einen Eintrag veröffentlichen
 
 Ein Eintrag ist ein **Entwurf**, bis du ihn veröffentlichst. Unter **Einstellungen**:

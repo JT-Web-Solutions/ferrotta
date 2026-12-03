@@ -1,5 +1,6 @@
 import {
     AlignLeftIcon,
+    BlocksIcon,
     CalendarIcon,
     HeadingIcon,
     ImageIcon,
@@ -49,11 +50,12 @@ export const fieldTypes: { type: FieldType; icon: LucideIcon; name: TranslationK
     { type: 'images', icon: ImagesIcon, name: 'fieldtypes.images', description: 'fieldtypes.images.description' },
     { type: 'files', icon: FilesIcon, name: 'fieldtypes.files', description: 'fieldtypes.files.description' },
     { type: 'group', icon: Rows3Icon, name: 'fieldtypes.group', description: 'fieldtypes.group.description' },
+    { type: 'blocks', icon: BlocksIcon, name: 'fieldtypes.blocks', description: 'fieldtypes.blocks.description' },
     { type: 'section', icon: HeadingIcon, name: 'fieldtypes.section', description: 'fieldtypes.section.description' },
 ];
 
-/** The types a group's rows can't contain. */
-export const notInGroups: FieldType[] = ['group', 'section'];
+/** The types that neither a group's rows nor a block can contain. */
+export const notInGroups: FieldType[] = ['group', 'blocks', 'section'];
 
 /** The shares of the form's width a field may take, in percent. */
 export const widths = [25, 33, 50, 66, 75, 100];
@@ -93,5 +95,5 @@ export function emptyValue(field: Pick<Field, 'type'>): FieldValue {
         return null;
     }
 
-    return ['entries', 'images', 'files', 'group'].includes(field.type) ? [] : '';
+    return ['entries', 'images', 'files', 'group', 'blocks'].includes(field.type) ? [] : '';
 }

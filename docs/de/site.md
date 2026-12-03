@@ -91,7 +91,7 @@ Um einer Sammlung eine eigene Seite zu geben, lege eine Datei an, die nach dem H
 ```html
 {% extends "site.layout" %}
 
-{% block title %}{{ entry.title }} – {{ site.name }}{% endblock %}
+{% block title %}{{ entry.title }} | {{ site.name }}{% endblock %}
 
 {% block content %}
     <article>
@@ -112,7 +112,7 @@ Um einer Sammlung eine eigene Übersichtsseite zu geben, lege eine Datei an, die
 ```html
 {% extends "site.layout" %}
 
-{% block title %}{{ collection.title }} – {{ site.name }}{% endblock %}
+{% block title %}{{ collection.title }} | {{ site.name }}{% endblock %}
 
 {% block content %}
     <h1>{{ collection.title }}</h1>

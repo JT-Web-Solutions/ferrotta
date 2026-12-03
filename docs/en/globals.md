@@ -11,7 +11,7 @@ Values are grouped into **global sets**. CRUST comes with one set, **Search engi
 
     | Field | What it does |
     | --- | --- |
-    | **Site name** | Follows the title of every page in the browser's tab and in search results, as in "About us – Site name". Left empty, the site uses `APP_NAME` from `.env` |
+    | **Site name** | Follows the title of every page in the browser's tab and in search results, as in "About us \| Site name". Left empty, the site uses `APP_NAME` from `.env` |
     | **Description** | One or two sentences that search engines show below the title. It's used for every page that has no description of its own |
     | **Picture for shared links** | The picture shown when someone shares a page on a social network or in a messenger |
     | **Hide the site from search engines** | Asks search engines not to list any page of the site. Useful while a site is being built |
@@ -87,7 +87,7 @@ Templates are also given `seo`, which holds the values of the **Search engines**
 
 | Name | What it holds |
 | --- | --- |
-| `seo.title` | The whole title of the page, such as `About us – Site name` |
+| `seo.title` | The whole title of the page, such as `About us \| Site name` |
 | `seo.page_title` | The page's own title, without the site's name |
 | `seo.site_name` | **Site name**, or `APP_NAME` when it's empty |
 | `seo.description` | The description, or nothing |

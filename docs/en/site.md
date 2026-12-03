@@ -91,7 +91,7 @@ To give one collection its own page, add a file named after the collection's han
 ```html
 {% extends "site.layout" %}
 
-{% block title %}{{ entry.title }} – {{ site.name }}{% endblock %}
+{% block title %}{{ entry.title }} | {{ site.name }}{% endblock %}
 
 {% block content %}
     <article>
@@ -112,7 +112,7 @@ To give one collection its own overview page, add a file named after the collect
 ```html
 {% extends "site.layout" %}
 
-{% block title %}{{ collection.title }} – {{ site.name }}{% endblock %}
+{% block title %}{{ collection.title }} | {{ site.name }}{% endblock %}
 
 {% block content %}
     <h1>{{ collection.title }}</h1>

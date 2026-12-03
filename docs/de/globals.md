@@ -11,7 +11,7 @@ Die Werte sind in **Global-Sets** zusammengefasst. CRUST bringt ein Set mit, **S
 
     | Feld | Was es bewirkt |
     | --- | --- |
-    | **Name der Website** | Steht im Browser-Tab und in Suchergebnissen hinter dem Titel jeder Seite, wie in „Über uns – Name der Website“. Bleibt das Feld leer, verwendet die Website `APP_NAME` aus `.env` |
+    | **Name der Website** | Steht im Browser-Tab und in Suchergebnissen hinter dem Titel jeder Seite, wie in „Über uns \| Name der Website“. Bleibt das Feld leer, verwendet die Website `APP_NAME` aus `.env` |
     | **Beschreibung** | Ein bis zwei Sätze, die Suchmaschinen unter dem Titel zeigen. Sie gilt für jede Seite, die keine eigene Beschreibung hat |
     | **Bild für geteilte Links** | Das Bild, das erscheint, wenn jemand eine Seite in einem sozialen Netzwerk oder Messenger teilt |
     | **Website vor Suchmaschinen verbergen** | Bittet Suchmaschinen, keine Seite der Website aufzuführen. Nützlich, solange eine Website noch entsteht |
@@ -87,7 +87,7 @@ Templates bekommen außerdem `seo`. Darin stehen die Werte des Sets **Suchmaschi
 
 | Name | Was er enthält |
 | --- | --- |
-| `seo.title` | Der ganze Titel der Seite, etwa `About us – Site name` |
+| `seo.title` | Der ganze Titel der Seite, etwa `About us \| Site name` |
 | `seo.page_title` | Der eigene Titel der Seite, ohne den Namen der Website |
 | `seo.site_name` | **Name der Website**, oder `APP_NAME`, wenn das Feld leer ist |
 | `seo.description` | Die Beschreibung, oder nichts |

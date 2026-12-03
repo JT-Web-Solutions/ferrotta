@@ -190,7 +190,7 @@ fn seo(globals: &Map<String, Value>, title: &str, entry: Option<&Map<String, Val
         "title": if page_title.is_empty() || page_title == site_name {
             site_name.clone()
         } else {
-            format!("{page_title} – {site_name}")
+            format!("{page_title} | {site_name}")
         },
         "page_title": page_title,
         "site_name": site_name,

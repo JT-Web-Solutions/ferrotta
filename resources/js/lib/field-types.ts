@@ -1,7 +1,9 @@
 import {
     AlignLeftIcon,
+    AtSignIcon,
     BlocksIcon,
     CalendarIcon,
+    CircleDotIcon,
     HeadingIcon,
     ImageIcon,
     Link2Icon,
@@ -10,9 +12,12 @@ import {
     FilesIcon,
     ImagesIcon,
     HashIcon,
+    ListChecksIcon,
     ListIcon,
     type LucideIcon,
+    PhoneIcon,
     PilcrowIcon,
+    StarIcon,
     ToggleLeftIcon,
     TypeIcon,
 } from 'lucide-react';
@@ -20,7 +25,7 @@ import {
 import type { TranslationKey } from '@/lib/i18n';
 import type { Field, FieldType, FieldValue } from '@/types';
 
-/** The kinds of field a collection can have, in the order the blueprint editor offers them. */
+/** Every kind of field, for collections and global sets first and then those only forms have. */
 export const fieldTypes: { type: FieldType; icon: LucideIcon; name: TranslationKey; description: TranslationKey }[] = [
     { type: 'text', icon: TypeIcon, name: 'fieldtypes.text', description: 'fieldtypes.text.description' },
     {
@@ -52,7 +57,47 @@ export const fieldTypes: { type: FieldType; icon: LucideIcon; name: TranslationK
     { type: 'group', icon: Rows3Icon, name: 'fieldtypes.group', description: 'fieldtypes.group.description' },
     { type: 'blocks', icon: BlocksIcon, name: 'fieldtypes.blocks', description: 'fieldtypes.blocks.description' },
     { type: 'section', icon: HeadingIcon, name: 'fieldtypes.section', description: 'fieldtypes.section.description' },
+    { type: 'email', icon: AtSignIcon, name: 'fieldtypes.email', description: 'fieldtypes.email.description' },
+    { type: 'phone', icon: PhoneIcon, name: 'fieldtypes.phone', description: 'fieldtypes.phone.description' },
+    { type: 'radio', icon: CircleDotIcon, name: 'fieldtypes.radio', description: 'fieldtypes.radio.description' },
+    {
+        type: 'checkboxes',
+        icon: ListChecksIcon,
+        name: 'fieldtypes.checkboxes',
+        description: 'fieldtypes.checkboxes.description',
+    },
+    { type: 'rating', icon: StarIcon, name: 'fieldtypes.rating', description: 'fieldtypes.rating.description' },
 ];
+
+/** The types only a form of the site has. */
+const onlyInForms: FieldType[] = ['email', 'phone', 'radio', 'checkboxes', 'rating'];
+
+/** The types a form of the site asks for, in the order its editor offers them. */
+const inForms: FieldType[] = [
+    'text',
+    'textarea',
+    'email',
+    'phone',
+    'number',
+    'date',
+    'select',
+    'radio',
+    'checkboxes',
+    'toggle',
+    'rating',
+    'section',
+];
+
+/** What kind of thing a set of fields describes: the content of entries and global sets, or a form of the site. */
+export type FieldPurpose = 'content' | 'form';
+
+/** The kinds of field that can be added, in the order the editor offers them. */
+export function fieldTypesFor(purpose: FieldPurpose) {
+    return purpose === 'form' ? inForms.map(fieldType) : fieldTypes.filter((type) => !onlyInForms.includes(type.type));
+}
+
+/** The types that let people choose among options. */
+export const withOptions: FieldType[] = ['select', 'radio', 'checkboxes'];
 
 /** The types that neither a group's rows nor a block can contain. */
 export const notInGroups: FieldType[] = ['group', 'blocks', 'section'];

@@ -21,15 +21,17 @@ pub const IMPERSONATE: &str = "users.impersonate";
 
 /// Everything a role can be allowed besides the entries of single collections, in the order the
 /// admin lists it.
-pub const PERMISSIONS: [&str; 11] = [
+pub const PERMISSIONS: [&str; 13] = [
     ENTRIES,
     "navigation.edit",
     "globals.edit",
     "assets.edit",
+    "forms.submissions",
     "collections.manage",
     "navigation.manage",
     "globals.manage",
     "assets.manage",
+    "forms.manage",
     "settings",
     "users",
     IMPERSONATE,

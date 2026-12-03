@@ -5,6 +5,8 @@ mod console;
 pub mod content;
 pub mod docs;
 pub mod events;
+pub mod form_pages;
+pub mod forms;
 pub mod globals;
 pub mod http;
 pub mod images;

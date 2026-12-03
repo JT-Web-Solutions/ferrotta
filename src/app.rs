@@ -3,6 +3,7 @@ use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
 
 use crate::config::services::{Mailgun, Smtp};
+use crate::form_pages;
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
 use crate::images;
 use crate::lists;
@@ -47,6 +48,7 @@ pub fn configure() -> ApplicationBuilder {
                 environment.add_function("year", || laravel::now().year());
                 environment.add_function("image", images::for_template);
                 environment.add_function("entries", lists::for_template);
+                environment.add_function("form", form_pages::for_template);
                 environment.add_function("srcset", images::srcset_for_template);
                 environment.add_function("picture", images::tag_for_template);
                 environment.add_filter("filesize", site::file_size);

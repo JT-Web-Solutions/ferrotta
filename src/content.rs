@@ -23,7 +23,7 @@ const SLUG: &str = "{slug}";
 pub const HOME: &str = "home";
 
 /// First path segments that belong to the application, so no collection may claim them.
-const RESERVED_SEGMENTS: [&str; 5] = ["admin", "api", "build", "storage", "up"];
+const RESERVED_SEGMENTS: [&str; 6] = ["admin", "api", "build", "forms", "storage", "up"];
 
 /// A group of entries that share the same fields, defined in `content/collections/{handle}.yaml`.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -99,6 +99,59 @@ pub struct Field {
     /// The kinds of block a `blocks` field offers.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub sets: Vec<BlockSet>,
+    /// When a form shows the field. Without it, the field is always there.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub show_if: Option<Condition>,
+}
+
+/// What an earlier answer must be for a form to show a field.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Condition {
+    /// The handle of the field whose answer decides.
+    pub field: String,
+    pub is: Comparison,
+    /// What the answer is compared with. `filled` and `empty` need none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub value: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Comparison {
+    Equal,
+    Different,
+    Filled,
+    Empty,
+}
+
+impl Condition {
+    /// Whether the answers that were given so far let the field show.
+    pub fn holds(&self, answers: &Map<String, Value>) -> bool {
+        let answer = answers.get(&self.field);
+        let given: Vec<String> = match answer {
+            Some(Value::Array(values)) => values.iter().filter_map(as_answer).collect(),
+            Some(value) => as_answer(value).into_iter().collect(),
+            None => Vec::new(),
+        };
+
+        match self.is {
+            Comparison::Equal => given.contains(&self.value),
+            Comparison::Different => !given.contains(&self.value),
+            Comparison::Filled => !given.is_empty(),
+            Comparison::Empty => given.is_empty(),
+        }
+    }
+}
+
+/// An answer as the text a condition compares, or nothing for an answer that wasn't given.
+fn as_answer(value: &Value) -> Option<String> {
+    match value {
+        Value::String(text) if !text.is_empty() => Some(text.clone()),
+        Value::Number(number) => Some(number.to_string()),
+        Value::Bool(true) => Some("true".to_owned()),
+        _ => None,
+    }
 }
 
 /// A kind of block, such as a quote or a gallery, with the fields a block of that kind holds.
@@ -138,6 +191,15 @@ pub enum FieldType {
     Group,
     /// Blocks of different kinds in an order of the editor's choice, each with its kind's fields.
     Blocks,
+    /// An email address. Like the four types below, only forms have it.
+    Email,
+    Phone,
+    /// One of the options, all of them in view.
+    Radio,
+    /// Any number of the options.
+    Checkboxes,
+    /// A number of stars, from one to five.
+    Rating,
     /// A heading that divides the form; it stores nothing.
     Section,
 }
@@ -146,6 +208,28 @@ impl FieldType {
     /// Whether a field of this type may be part of a `group` field's rows or of a block.
     pub fn fits_in_group(self) -> bool {
         !matches!(self, Self::Group | Self::Blocks | Self::Section)
+    }
+
+    /// Whether only forms on the site have fields of this type.
+    pub fn only_in_forms(self) -> bool {
+        matches!(
+            self,
+            Self::Email | Self::Phone | Self::Radio | Self::Checkboxes | Self::Rating
+        )
+    }
+
+    /// Whether a visitor of the site can fill in a field of this type.
+    pub fn fits_in_form(self) -> bool {
+        self.only_in_forms()
+            || matches!(
+                self,
+                Self::Text | Self::Textarea | Self::Number | Self::Toggle | Self::Date | Self::Select | Self::Section
+            )
+    }
+
+    /// Whether a field of this type offers options to choose from.
+    pub fn has_options(self) -> bool {
+        matches!(self, Self::Select | Self::Radio | Self::Checkboxes)
     }
 
     /// Whether a field of this type holds a list of assets, by their ids.
@@ -413,7 +497,7 @@ impl Collection {
 
         let fields: Vec<&Field> = self.all_fields().collect();
 
-        check_fields(&fields, true, &RESERVED_HANDLES)
+        check_fields(&fields, true, &RESERVED_HANDLES, Purpose::Entries)
     }
 
     /// Checks submitted values against the fields and returns what to store.
@@ -489,8 +573,32 @@ fn no_texts() -> BTreeMap<&'static str, String> {
     Label::Plain(String::new()).texts()
 }
 
+/// What a list of fields is for, which decides the types it may hold.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Purpose {
+    /// The fields of entries, which every entry adds its title, slug, and status to.
+    Entries,
+    Globals,
+    /// The questions of a form on the site.
+    Form,
+}
+
+impl Purpose {
+    pub fn allows(self, kind: FieldType) -> bool {
+        match self {
+            Self::Form => kind.fits_in_form(),
+            Self::Entries | Self::Globals => !kind.only_in_forms(),
+        }
+    }
+}
+
 /// Says what's wrong with a form's fields. `reserved` are the handles every entry already has.
-pub(crate) fn check_fields(fields: &[&Field], top_level: bool, reserved: &[&str]) -> Result<(), String> {
+pub(crate) fn check_fields(
+    fields: &[&Field],
+    top_level: bool,
+    reserved: &[&str],
+    purpose: Purpose,
+) -> Result<(), String> {
     for (index, field) in fields.iter().enumerate() {
         let handle = field.handle.as_str();
 
@@ -512,13 +620,29 @@ pub(crate) fn check_fields(fields: &[&Field], top_level: bool, reserved: &[&str]
             return Err(format!("the width of `{handle}` must be 25, 33, 50, 66, 75, or 100"));
         }
 
+        if !purpose.allows(field.kind) {
+            return Err(format!("the field `{handle}` has a type that doesn't belong here"));
+        }
+
+        if field.show_if.is_some() && purpose != Purpose::Form {
+            return Err(format!("only a form's field can have `show_if`, not `{handle}`"));
+        }
+
+        if let Some(condition) = &field.show_if
+            && !fields[..index].iter().any(|earlier| earlier.handle == condition.field)
+        {
+            return Err(format!(
+                "`show_if` of `{handle}` must name a field that comes before it"
+            ));
+        }
+
         if !top_level && !field.kind.fits_in_group() {
             return Err(format!("the field `{handle}` can't be part of a group or a block"));
         }
 
         match field.kind {
-            FieldType::Select if field.options.is_empty() => {
-                return Err(format!("the select field `{handle}` needs `options`"));
+            kind if kind.has_options() && field.options.is_empty() => {
+                return Err(format!("the field `{handle}` needs `options`"));
             }
             FieldType::Entries if !field.collection.as_deref().is_some_and(Collection::is_handle) => {
                 return Err(format!("the entries field `{handle}` needs a `collection`"));
@@ -530,7 +654,7 @@ pub(crate) fn check_fields(fields: &[&Field], top_level: bool, reserved: &[&str]
 
                 let rows: Vec<&Field> = field.fields.iter().collect();
 
-                check_fields(&rows, false, &[])?;
+                check_fields(&rows, false, &[], purpose)?;
             }
             FieldType::Blocks => {
                 if field.sets.is_empty() {
@@ -550,7 +674,7 @@ pub(crate) fn check_fields(fields: &[&Field], top_level: bool, reserved: &[&str]
 
                     let fields: Vec<&Field> = set.fields.iter().collect();
 
-                    check_fields(&fields, false, &[BLOCK_TYPE])?;
+                    check_fields(&fields, false, &[BLOCK_TYPE], purpose)?;
                 }
             }
             _ => {}
@@ -738,19 +862,73 @@ impl Field {
         Ok(serde_json::json!(ids))
     }
 
-    fn clean(&self, value: Option<&Value>) -> Result<Value, &'static str> {
+    pub(crate) fn clean(&self, value: Option<&Value>) -> Result<Value, &'static str> {
         if self.kind == FieldType::Entries || self.kind.lists_assets() {
             return self.clean_ids(value);
         }
 
         if self.kind == FieldType::Toggle {
-            return match value {
-                None | Some(Value::Null) => Ok(Value::Bool(false)),
-                Some(Value::Bool(on)) => Ok(Value::Bool(*on)),
+            let on = match value {
+                None | Some(Value::Null) => false,
+                Some(Value::Bool(on)) => *on,
                 // Plain HTML forms send text instead of a boolean.
-                Some(Value::String(text)) if matches!(text.as_str(), "1" | "true" | "on") => Ok(Value::Bool(true)),
-                Some(Value::String(text)) if matches!(text.as_str(), "" | "0" | "false") => Ok(Value::Bool(false)),
+                Some(Value::String(text)) if matches!(text.as_str(), "1" | "true" | "on") => true,
+                Some(Value::String(text)) if matches!(text.as_str(), "" | "0" | "false") => false,
+                Some(_) => return Err("validation.invalid"),
+            };
+
+            // A form asks for consent with a box that has to be ticked.
+            return if self.required && !on {
+                Err("validation.accepted")
+            } else {
+                Ok(Value::Bool(on))
+            };
+        }
+
+        if self.kind == FieldType::Checkboxes {
+            let chosen: Vec<&str> = match value {
+                None | Some(Value::Null) => Vec::new(),
+                Some(Value::String(one)) if one.is_empty() => Vec::new(),
+                Some(Value::String(one)) => vec![one.as_str()],
+                Some(Value::Array(several)) => several
+                    .iter()
+                    .map(|choice| choice.as_str().ok_or("validation.invalid"))
+                    .collect::<Result<_, _>>()?,
+                Some(_) => return Err("validation.invalid"),
+            };
+
+            if chosen.iter().any(|choice| !self.options.contains_key(*choice)) {
+                return Err("validation.option");
+            }
+
+            if chosen.is_empty() && self.required {
+                return Err("validation.required");
+            }
+
+            // In the order the form lists the options, each one once.
+            let chosen: Vec<&String> = self
+                .options
+                .keys()
+                .filter(|option| chosen.contains(&option.as_str()))
+                .collect();
+
+            return Ok(serde_json::json!(chosen));
+        }
+
+        if self.kind == FieldType::Rating {
+            let stars = match value {
+                None | Some(Value::Null) => None,
+                Some(Value::Number(stars)) => stars.as_u64(),
+                Some(Value::String(text)) if text.trim().is_empty() => None,
+                Some(Value::String(text)) => Some(text.trim().parse::<u64>().map_err(|_| "validation.invalid")?),
+                Some(_) => return Err("validation.invalid"),
+            };
+
+            return match stars {
+                Some(stars) if (1..=STARS).contains(&stars) => Ok(serde_json::json!(stars)),
                 Some(_) => Err("validation.invalid"),
+                None if self.required => Err("validation.required"),
+                None => Ok(Value::Null),
             };
         }
 
@@ -818,10 +996,20 @@ impl Field {
 
         match self.kind {
             FieldType::Date if text.parse::<civil::Date>().is_err() => Err("validation.date"),
-            FieldType::Select if !self.options.contains_key(text) => Err("validation.option"),
+            FieldType::Select | FieldType::Radio if !self.options.contains_key(text) => Err("validation.option"),
+            FieldType::Email if !is_email(text) => Err("validation.email"),
+            FieldType::Phone if !is_phone(text) => Err("validation.phone"),
+            FieldType::Email | FieldType::Phone if text.chars().count() > 255 => Err("validation.too_long"),
             FieldType::Text if text.contains('\n') => Err("validation.single_line"),
             _ => Ok(Value::String(text.to_owned())),
         }
+    }
+
+    /// The field's name in a language, which is made from its handle when it has none.
+    pub fn label_in(&self, locale: &str) -> String {
+        self.label
+            .as_ref()
+            .map_or_else(|| self.handle.headline(), |label| label.in_locale(locale))
     }
 
     fn for_admin(&self, locale: &str) -> Value {
@@ -857,6 +1045,7 @@ impl Field {
             "max": self.max,
             "fields": fields,
             "sets": sets,
+            "show_if": self.show_if,
         })
     }
 
@@ -890,8 +1079,34 @@ impl Field {
             "max": self.max,
             "fields": fields,
             "sets": sets,
+            "show_if": self.show_if,
         })
     }
+}
+
+/// The most stars a rating can give.
+pub const STARS: u64 = 5;
+
+/// Whether a text looks like an email address: something, an `@`, and a domain with a dot.
+pub fn is_email(text: &str) -> bool {
+    let Some((name, domain)) = text.split_once('@') else {
+        return false;
+    };
+
+    !name.is_empty()
+        && !text.contains(char::is_whitespace)
+        && !domain.contains('@')
+        && domain
+            .split_once('.')
+            .is_some_and(|(host, rest)| !host.is_empty() && !rest.is_empty() && !rest.ends_with('.'))
+}
+
+/// Whether a text looks like a phone number, however its digits are grouped.
+fn is_phone(text: &str) -> bool {
+    text.chars().filter(char::is_ascii_digit).count() >= 5
+        && text
+            .chars()
+            .all(|c| c.is_ascii_digit() || matches!(c, ' ' | '+' | '-' | '/' | '(' | ')' | '.'))
 }
 
 /// The folder on the public disk that holds what editors upload.

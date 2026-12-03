@@ -184,6 +184,7 @@ Wird ein gewähltes Template gelöscht oder umbenannt, fällt die Seite des Eint
 | `site.locale` | Die Sprache der gezeigten Website, etwa `en` oder `en-GB`; siehe [Die Sprache der Website](#die-sprache-der-website) |
 | `site.handle`, `site.title`, `site.url` | Die gezeigte [Website](websites.md#websites-in-templates): ihr Handle, ihr Name und die Adresse ihrer Startseite |
 | `translations` | Dieselbe Seite auf jeder [Website](websites.md#die-fassungen-einer-seite-verlinken), die sie hat, für einen Sprachumschalter |
+| `form("contact")` | Das [Formular](forms.md#ein-formular-auf-deine-website-setzen) mit diesem Handle, bereit zum Ausfüllen |
 | `year()` | Das aktuelle Jahr, wie es die Fußzeile von `layout.html` zeigt: `&copy; {{ year() }} {{ site.name }}` |
 
 Was der Wert eines Feldes ist, hängt von seinem Typ ab:
@@ -456,7 +457,7 @@ Zwei Dinge solltest du beim Schreiben von Templates wissen:
 
 Du musst Tailwind nicht verwenden. Gewöhnliche CSS-Regeln, die du in `site.css` schreibst, funktionieren ebenso.
 
-JavaScript für deine Seiten gehört in `resources/js/site.ts`. Die Datei ist anfangs leer, weil die mitgelieferten Seiten keines brauchen.
+JavaScript für deine Seiten gehört in `resources/js/site.ts`. Die Datei bringt das Skript mit, mit dem [Formulare](forms.md#ein-formular-auf-deine-website-setzen) ihre Antworten senden, ohne die Seite zu verlassen; ergänze dein eigenes darunter.
 
 `layout.html` lädt beide Dateien mit dieser Zeile:
 

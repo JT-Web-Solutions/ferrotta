@@ -3,7 +3,7 @@ use laravel::prelude::*;
 use laravel::validation::InvalidInput;
 
 use super::collections::{TabInput, Texts, build_tabs, filled, single_page_as_fields, targets};
-use crate::content::Label;
+use crate::content::{Label, Purpose};
 use crate::globals::GlobalSet;
 use crate::locale;
 
@@ -41,7 +41,7 @@ pub async fn update(Params(set): Params<String>, form: Valid<SaveBlueprint>) -> 
         errors.add(format!("title.{}", locale::DEFAULT), "validation.required");
     }
 
-    let tabs = build_tabs(form.tabs.as_deref().unwrap_or_default(), false, &mut errors);
+    let tabs = build_tabs(form.tabs.as_deref().unwrap_or_default(), Purpose::Globals, &mut errors);
 
     if !errors.is_empty() {
         return Err(errors.into());

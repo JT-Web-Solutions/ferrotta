@@ -150,8 +150,24 @@ fn translation(website: &Website, path: &str, current: bool) -> Value {
     })
 }
 
+/// Everything the layout is given for a page that shows no entry, such as a form's own page.
+/// `path` is the page's address inside the website.
+pub async fn plain(collections: &[Collection], website: &Website, title: &str, path: &str) -> laravel::Result<Value> {
+    let current = website.address(path);
+    let nav = menus(collections, Some(&current), website).await?;
+    let globals = globals(collections, website).await?;
+
+    Ok(json!({
+        "translations": [],
+        "seo": seo(&globals, title, None),
+        "site": described_site(website),
+        "nav": nav,
+        "globals": globals,
+    }))
+}
+
 /// What templates know about the website a page belongs to.
-fn described_site(website: &Website) -> Value {
+pub fn described_site(website: &Website) -> Value {
     json!({
         "name": laravel::config().app.name,
         // The language of the page, as `<html lang>` takes it.
@@ -549,7 +565,14 @@ impl<'a> Site<'a> {
             FieldType::Toggle => json!(stored.and_then(Value::as_bool).unwrap_or_default()),
             FieldType::Number | FieldType::Date => stored.cloned().unwrap_or_default(),
             FieldType::Richtext => json!(richtext::shown(text, &self.pictures)),
-            FieldType::Text | FieldType::Textarea | FieldType::Section => json!(text),
+            FieldType::Radio => json!({
+                "value": text,
+                "label": field.options.get(text).map(|label| label.in_locale(self.website.locale())),
+            }),
+            FieldType::Checkboxes | FieldType::Rating => stored.cloned().unwrap_or_default(),
+            FieldType::Text | FieldType::Textarea | FieldType::Section | FieldType::Email | FieldType::Phone => {
+                json!(text)
+            }
         }
     }
 }

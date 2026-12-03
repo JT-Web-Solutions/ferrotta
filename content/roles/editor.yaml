@@ -6,3 +6,4 @@ permissions:
 - navigation.edit
 - globals.edit
 - assets.edit
+- forms.submissions

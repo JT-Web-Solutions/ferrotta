@@ -6,7 +6,9 @@ use laravel::prelude::*;
 use laravel::validation::InvalidInput;
 use serde::Serialize;
 
-use crate::content::{BLOCK_TYPE, BlockSet, Collection, Field, FieldType, Label, Tab, WIDTHS};
+use crate::content::{
+    BLOCK_TYPE, BlockSet, Collection, Comparison, Condition, Field, FieldType, Label, Purpose, Tab, WIDTHS,
+};
 use crate::locale;
 use crate::models::{Entry, User};
 use crate::roles::Role;
@@ -50,6 +52,15 @@ pub struct FieldInput {
     fields: Option<Vec<RowFieldInput>>,
     /// The kinds of block a blocks field offers.
     sets: Option<Vec<SetInput>>,
+    /// When a form shows the field.
+    show_if: Option<ConditionInput>,
+}
+
+#[laravel::input]
+pub struct ConditionInput {
+    field: Option<String>,
+    is: Option<String>,
+    value: Option<String>,
 }
 
 #[laravel::input]
@@ -93,6 +104,7 @@ struct Described<'a> {
     max: Option<u32>,
     rows: &'a [RowFieldInput],
     sets: &'a [SetInput],
+    show_if: Option<&'a ConditionInput>,
 }
 
 impl FieldInput {
@@ -109,6 +121,7 @@ impl FieldInput {
             max: self.max,
             rows: self.fields.as_deref().unwrap_or_default(),
             sets: self.sets.as_deref().unwrap_or_default(),
+            show_if: self.show_if.as_ref(),
         }
     }
 }
@@ -127,6 +140,7 @@ impl RowFieldInput {
             max: self.max,
             rows: &[],
             sets: &[],
+            show_if: None,
         }
     }
 }
@@ -293,7 +307,7 @@ fn blueprint(handle: String, form: &SaveCollection, mut errors: InvalidInput) ->
         errors.add(format!("title.{}", locale::DEFAULT), "validation.required");
     }
 
-    let tabs = build_tabs(form.tabs.as_deref().unwrap_or_default(), true, &mut errors);
+    let tabs = build_tabs(form.tabs.as_deref().unwrap_or_default(), Purpose::Entries, &mut errors);
 
     if !errors.is_empty() {
         return Err(errors.into());
@@ -311,9 +325,9 @@ fn blueprint(handle: String, form: &SaveCollection, mut errors: InvalidInput) ->
     })
 }
 
-/// Builds the pages of a form, reporting problems under `tabs.{position}`. `for_entries` keeps
-/// fields from using the handles every entry already has.
-pub(super) fn build_tabs(inputs: &[TabInput], for_entries: bool, errors: &mut InvalidInput) -> Vec<Tab> {
+/// Builds the pages of a form, reporting problems under `tabs.{position}`. What the fields are
+/// for decides the types and handles they may have.
+pub(super) fn build_tabs(inputs: &[TabInput], purpose: Purpose, errors: &mut InvalidInput) -> Vec<Tab> {
     let mut taken: Vec<String> = Vec::new();
     let mut tabs: Vec<Tab> = Vec::new();
 
@@ -341,7 +355,7 @@ pub(super) fn build_tabs(inputs: &[TabInput], for_entries: bool, errors: &mut In
                 &path,
                 &mut taken,
                 true,
-                for_entries,
+                purpose,
                 errors,
             ));
         }
@@ -370,7 +384,7 @@ fn build_field(
     path: &str,
     taken: &mut Vec<String>,
     top_level: bool,
-    for_entries: bool,
+    purpose: Purpose,
     errors: &mut InvalidInput,
 ) -> Option<Field> {
     let at = |name: &str| format!("{path}.{name}");
@@ -380,11 +394,16 @@ fn build_field(
         errors.add(at("handle"), "validation.required");
     } else if handle.len() > 64 || !Collection::is_field_handle(&handle) {
         errors.add(at("handle"), "validation.field_handle");
-    } else if for_entries && Collection::is_reserved(&handle) {
+    } else if purpose == Purpose::Entries && top_level && Collection::is_reserved(&handle) {
         errors.add(at("handle"), "validation.field_handle_reserved");
     } else if taken.contains(&handle) {
         errors.add(at("handle"), "validation.field_handle_taken");
     }
+
+    let show_if = input
+        .show_if
+        .filter(|_| purpose == Purpose::Form)
+        .and_then(|condition| build_condition(condition, taken, &at("show_if"), errors));
 
     taken.push(handle.clone());
 
@@ -392,7 +411,7 @@ fn build_field(
         .kind
         .as_deref()
         .and_then(field_type)
-        .filter(|kind| top_level || kind.fits_in_group());
+        .filter(|kind| purpose.allows(*kind) && (top_level || kind.fits_in_group()));
 
     let Some(kind) = kind else {
         errors.add(at("type"), "validation.invalid");
@@ -407,7 +426,7 @@ fn build_field(
 
     let mut options = IndexMap::new();
 
-    if kind == FieldType::Select {
+    if kind.has_options() {
         for (position, option) in input.options.iter().flatten().enumerate() {
             let at = |name: &str| format!("{path}.options.{position}.{name}");
             let value = option.value.as_deref().unwrap_or_default().trim().to_owned();
@@ -457,7 +476,7 @@ fn build_field(
                 &path,
                 &mut taken_in_rows,
                 false,
-                false,
+                purpose,
                 errors,
             ));
         }
@@ -492,7 +511,7 @@ fn build_field(
                     &format!("{path}.fields.{index}"),
                     &mut taken_in_set,
                     false,
-                    false,
+                    purpose,
                     errors,
                 ));
             }
@@ -520,14 +539,60 @@ fn build_field(
         kind,
         label: input.label.as_ref().and_then(Label::from_texts),
         instructions: input.instructions.as_ref().and_then(Label::from_texts),
-        // A toggle is always on or off, and a section holds nothing.
-        required: input.required.unwrap_or(false) && !matches!(kind, FieldType::Toggle | FieldType::Section),
+        // A section holds nothing. A toggle is always on or off, except in a form, where a
+        // required one has to be ticked.
+        required: input.required.unwrap_or(false)
+            && kind != FieldType::Section
+            && (kind != FieldType::Toggle || purpose == Purpose::Form),
         options,
         width,
         collection,
         max: input.max.filter(|_| counts),
         fields: rows,
         sets,
+        show_if,
+    })
+}
+
+/// Builds the condition under which a form shows a field. A condition without a field is none.
+fn build_condition(
+    input: &ConditionInput,
+    earlier: &[String],
+    path: &str,
+    errors: &mut InvalidInput,
+) -> Option<Condition> {
+    let field = input.field.as_deref().unwrap_or_default().trim();
+
+    if field.is_empty() {
+        return None;
+    }
+
+    // A field can only depend on an answer that was given before it.
+    if !earlier.iter().any(|handle| handle == field) {
+        errors.add(format!("{path}.field"), "validation.condition_field");
+    }
+
+    let comparison = input
+        .is
+        .as_deref()
+        .and_then(|name| serde_json::from_value::<Comparison>(serde_json::Value::String(name.to_owned())).ok());
+
+    let Some(is) = comparison else {
+        errors.add(format!("{path}.is"), "validation.invalid");
+        return None;
+    };
+
+    let compares = matches!(is, Comparison::Equal | Comparison::Different);
+    let value = input.value.as_deref().unwrap_or_default().trim();
+
+    if compares && value.is_empty() {
+        errors.add(format!("{path}.value"), "validation.required");
+    }
+
+    Some(Condition {
+        field: field.to_owned(),
+        is,
+        value: if compares { value.to_owned() } else { String::new() },
     })
 }
 

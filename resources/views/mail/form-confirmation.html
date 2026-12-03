@@ -1,0 +1,7 @@
+{% extends "laravel::mail.message" %}
+
+{% block content %}
+    {% for paragraph in paragraphs %}
+        <p style="white-space: pre-line">{{ paragraph }}</p>
+    {% endfor %}
+{% endblock %}

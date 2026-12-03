@@ -2,7 +2,7 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::{LimitUploads, Throttle};
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, image_variants, locale, robots, site, sitemap};
+use crate::http::handlers::{admin, form_submissions, forms, image_variants, locale, robots, site, sitemap};
 use crate::http::middleware::{forget_pages_after_changes, limit_asset_uploads, permitted, permitted_to_edit_entries};
 use crate::roles;
 
@@ -12,6 +12,11 @@ pub fn routes(route: &mut Router) {
     route.get("/sitemap.xml", sitemap::show);
     route.get("/robots.txt", robots::show);
     route.get("/img/{asset}/{signature}/{name}", image_variants::show);
+
+    route.get("/forms/{form}", forms::show);
+    route
+        .post("/forms/{form}", form_submissions::store)
+        .middleware(Throttle::per_minute(30));
 
     route.prefix("/admin").group(|route| {
         route.middleware(RedirectIfAuthenticated).group(|route| {
@@ -83,6 +88,26 @@ pub fn routes(route: &mut Router) {
                     route.get("/collections/{collection}/edit", admin::collections::edit);
                     route.put("/collections/{collection}", admin::collections::update);
                     route.delete("/collections/{collection}", admin::collections::destroy);
+                });
+
+                route
+                    .get("/forms", admin::forms::index)
+                    .middleware(permitted(&["forms.submissions", "forms.manage"]));
+                route.middleware(permitted(&["forms.submissions"])).group(|route| {
+                    route.get("/forms/{form}/submissions", admin::form_submissions::index);
+                    route.get("/forms/{form}/submissions/{submission}", admin::form_submissions::show);
+                    route.delete(
+                        "/forms/{form}/submissions/{submission}",
+                        admin::form_submissions::destroy,
+                    );
+                    route.get("/forms/{form}/export", admin::form_exports::show);
+                });
+                route.middleware(permitted(&["forms.manage"])).group(|route| {
+                    route.get("/forms/create", admin::forms::create);
+                    route.post("/forms", admin::forms::store);
+                    route.get("/forms/{form}/edit", admin::forms::edit);
+                    route.put("/forms/{form}", admin::forms::update);
+                    route.delete("/forms/{form}", admin::forms::destroy);
                 });
 
                 route

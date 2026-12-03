@@ -25,9 +25,18 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Switch } from '@/components/ui/switch';
-import { fieldType, fieldTypes, notInGroups, toHandle, widthClasses, widths } from '@/lib/field-types';
+import {
+    type FieldPurpose,
+    fieldType,
+    fieldTypesFor,
+    notInGroups,
+    toHandle,
+    widthClasses,
+    widths,
+    withOptions,
+} from '@/lib/field-types';
 import { useTranslation } from '@/lib/i18n';
-import type { BlueprintField, FieldType, Locale, Texts } from '@/types';
+import type { BlueprintField, FieldCondition, FieldType, Locale, Texts } from '@/types';
 import { cn } from 'cn';
 
 export interface EditorOption {
@@ -106,6 +115,7 @@ function newField(type: FieldType): EditorField {
         max: null,
         fields: [],
         sets: [],
+        show_if: null,
         isNew: true,
         handleEdited: type === 'section',
     };
@@ -127,6 +137,10 @@ interface ListProps {
     collections: { handle: string; title: string }[];
     /** A group's rows can't hold groups or sections of their own. */
     nested?: boolean;
+    /** Whether the fields hold content or are the questions of a form, which has its own kinds of field. */
+    purpose?: FieldPurpose;
+    /** The fields of a form's earlier pages, whose answers these fields can depend on. */
+    before?: EditorField[];
     emptyText: string;
     onChange: (fields: EditorField[]) => void;
     /** Called when fields change places, because messages are tied to positions. */
@@ -142,6 +156,8 @@ export function BlueprintFields({
     locales,
     collections,
     nested = false,
+    purpose = 'content',
+    before = [],
     emptyText,
     onChange,
     onReorder,
@@ -150,7 +166,8 @@ export function BlueprintFields({
     const { t } = useTranslation();
     const [open, setOpen] = useState<string | null>(null);
     const sensors = useSortSensors();
-    const types = nested ? fieldTypes.filter((type) => !notInGroups.includes(type.type)) : fieldTypes;
+    const offered = fieldTypesFor(purpose);
+    const types = nested ? offered.filter((type) => !notInGroups.includes(type.type)) : offered;
 
     function move({ active, over }: DragEndEvent) {
         if (over && active.id !== over.id) {
@@ -187,6 +204,10 @@ export function BlueprintFields({
                                     <FieldRow
                                         key={field.key}
                                         field={field}
+                                        purpose={purpose}
+                                        earlier={[...before, ...fields.slice(0, index)].filter(
+                                            (other) => other.type !== 'section' && other.handle !== '',
+                                        )}
                                         locales={locales}
                                         collections={collections}
                                         errors={fieldErrors}
@@ -239,6 +260,9 @@ export function BlueprintFields({
 
 interface RowProps {
     field: EditorField;
+    purpose: FieldPurpose;
+    /** The questions that come before this one in a form. */
+    earlier: EditorField[];
     open: boolean;
     locales: Locale[];
     collections: { handle: string; title: string }[];
@@ -253,6 +277,8 @@ interface RowProps {
 
 function FieldRow({
     field,
+    purpose,
+    earlier,
     open,
     locales,
     collections,
@@ -496,7 +522,7 @@ function FieldRow({
                         </>
                     )}
 
-                    {field.type === 'select' && (
+                    {withOptions.includes(field.type) && (
                         <OptionsEditor
                             options={field.options}
                             errors={errorsBelow(errors, 'options.')}
@@ -526,7 +552,7 @@ function FieldRow({
                                 <p className="text-sm text-muted-foreground">{t('blueprint.width.description')}</p>
                             </div>
 
-                            {field.type !== 'toggle' && (
+                            {(field.type !== 'toggle' || purpose === 'form') && (
                                 <div className="flex flex-col gap-2">
                                     <div className="flex h-10 items-center gap-3 sm:mt-6">
                                         <Switch
@@ -537,17 +563,145 @@ function FieldRow({
                                         <Label htmlFor={id('required')}>{t('blueprint.required')}</Label>
                                     </div>
                                     <p className="text-sm text-muted-foreground">
-                                        {t('blueprint.required.description')}
+                                        {t(
+                                            purpose === 'form'
+                                                ? 'blueprint.required.in_forms'
+                                                : 'blueprint.required.description',
+                                        )}
                                     </p>
                                 </div>
                             )}
                         </div>
                     )}
 
+                    {purpose === 'form' && (earlier.length > 0 || field.show_if) && (
+                        <ConditionEditor
+                            idPrefix={id('show-if')}
+                            condition={field.show_if}
+                            earlier={earlier}
+                            errors={errorsBelow(errors, 'show_if.')}
+                            onChange={(show_if) => onChange({ ...field, show_if })}
+                        />
+                    )}
+
                     {extra}
                 </div>
             )}
         </li>
+    );
+}
+
+interface ConditionProps {
+    idPrefix: string;
+    condition: FieldCondition | null;
+    /** The questions whose answers the field can depend on. */
+    earlier: EditorField[];
+    errors: Errors;
+    onChange: (condition: FieldCondition | null) => void;
+}
+
+/** The answer to an earlier question that a form's field waits for before it shows. */
+function ConditionEditor({ idPrefix, condition, earlier, errors, onChange }: ConditionProps) {
+    const { t, locale, message } = useTranslation();
+    const decides = earlier.find((field) => field.handle === condition?.field);
+    // A box is either ticked or not, so there is nothing to compare its answer with.
+    const comparisons: FieldCondition['is'][] =
+        decides?.type === 'toggle' ? ['filled', 'empty'] : ['equal', 'different', 'filled', 'empty'];
+    const compares = condition?.is === 'equal' || condition?.is === 'different';
+
+    function choose(handle: string) {
+        const field = earlier.find((other) => other.handle === handle);
+
+        onChange(
+            handle === '' ? null : { field: handle, is: field?.type === 'toggle' ? 'filled' : 'equal', value: '' },
+        );
+    }
+
+    return (
+        <div className="flex flex-col gap-2">
+            <div className="grid gap-4 sm:grid-cols-3">
+                <div className="flex flex-col gap-2">
+                    <Label htmlFor={`${idPrefix}-field`}>{t('blueprint.show_if')}</Label>
+                    <NativeSelect
+                        id={`${idPrefix}-field`}
+                        className="w-full"
+                        value={condition?.field ?? ''}
+                        aria-invalid={errors.field !== undefined}
+                        onChange={(event) => choose(event.target.value)}
+                    >
+                        <NativeSelectOption value="">{t('blueprint.show_if.always')}</NativeSelectOption>
+                        {earlier.map((field) => (
+                            <NativeSelectOption key={field.key} value={field.handle}>
+                                {t('blueprint.show_if.when', {
+                                    field: field.label[locale] || field.label.en || field.handle,
+                                })}
+                            </NativeSelectOption>
+                        ))}
+                        {condition && !decides && (
+                            <NativeSelectOption value={condition.field}>
+                                {t('blueprint.show_if.when', { field: condition.field })}
+                            </NativeSelectOption>
+                        )}
+                    </NativeSelect>
+                    {errors.field && <p className="text-sm text-destructive">{message(errors.field)}</p>}
+                </div>
+
+                {condition && (
+                    <div className="flex flex-col gap-2">
+                        <Label htmlFor={`${idPrefix}-is`}>{t('blueprint.show_if.is')}</Label>
+                        <NativeSelect
+                            id={`${idPrefix}-is`}
+                            className="w-full"
+                            value={condition.is}
+                            aria-invalid={errors.is !== undefined}
+                            onChange={(event) =>
+                                onChange({ ...condition, is: event.target.value as FieldCondition['is'] })
+                            }
+                        >
+                            {comparisons.map((comparison) => (
+                                <NativeSelectOption key={comparison} value={comparison}>
+                                    {t(`blueprint.show_if.${comparison}`)}
+                                </NativeSelectOption>
+                            ))}
+                        </NativeSelect>
+                    </div>
+                )}
+
+                {condition && compares && (
+                    <div className="flex flex-col gap-2">
+                        {decides && decides.options.length > 0 ? (
+                            <>
+                                <Label htmlFor={`${idPrefix}-value`}>{t('blueprint.show_if.value')}</Label>
+                                <NativeSelect
+                                    id={`${idPrefix}-value`}
+                                    className="w-full"
+                                    value={condition.value ?? ''}
+                                    aria-invalid={errors.value !== undefined}
+                                    onChange={(event) => onChange({ ...condition, value: event.target.value })}
+                                >
+                                    <NativeSelectOption value="">{t('blueprint.show_if.choose')}</NativeSelectOption>
+                                    {decides.options.map((option) => (
+                                        <NativeSelectOption key={option.key} value={option.value}>
+                                            {option.label[locale] || option.label.en || option.value}
+                                        </NativeSelectOption>
+                                    ))}
+                                </NativeSelect>
+                                {errors.value && <p className="text-sm text-destructive">{message(errors.value)}</p>}
+                            </>
+                        ) : (
+                            <FormField
+                                label={t('blueprint.show_if.value')}
+                                name={`${idPrefix}-value`}
+                                value={condition.value ?? ''}
+                                onChange={(event) => onChange({ ...condition, value: event.target.value })}
+                                error={errors.value}
+                            />
+                        )}
+                    </div>
+                )}
+            </div>
+            <p className="text-sm text-muted-foreground">{t('blueprint.show_if.description')}</p>
+        </div>
     );
 }
 

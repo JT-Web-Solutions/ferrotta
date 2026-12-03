@@ -86,3 +86,25 @@
         @apply border border-line px-3 py-1.5 text-left;
     }
 }
+
+/*
+ * The stars of a rating in a form. They stand in reverse order in the page, so that the star
+ * that's chosen, or pointed at, can color the ones before it too.
+ */
+.form-stars {
+    @apply inline-flex flex-row-reverse justify-end gap-1 text-3xl leading-none text-line;
+}
+
+.form-stars label {
+    @apply cursor-pointer;
+}
+
+.form-stars input:checked ~ label,
+.form-stars label:hover,
+.form-stars label:hover ~ label {
+    @apply text-accent;
+}
+
+.form-stars input:focus-visible + label {
+    @apply outline-2 outline-offset-2 outline-accent;
+}

@@ -65,7 +65,12 @@ export type FieldType =
     | 'files'
     | 'group'
     | 'blocks'
-    | 'section';
+    | 'section'
+    | 'email'
+    | 'phone'
+    | 'radio'
+    | 'checkboxes'
+    | 'rating';
 
 /** A collection's field, with its texts already in the admin's language. */
 export interface Field {
@@ -121,6 +126,17 @@ export interface BlueprintField {
     max: number | null;
     fields: BlueprintField[];
     sets: { handle: string; label: Texts; fields: BlueprintField[] }[];
+    /** What an earlier answer must be for a form to show the field. Only fields of forms have one. */
+    show_if: FieldCondition | null;
+}
+
+/** The answer to an earlier question that decides whether a form shows a field. */
+export interface FieldCondition {
+    /** The handle of the field whose answer decides. */
+    field: string;
+    is: 'equal' | 'different' | 'filled' | 'empty';
+    /** What the answer is compared with. `filled` and `empty` need none. */
+    value?: string;
 }
 
 export interface Blueprint {
@@ -131,6 +147,32 @@ export interface Blueprint {
     /** Whether the site lists the entries at the address's folder, such as `/blog`. */
     list?: boolean;
     tabs: { title: Texts; fields: BlueprintField[] }[];
+}
+
+/** A form of the site as its editor edits it: the questions and what happens with the answers. */
+export interface FormBlueprint extends Blueprint, FormSettings {}
+
+export interface FormSettings {
+    /** What the button that sends the form says. Empty for the usual text. */
+    submit: Texts;
+    /** What visitors read once their answers were sent. */
+    success: Texts;
+    /** Where visitors are taken once their answers were sent, instead of reading the message. */
+    redirect: string | null;
+    /** Whether submissions are kept for the admin to read. */
+    store: boolean;
+    /** The addresses that are told about every submission, separated by commas. */
+    notify: string;
+    confirmation: {
+        /** The handle of the email field that holds the visitor's address. Without one, no email is sent. */
+        field: string | null;
+        subject: Texts;
+        text: Texts;
+    };
+    webhook: string | null;
+    max_submissions: number | null;
+    /** The last day the form takes submissions, such as `2026-12-24`. */
+    closes_on: string | null;
 }
 
 /** A set of values that belong to the whole site, with its fields and what they hold. */

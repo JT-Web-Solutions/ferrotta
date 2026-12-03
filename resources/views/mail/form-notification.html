@@ -1,0 +1,9 @@
+{% extends "laravel::mail.message" %}
+
+{% block content %}
+    <h1>{{ trans("mail.form.heading", locale)|replace(":form", form) }}</h1>
+
+    {% for answer in answers %}
+        <p><strong>{{ answer.label }}</strong><br><span style="white-space: pre-line">{{ answer.value or "–" }}</span></p>
+    {% endfor %}
+{% endblock %}

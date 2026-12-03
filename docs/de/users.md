@@ -11,7 +11,7 @@ Jeder Benutzer hat eine Rolle, und die Rolle bestimmt, was er darf. Eine neue We
 | Rolle | Was der Benutzer darf |
 | --- | --- |
 | **Administrator** | Alles, was der Admin bietet. Diese Rolle ist eingebaut: Sie lässt sich weder ändern noch löschen |
-| **Redakteur** | An Inhalten arbeiten: [Einträge](entries.md) anlegen, bearbeiten, veröffentlichen und löschen, [Menüs](navigation.md) anordnen, [Globals](globals.md) ausfüllen und [Assets](assets.md) mit ihren Ordnern verwalten |
+| **Redakteur** | An Inhalten arbeiten: [Einträge](entries.md) anlegen, bearbeiten, veröffentlichen und löschen, [Menüs](navigation.md) anordnen, [Globals](globals.md) ausfüllen, [Assets](assets.md) mit ihren Ordnern verwalten und lesen, was Besucher über [Formulare](forms.md) gesendet haben |
 
 Du kannst ändern, was der Redakteur darf, und eigene Rollen hinzufügen, etwa einen Autor, der nur an den News arbeitet.
 
@@ -26,10 +26,12 @@ Der Admin blendet die Schaltflächen und Einträge der Seitenleiste aus, die ein
 | Weitere Inhalte | **Menüs bearbeiten** | Die Punkte eines Menüs hinzufügen, ändern und anordnen |
 | Weitere Inhalte | **Globals ausfüllen** | Die Werte der Global-Sets ändern |
 | Weitere Inhalte | **Assets verwalten** | Dateien und Ordner durchsehen, bearbeiten, verschieben und löschen |
+| Weitere Inhalte | **Einsendungen lesen** | Lesen, exportieren und löschen, was Besucher über [Formulare](forms.md) gesendet haben |
 | Struktur | **Sammlungen verwalten** | Sammlungen anlegen und löschen und ihre Felder und Einstellungen ändern |
 | Struktur | **Menüs anlegen und löschen** | Ganze Menüs hinzufügen und entfernen |
 | Struktur | **Global-Sets verwalten** | Sets anlegen und löschen und ihre Felder ändern |
 | Struktur | **Asset-Container verwalten** | Die Orte anlegen, ändern und löschen, an denen Dateien gespeichert werden |
+| Struktur | **Formulare verwalten** | Formulare anlegen und löschen und ihre Fragen und Einstellungen ändern |
 | System | **Einstellungen** | Der Seiten-Cache, E-Mail, Systeminformationen und die Lizenz |
 | System | **Benutzer und Rollen** | Alles auf dieser Seite, außer sich als anderer Benutzer anzumelden |
 | System | **Als anderer Benutzer anmelden** | [Den Admin so sehen, wie ein Benutzer ihn sieht](#als-anderer-benutzer-anmelden). Braucht zusätzlich **Benutzer und Rollen**, weil dort die Schaltfläche ist |

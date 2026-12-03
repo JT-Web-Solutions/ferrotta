@@ -13,6 +13,7 @@ Nach dem [Anmelden](signing-in.md) arbeitest du im Admin. Diese Seite erklärt, 
 | | **Navigation** | [Die Menüs deiner Website](navigation.md) | Verfügbar |
 | | **Globals** | [Werte, die die ganze Website teilt](globals.md), etwa die Einstellungen für Suchmaschinen | Verfügbar |
 | | **Assets** | Bilder und Dateien | Verfügbar |
+| | **Formulare** | [Formulare für deine Besucher](forms.md) und was sie gesendet haben | Verfügbar |
 | **System** | **Benutzer** | [Personen, die sich anmelden können](users.md), und ihre Rollen | Verfügbar |
 | | **Einstellungen** | [Der Seiten-Cache, E-Mail und das System](settings.md) | Verfügbar |
 

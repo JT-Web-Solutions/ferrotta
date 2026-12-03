@@ -1,4 +1,6 @@
 pub mod admin;
+pub mod form_submissions;
+pub mod forms;
 pub mod image_variants;
 pub mod locale;
 pub mod robots;

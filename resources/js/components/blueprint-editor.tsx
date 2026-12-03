@@ -32,8 +32,15 @@ interface Props {
     collections: { handle: string; title: string }[];
     /** Extra actions next to the save button, such as deleting the collection. */
     actions?: ReactNode;
-    /** A global set has a name and fields like a collection, but no entries and no address on the site. */
-    globalSet?: boolean;
+    /**
+     * What is edited. A global set has a name and fields like a collection, but no entries and no
+     * address on the site. A form has questions for visitors, and its tabs are the pages it asks them on.
+     */
+    kind?: 'collection' | 'globals' | 'form';
+    /** What is saved along with the name and the fields, such as a form's settings. */
+    payload?: object;
+    /** More cards between the fields and the save button, given the messages of the last save. */
+    children?: (errors: Errors) => ReactNode;
 }
 
 /** What the server stores of a field: everything but the editor's own bookkeeping. */
@@ -50,11 +57,15 @@ function toSaved(field: EditorField): object {
         max: field.max,
         fields: field.fields.map(toSaved),
         sets: field.sets.map((set) => ({ handle: set.handle, label: set.label, fields: set.fields.map(toSaved) })),
+        show_if: field.show_if,
     };
 }
 
 /** Edits the name, tabs, and fields of a collection or a global set; fields are reordered by dragging. */
-export function BlueprintEditor({ collection, collections, actions, globalSet = false }: Props) {
+export function BlueprintEditor({ collection, collections, actions, kind = 'collection', payload, children }: Props) {
+    const globalSet = kind === 'globals';
+    const form = kind === 'form';
+    const home = ({ collection: 'collections', globals: 'globals', form: 'forms' } as const)[kind];
     const { t, locale, message } = useTranslation();
     const { locales } = usePage<SharedProps>().props;
 
@@ -144,10 +155,9 @@ export function BlueprintEditor({ collection, collections, actions, globalSet = 
         event.preventDefault();
 
         const saved = { title, tabs: tabs.map((tab) => ({ title: tab.title, fields: tab.fields.map(toSaved) })) };
-        const blueprint = globalSet ? saved : { ...saved, route, list: list && listUrl !== null };
-        const url = globalSet
-            ? `/admin/globals/${collection.handle}/blueprint`
-            : `/admin/collections/${collection.handle}`;
+        const blueprint =
+            kind === 'collection' ? { ...saved, route, list: list && listUrl !== null } : { ...saved, ...payload };
+        const url = globalSet ? `/admin/globals/${collection.handle}/blueprint` : `/admin/${home}/${collection.handle}`;
 
         router.put(url, blueprint as Parameters<typeof router.put>[1], {
             preserveScroll: true,
@@ -162,7 +172,7 @@ export function BlueprintEditor({ collection, collections, actions, globalSet = 
         <form onSubmit={submit} data-save className="flex flex-col gap-6">
             <Card>
                 <CardHeader>
-                    <CardTitle>{t(globalSet ? 'globals.settings' : 'collections.settings')}</CardTitle>
+                    <CardTitle>{t(`${home}.settings`)}</CardTitle>
                 </CardHeader>
                 <CardContent className="grid gap-4 sm:grid-cols-3">
                     {locales.map((language) => (
@@ -189,7 +199,12 @@ export function BlueprintEditor({ collection, collections, actions, globalSet = 
                             {t('globals.template_hint', { handle: collection.handle })}
                         </p>
                     )}
-                    {!globalSet && (
+                    {form && (
+                        <p className="text-sm text-muted-foreground sm:col-span-3">
+                            {t('forms.template_hint', { handle: collection.handle })}
+                        </p>
+                    )}
+                    {kind === 'collection' && (
                         <>
                             <div className="flex flex-col gap-2 sm:col-span-3">
                                 <FormField
@@ -228,8 +243,10 @@ export function BlueprintEditor({ collection, collections, actions, globalSet = 
 
             <Card>
                 <CardHeader>
-                    <CardTitle>{t('blueprint.fields')}</CardTitle>
-                    <CardDescription>{t('blueprint.fields.description')}</CardDescription>
+                    <CardTitle>{t(form ? 'forms.questions' : 'blueprint.fields')}</CardTitle>
+                    <CardDescription>
+                        {t(form ? 'forms.questions.description' : 'blueprint.fields.description')}
+                    </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-6">
                     <div
@@ -318,6 +335,8 @@ export function BlueprintEditor({ collection, collections, actions, globalSet = 
                     <BlueprintFields
                         // Each tab keeps its own open field.
                         key={active.key}
+                        purpose={form ? 'form' : 'content'}
+                        before={tabs.slice(0, activeIndex).flatMap((tab) => tab.fields)}
                         fields={active.fields}
                         errors={errorsBelow(errors, `tabs.${activeIndex}.fields.`)}
                         locales={locales}
@@ -349,6 +368,8 @@ export function BlueprintEditor({ collection, collections, actions, globalSet = 
                 </CardContent>
             </Card>
 
+            {children?.(errors)}
+
             <div className="flex flex-wrap items-center gap-3">
                 <Button type="submit" disabled={processing}>
                     {t('common.save')}
@@ -360,14 +381,24 @@ export function BlueprintEditor({ collection, collections, actions, globalSet = 
                     render={
                         <Link
                             href={
-                                globalSet
-                                    ? `/admin/globals/${collection.handle}/edit`
-                                    : `/admin/collections/${collection.handle}/entries`
+                                {
+                                    collection: `/admin/collections/${collection.handle}/entries`,
+                                    globals: `/admin/globals/${collection.handle}/edit`,
+                                    form: `/admin/forms/${collection.handle}/submissions`,
+                                }[kind]
                             }
                         />
                     }
                 >
-                    {t(globalSet ? 'globals.edit_values' : 'collections.show_entries')}
+                    {t(
+                        (
+                            {
+                                collection: 'collections.show_entries',
+                                globals: 'globals.edit_values',
+                                form: 'forms.show_submissions',
+                            } as const
+                        )[kind],
+                    )}
                 </Button>
                 {actions && <div className="ml-auto">{actions}</div>}
             </div>

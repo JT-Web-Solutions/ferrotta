@@ -1,0 +1,13 @@
+{#
+    A form's own page at `/forms/{handle}`. Visitors without JavaScript fill in the form here,
+    and it's the address to hand out when a form is all you want to send someone.
+#}
+{% extends "site.layout" %}
+
+{% block content %}
+    <article>
+        <h1>{{ form.title }}</h1>
+
+        {% include "site._form" %}
+    </article>
+{% endblock %}

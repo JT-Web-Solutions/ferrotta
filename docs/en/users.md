@@ -11,7 +11,7 @@ Every user has one role, and the role decides what the user may do. A new site c
 | Role | What the user may do |
 | --- | --- |
 | **Administrator** | Everything the admin offers. This role is built in: it can't be changed or deleted |
-| **Editor** | Work on content: create, edit, publish, and delete [entries](entries.md), arrange [menus](navigation.md), fill in [globals](globals.md), and manage [assets](assets.md) with their folders |
+| **Editor** | Work on content: create, edit, publish, and delete [entries](entries.md), arrange [menus](navigation.md), fill in [globals](globals.md), manage [assets](assets.md) with their folders, and read what visitors sent through [forms](forms.md) |
 
 You can change what the editor may do, and add roles of your own, such as an author who only works on the news.
 
@@ -26,10 +26,12 @@ The admin hides the buttons and sidebar entries a role doesn't allow. A user who
 | Other content | **Edit menus** | Add, change, and arrange a menu's items |
 | Other content | **Fill in globals** | Change the values of the global sets |
 | Other content | **Manage assets** | Browse, edit, move, and delete files and folders |
+| Other content | **Read submissions** | Read, export, and delete what visitors sent through [forms](forms.md) |
 | Structure | **Manage collections** | Create and delete collections and change their fields and settings |
 | Structure | **Create and delete menus** | Add and remove whole menus |
 | Structure | **Manage global sets** | Create and delete sets and change their fields |
 | Structure | **Manage asset containers** | Create, change, and delete the places files are stored in |
+| Structure | **Manage forms** | Create and delete forms and change their questions and settings |
 | System | **Settings** | The page cache, email, system information, and the license |
 | System | **Users and roles** | Everything on this page, except signing in as another user |
 | System | **Sign in as another user** | [See the admin the way a user sees it](#sign-in-as-another-user). Needs **Users and roles** as well, because that's where the button is |

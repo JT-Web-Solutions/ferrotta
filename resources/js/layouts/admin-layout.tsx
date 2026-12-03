@@ -3,6 +3,7 @@ import {
     ChevronsUpDownIcon,
     CircleHelpIcon,
     FileTextIcon,
+    ClipboardListIcon,
     GlobeIcon,
     ImageIcon,
     KeyRoundIcon,
@@ -88,6 +89,12 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
                 needs: ['globals.edit', 'globals.manage'],
             },
             { title: 'nav.assets', icon: ImageIcon, href: '/admin/assets', needs: ['assets.edit', 'assets.manage'] },
+            {
+                title: 'nav.forms',
+                icon: ClipboardListIcon,
+                href: '/admin/forms',
+                needs: ['forms.submissions', 'forms.manage'],
+            },
         ],
     },
     {
@@ -126,6 +133,10 @@ function docsPageFor(component: string) {
 
     if (component.startsWith('Admin/Globals/')) {
         return 'globals';
+    }
+
+    if (component.startsWith('Admin/Forms/')) {
+        return 'forms';
     }
 
     if (component.startsWith('Admin/Users/') || component.startsWith('Admin/Roles/')) {

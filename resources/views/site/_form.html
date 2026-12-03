@@ -1,0 +1,120 @@
+{#
+    A form, as `form("handle")` puts it on a page and as its own page at `/forms/{handle}` shows it.
+    `form` holds the page of questions the visitor is on. The site's script sends the answers without
+    leaving the page; without it, the visitor goes on at the form's own address.
+#}
+{% set spans = {25: "sm:col-span-3", 33: "sm:col-span-4", 50: "sm:col-span-6", 66: "sm:col-span-8", 75: "sm:col-span-9", 100: "sm:col-span-12"} %}
+{% set input = "w-full rounded-md border border-line bg-page px-3 py-2 text-ink outline-none focus:border-accent aria-[invalid=true]:border-accent" %}
+<div class="my-8" data-form="{{ form.handle }}" data-form-url="{{ form.url }}"{% if form.sent %} data-form-sent{% endif %}{% if form.go %} data-form-go="{{ form.go }}"{% endif %}>
+    {% if form.sent %}
+        <p class="rounded-md border border-line px-4 py-3" role="status" tabindex="-1" data-form-focus>{{ form.message }}</p>
+    {% elif form.closed %}
+        <p class="rounded-md border border-line px-4 py-3 text-muted">{{ form.closed }}</p>
+    {% else %}
+        <form method="post" action="{{ form.url }}" class="flex flex-col gap-6" novalidate>
+            {# A session's token only belongs on a page that was drawn for one visitor. #}
+            {% if form.live %}{{ csrf_field() }}{% endif %}
+            <input type="hidden" name="step" value="{{ form.step - 1 }}">
+
+            {# People don't see this field, so whatever fills it in is no person. #}
+            <div hidden aria-hidden="true">
+                <label>Fax <input type="text" name="fax" tabindex="-1" autocomplete="off"></label>
+            </div>
+
+            {% if form.steps > 1 %}
+                <div>
+                    <p class="mt-0 mb-2 text-sm text-muted">
+                        {{ trans("forms.step", site.locale)|replace(":steps", form.steps|string)|replace(":step", form.step|string) }}{% if form.step_title %} · <span class="text-ink">{{ form.step_title }}</span>{% endif %}
+                    </p>
+                    <div class="h-1.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ form.progress }}">
+                        <div class="h-full rounded-full bg-accent" style="width: {{ form.progress }}%"></div>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if form.has_errors %}
+                <p class="my-0 rounded-md border border-accent px-4 py-3 text-accent" role="alert" tabindex="-1" data-form-focus>{{ trans("forms.errors", site.locale) }}</p>
+            {% endif %}
+
+            <div class="grid grid-cols-12 gap-x-4 gap-y-5">
+                {% for field in form.fields %}
+                    <div class="col-span-12 {{ spans[field.width] }} flex flex-col gap-1.5"{% if field.show_if %} data-show-if-field="{{ field.show_if.field }}" data-show-if-is="{{ field.show_if.is }}" data-show-if-value="{{ field.show_if.value }}"{% endif %}>
+                        {% set describedby %}{% if field.instructions %}{{ field.id }}-hint{% endif %}{% if field.error %} {{ field.id }}-error{% endif %}{% endset %}
+                        {% set attrs %}id="{{ field.id }}" name="{{ field.name }}"{% if field.required %} required{% endif %}{% if field.error %} aria-invalid="true"{% endif %}{% if describedby|trim %} aria-describedby="{{ describedby|trim }}"{% endif %}{% endset %}
+                        {% set mark %}{% if field.required %} <span class="text-accent" aria-hidden="true">*</span>{% endif %}{% endset %}
+
+                        {% if field.type == "section" %}
+                            <h3 class="mt-2 mb-0">{{ field.label }}</h3>
+                            {% if field.instructions %}<p class="my-0 text-muted">{{ field.instructions }}</p>{% endif %}
+                        {% elif field.type == "toggle" %}
+                            <label class="flex items-start gap-2.5">
+                                <input class="mt-1.5 accent-accent" type="checkbox" value="1" {{ attrs }}{% if field.value %} checked{% endif %}>
+                                <span>{{ field.label }}{{ mark }}</span>
+                            </label>
+                        {% elif field.type in ["radio", "checkboxes", "rating"] %}
+                            <fieldset class="flex flex-col gap-1.5"{% if describedby|trim %} aria-describedby="{{ describedby|trim }}"{% endif %}>
+                                <legend class="mb-1.5 font-medium">{{ field.label }}{{ mark }}</legend>
+                                {% if field.type == "rating" %}
+                                    {# The stars stand in reverse order, so that choosing one can color those before it. #}
+                                    <div class="form-stars">
+                                        {% for star in field.stars|reverse %}
+                                            <input class="sr-only" type="radio" id="{{ field.id }}-{{ star.value }}" name="{{ field.name }}" value="{{ star.value }}"{% if star.chosen %} checked{% endif %}{% if field.required %} required{% endif %}>
+                                            <label for="{{ field.id }}-{{ star.value }}" title="{{ star.value }}"><span class="sr-only">{{ star.value }}</span><span aria-hidden="true">★</span></label>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    {% for option in field.options %}
+                                        <label class="flex items-start gap-2.5">
+                                            {% if field.type == "radio" %}
+                                                <input class="mt-1.5 accent-accent" type="radio" name="{{ field.name }}" value="{{ option.value }}"{% if option.chosen %} checked{% endif %}{% if field.required %} required{% endif %}>
+                                            {% else %}
+                                                <input class="mt-1.5 accent-accent" type="checkbox" name="{{ field.name }}[]" value="{{ option.value }}"{% if option.chosen %} checked{% endif %}>
+                                            {% endif %}
+                                            <span>{{ option.label }}</span>
+                                        </label>
+                                    {% endfor %}
+                                {% endif %}
+                            </fieldset>
+                        {% else %}
+                            <label class="font-medium" for="{{ field.id }}">{{ field.label }}{{ mark }}</label>
+                            {% if field.type == "textarea" %}
+                                <textarea class="{{ input }} min-h-32" {{ attrs }}>{{ field.value }}</textarea>
+                            {% elif field.type == "select" %}
+                                <select class="{{ input }}" {{ attrs }}>
+                                    <option value="">{{ trans("forms.choose", site.locale) }}</option>
+                                    {% for option in field.options %}
+                                        <option value="{{ option.value }}"{% if option.chosen %} selected{% endif %}>{{ option.label }}</option>
+                                    {% endfor %}
+                                </select>
+                            {% elif field.type == "email" %}
+                                <input class="{{ input }}" type="email" autocomplete="email" value="{{ field.value }}" {{ attrs }}>
+                            {% elif field.type == "phone" %}
+                                <input class="{{ input }}" type="tel" autocomplete="tel" value="{{ field.value }}" {{ attrs }}>
+                            {% elif field.type == "number" %}
+                                <input class="{{ input }}" type="text" inputmode="decimal" value="{{ field.value }}" {{ attrs }}>
+                            {% elif field.type == "date" %}
+                                <input class="{{ input }} w-fit" type="date" value="{{ field.value }}" {{ attrs }}>
+                            {% else %}
+                                <input class="{{ input }}" type="text" value="{{ field.value }}" {{ attrs }}>
+                            {% endif %}
+                        {% endif %}
+
+                        {% if field.instructions and field.type != "section" %}
+                            <p class="my-0 text-sm text-muted" id="{{ field.id }}-hint">{{ field.instructions }}</p>
+                        {% endif %}
+                        {% if field.error %}
+                            <p class="my-0 text-sm text-accent" id="{{ field.id }}-error">{{ field.error }}</p>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+                {% if not form.first %}
+                    <button class="cursor-pointer rounded-md border border-line px-4 py-2 hover:border-ink" type="submit" name="back" value="1" formnovalidate>{{ trans("forms.back", site.locale) }}</button>
+                {% endif %}
+                <button class="cursor-pointer rounded-md bg-accent px-4 py-2 font-medium text-page hover:opacity-90" type="submit">{{ form.submit if form.last else trans("forms.next", site.locale) }}</button>
+            </div>
+        </form>
+    {% endif %}
+</div>

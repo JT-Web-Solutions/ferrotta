@@ -164,7 +164,7 @@ impl GlobalSet {
 
         let fields: Vec<&Field> = self.all_fields().collect();
 
-        content::check_fields(&fields, true, &[])
+        content::check_fields(&fields, true, &[], content::Purpose::Globals)
     }
 
     /// Checks submitted values against the fields and returns what to store.

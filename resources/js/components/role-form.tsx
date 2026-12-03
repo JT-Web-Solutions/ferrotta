@@ -11,10 +11,13 @@ import type { SharedProps, Texts } from '@/types';
 
 /** The permissions in the groups the form shows them in. */
 const groups: { title: TranslationKey; permissions: string[] }[] = [
-    { title: 'roles.group.content', permissions: ['navigation.edit', 'globals.edit', 'assets.edit'] },
+    {
+        title: 'roles.group.content',
+        permissions: ['navigation.edit', 'globals.edit', 'assets.edit', 'forms.submissions'],
+    },
     {
         title: 'roles.group.structure',
-        permissions: ['collections.manage', 'navigation.manage', 'globals.manage', 'assets.manage'],
+        permissions: ['collections.manage', 'navigation.manage', 'globals.manage', 'assets.manage', 'forms.manage'],
     },
     { title: 'roles.group.system', permissions: ['settings', 'users', 'users.impersonate'] },
 ];

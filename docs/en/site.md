@@ -184,6 +184,7 @@ If a chosen template is deleted or renamed, the entry's page falls back to the c
 | `site.locale` | The language of the website being shown, such as `en` or `en-GB`; see [The site's language](#the-sites-language) |
 | `site.handle`, `site.title`, `site.url` | The [website](websites.md#websites-in-templates) being shown: its handle, its name, and the address of its home page |
 | `translations` | The same page on every [website](websites.md#link-the-versions-of-a-page) that has it, for a language switcher |
+| `form("contact")` | The [form](forms.md#put-a-form-on-your-site) with that handle, ready to be filled in |
 | `year()` | The current year, as the footer of `layout.html` shows it: `&copy; {{ year() }} {{ site.name }}` |
 
 What a field's value is depends on its type:
@@ -456,7 +457,7 @@ Two things to know when you write templates:
 
 You don't have to use Tailwind. Ordinary CSS rules written into `site.css` work as well.
 
-JavaScript for your pages goes into `resources/js/site.ts`. It starts empty, because the stock pages need none.
+JavaScript for your pages goes into `resources/js/site.ts`. It comes with the script that lets [forms](forms.md#put-a-form-on-your-site) send their answers without leaving the page; add your own below it.
 
 `layout.html` loads both files with this line:
 

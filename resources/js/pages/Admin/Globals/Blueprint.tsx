@@ -42,7 +42,7 @@ export default function Blueprint({ set, collections }: Props) {
                 key={JSON.stringify(set)}
                 collection={set}
                 collections={collections}
-                globalSet
+                kind="globals"
                 actions={
                     <AlertDialog>
                         <AlertDialogTrigger render={<Button type="button" variant="ghost" />}>

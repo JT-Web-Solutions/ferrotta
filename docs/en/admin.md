@@ -13,6 +13,7 @@ The sidebar on the left is how you move between the areas of the admin. It's gro
 | | **Navigation** | [Your site's menus](navigation.md) | Available |
 | | **Globals** | [Values the whole site shares](globals.md), such as search engine settings | Available |
 | | **Assets** | Images and files | Available |
+| | **Forms** | [Forms for your visitors](forms.md), and what they sent | Available |
 | **System** | **Users** | [People who can sign in](users.md), and their roles | Available |
 | | **Settings** | [The page cache, email, and the system](settings.md) | Available |
 

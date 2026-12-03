@@ -11,6 +11,7 @@ use crate::content::{Collection, Field, FieldType, UPLOADS};
 use crate::globals::GlobalSet;
 use crate::models::{Asset, Entry};
 use crate::navigation::{Item, Navigation};
+use crate::richtext;
 use crate::websites::Website;
 
 /// The template that frames every page, which is no page of its own.
@@ -535,7 +536,8 @@ impl<'a> Site<'a> {
             }
             FieldType::Toggle => json!(stored.and_then(Value::as_bool).unwrap_or_default()),
             FieldType::Number | FieldType::Date => stored.cloned().unwrap_or_default(),
-            FieldType::Text | FieldType::Textarea | FieldType::Richtext | FieldType::Section => json!(text),
+            FieldType::Richtext => json!(richtext::shown(text, &self.pictures)),
+            FieldType::Text | FieldType::Textarea | FieldType::Section => json!(text),
         }
     }
 }
@@ -586,6 +588,7 @@ fn image_ids(fields: &[&Field], data: &Map<String, Value>, ids: &mut Vec<i64>) {
         match field.kind {
             FieldType::Image => ids.extend(stored.and_then(Value::as_i64)),
             FieldType::Images | FieldType::Files => ids.extend(ids_in(stored)),
+            FieldType::Richtext => ids.extend(richtext::asset_ids(stored.and_then(Value::as_str).unwrap_or_default())),
             FieldType::Group => {
                 let fields: Vec<&Field> = field.fields.iter().collect();
 

@@ -20,7 +20,7 @@ fn app_with_projects() -> Application {
     std::fs::create_dir_all(folder.join("collections")).unwrap();
     std::fs::write(
         folder.join("collections/projects.yaml"),
-        "title: Projects\nroute: /projects/{slug}\nfields:\n  - handle: gallery\n    type: images\n    max: 3\n  - handle: downloads\n    type: files\n",
+        "title: Projects\nroute: /projects/{slug}\nfields:\n  - handle: gallery\n    type: images\n    max: 3\n  - handle: downloads\n    type: files\n  - handle: text\n    type: richtext\n",
     )
     .unwrap();
 
@@ -167,6 +167,94 @@ async fn a_page_shows_its_gallery_and_its_downloads(app: Application) -> laravel
         .await
         .assert_ok()
         .assert_json_count(0);
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_projects)]
+async fn rich_text_keeps_tables_and_the_pictures_that_are_assets(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let pier = picture("Pier.png").await?.id;
+
+    app.post("/admin/collections/projects/entries")
+        .acting_as(&user)
+        .json(json!({ "title": "Harbor", "data": { "text": format!(
+            "<p>The pier</p>\
+             <img src=\"/old/address.png\" data-asset=\"{pier}\" alt=\"a &gt; b\" onerror=\"alert(1)\">\
+             <img src=\"https://elsewhere.example/tracker.gif\">\
+             <table style=\"width: 10px\"><tbody><tr><th colspan=\"2\"><p>Berth</p></th></tr>\
+             <tr><td><p>1</p></td><td><script>alert(1)</script><p>2</p></td></tr></tbody></table>"
+        ) } }))
+        .await
+        .assert_session_has("status", "entries.created");
+
+    let entry = Entry::query().first().await?.unwrap();
+    let text = entry.data["text"].as_str().unwrap();
+
+    assert!(text.contains(&format!("data-asset=\"{pier}\"")));
+    assert!(text.contains("<th colspan=\"2\"><p>Berth</p></th>"));
+    assert!(!text.contains("elsewhere.example"));
+    assert!(!text.contains("onerror"));
+    assert!(!text.contains("script"));
+    assert!(!text.contains("style"));
+
+    // A picture alone is a text, an empty paragraph isn't.
+    assert_eq!(app::richtext::clean("<p></p>"), "");
+    assert_ne!(app::richtext::clean("<img src=\"/a.png\" data-asset=\"1\">"), "");
+    assert_eq!(app::richtext::clean("<img src=\"/a.png\">"), "");
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_projects)]
+async fn a_page_shows_the_pictures_of_its_text_from_their_assets(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let pier = Asset::factory()
+        .state(|asset, _| asset.name("Pier.png").alt("The pier at dawn"))
+        .create()
+        .await?
+        .id;
+    let gone = picture("Gone.png").await?;
+    let gone_id = gone.id;
+
+    gone.delete().await?;
+
+    Entry::factory()
+        .state(move |entry, _| {
+            entry
+                .collection("projects")
+                .title("Harbor")
+                .slug("harbor")
+                .published(true)
+                .data(json!({ "text": format!(
+                    "<p>Before</p><img src=\"/old/address.png\" alt=\"old\" data-asset=\"{pier}\">\
+                     <img src=\"/old/gone.png\" data-asset=\"{gone_id}\"><p>After</p>"
+                ) }))
+        })
+        .create()
+        .await?;
+
+    let drawn = app::pages::draw("/projects/harbor", 1).await?.unwrap();
+    let text = drawn
+        .data
+        .pointer("/entry/text")
+        .and_then(|text| text.as_str())
+        .unwrap();
+
+    // The tag is written anew: the asset's current address and description, and a choice of sizes.
+    assert!(text.starts_with("<p>Before</p><img src=\""));
+    assert!(text.ends_with("<p>After</p>"));
+    assert!(text.contains(&format!("/img/{pier}/")));
+    assert!(text.contains("alt=\"The pier at dawn\""));
+    assert!(text.contains("loading=\"lazy\""));
+    assert!(!text.contains("/old/"));
+    assert_eq!(text.matches("<img").count(), 1);
+
+    app.get(format!("/admin/assets/{pier}/edit"))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("entries.0.title", "Harbor");
 
     Ok(())
 }

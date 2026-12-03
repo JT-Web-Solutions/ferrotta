@@ -41,8 +41,25 @@ When you rename an entry later, its slug stays as it is, so addresses that alrea
 
 Two kinds of field hold formatted text. Which one a field uses is decided in the collection's [blueprint](collections.md#field-types).
 
-- A **rich text** field shows the text as it will look. Select text and use the toolbar for bold, italic, strikethrough, headings, lists, quotes, and links, or undo and redo a change. To remove a link, select the link button and clear the address.
+- A **rich text** field shows the text as it will look. Select text and use the toolbar for bold, italic, strikethrough, headings, lists, quotes, links, pictures, and tables, or undo and redo a change. To remove a link, select the link button and clear the address.
 - A **Markdown** field holds plain text with [Markdown](https://commonmark.org/help/) syntax. The toolbar inserts the syntax for you, and **Preview** shows the formatted result; select **Write** to continue editing.
+
+#### Pictures in rich text
+
+1. Put the cursor where the picture should appear.
+2. Select **Picture** in the toolbar, then **Upload a picture** to add a new file, or **Choose from assets** to take a picture you've already uploaded.
+
+The picture stands on a line of its own, as wide as the text allows. To remove it, select it and press <kbd>Delete</kbd>.
+
+A picture in a text is one of your [assets](assets.md). Your site takes its description, its crop, and its address from there each time a page is shown, so a change to the asset reaches every text that shows it. A picture whose asset was deleted disappears from the text on your site. Pictures pasted in from another website are left out; upload them instead.
+
+#### Tables in rich text
+
+1. Put the cursor where the table should appear.
+2. Select **Table** in the toolbar, then **Insert table**. You get three columns and three rows, the first of which is a header row.
+3. Type into the cells. <kbd>Tab</kbd> moves to the next cell and adds a row at the end of the table.
+
+With the cursor in a cell, the **Table** menu adds a row above or below, adds a column to the left or right, deletes the row or the column, switches the header row on or off, and deletes the whole table.
 
 ### Pictures
 
@@ -144,6 +161,7 @@ If two people edit the same entry at once, the one who saves last overwrites the
 - Sharing a preview with someone who has no account.
 - Searching inside the fields' content, filtering the list, and deleting several entries at once.
 - Earlier versions of an entry, or scheduling a date on which an entry is unpublished again.
-- Images, tables, and other embedded content in rich text.
+- Videos and other embedded content in rich text. Captions, a size of your choice, and text flowing around a picture aren't possible either.
+- Merging cells of a table, or setting the width of its columns.
 - Reordering linked entries. Remove them and link them again in the order you want.
 - Bringing several entries to another [website](websites.md) at once. Each entry is created there one by one.

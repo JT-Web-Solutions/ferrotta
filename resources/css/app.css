@@ -204,4 +204,25 @@
     .rich-content img {
         @apply max-w-full rounded-lg;
     }
+
+    /* What only the editor needs: a table that keeps its shape while it's filled, and a mark on what's selected. */
+    .rich-content.ProseMirror table {
+        @apply table table-fixed border-collapse;
+    }
+    .rich-content.ProseMirror th,
+    .rich-content.ProseMirror td {
+        @apply relative border;
+    }
+    .rich-content.ProseMirror th {
+        @apply bg-muted;
+    }
+    .rich-content.ProseMirror .selectedCell {
+        @apply bg-accent;
+    }
+    .rich-content.ProseMirror img {
+        @apply max-h-96;
+    }
+    .rich-content.ProseMirror img.ProseMirror-selectednode {
+        @apply ring-3 ring-ring/50;
+    }
 }

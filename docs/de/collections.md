@@ -46,7 +46,7 @@ Für Redakteure ändert sich nichts, bis du speicherst. Um deine Änderungen zu 
 | --- | --- | --- |
 | **Text** | Ein einzeiliges Textfeld | Text ohne Zeilenumbrüche |
 | **Textbereich** | Ein Feld für mehrere Zeilen einfachen Text | Text |
-| **Formatierter Text** | Ein Editor mit einer Werkzeugleiste für Fett, Kursiv, Durchgestrichen, Überschriften, Listen, Zitate und Links | HTML |
+| **Formatierter Text** | Ein Editor mit einer Werkzeugleiste für Fett, Kursiv, Durchgestrichen, Überschriften, Listen, Zitate, Links, Bilder und Tabellen | HTML |
 | **Markdown** | Ein Textfeld für [Markdown](https://commonmark.org/help/) mit Schaltflächen für gängige Formatierungen und einer **Vorschau** | Der Markdown-Text, wie er eingegeben wurde |
 | **Zahl** | Ein Feld für eine ganze Zahl oder Dezimalzahl | Eine Zahl |
 | **Schalter** | Ein Ein/Aus-Schalter | Ein oder aus |
@@ -62,7 +62,7 @@ Für Redakteure ändert sich nichts, bis du speicherst. Um deine Änderungen zu 
 Ein paar Einzelheiten, die du kennen solltest:
 
 - CRUST entfernt Leerzeichen und Zeilenumbrüche am Anfang und Ende jedes Textwerts.
-- **Formatierter Text** behält nur harmlose Formatierungen. Skripte und andere aktive Inhalte werden beim Speichern eines Eintrags entfernt.
+- **Formatierter Text** behält nur harmlose Formatierungen. Skripte und andere aktive Inhalte werden beim Speichern eines Eintrags entfernt, ebenso Bilder, die keine [Assets](assets.md) sind.
 - **Zahl** akzeptiert einen Dezimalpunkt oder ein Dezimalkomma, es funktionieren also sowohl `19.90` als auch `19,90`.
 - **Einträge** verknüpft mit den Einträgen genau einer Sammlung; das kann auch die Sammlung sein, zu der das Feld gehört. Redakteure können auch Entwürfe verknüpfen. Wird ein verknüpfter Eintrag später gelöscht, bleibt die Verknüpfung gespeichert und erscheint als Nummer, bis ein Redakteur sie entfernt.
 - **Bild** akzeptiert JPEG-, PNG-, GIF-, BMP-, WebP- und SVG-Dateien bis zur [Upload-Grenze](assets.md#die-maximale-upload-größe-ändern), also 20 MB, sofern nicht geändert. SVG-Dateien werden beim Hochladen [bereinigt](assets.md#svg-bilder). Siehe [Wo Uploads liegen](#wo-uploads-liegen).

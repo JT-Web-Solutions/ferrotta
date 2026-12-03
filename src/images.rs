@@ -344,6 +344,27 @@ impl Shown {
         }
     }
 
+    /// A picture as the site keeps it for an entry's fields.
+    fn stored(picture: &serde_json::Value) -> Self {
+        let text = |name: &str| picture[name].as_str().unwrap_or_default().to_owned();
+        let side = |name: &str| {
+            picture[name]
+                .as_u64()
+                .and_then(|side| u32::try_from(side).ok())
+                .filter(|side| *side > 0)
+        };
+        let percent = |name: &str| picture[name].as_u64().map_or(50, |percent| percent.min(100) as u8);
+
+        Self {
+            own: text("url"),
+            alt: text("alt"),
+            source: picture["id"].as_i64().zip(Format::of(&text("type"))),
+            crop: serde_json::from_value(picture["crop"].clone()).ok(),
+            focus: (percent("focus_x"), percent("focus_y")),
+            size: side("width").zip(side("height")),
+        }
+    }
+
     fn variant(&self, format: Format, quality: Option<u8>) -> Variant {
         let mut variant = Variant::new(format);
 
@@ -560,56 +581,86 @@ pub fn tag_for_template(picture: Value, options: Kwargs) -> Result<Value, Error>
         return Ok(Value::from_safe_string(String::new()));
     }
 
-    let shown = Shown::of(&picture);
-    let candidates = shown.candidates(&sizes)?;
-    let mut attributes: Vec<(&str, String)> = Vec::new();
+    Shown::of(&picture)
+        .tag(&sizes, shown_at, class, loading, alt)
+        .map(Value::from_safe_string)
+}
 
-    match candidates.last() {
-        Some((url, width, height)) => {
-            attributes.push(("src", url.clone()));
-            attributes.push(("srcset", srcset(&candidates)));
-            attributes.push(("sizes", shown_at.unwrap_or_else(|| "100vw".to_owned())));
-            // The size tells the browser the picture's shape before it has loaded, so the page doesn't jump.
-            attributes.push(("width", width.to_string()));
-            attributes.push(("height", height.to_string()));
-        }
-        None => {
-            // A picture that was never measured still gets one smaller copy, as wide as asked for.
-            let copy = match (shown.source, shown.size) {
-                (Some((asset, source)), None) => {
-                    let mut variant = shown.variant(sizes.format.unwrap_or(source), sizes.quality);
+/// The `<img>` tag of a picture in rich text, which no template has a say in.
+pub fn tag(picture: &serde_json::Value) -> String {
+    let sizes = Sizes {
+        width: Some(UNMEASURED_WIDTH),
+        widths: None,
+        ratio: None,
+        format: Some(Format::Webp),
+        quality: None,
+    };
 
-                    variant.width = Some(sizes.width.unwrap_or(UNMEASURED_WIDTH));
+    Shown::stored(picture)
+        .tag(&sizes, None, None, None, None)
+        .unwrap_or_default()
+}
 
-                    Some(variant.url(asset).map_err(|error| wrong(error.to_string()))?)
-                }
-                _ => None,
-            };
+impl Shown {
+    fn tag(
+        self,
+        sizes: &Sizes,
+        shown_at: Option<String>,
+        class: Option<String>,
+        loading: Option<String>,
+        alt: Option<String>,
+    ) -> Result<String, Error> {
+        let shown = self;
+        let candidates = shown.candidates(sizes)?;
+        let mut attributes: Vec<(&str, String)> = Vec::new();
 
-            attributes.push(("src", copy.unwrap_or_else(|| shown.own.clone())));
-
-            if let Some((width, height)) = shown.size {
+        match candidates.last() {
+            Some((url, width, height)) => {
+                attributes.push(("src", url.clone()));
+                attributes.push(("srcset", srcset(&candidates)));
+                attributes.push(("sizes", shown_at.unwrap_or_else(|| "100vw".to_owned())));
+                // The size tells the browser the picture's shape before it has loaded, so the page doesn't jump.
                 attributes.push(("width", width.to_string()));
                 attributes.push(("height", height.to_string()));
             }
+            None => {
+                // A picture that was never measured still gets one smaller copy, as wide as asked for.
+                let copy = match (shown.source, shown.size) {
+                    (Some((asset, source)), None) => {
+                        let mut variant = shown.variant(sizes.format.unwrap_or(source), sizes.quality);
+
+                        variant.width = Some(sizes.width.unwrap_or(UNMEASURED_WIDTH));
+
+                        Some(variant.url(asset).map_err(|error| wrong(error.to_string()))?)
+                    }
+                    _ => None,
+                };
+
+                attributes.push(("src", copy.unwrap_or_else(|| shown.own.clone())));
+
+                if let Some((width, height)) = shown.size {
+                    attributes.push(("width", width.to_string()));
+                    attributes.push(("height", height.to_string()));
+                }
+            }
         }
+
+        attributes.push(("alt", alt.unwrap_or(shown.alt)));
+
+        if let Some(class) = class {
+            attributes.push(("class", class));
+        }
+
+        attributes.push(("loading", loading.unwrap_or_else(|| "lazy".to_owned())));
+        attributes.push(("decoding", "async".to_owned()));
+
+        let attributes: String = attributes
+            .iter()
+            .map(|(name, value)| format!(" {name}=\"{}\"", escaped(value)))
+            .collect();
+
+        Ok(format!("<img{attributes}>"))
     }
-
-    attributes.push(("alt", alt.unwrap_or(shown.alt)));
-
-    if let Some(class) = class {
-        attributes.push(("class", class));
-    }
-
-    attributes.push(("loading", loading.unwrap_or_else(|| "lazy".to_owned())));
-    attributes.push(("decoding", "async".to_owned()));
-
-    let attributes: String = attributes
-        .iter()
-        .map(|(name, value)| format!(" {name}=\"{}\"", escaped(value)))
-        .collect();
-
-    Ok(Value::from_safe_string(format!("<img{attributes}>")))
 }
 
 fn escaped(text: &str) -> String {

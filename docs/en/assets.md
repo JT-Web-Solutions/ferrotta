@@ -148,11 +148,11 @@ Every file has an address on your website. Open the file and look under **File**
 - **Open file** at the top right shows it in a new tab.
 - **Copy address** puts its address on your clipboard, for example to link a PDF or a video from a text or a [menu](navigation.md#a-link-to-any-address).
 
-An entry can't hold a PDF or a video in a field of its own yet.
+To offer files for download on a page, give the collection a [**Files** field](entries.md#galleries-and-downloads).
 
 ## See where a file is used
 
-Open a file. **Used in** lists the entries that show it in an **Image**, **Images**, or **Files** field; select one to open it. Links to the file's address written into a text or a menu are not listed.
+Open a file. **Used in** lists the entries that show it in an **Image**, **Images**, or **Files** field or as a picture in a **Rich text** field; select one to open it. Global sets that show it aren't listed, and neither are links to the file's address written into a text or a menu.
 
 ## Delete a file
 

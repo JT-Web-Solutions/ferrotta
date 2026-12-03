@@ -41,8 +41,25 @@ Wenn du einen Eintrag später umbenennst, bleibt sein Slug unverändert, damit A
 
 Zwei Arten von Feldern nehmen formatierten Text auf. Welche ein Feld verwendet, legt der [Blueprint](collections.md#feldtypen) der Sammlung fest.
 
-- Ein Feld vom Typ **Formatierter Text** zeigt den Text so, wie er später aussieht. Markiere Text und nutze die Werkzeugleiste für fett, kursiv, durchgestrichen, Überschriften, Listen, Zitate und Links, oder mache eine Änderung rückgängig und wiederhole sie. Um einen Link zu entfernen, wähle die Link-Schaltfläche und leere die Adresse.
+- Ein Feld vom Typ **Formatierter Text** zeigt den Text so, wie er später aussieht. Markiere Text und nutze die Werkzeugleiste für fett, kursiv, durchgestrichen, Überschriften, Listen, Zitate, Links, Bilder und Tabellen, oder mache eine Änderung rückgängig und wiederhole sie. Um einen Link zu entfernen, wähle die Link-Schaltfläche und leere die Adresse.
 - Ein Feld vom Typ **Markdown** enthält einfachen Text in [Markdown](https://commonmark.org/help/)-Schreibweise. Die Werkzeugleiste fügt die Schreibweise für dich ein, und **Vorschau** zeigt das formatierte Ergebnis; wähle **Schreiben**, um weiterzuarbeiten.
+
+#### Bilder in formatiertem Text
+
+1. Setze den Cursor an die Stelle, an der das Bild erscheinen soll.
+2. Wähle in der Werkzeugleiste **Bild** und dann **Bild hochladen**, um eine neue Datei hinzuzufügen, oder **Aus Assets wählen**, um ein Bild zu nehmen, das du schon hochgeladen hast.
+
+Das Bild steht in einer eigenen Zeile, so breit wie der Text es zulässt. Um es zu entfernen, wähle es aus und drücke <kbd>Entf</kbd>.
+
+Ein Bild in einem Text ist eines deiner [Assets](assets.md). Deine Website holt Beschreibung, Zuschnitt und Adresse jedes Mal von dort, wenn eine Seite angezeigt wird. Eine Änderung am Asset erreicht also jeden Text, der es zeigt. Ein Bild, dessen Asset gelöscht wurde, verschwindet auf deiner Website aus dem Text. Bilder, die von einer anderen Website hineinkopiert werden, werden weggelassen; lade sie stattdessen hoch.
+
+#### Tabellen in formatiertem Text
+
+1. Setze den Cursor an die Stelle, an der die Tabelle erscheinen soll.
+2. Wähle in der Werkzeugleiste **Tabelle** und dann **Tabelle einfügen**. Du erhältst drei Spalten und drei Zeilen, von denen die erste eine Kopfzeile ist.
+3. Schreibe in die Zellen. <kbd>Tab</kbd> springt in die nächste Zelle und fügt am Ende der Tabelle eine Zeile hinzu.
+
+Steht der Cursor in einer Zelle, fügt das Menü **Tabelle** eine Zeile darüber oder darunter ein, eine Spalte links oder rechts, löscht die Zeile oder die Spalte, schaltet die Kopfzeile an oder aus und löscht die ganze Tabelle.
 
 ### Bilder
 
@@ -144,6 +161,7 @@ Bearbeiten zwei Personen denselben Eintrag gleichzeitig, überschreibt die Perso
 - Eine Vorschau mit jemandem teilen, der kein Konto hat.
 - Die Suche im Inhalt der Felder, das Filtern der Liste und das Löschen mehrerer Einträge auf einmal.
 - Frühere Versionen eines Eintrags oder ein geplantes Datum, an dem ein Eintrag wieder unveröffentlicht wird.
-- Bilder, Tabellen und andere eingebettete Inhalte in formatiertem Text.
+- Videos und andere eingebettete Inhalte in formatiertem Text. Bildunterschriften, eine selbst gewählte Größe und Text, der ein Bild umfließt, sind ebenfalls nicht möglich.
+- Zellen einer Tabelle verbinden oder die Breite ihrer Spalten festlegen.
 - Das Umsortieren verknüpfter Einträge. Entferne sie und verknüpfe sie erneut in der gewünschten Reihenfolge.
 - Mehrere Einträge auf einmal auf eine andere [Website](websites.md) bringen. Jeder Eintrag wird dort einzeln angelegt.

@@ -16,6 +16,7 @@ pub mod mail;
 pub mod models;
 pub mod navigation;
 pub mod pages;
+pub mod richtext;
 pub mod roles;
 pub mod routes;
 #[path = "../database/seeders/mod.rs"]

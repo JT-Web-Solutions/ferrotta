@@ -14,6 +14,7 @@ use crate::config::services::{Ai, Assets};
 use crate::content::{Collection, Field, FieldType};
 use crate::locale;
 use crate::models::{Accepted, Asset, AssetFolder, Entry};
+use crate::richtext;
 
 const PER_PAGE: u64 = 24;
 const MAX_LENGTH: usize = 255;
@@ -509,7 +510,7 @@ async fn tags_of(container: &str) -> laravel::Result<Vec<String>> {
     Ok(tags)
 }
 
-/// The entries whose image fields hold the asset.
+/// The entries that hold the asset in a field or show it in a text.
 pub async fn used_by(collections: &[Collection], asset: i64) -> laravel::Result<Vec<Entry>> {
     let mut using = Vec::new();
 
@@ -534,7 +535,7 @@ pub async fn used_by(collections: &[Collection], asset: i64) -> laravel::Result<
 
 fn has_images(fields: &[&Field]) -> bool {
     fields.iter().any(|field| match field.kind {
-        FieldType::Image | FieldType::Images | FieldType::Files => true,
+        FieldType::Image | FieldType::Images | FieldType::Files | FieldType::Richtext => true,
         FieldType::Group => has_images(&field.fields.iter().collect::<Vec<_>>()),
         _ => false,
     })
@@ -549,6 +550,9 @@ fn shows(fields: &[&Field], data: &Value, asset: i64) -> bool {
             FieldType::Images | FieldType::Files => stored
                 .as_array()
                 .is_some_and(|ids| ids.iter().any(|id| id.as_i64() == Some(asset))),
+            FieldType::Richtext => stored
+                .as_str()
+                .is_some_and(|text| richtext::asset_ids(text).any(|id| id == asset)),
             FieldType::Group => {
                 let fields: Vec<&Field> = field.fields.iter().collect();
 

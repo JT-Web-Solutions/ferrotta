@@ -207,6 +207,8 @@ Verknüpfte Einträge, die Entwürfe oder geplant sind, fehlen in der Liste. Die
 > [!WARNING]
 > Verwende `|safe` nur bei Feldern vom Typ **Markdown** und **Formatierter Text**. CRUST bereinigt diese, bevor sie angezeigt werden: In Markdown eingegebenes HTML erscheint als Text, und formatierter Text behält nur harmlose Formatierungen. Bei jedem anderen Feld würde `|safe` alles, was dort eingegeben wurde, auf deiner Website als HTML ausführen.
 
+Ein Bild in einem Feld vom Typ **Formatierter Text** kommt als fertiges `<img>`-Tag an, mit der Beschreibung des Assets und einer Auswahl an Größen bis 1600 Pixel Breite, wie [`picture()`](#die-richtige-größe-für-jeden-bildschirm) sie schreibt. Es hat keine Klasse; gestalte es über sein Tag.
+
 ## Listen von Einträgen in Templates
 
 Jedes Template kann Einträge jeder Sammlung zeigen: die neuesten News auf der Startseite, verwandte Produkte unter einem Artikel, das Team auf der Kontaktseite. Frage sie mit `entries()` und dem Handle der Sammlung ab:

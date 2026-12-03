@@ -46,7 +46,7 @@ Nothing changes for editors until you save. To throw away what you changed, leav
 | --- | --- | --- |
 | **Text** | A single-line text box | Text without line breaks |
 | **Textarea** | A box for several lines of plain text | Text |
-| **Rich text** | An editor with a toolbar for bold, italic, strikethrough, headings, lists, quotes, and links | HTML |
+| **Rich text** | An editor with a toolbar for bold, italic, strikethrough, headings, lists, quotes, links, pictures, and tables | HTML |
 | **Markdown** | A text box for [Markdown](https://commonmark.org/help/) with buttons for common formatting and a **Preview** | The Markdown text, as typed |
 | **Number** | A box for a whole or decimal number | A number |
 | **Toggle** | An on/off switch | On or off |
@@ -62,7 +62,7 @@ Nothing changes for editors until you save. To throw away what you changed, leav
 A few details worth knowing:
 
 - CRUST removes spaces and line breaks at the start and end of every text value.
-- **Rich text** keeps only harmless formatting. Scripts and other active content are removed when an entry is saved.
+- **Rich text** keeps only harmless formatting. Scripts and other active content are removed when an entry is saved, and so are pictures that aren't [assets](assets.md).
 - **Number** accepts a decimal point or a decimal comma, so both `19.90` and `19,90` work.
 - **Entries** links to the entries of one collection, which may be the collection the field belongs to. An editor can also link drafts. When a linked entry is deleted later, the link stays stored and shows as a number until an editor removes it.
 - **Image** accepts JPEG, PNG, GIF, BMP, WebP, and SVG files up to the [upload limit](assets.md#change-the-largest-upload), 20 MB unless changed. SVG files are [cleaned](assets.md#svg-pictures) on upload. See [Where uploads are kept](#where-uploads-are-kept).

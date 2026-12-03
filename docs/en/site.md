@@ -207,6 +207,8 @@ Linked entries that are drafts or scheduled are left out of the list. A linked e
 > [!WARNING]
 > Use `|safe` only on **Markdown** and **Rich text** fields. CRUST cleans those before they're shown: HTML typed into Markdown appears as text, and rich text keeps only harmless formatting. On any other field, `|safe` would let whatever was typed into it run as HTML on your site.
 
+A picture in a **Rich text** field arrives as a finished `<img>` tag with the asset's description and a choice of sizes up to 1600 pixels wide, like the ones [`picture()`](#the-right-size-for-every-screen) writes. It has no class; style it by its tag.
+
 ## Lists of entries in templates
 
 Any template can show entries of any collection: the latest news on the home page, related products below an article, the team on the contact page. Ask for them with `entries()` and the collection's handle:

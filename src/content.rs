@@ -11,6 +11,7 @@ use serde_json::{Map, Value};
 
 use crate::config::services::Content;
 use crate::locale;
+use crate::richtext;
 
 /// Field handles that every entry already has, as columns or as what templates are given.
 const RESERVED_HANDLES: [&str; 5] = ["id", "title", "slug", "published", "url"];
@@ -684,7 +685,7 @@ impl Field {
 
         let clean_html;
         let text = if self.kind == FieldType::Richtext {
-            clean_html = clean_richtext(text);
+            clean_html = richtext::clean(text);
             clean_html.as_str()
         } else {
             text
@@ -766,16 +767,6 @@ fn is_upload_path(path: &str) -> bool {
                     .chars()
                     .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '/'))
         })
-}
-
-/// Rich text comes from a browser editor, so it's reduced to harmless formatting before it's stored.
-///
-/// Markup without any text or image, such as the empty paragraph an editor leaves behind, counts as empty.
-fn clean_richtext(html: &str) -> String {
-    let html = ammonia::clean(html);
-    let has_content = html.contains("<img") || !ammonia::Builder::empty().clean(&html).to_string().trim().is_empty();
-
-    if has_content { html } else { String::new() }
 }
 
 fn directory() -> PathBuf {

@@ -148,11 +148,11 @@ Jede Datei hat eine Adresse auf deiner Website. Öffne die Datei und sieh unter 
 - **Datei öffnen** oben rechts zeigt sie in einem neuen Tab.
 - **Adresse kopieren** legt ihre Adresse in die Zwischenablage, zum Beispiel um ein PDF oder ein Video aus einem Text oder einem [Menü](navigation.md#ein-link-zu-einer-beliebigen-adresse) zu verlinken.
 
-Ein eigenes Feld für ein PDF oder ein Video gibt es in Einträgen noch nicht.
+Um Dateien auf einer Seite zum Download anzubieten, gib der Sammlung ein [Feld vom Typ **Dateien**](entries.md#galerien-und-downloads).
 
 ## Sehen, wo eine Datei verwendet wird
 
-Öffne eine Datei. **Verwendet in** listet die Einträge auf, die sie in einem Feld vom Typ **Bild**, **Bilder** oder **Dateien** zeigen; wähle einen aus, um ihn zu öffnen. Links auf die Adresse der Datei, die in einem Text oder einem Menü stehen, werden nicht aufgeführt.
+Öffne eine Datei. **Verwendet in** listet die Einträge auf, die sie in einem Feld vom Typ **Bild**, **Bilder** oder **Dateien** oder als Bild in einem Feld vom Typ **Formatierter Text** zeigen; wähle einen aus, um ihn zu öffnen. Global-Sets, die sie zeigen, werden nicht aufgeführt, ebenso wenig Links auf die Adresse der Datei, die in einem Text oder einem Menü stehen.
 
 ## Eine Datei löschen
 

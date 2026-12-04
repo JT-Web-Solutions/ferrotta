@@ -41,12 +41,15 @@ struct Listed {
     name: String,
     email: String,
     role: String,
+    /// Whether signing in asks the user for a code.
+    two_factor: bool,
 }
 
 impl From<User> for Listed {
     fn from(user: User) -> Self {
         Self {
             id: user.id,
+            two_factor: user.has_two_factor(),
             name: user.name,
             email: user.email,
             role: user.role,

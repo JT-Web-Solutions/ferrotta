@@ -36,7 +36,7 @@ The admin hides the buttons and sidebar entries a role doesn't allow. A user who
 | Structure | **Manage asset containers** | Create, change, and delete the places files are stored in |
 | Structure | **Manage forms** | Create and delete forms and change their questions and settings |
 | System | **Settings** | The page cache, email, system information, and the license |
-| System | **Users and roles** | Everything on this page, except signing in as another user |
+| System | **Users and roles** | Everything on this page, except signing in as another user, and reading the [activity log](activity.md) |
 | System | **Sign in as another user** | [See the admin the way a user sees it](#sign-in-as-another-user). Needs **Users and roles** as well, because that's where the button is |
 
 A few details worth knowing:
@@ -121,6 +121,8 @@ A few details worth knowing:
 A changed role applies from the user's next click. You can't change your own role, so a site never loses its last administrator by accident. Ask another administrator to do it.
 
 To give a user a new password, they use **Forgot your password?** themselves, or you set one from the terminal; see [Passwords](passwords.md).
+
+A user's page also shows whether they use [two-factor sign-in](two-factor.md), and lets you [turn it off](two-factor.md#when-someone-is-locked-out) when they're locked out.
 
 ## Delete a user
 

@@ -42,6 +42,14 @@ pub struct Content {
     pub path: String,
 }
 
+/// Where backups are kept.
+#[derive(Debug, Clone, Section)]
+pub struct Backups {
+    /// The folder the backups are written to, relative to the application's root unless absolute.
+    #[env("BACKUP_PATH", default = "storage/backups")]
+    pub path: String,
+}
+
 /// What editors may upload.
 #[derive(Debug, Clone, Section)]
 pub struct Assets {

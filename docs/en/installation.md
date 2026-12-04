@@ -23,37 +23,29 @@ You don't need a database server. CRUST keeps all of its data in a single file, 
     cp .env.example .env
     ```
 
-3. Generate the application key. CRUST uses this key to protect sign-in sessions and cookies, and it's stored in your `.env` file:
+3. Set up the installation:
 
     ```sh
-    cargo run -- key:generate
+    cargo run -- crust:install
     ```
 
     The first `cargo run` compiles CRUST, which takes a few minutes. Later runs start quickly.
 
-4. Create the database:
-
-    ```sh
-    cargo run -- migrate
-    ```
+    The command generates the application key, which protects sign-in sessions and cookies and is stored in your `.env` file. It creates the database, and then asks for your first user.
 
 ## Create your first user
 
-CRUST has no sign-up page, so nobody can register themselves. You create the first user from the terminal:
-
-```sh
-cargo run -- user:create
-```
-
-The command asks three questions:
+CRUST has no sign-up page, so nobody can register themselves. `crust:install` creates the first user, an administrator, and asks three questions:
 
 | Question | What to enter |
 | --- | --- |
-| What is the user's name? | The name shown in the admin, such as `Ada Lovelace` |
-| What is their email address? | The address the user signs in with |
-| Choose a password | The user's password. Nothing appears on screen while you type |
+| Name | The name shown in the admin, such as `Ada Lovelace` |
+| Email address | The address the user signs in with |
+| Password | The user's password. Nothing appears on screen while you type |
 
-When it prints ``User `Ada Lovelace` created.``, the user can sign in. To add more people later, see [Users](users.md).
+When it prints `CRUST is installed.`, the user can sign in. To add more people later, see [Users](users.md).
+
+You may run `crust:install` again at any time. It brings the database up to date and leaves everything else as it is: an installation that has users gets no new one. To create another administrator from the terminal, run `cargo run -- user:create`.
 
 ## Start CRUST
 
@@ -76,6 +68,7 @@ The server runs until you stop it with <kbd>Ctrl</kbd> + <kbd>C</kbd>.
 ## Next steps
 
 - **Email.** A fresh installation doesn't send email, so "forgot password" links don't reach anyone yet. See [Email](email.md).
+- **Going live.** `cargo run` is meant for your own computer. To run CRUST on a server, see [Running CRUST on a server](deployment.md).
 - **HTTPS.** If you put CRUST behind a web server that handles HTTPS, such as nginx, run that web server on the same machine. CRUST then recognizes the secure connection on its own.
 
 ## Something went wrong?
@@ -86,4 +79,4 @@ The server runs until you stop it with <kbd>Ctrl</kbd> + <kbd>C</kbd>.
 
 **`user:create` says "A user with the email address … already exists."** Each email address can belong to only one user. Run the command again with a different address.
 
-**You see an error about a missing table.** The database hasn't been created. Run `cargo run -- migrate`.
+**You see an error about a missing table.** The database hasn't been created or is out of date. Run `cargo run -- crust:install`.

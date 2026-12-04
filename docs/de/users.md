@@ -36,7 +36,7 @@ Der Admin blendet die Schaltflächen und Einträge der Seitenleiste aus, die ein
 | Struktur | **Asset-Container verwalten** | Die Orte anlegen, ändern und löschen, an denen Dateien gespeichert werden |
 | Struktur | **Formulare verwalten** | Formulare anlegen und löschen und ihre Fragen und Einstellungen ändern |
 | System | **Einstellungen** | Der Seiten-Cache, E-Mail, Systeminformationen und die Lizenz |
-| System | **Benutzer und Rollen** | Alles auf dieser Seite, außer sich als anderer Benutzer anzumelden |
+| System | **Benutzer und Rollen** | Alles auf dieser Seite, außer sich als anderer Benutzer anzumelden, und das [Aktivitätsprotokoll](activity.md) lesen |
 | System | **Als anderer Benutzer anmelden** | [Den Admin so sehen, wie ein Benutzer ihn sieht](#als-anderer-benutzer-anmelden). Braucht zusätzlich **Benutzer und Rollen**, weil dort die Schaltfläche ist |
 
 Ein paar Details, die du kennen solltest:
@@ -121,6 +121,8 @@ Ein paar Details, die du kennen solltest:
 Eine geänderte Rolle gilt ab dem nächsten Klick des Benutzers. Deine eigene Rolle kannst du nicht ändern, damit eine Website nie versehentlich ihren letzten Administrator verliert. Bitte einen anderen Administrator darum.
 
 Ein neues Passwort bekommt ein Benutzer, indem er selbst **Passwort vergessen?** verwendet oder du im Terminal eines setzt; siehe [Passwörter](passwords.md).
+
+Die Seite eines Benutzers zeigt auch, ob er die [Zwei-Faktor-Anmeldung](two-factor.md) nutzt, und lässt dich sie [ausschalten](two-factor.md#wenn-jemand-ausgesperrt-ist), wenn er ausgesperrt ist.
 
 ## Einen Benutzer löschen
 

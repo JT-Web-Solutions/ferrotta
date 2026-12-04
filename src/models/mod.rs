@@ -1,3 +1,4 @@
+mod activity;
 mod admin_search_document;
 mod asset;
 mod asset_folder;
@@ -9,6 +10,7 @@ mod search_document;
 mod term;
 mod user;
 
+pub use activity::Activity;
 pub use admin_search_document::AdminSearchDocument;
 pub use asset::{Accepted, Asset, AssetFactory};
 pub use asset_folder::AssetFolder;

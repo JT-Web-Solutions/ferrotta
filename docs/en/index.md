@@ -13,12 +13,14 @@ CRUST (Content for Rust) is a content management system. You install it on a ser
 
 - [Signing in and out](signing-in.md): sign in, stay signed in, and what to do when sign-in fails.
 - [Passwords](passwords.md): change your password, reset a forgotten one, or set one from the terminal.
+- [Two-factor sign-in](two-factor.md): protect your account with a code from an app on your phone.
 - [Finding your way around](admin.md): the sidebar, the dashboard, and changing the language.
 
 ## Working with content
 
 - [Collections](collections.md): create the kinds of content your site has and arrange their fields.
 - [Entries](entries.md): create, edit, publish, schedule, and delete content.
+- [Importing entries](import.md): create many entries at once from a CSV file.
 - [Versions and approvals](versions.md): save changes as drafts, go back to earlier versions, and have entries approved before they're published.
 - [Your website](site.md): give entries an address, and change how their pages look with templates.
 - [Search and feeds](search.md): let visitors search your site, and offer a collection's newest entries as a feed.
@@ -33,5 +35,7 @@ CRUST (Content for Rust) is a content management system. You install it on a ser
 ## Managing your site
 
 - [Users](users.md): invite other people to the admin and decide what they may do.
+- [Activity](activity.md): see who changed what in the admin, and when.
 - [Settings](settings.md): make the site faster with the page cache, check how email is sent, and see what the installation runs on.
+- [Running CRUST on a server](deployment.md): build CRUST for production, keep it running, update it, and back it up.
 - [Email](email.md): let CRUST send email through SMTP, Mailgun, or Resend.

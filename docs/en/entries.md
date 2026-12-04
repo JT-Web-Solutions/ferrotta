@@ -139,7 +139,19 @@ Only published entries appear on [your website](site.md), and only when their co
 
 A draft or a scheduled entry has **Preview** at the top right instead of **Show in frontend**. It opens the entry's page in a new tab, drawn with its template exactly as visitors will see it. Only people who are signed in to the admin can open a preview.
 
-The preview shows the entry as it was last saved. Select **Save** first, then **Preview**, to see your latest changes. The button is there when the entry's collection has an address on the site.
+The preview shows the entry as it was last saved. To see changes you haven't saved, use the [live preview](#see-the-page-while-you-edit). The button is there when the entry's collection has an address on the site.
+
+### See the page while you edit
+
+Select **Live preview** at the top right of an entry to show its page next to the form. Whenever you pause typing, the page is drawn again with what the form holds, with the entry's template, exactly as visitors would see it. Nothing is saved for this: the website and the saved entry stay as they are until you save.
+
+On a narrow screen the page appears below the form instead of next to it. Select **Live preview** again to hide it. CRUST remembers your choice in this browser for the next entry you open.
+
+The live preview only draws what could be saved. While the form holds something that can't, such as an empty title or a required field without a value, the page keeps its earlier state, and a note below it says so. Save to see what's wrong.
+
+Scripts don't run inside the live preview, so parts of your page that rely on JavaScript, such as the search suggestions, stay still there. Open **Preview** or **Show in frontend** to try those.
+
+The live preview is there for a saved entry whose collection has an address on the site. A new entry gets it once it was saved for the first time.
 
 ### The template of an entry's page
 
@@ -170,7 +182,7 @@ If two people edit the same entry at once, the one who saves last overwrites the
 
 ## What isn't possible yet
 
-- Previewing changes before they're saved. Previewing changes to a published entry without publishing them needs [versions](versions.md) switched on for the collection.
+- Previewing a new entry before it's saved for the first time. Keeping changes to a published entry without publishing them needs [versions](versions.md) switched on for the collection.
 - Sharing a preview with someone who has no account.
 - Searching inside the fields' content, filtering the list, and deleting several entries at once.
 - Scheduling a date on which an entry is unpublished again. Earlier versions of an entry are kept only in collections with [versions](versions.md) switched on.

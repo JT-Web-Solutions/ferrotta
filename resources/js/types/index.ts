@@ -48,6 +48,8 @@ export interface User {
     email: string;
     /** The handle of the user's role. */
     role: string;
+    /** Whether signing in asks the user for a code. Only where users are managed. */
+    two_factor?: boolean;
 }
 
 export type FieldType =
@@ -144,6 +146,33 @@ export interface SiteRedirect {
     automatic: boolean;
     hits: number;
     last_hit_at: string | null;
+}
+
+/** One thing a user did in the admin. */
+export interface Activity {
+    id: number;
+    user_name: string;
+    /** The name of whoever was signed in as the user, if someone was. */
+    impersonator: string | null;
+    action: 'created' | 'updated' | 'deleted' | 'published' | 'unpublished' | 'signed_in';
+    kind:
+        | 'entry'
+        | 'term'
+        | 'asset'
+        | 'user'
+        | 'redirect'
+        | 'collection'
+        | 'role'
+        | 'form'
+        | 'global'
+        | 'taxonomy'
+        | 'workflow'
+        | 'menu'
+        | 'settings';
+    subject: string;
+    detail: string | null;
+    site: string | null;
+    created_at: string;
 }
 
 /** One text per language of the admin. */

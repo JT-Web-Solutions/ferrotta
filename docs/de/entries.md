@@ -139,7 +139,19 @@ Nur veröffentlichte Einträge erscheinen auf [deiner Website](site.md), und auc
 
 Ein Entwurf oder ein geplanter Eintrag hat oben rechts **Vorschau** statt **Im Frontend anzeigen**. Die Schaltfläche öffnet die Seite des Eintrags in einem neuen Tab, mit seinem Template gezeichnet, genau so, wie Besucher sie sehen werden. Nur wer im Admin angemeldet ist, kann eine Vorschau öffnen.
 
-Die Vorschau zeigt den Eintrag so, wie er zuletzt gespeichert wurde. Wähle erst **Speichern** und dann **Vorschau**, um deine letzten Änderungen zu sehen. Die Schaltfläche ist da, wenn die Sammlung des Eintrags eine Adresse auf der Website hat.
+Die Vorschau zeigt den Eintrag so, wie er zuletzt gespeichert wurde. Um Änderungen zu sehen, die du noch nicht gespeichert hast, nutze die [Live-Vorschau](#die-seite-beim-bearbeiten-sehen). Die Schaltfläche ist da, wenn die Sammlung des Eintrags eine Adresse auf der Website hat.
+
+### Die Seite beim Bearbeiten sehen
+
+Wähle oben rechts in einem Eintrag **Live-Vorschau**, um seine Seite neben dem Formular zu zeigen. Sobald du beim Tippen kurz pausierst, wird die Seite mit dem Inhalt des Formulars neu gezeichnet, mit dem Template des Eintrags, genau so, wie Besucher sie sähen. Gespeichert wird dafür nichts: Website und gespeicherter Eintrag bleiben, wie sie sind, bis du speicherst.
+
+Auf einem schmalen Bildschirm erscheint die Seite unter dem Formular statt daneben. Wähle **Live-Vorschau** noch einmal, um sie auszublenden. CRUST merkt sich deine Wahl in diesem Browser für den nächsten Eintrag, den du öffnest.
+
+Die Live-Vorschau zeichnet nur, was sich speichern ließe. Solange im Formular etwas steht, das sich nicht speichern lässt, etwa ein leerer Titel oder ein Pflichtfeld ohne Wert, behält die Seite ihren früheren Stand, und ein Hinweis darunter sagt das. Speichere, um zu sehen, was fehlt.
+
+In der Live-Vorschau laufen keine Skripte. Teile deiner Seite, die JavaScript brauchen, etwa die Suchvorschläge, bleiben dort also stehen. Öffne **Vorschau** oder **Im Frontend anzeigen**, um sie auszuprobieren.
+
+Die Live-Vorschau gibt es für einen gespeicherten Eintrag, dessen Sammlung eine Adresse auf der Website hat. Ein neuer Eintrag bekommt sie, sobald er zum ersten Mal gespeichert wurde.
 
 ### Das Template für die Seite eines Eintrags
 
@@ -170,7 +182,7 @@ Bearbeiten zwei Personen denselben Eintrag gleichzeitig, überschreibt die Perso
 
 ## Was noch nicht möglich ist
 
-- Die Vorschau von Änderungen, bevor sie gespeichert sind. Die Vorschau von Änderungen an einem veröffentlichten Eintrag, ohne sie zu veröffentlichen, braucht eingeschaltete [Versionen](versions.md) für die Sammlung.
+- Die Vorschau eines neuen Eintrags, bevor er zum ersten Mal gespeichert wurde. Änderungen an einem veröffentlichten Eintrag aufzubewahren, ohne sie zu veröffentlichen, braucht eingeschaltete [Versionen](versions.md) für die Sammlung.
 - Eine Vorschau mit jemandem teilen, der kein Konto hat.
 - Die Suche im Inhalt der Felder, das Filtern der Liste und das Löschen mehrerer Einträge auf einmal.
 - Ein geplantes Datum, an dem ein Eintrag wieder unveröffentlicht wird. Frühere Versionen eines Eintrags gibt es nur in Sammlungen mit eingeschalteten [Versionen](versions.md).

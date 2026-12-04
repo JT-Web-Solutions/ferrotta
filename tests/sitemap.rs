@@ -126,6 +126,40 @@ async fn a_hidden_site_has_no_sitemap(app: Application) -> laravel::Result<()> {
 }
 
 #[laravel::test(app = app_with_a_site)]
+async fn what_the_form_holds_can_be_previewed_without_saving(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let draft = Entry::factory()
+        .state(|entry, _| entry.collection("pages").slug("soon").title("Coming soon"))
+        .create()
+        .await?;
+    let preview = format!("/admin/collections/pages/entries/{}/preview", draft.id);
+
+    app.post(&preview)
+        .acting_as(&user)
+        .json(json!({ "title": "Almost there", "slug": "soon", "data": { "noindex": true } }))
+        .await
+        .assert_ok()
+        .assert_header("cache-control", "no-store")
+        .assert_see("Almost there")
+        .assert_dont_see("Coming soon");
+
+    // What can't be saved isn't drawn either.
+    app.post(&preview)
+        .acting_as(&user)
+        .json(json!({ "title": "", "slug": "Not A Slug" }))
+        .await
+        .assert_status(422);
+
+    let kept = draft.fresh().await?.unwrap();
+
+    assert_eq!(kept.title, "Coming soon");
+    assert_eq!(kept.data, draft.data);
+    app.get("/soon").await.assert_not_found();
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_a_site)]
 async fn a_draft_can_be_previewed_in_the_admin(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
     let draft = Entry::factory()

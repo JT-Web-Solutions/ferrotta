@@ -4,7 +4,9 @@ use laravel::auth::Auth;
 use laravel::http::{Next, middleware};
 use laravel::prelude::*;
 
+use crate::activity::{self, Actor};
 use crate::config::services::Assets;
+use crate::http::handlers::admin::{entry_previews, user_impersonations};
 use crate::models::User;
 use crate::pages;
 use crate::roles::Role;
@@ -39,12 +41,46 @@ pub async fn limit_asset_uploads(request: Request, next: Next) -> laravel::Resul
 /// that was drawn before the change.
 #[middleware]
 pub async fn forget_pages_after_changes(request: Request, next: Next) -> laravel::Result<Response> {
-    let changes = !matches!(request.method().as_str(), "GET" | "HEAD" | "OPTIONS");
+    // Drawing a preview of unsaved values is sent as a change, but leaves everything as it is.
+    let changes =
+        !matches!(request.method().as_str(), "GET" | "HEAD" | "OPTIONS") && !request.route_is(entry_previews::store);
     let response = next.run(request).await;
 
     if changes && !response.status().is_client_error() && !response.status().is_server_error() {
         pages::clear().await?;
     }
+
+    Ok(response)
+}
+
+/// Names the signed-in user for the activity log, and records what the request changed in the
+/// content folder.
+#[middleware]
+pub async fn record_activity(
+    auth: Auth<User>,
+    session: Session,
+    request: Request,
+    next: Next,
+) -> laravel::Result<Response> {
+    let Some(user) = auth.user().await? else {
+        return Ok(next.run(request).await);
+    };
+
+    let impersonator = match session.get::<i64>(user_impersonations::SESSION_KEY) {
+        Some(id) => User::find(id).await?.map(|impersonator| impersonator.name),
+        None => None,
+    };
+
+    activity::act_as(Actor::new(&user, impersonator));
+
+    if matches!(request.method().as_str(), "GET" | "HEAD" | "OPTIONS") {
+        return Ok(next.run(request).await);
+    }
+
+    let before = activity::content_files();
+    let response = next.run(request).await;
+
+    activity::record_content_changes(&before).await?;
 
     Ok(response)
 }

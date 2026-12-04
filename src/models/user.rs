@@ -1,4 +1,5 @@
 use laravel::auth::{Authenticatable, RememberToken};
+use laravel::crypt::Encrypted;
 use laravel::hash::PasswordHash;
 use laravel::mail::Address;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
@@ -17,8 +18,25 @@ pub struct User {
     pub password: PasswordHash,
     #[serde(skip)]
     pub remember_token: Option<RememberToken>,
+    /// What the user's authenticator app makes its codes from; see [`crate::two_factor`].
+    #[serde(skip)]
+    pub two_factor_secret: Option<Encrypted<String>>,
+    /// The codes that each sign the user in once when their authenticator app is out of reach.
+    #[serde(skip)]
+    pub two_factor_recovery_codes: Option<Encrypted<Vec<String>>>,
+    /// Since when signing in asks for a code. Until then, a secret is only being set up.
+    pub two_factor_confirmed_at: Option<Timestamp>,
+    #[serde(skip)]
+    pub two_factor_step: Option<i64>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+}
+
+impl User {
+    /// Whether signing in asks the user for a code.
+    pub fn has_two_factor(&self) -> bool {
+        self.two_factor_confirmed_at.is_some()
+    }
 }
 
 impl From<&User> for Address {

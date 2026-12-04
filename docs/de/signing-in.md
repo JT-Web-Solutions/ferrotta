@@ -10,6 +10,8 @@ Wenn du noch kein Konto hast, muss dich ein Administrator [einladen](users.md).
 2. Gib **E-Mail** und **Passwort** ein.
 3. Wähle **Anmelden**.
 
+Hast du die [Zwei-Faktor-Anmeldung](two-factor.md) eingeschaltet, fragt CRUST jetzt nach dem Code aus deiner Authenticator-App.
+
 Du landest auf dem Dashboard. Hattest du vor dem Anmelden einen Link zu einer anderen Seite des Admins geöffnet, bringt CRUST dich stattdessen zu dieser Seite.
 
 ## Angemeldet bleiben

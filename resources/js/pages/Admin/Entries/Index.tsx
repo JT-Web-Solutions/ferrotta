@@ -1,5 +1,12 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { ArrowDownIcon, ArrowUpIcon, ExternalLinkIcon, PlusIcon, SlidersHorizontalIcon } from 'lucide-react';
+import {
+    ArrowDownIcon,
+    ArrowUpIcon,
+    ExternalLinkIcon,
+    FileUpIcon,
+    PlusIcon,
+    SlidersHorizontalIcon,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Pagination } from '@/components/pagination';
@@ -120,6 +127,14 @@ export default function Index({ collection, entries, search, sort, missing }: Pr
                             {t('collections.edit')}
                         </Button>
                     )}
+                    <Button
+                        variant="outline"
+                        nativeButton={false}
+                        render={<Link href={`/admin/collections/${collection.handle}/import`} />}
+                    >
+                        <FileUpIcon />
+                        {t('imports.title')}
+                    </Button>
                     <Button nativeButton={false} render={<Link href={`${entriesUrl}/create`} />}>
                         <PlusIcon />
                         {t('entries.create')}

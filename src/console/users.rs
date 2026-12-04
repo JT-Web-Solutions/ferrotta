@@ -52,3 +52,22 @@ async fn set_password(console: &mut Console) -> laravel::Result<u8> {
 
     Ok(0)
 }
+
+/// Turn two-factor sign-in off for a user who lost their phone and their recovery codes.
+#[command("user:two-factor-off")]
+async fn turn_two_factor_off(console: &mut Console) -> laravel::Result<u8> {
+    let email = console.ask("What is the user's email address?").required(true).await?;
+    let email = email.trim().to_lowercase();
+
+    let Some(mut user) = User::query().filter(User::email.eq(&email)).first().await? else {
+        console.error(format!("No user has the email address `{email}`."));
+
+        return Ok(1);
+    };
+
+    crate::two_factor::turn_off(&mut user).await?;
+
+    console.success(format!("`{email}` now signs in with their password alone."));
+
+    Ok(0)
+}

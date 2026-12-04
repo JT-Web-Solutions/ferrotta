@@ -6,6 +6,7 @@ import {
     FileTextIcon,
     ClipboardListIcon,
     GlobeIcon,
+    HistoryIcon,
     ImageIcon,
     KeyRoundIcon,
     LayoutDashboardIcon,
@@ -13,6 +14,7 @@ import {
     type LucideIcon,
     NavigationIcon,
     SettingsIcon,
+    ShieldCheckIcon,
     TagsIcon,
     Undo2Icon,
     UsersIcon,
@@ -127,6 +129,7 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
         items: [
             { title: 'nav.workflows', icon: WorkflowIcon, href: '/admin/workflows', needs: ['collections.manage'] },
             { title: 'nav.users', icon: UsersIcon, href: '/admin/users', also: '/admin/roles', needs: ['users'] },
+            { title: 'nav.activity', icon: HistoryIcon, href: '/admin/activity', needs: ['users'] },
             { title: 'nav.settings', icon: SettingsIcon, href: '/admin/settings', needs: ['settings'] },
         ],
     },
@@ -143,6 +146,10 @@ function isCurrent(url: string, href: string) {
 function docsPageFor(component: string) {
     if (component.startsWith('Admin/Collections/')) {
         return 'collections';
+    }
+
+    if (component === 'Admin/Entries/Import') {
+        return 'import';
     }
 
     if (component.startsWith('Admin/Entries/')) {
@@ -179,6 +186,14 @@ function docsPageFor(component: string) {
 
     if (component.startsWith('Admin/Users/') || component.startsWith('Admin/Roles/')) {
         return 'users';
+    }
+
+    if (component.startsWith('Admin/Activity/')) {
+        return 'activity';
+    }
+
+    if (component === 'Admin/TwoFactor') {
+        return 'two-factor';
     }
 
     if (component.startsWith('Admin/Settings/')) {
@@ -300,6 +315,10 @@ export default function AdminLayout({ title, children }: Props) {
                                             <DropdownMenuItem render={<Link href="/admin/password" />}>
                                                 <KeyRoundIcon />
                                                 {t('passwords.change.title')}
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem render={<Link href="/admin/two-factor" />}>
+                                                <ShieldCheckIcon />
+                                                {t('two_factor.title')}
                                             </DropdownMenuItem>
                                             <DropdownMenuItem onClick={() => router.post('/admin/logout')}>
                                                 <LogOutIcon />

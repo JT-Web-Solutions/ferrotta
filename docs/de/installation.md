@@ -23,37 +23,29 @@ Einen Datenbankserver brauchst du nicht. CRUST hält alle Daten in einer einzige
     cp .env.example .env
     ```
 
-3. Erzeuge den Anwendungsschlüssel. Mit diesem Schlüssel schützt CRUST Anmeldesitzungen und Cookies; er wird in deiner `.env`-Datei gespeichert:
+3. Richte die Installation ein:
 
     ```sh
-    cargo run -- key:generate
+    cargo run -- crust:install
     ```
 
-    Das erste `cargo run` kompiliert CRUST, was ein paar Minuten dauert. Spätere Aufrufe starten schnell.
+    Der erste Aufruf von `cargo run` kompiliert CRUST, was ein paar Minuten dauert. Spätere Aufrufe starten schnell.
 
-4. Lege die Datenbank an:
-
-    ```sh
-    cargo run -- migrate
-    ```
+    Der Befehl erzeugt den Anwendungsschlüssel, der Anmeldesitzungen und Cookies schützt und in deiner `.env`-Datei gespeichert wird. Er legt die Datenbank an und fragt dann nach deinem ersten Benutzer.
 
 ## Den ersten Benutzer anlegen
 
-CRUST hat keine Registrierungsseite, niemand kann sich also selbst registrieren. Den ersten Benutzer legst du im Terminal an:
-
-```sh
-cargo run -- user:create
-```
-
-Der Befehl stellt drei Fragen:
+CRUST hat keine Registrierungsseite, niemand kann sich also selbst registrieren. `crust:install` legt den ersten Benutzer an, einen Administrator, und stellt drei Fragen:
 
 | Frage | Was du eingibst |
 | --- | --- |
-| What is the user's name? | Den Namen, der im Admin angezeigt wird, zum Beispiel `Ada Lovelace` |
-| What is their email address? | Die Adresse, mit der sich der Benutzer anmeldet |
-| Choose a password | Das Passwort des Benutzers. Beim Tippen erscheint nichts auf dem Bildschirm |
+| Name | Den Namen, der im Admin angezeigt wird, zum Beispiel `Ada Lovelace` |
+| Email address | Die Adresse, mit der sich der Benutzer anmeldet |
+| Password | Das Passwort des Benutzers. Beim Tippen erscheint nichts auf dem Bildschirm |
 
-Sobald er ``User `Ada Lovelace` created.`` ausgibt, kann sich der Benutzer anmelden. Wie du später weitere Personen hinzufügst, steht unter [Benutzer](users.md).
+Sobald er `CRUST is installed.` ausgibt, kann sich der Benutzer anmelden. Wie du später weitere Personen hinzufügst, steht unter [Benutzer](users.md).
+
+Du kannst `crust:install` jederzeit erneut ausführen. Der Befehl bringt die Datenbank auf den neuesten Stand und lässt alles andere, wie es ist: Eine Installation, die Benutzer hat, bekommt keinen neuen. Einen weiteren Administrator legst du im Terminal mit `cargo run -- user:create` an.
 
 ## CRUST starten
 
@@ -76,6 +68,7 @@ Der Server läuft, bis du ihn mit <kbd>Strg</kbd> + <kbd>C</kbd> beendest.
 ## Nächste Schritte
 
 - **E-Mail.** Eine frische Installation versendet keine E-Mails, die Links für „Passwort vergessen“ erreichen also noch niemanden. Siehe [E-Mail](email.md).
+- **Live gehen.** `cargo run` ist für deinen eigenen Rechner gedacht. Wie du CRUST auf einem Server betreibst, steht unter [CRUST auf einem Server betreiben](deployment.md).
 - **HTTPS.** Wenn du CRUST hinter einen Webserver stellst, der HTTPS übernimmt, zum Beispiel nginx, dann betreibe diesen Webserver auf demselben Rechner. CRUST erkennt die sichere Verbindung dann von selbst.
 
 ## Etwas ist schiefgegangen?
@@ -86,4 +79,4 @@ Der Server läuft, bis du ihn mit <kbd>Strg</kbd> + <kbd>C</kbd> beendest.
 
 **`user:create` meldet „A user with the email address … already exists.“** Jede E-Mail-Adresse kann nur zu einem Benutzer gehören. Führe den Befehl noch einmal mit einer anderen Adresse aus.
 
-**Du siehst einen Fehler wegen einer fehlenden Tabelle.** Die Datenbank wurde noch nicht angelegt. Führe `cargo run -- migrate` aus.
+**Du siehst einen Fehler wegen einer fehlenden Tabelle.** Die Datenbank wurde noch nicht angelegt oder ist veraltet. Führe `cargo run -- crust:install` aus.

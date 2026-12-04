@@ -42,10 +42,24 @@ pub struct SaveEntry {
     data: Option<HashMap<String, Value>>,
 }
 
+impl SaveEntry {
+    /// What a row of an imported file holds, as if it had been typed into the form.
+    pub(super) fn imported(title: String, slug: Option<String>, published: bool, data: HashMap<String, Value>) -> Self {
+        Self {
+            title: Some(title),
+            slug,
+            published: Some(published),
+            publish_at: None,
+            template: None,
+            data: Some(data),
+        }
+    }
+}
+
 /// An entry's values once they passed the collection's rules.
-struct Checked {
+pub(super) struct Checked {
     title: String,
-    slug: String,
+    pub(super) slug: String,
     data: Value,
     published: bool,
     publish_at: Option<Timestamp>,
@@ -53,7 +67,7 @@ struct Checked {
 }
 
 impl Checked {
-    fn content(&self) -> Content {
+    pub(super) fn content(&self) -> Content {
         Content {
             title: self.title.clone(),
             slug: self.slug.clone(),
@@ -272,13 +286,26 @@ pub async fn store(
     let workspace = Workspace::with(&auth, &session).await?;
     let website = workspace.current()?;
     let checked = check(&collection, &form, &website.handle, None).await?;
+    let worker = Worker::of(&auth, locale::resolve(form.request())).await?;
+    let (entry, status) = create_checked(&collection, &website.handle, &checked, &form, &worker).await?;
 
+    Ok(redirect!(edit, (collection.handle, entry.id)).with("status", status))
+}
+
+/// Creates an entry from values that passed [`check`], and says what became of it as the key of
+/// the message to show.
+pub(super) async fn create_checked(
+    collection: &Collection,
+    site: &str,
+    checked: &Checked,
+    form: &SaveEntry,
+    worker: &Worker,
+) -> laravel::Result<(Entry, &'static str)> {
     if collection.revisions {
-        let worker = Worker::of(&auth, locale::resolve(form.request())).await?;
         let content = checked.content();
         let mut entry = Entry::create()
             .collection(&collection.handle)
-            .site(&website.handle)
+            .site(site)
             .slug(&content.slug)
             .title(&content.title)
             .template(content.template.clone())
@@ -287,7 +314,7 @@ pub async fn store(
 
         let wanted = form.published.unwrap_or(false);
         let saved = publishing::save(
-            &collection,
+            collection,
             &mut entry,
             content,
             wanted,
@@ -301,12 +328,12 @@ pub async fn store(
             saved.status()
         };
 
-        return Ok(redirect!(edit, (collection.handle, entry.id)).with("status", status));
+        return Ok((entry, status));
     }
 
     let entry = Entry::create()
         .collection(&collection.handle)
-        .site(&website.handle)
+        .site(site)
         .slug(&checked.slug)
         .title(&checked.title)
         .published(checked.published)
@@ -317,7 +344,7 @@ pub async fn store(
 
     checked.schedule(&entry).await?;
 
-    Ok(redirect!(edit, (collection.handle, entry.id)).with("status", "entries.created"))
+    Ok((entry, "entries.created"))
 }
 
 pub async fn edit(
@@ -536,12 +563,23 @@ pub(super) async fn find_entry(collection: &Collection, id: i64) -> laravel::Res
         .or_abort(404)
 }
 
-async fn check(
+pub(super) async fn check(
     collection: &Collection,
     form: &SaveEntry,
     site: &str,
     editing: Option<&Entry>,
 ) -> laravel::Result<Checked> {
+    Ok(examine(collection, form, site, editing).await??)
+}
+
+/// Checks an entry's values against the collection's rules, and gives back either the values to
+/// store or what's wrong with them.
+pub(super) async fn examine(
+    collection: &Collection,
+    form: &SaveEntry,
+    site: &str,
+    editing: Option<&Entry>,
+) -> laravel::Result<Result<Checked, InvalidInput>> {
     const MAX_LENGTH: usize = 255;
 
     let own: Map<String, Value> = form.data.clone().unwrap_or_default().into_iter().collect();
@@ -617,7 +655,7 @@ async fn check(
     }
 
     if !errors.is_empty() {
-        return Err(errors.into());
+        return Ok(Err(errors));
     }
 
     let now: Timestamp = laravel::now().into();
@@ -634,12 +672,12 @@ async fn check(
             .or(Some(now)),
     };
 
-    Ok(Checked {
+    Ok(Ok(Checked {
         title: title.to_owned(),
         slug,
         data: Value::Object(data),
         published: wanted && !scheduled,
         publish_at,
         template,
-    })
+    }))
 }

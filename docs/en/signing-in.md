@@ -10,6 +10,8 @@ If you don't have an account yet, an administrator has to [invite you](users.md)
 2. Enter your **Email** and **Password**.
 3. Select **Sign in**.
 
+If you turned on [two-factor sign-in](two-factor.md), CRUST now asks for the code from your authenticator app.
+
 You arrive on the dashboard. If you had opened a link to another page of the admin before signing in, CRUST takes you to that page instead.
 
 ## Stay signed in

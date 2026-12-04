@@ -1,5 +1,5 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Trash2Icon, VenetianMaskIcon } from 'lucide-react';
+import { ShieldOffIcon, Trash2Icon, VenetianMaskIcon } from 'lucide-react';
 
 import {
     AlertDialog,
@@ -13,7 +13,7 @@ import {
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { UserForm } from '@/components/user-form';
 import AdminLayout from '@/layouts/admin-layout';
 import { useTranslation } from '@/lib/i18n';
@@ -85,6 +85,40 @@ export default function Edit({ user, roles, impersonable }: Props) {
                     />
                 </CardContent>
             </Card>
+
+            {user.two_factor && (
+                <Card className="w-full max-w-xl">
+                    <CardHeader>
+                        <CardTitle>{t('two_factor.title')}</CardTitle>
+                        <CardDescription>{t('users.two_factor.description', { name: user.name })}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <AlertDialog>
+                            <AlertDialogTrigger render={<Button type="button" variant="outline" />}>
+                                <ShieldOffIcon />
+                                {t('two_factor.turn_off')}
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>{t('two_factor.turn_off')}</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        {t('users.two_factor.confirm', { name: user.name })}
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                                    <AlertDialogAction
+                                        variant="destructive"
+                                        onClick={() => router.delete(`/admin/users/${user.id}/two-factor`)}
+                                    >
+                                        {t('two_factor.turn_off')}
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    </CardContent>
+                </Card>
+            )}
         </AdminLayout>
     );
 }

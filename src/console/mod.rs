@@ -1,6 +1,9 @@
+mod activity;
 mod assets;
+mod backups;
 mod forms;
 mod inspire;
+mod install;
 mod mail;
 mod pages;
 mod search;
@@ -12,4 +15,5 @@ use laravel::schedule::{self, Schedule};
 fn schedule(schedule: &mut Schedule) {
     schedule.command("inspire").hourly();
     schedule.command("forms:prune-uploads").daily();
+    schedule.command("activity:prune").daily();
 }

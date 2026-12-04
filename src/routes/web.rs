@@ -3,7 +3,9 @@ use laravel::http::middleware::{LimitUploads, Throttle};
 use laravel::prelude::*;
 
 use crate::http::handlers::{admin, form_submissions, forms, image_variants, locale, robots, site, sitemap};
-use crate::http::middleware::{forget_pages_after_changes, limit_asset_uploads, permitted, permitted_to_edit_entries};
+use crate::http::middleware::{
+    forget_pages_after_changes, limit_asset_uploads, permitted, permitted_to_edit_entries, record_activity,
+};
 use crate::roles;
 
 pub fn routes(route: &mut Router) {
@@ -28,6 +30,11 @@ pub fn routes(route: &mut Router) {
                 .post("/forgot-password", admin::forgot_password::store)
                 .middleware(Throttle::per_minute(5));
 
+            route.get("/two-factor-challenge", admin::two_factor_challenge::create);
+            route
+                .post("/two-factor-challenge", admin::two_factor_challenge::store)
+                .middleware(Throttle::per_minute(10));
+
             route.get("/reset-password/{token}", admin::reset_password::edit);
             route
                 .post("/reset-password", admin::reset_password::update)
@@ -35,7 +42,7 @@ pub fn routes(route: &mut Router) {
         });
 
         route
-            .middleware((Authenticate, forget_pages_after_changes))
+            .middleware((Authenticate, forget_pages_after_changes, record_activity))
             .group(|route| {
                 route.get("/", admin::dashboard::show);
                 route.post("/logout", admin::session::destroy);
@@ -45,6 +52,12 @@ pub fn routes(route: &mut Router) {
 
                 route.get("/password", admin::password::edit);
                 route.put("/password", admin::password::update);
+
+                route.get("/two-factor", admin::two_factor::edit);
+                route.post("/two-factor", admin::two_factor::store);
+                route.put("/two-factor", admin::two_factor::update);
+                route.delete("/two-factor", admin::two_factor::destroy);
+                route.post("/two-factor/recovery-codes", admin::two_factor_recovery_codes::store);
 
                 route.get("/search", admin::search::index);
 
@@ -218,12 +231,21 @@ pub fn routes(route: &mut Router) {
                         .post("/users/{user}/impersonation", admin::user_impersonations::store)
                         .middleware(permitted(&[roles::IMPERSONATE]));
 
+                    route.delete("/users/{user}/two-factor", admin::user_two_factor::destroy);
+
+                    route.get("/activity", admin::activity::index);
+
                     route.get("/roles", admin::roles::index);
                     route.get("/roles/create", admin::roles::create);
                     route.post("/roles", admin::roles::store);
                     route.get("/roles/{role}/edit", admin::roles::edit);
                     route.put("/roles/{role}", admin::roles::update);
                     route.delete("/roles/{role}", admin::roles::destroy);
+                });
+
+                route.middleware(permitted_to_edit_entries).group(|route| {
+                    route.get("/collections/{collection}/import", admin::entry_imports::create);
+                    route.post("/collections/{collection}/import", admin::entry_imports::store);
                 });
 
                 route
@@ -237,6 +259,7 @@ pub fn routes(route: &mut Router) {
                         route.put("/{entry}", admin::entries::update);
                         route.delete("/{entry}", admin::entries::destroy);
                         route.get("/{entry}/preview", admin::entry_previews::show);
+                        route.post("/{entry}/preview", admin::entry_previews::store);
                         route.post("/{entry}/localizations", admin::entry_localizations::store);
                         route.delete("/{entry}/publication", admin::entry_publications::destroy);
                         route.delete("/{entry}/draft", admin::entry_drafts::destroy);

@@ -47,7 +47,7 @@ export function RedirectForm({ redirect, submitLabel, actions }: Props) {
                             label={t('redirects.source')}
                             name="source"
                             className="font-mono"
-                            placeholder="/old-page"
+                            placeholder={t('redirects.source.placeholder')}
                             required
                             autoFocus={!redirect}
                             value={form.data.source}
@@ -62,7 +62,7 @@ export function RedirectForm({ redirect, submitLabel, actions }: Props) {
                             label={t('redirects.target')}
                             name="target"
                             className="font-mono"
-                            placeholder="/new-page"
+                            placeholder={t('redirects.target.placeholder')}
                             required
                             value={form.data.target}
                             onChange={(event) => form.setData('target', event.target.value)}

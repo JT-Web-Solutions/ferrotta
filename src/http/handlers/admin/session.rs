@@ -5,7 +5,9 @@ use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
 use laravel::validation::{ValidRequest, invalid};
 
+use crate::activity::{self, Actor, Subject};
 use crate::http::handlers::admin::dashboard;
+use crate::http::handlers::admin::two_factor_challenge::{self, Pending};
 use crate::locale;
 use crate::models::User;
 
@@ -27,7 +29,7 @@ pub async fn create() -> Page {
     inertia::render("Admin/Login", props! {})
 }
 
-pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
+pub async fn store(auth: Auth<User>, session: Session, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
     let limit = Limit::per_minute(5);
     let key = format!("login:{}|{}", login.email, login.request().ip());
 
@@ -43,7 +45,25 @@ pub async fn store(auth: Auth<User>, login: ValidRequest<Login>) -> laravel::Res
 
     rate_limit::clear(&key).await?;
 
-    auth.login(&user).remember(login.remember).await?;
+    if user.has_two_factor() {
+        session.put(
+            two_factor_challenge::SESSION_KEY,
+            Pending {
+                user: user.id,
+                remember: login.remember,
+            },
+        );
+
+        return Ok(redirect!(two_factor_challenge::create));
+    }
+
+    sign_in(&auth, &user, login.remember).await
+}
+
+/// Signs a user in who proved who they are, and sends them where they were headed.
+pub async fn sign_in(auth: &Auth<User>, user: &User, remember: bool) -> laravel::Result<Redirect> {
+    auth.login(user).remember(remember).await?;
+    activity::record_for(&Actor::new(user, None), "signed_in", Subject::new("user", &user.name)).await?;
 
     Ok(Redirect::intended(dashboard::show, ()))
 }

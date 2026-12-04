@@ -1,6 +1,8 @@
+pub mod activity;
 pub mod admin_search;
 mod app;
 pub mod assets;
+pub mod backups;
 pub mod captcha;
 pub mod config;
 mod console;
@@ -35,6 +37,7 @@ pub mod site;
 pub mod svg;
 pub mod taxonomies;
 pub mod testing;
+pub mod two_factor;
 pub mod websites;
 pub mod workflows;
 

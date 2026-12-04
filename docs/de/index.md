@@ -13,12 +13,14 @@ CRUST (Content for Rust) ist ein Content-Management-System. Du installierst es a
 
 - [An- und abmelden](signing-in.md): anmelden, angemeldet bleiben und was zu tun ist, wenn die Anmeldung fehlschlägt.
 - [Passwörter](passwords.md): dein Passwort ändern, ein vergessenes zurücksetzen oder eines im Terminal setzen.
+- [Zwei-Faktor-Anmeldung](two-factor.md): dein Konto mit einem Code aus einer App auf deinem Handy schützen.
 - [Im Admin zurechtfinden](admin.md): die Seitenleiste, das Dashboard und das Umstellen der Sprache.
 
 ## Mit Inhalten arbeiten
 
 - [Sammlungen](collections.md): die Arten von Inhalten anlegen, die deine Website hat, und ihre Felder anordnen.
 - [Einträge](entries.md): Inhalte anlegen, bearbeiten, veröffentlichen, zeitlich planen und löschen.
+- [Einträge importieren](import.md): viele Einträge auf einmal aus einer CSV-Datei anlegen.
 - [Versionen und Freigaben](versions.md): Änderungen als Entwurf speichern, zu früheren Versionen zurückgehen und Einträge vor dem Veröffentlichen freigeben lassen.
 - [Deine Website](site.md): Einträgen eine Adresse geben und mit Templates ändern, wie ihre Seiten aussehen.
 - [Suche und Feeds](search.md): Besucher die Website durchsuchen lassen und die neuesten Einträge einer Sammlung als Feed anbieten.
@@ -33,5 +35,7 @@ CRUST (Content for Rust) ist ein Content-Management-System. Du installierst es a
 ## Deine Website verwalten
 
 - [Benutzer](users.md): andere Personen in den Admin einladen und festlegen, was sie dürfen.
+- [Aktivität](activity.md): sehen, wer im Admin wann was geändert hat.
 - [Einstellungen](settings.md): die Website mit dem Seiten-Cache schneller machen, den E-Mail-Versand prüfen und sehen, worauf die Installation läuft.
+- [CRUST auf einem Server betreiben](deployment.md): CRUST für den Betrieb bauen, am Laufen halten, aktualisieren und sichern.
 - [E-Mail](email.md): CRUST E-Mails über SMTP, Mailgun oder Resend senden lassen.

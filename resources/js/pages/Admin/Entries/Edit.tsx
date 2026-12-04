@@ -55,6 +55,7 @@ export default function Edit({ collection, entry, templates, origin, counterpart
                 templates={templates}
                 origin={origin ?? undefined}
                 versions={versions}
+                previewUrl={collection.route ? `${entryUrl}/preview` : undefined}
                 aside={
                     <>
                         {versions && <EntryVersions entryUrl={entryUrl} entry={entry} versions={versions} />}

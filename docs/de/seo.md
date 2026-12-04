@@ -12,6 +12,8 @@ Das Layout, das CRUST mitbringt, schreibt Folgendes in den Kopf jeder Seite:
 | Die eine Adresse der Seite (`rel="canonical"`) | Suchmaschinen zählen eine Seite einmal, auch wenn ein Link etwas wie `?utm_source=…` an ihre Adresse gehängt hat. Jeder Teil einer Liste, etwa `/blog?page=2`, hat seine eigene Adresse |
 | Angaben für Open Graph und X-Karten | Titel, Beschreibung, Bild, Adresse und Sprache, die soziale Netzwerke und Messenger zu einem geteilten Link zeigen. Zum Bild gehören seine Größe und seine Beschreibung aus **Assets** |
 | Strukturierte Daten (JSON-LD) | Beschreiben die Website mit ihrer Suche, die Seite selbst und den Weg von der Startseite zu ihr. So kann eine Suchmaschine mehr zeigen als einen Titel und einen Text. Einträge einer Sammlung mit Liste oder Feed werden als Artikel beschrieben, mit dem Datum der Veröffentlichung und der letzten Änderung, alles andere als Webseite |
+| Betreiber der Website | Sind unter **Globals** ein Name oder ein Logo gesetzt, nennen die strukturierten Daten die Organisation hinter der Website, ihre Profile anderswo und den Herausgeber jedes Artikels |
+| Icon und Bestätigungscodes | Das Icon für Browser-Tabs und Suchergebnisse und die Codes, die Google und Bing beweisen, dass die Website dir gehört, sobald du sie unter **Globals** setzt |
 | Andere Sprachen (`hreflang`) | Wo derselbe Eintrag auf deinen anderen [Websites](websites.md) steht |
 
 Adressen werden mit `APP_URL` aus `.env` geschrieben. Trage dort die Adresse ein, die deine Besucher verwenden, etwa `https://example.com`.
@@ -81,6 +83,7 @@ Setze für das große Bild oben auf einer Seite `loading="eager"`. Der Browser h
 
 - Andere Arten strukturierter Daten, etwa Produkte, Veranstaltungen, Rezepte oder Fragen und Antworten. Ein Template kann sein eigenes `<script type="application/ld+json">` schreiben.
 - Bilder in AVIF.
+- Scripts für Statistik oder Werbung, etwa Google Analytics oder ein Tag-Manager. Füge sie in dein Layout ein.
 - Bewertungen oder Ratschläge zu einem Text, etwa die Prüfung auf ein Stichwort.
 - Sehen, wie ein geteilter Link in einem sozialen Netzwerk aussieht.
 - Ein eigener Titel und eine eigene Beschreibung für soziale Netzwerke.

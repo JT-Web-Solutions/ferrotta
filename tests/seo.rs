@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use app::globals::GlobalSet;
 use app::models::{Asset, Entry, MissingPage, Redirection, User};
 use laravel::testing::prelude::*;
 use serde_json::{Value, json};
@@ -258,6 +259,84 @@ async fn addresses_that_lead_nowhere_are_noted_and_can_be_redirected(app: Applic
         .assert_session_has("status", "redirects.missing.cleared");
 
     assert_eq!(MissingPage::query().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test(app = app_for_search_engines)]
+async fn the_set_for_search_engines_brings_fields_the_site_writes_out(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().create().await?;
+    let icon = Asset::factory().create().await?;
+
+    GlobalSet::parse(
+        "seo",
+        "title: SEO\nfields:\n- handle: site_name\n  type: text\ndata:\n  site_name: ACME\n",
+    )
+    .unwrap()
+    .save()
+    .await?;
+
+    // The built-in fields follow the set's own, named in the admin's language.
+    app.get("/admin/globals/seo/edit")
+        .acting_as(&admin)
+        .header("accept-language", "de")
+        .await
+        .assert_inertia()
+        .equals("set.tabs.0.fields.0.handle", "site_name")
+        .equals("set.tabs.0.fields.1.handle", "organization_name")
+        .equals("set.tabs.0.fields.1.label", "Betreiber der Website")
+        .equals("set.tabs.0.fields.7.handle", "bing_verification");
+
+    // The blueprint editor only knows the fields the set defines itself.
+    app.get("/admin/globals/seo/blueprint")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .missing("set.tabs.0.fields.1");
+
+    app.put("/admin/globals/seo")
+        .acting_as(&admin)
+        .json(json!({ "data": {
+            "site_name": "ACME",
+            "organization_name": "ACME Inc.",
+            "social_profiles": ["https://social.example/acme", "acme on the phone"],
+            "x_handle": "https://x.com/acme",
+            "favicon": icon.id,
+            "google_verification": "g-123",
+            "bing_verification": "b-456",
+        } }))
+        .await
+        .assert_session_has("status", "globals.updated");
+
+    let set = GlobalSet::find("seo").await?.unwrap();
+
+    assert_eq!(set.count_fields(), 1);
+    assert_eq!(set.data["organization_name"], json!("ACME Inc."));
+
+    article("bread", json!({})).await?;
+
+    app.get("/articles/bread")
+        .await
+        .assert_ok()
+        .assert_see_html("<meta name=\"twitter:site\" content=\"@acme\">")
+        .assert_see_html("<meta name=\"google-site-verification\" content=\"g-123\">")
+        .assert_see_html("<meta name=\"msvalidate.01\" content=\"b-456\">")
+        .assert_see_html("<link rel=\"icon\" href=\"")
+        .assert_see_html("<link rel=\"apple-touch-icon\" href=\"")
+        .assert_see_html("\"@type\":\"Organization\"")
+        .assert_see_html("\"name\":\"ACME Inc.\"")
+        // Only whole addresses say where else the organization is.
+        .assert_see_html("\"sameAs\":[\"https://social.example/acme\"]")
+        .assert_see_html("\"publisher\":{\"@id\":\"https://example.com/#organization\"}");
+
+    // Other sets get nothing added.
+    GlobalSet::parse("company", "title: Company\n").unwrap().save().await?;
+
+    app.get("/admin/globals/company/edit")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .missing("set.tabs.0.fields.0");
 
     Ok(())
 }

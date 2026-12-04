@@ -913,7 +913,7 @@ pub(crate) fn clean_fields<'a>(
 
 impl Field {
     /// A field with nothing but a handle and a type.
-    fn plain(handle: &str, kind: FieldType) -> Self {
+    pub(crate) fn plain(handle: &str, kind: FieldType) -> Self {
         Self {
             handle: handle.to_owned(),
             kind,
@@ -1322,7 +1322,7 @@ impl Field {
             .map_or_else(|| self.handle.headline(), |label| label.in_locale(locale))
     }
 
-    fn for_admin(&self, locale: &str) -> Value {
+    pub(crate) fn for_admin(&self, locale: &str) -> Value {
         let options: Vec<Value> = self
             .options
             .iter()

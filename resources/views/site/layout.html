@@ -27,6 +27,15 @@
             {% if seo.modified_at %}<meta property="article:modified_time" content="{{ seo.modified_at }}">{% endif %}
         {% endif %}
         <meta name="twitter:card" content="{{ 'summary_large_image' if seo.image else 'summary' }}">
+        {% if seo.x_handle %}<meta name="twitter:site" content="{{ seo.x_handle }}">{% endif %}
+        {# The small picture browsers show in a tab and search engines next to a result. #}
+        {% if seo.icon %}
+            <link rel="icon" href="{{ image(seo.icon, width=96, height=96, format="png") }}">
+            <link rel="apple-touch-icon" href="{{ image(seo.icon, width=180, height=180, format="png") }}">
+        {% endif %}
+        {# Proof for a search engine's tools that the site is yours. #}
+        {% if seo.verification.google %}<meta name="google-site-verification" content="{{ seo.verification.google }}">{% endif %}
+        {% if seo.verification.bing %}<meta name="msvalidate.01" content="{{ seo.verification.bing }}">{% endif %}
         {# The page described for search engines, which lets them show more than a title and a text. #}
         {% if seo.json_ld and not seo.noindex %}<script type="application/ld+json">{{ seo.json_ld|safe }}</script>{% endif %}
         {# Tells search engines where the same page is in other languages, once more than one website has it. #}

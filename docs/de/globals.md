@@ -18,8 +18,19 @@ Die Werte sind in **Global-Sets** zusammengefasst. CRUST bringt ein Set mit, **S
     | **Beschreibung** | Ein bis zwei Sätze, die Suchmaschinen unter dem Titel zeigen. Sie gilt für jede Seite, die keine eigene Beschreibung hat |
     | **Bild für geteilte Links** | Das Bild, das erscheint, wenn jemand eine Seite in einem sozialen Netzwerk oder Messenger teilt |
     | **Website vor Suchmaschinen verbergen** | Bittet Suchmaschinen, keine Seite der Website aufzuführen. Nützlich, solange eine Website noch entsteht |
+    | **Betreiber der Website** | Der Name des Unternehmens, der Organisation oder der Person hinter der Website. Suchmaschinen lesen ihn als Herausgeber der Website und ihrer Artikel |
+    | **Logo** | Gehört zu **Betreiber der Website**. Suchmaschinen zeigen es gelegentlich neben deinen Ergebnissen. Am besten quadratisch und mindestens 112 × 112 Pixel |
+    | **Profile auf anderen Seiten** | Die vollständigen Adressen deiner Profile, etwa `https://www.linkedin.com/company/example`, jede als eigener Punkt. Sie sagen Suchmaschinen, dass diese Profile dir gehören. Was keine Adresse ist, wird weggelassen |
+    | **Konto auf X** | Etwa `@example`. X nennt es neben geteilten Links |
+    | **Icon der Website** | Das kleine Bild im Browser-Tab, in Lesezeichen und neben Suchergebnissen. Am besten ein quadratisches PNG mit mindestens 180 × 180 Pixeln |
+    | **Bestätigungscode für Google** | Beweist der Google Search Console, dass die Website dir gehört. Wähle dort die Methode **HTML-Tag** und trage nur ein, was in `content="…"` steht |
+    | **Bestätigungscode für Bing** | Dasselbe für die Bing Webmaster Tools, Methode **HTML-Meta-Tag** |
 
 3. Wähle **Speichern** oder drücke <kbd>Strg</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> auf einem Mac).
+
+Die Felder ab **Betreiber der Website** sind in CRUST eingebaut: Sie erscheinen nicht unter **Felder bearbeiten** und lassen sich dort weder entfernen noch umbenennen. Ein Feld mit demselben Handle, das du selbst anlegst, tritt an die Stelle des eingebauten.
+
+Ohne **Betreiber der Website** und **Logo** nennen Seiten keinen Herausgeber. Ohne **Icon der Website** zeigen Browser ihr eigenes.
 
 Das Layout, das CRUST mitbringt, schreibt diese Werte in den Kopf jeder Seite. Wenn du `resources/views/site/layout.html` durch ein eigenes ersetzt hast, lies [Suchmaschinen-Einstellungen in Templates](#suchmaschinen-einstellungen-in-templates).
 
@@ -100,6 +111,11 @@ Templates bekommen außerdem `seo`. Darin stehen die Werte des Sets **Suchmaschi
 | `seo.type` | `article` für einen Eintrag einer Sammlung mit Liste oder Feed, `website` für alles andere |
 | `seo.locale` | Die Sprache der Website, wie Open Graph sie schreibt, etwa `de_DE` |
 | `seo.published_at`, `seo.modified_at` | Wann der Eintrag der Seite veröffentlicht und zuletzt geändert wurde, oder nichts auf anderen Seiten |
+| `seo.organization` | Der Betreiber der Website, mit `name`, `logo` (eine vollständige Adresse, oder nichts) und `url`. Nichts, wenn weder Name noch Logo gesetzt sind |
+| `seo.profiles` | Die Adressen aus **Profile auf anderen Seiten** |
+| `seo.x_handle` | **Konto auf X** mit seinem `@`, oder nichts |
+| `seo.icon` | Das Bild aus **Icon der Website**, das du an `image()` übergibst, oder nichts |
+| `seo.verification.google`, `seo.verification.bing` | Die Bestätigungscodes, oder nichts |
 | `seo.json_ld` | Die strukturierten Daten der Seite als fertiges JSON; siehe [Was jede Seite über sich sagt](seo.md#was-jede-seite-über-sich-sagt) |
 
 Ein eigenes Layout zeigt sie so:

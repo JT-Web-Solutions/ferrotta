@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::content::{self, Field, FieldType, Label, Tab};
+use crate::locale;
 use crate::websites::Website;
 
 /// A set of global values with the fields that describe them.
@@ -32,7 +33,25 @@ pub struct GlobalSet {
     /// has none for a field, the default website's value in `data` counts.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub websites: BTreeMap<String, Map<String, Value>>,
+    /// The fields CRUST adds to the set for search engines, which the layout knows how to write
+    /// out. They aren't part of the file's `fields`; see [`GlobalSet::fill_built_in`].
+    #[serde(skip)]
+    pub built_in: Vec<Field>,
 }
+
+/// The handle of the set that holds what the site tells search engines.
+pub const SEO: &str = "seo";
+
+/// The fields the set for search engines brings along, and their types.
+const SEO_FIELDS: [(&str, FieldType); 7] = [
+    ("organization_name", FieldType::Text),
+    ("organization_logo", FieldType::Image),
+    ("social_profiles", FieldType::List),
+    ("x_handle", FieldType::Text),
+    ("favicon", FieldType::Image),
+    ("google_verification", FieldType::Text),
+    ("bing_verification", FieldType::Text),
+];
 
 impl GlobalSet {
     /// Every set, ordered by handle.
@@ -91,6 +110,7 @@ impl GlobalSet {
     /// Writes the set to its YAML file, creating the globals folder if needed.
     pub async fn save(&mut self) -> laravel::Result<()> {
         self.check().map_err(laravel::Error::msg)?;
+        self.fill_built_in();
 
         // Values of fields the set no longer has would otherwise stay in the file forever.
         let handles: Vec<String> = self.all_fields().map(|field| field.handle.clone()).collect();
@@ -128,8 +148,23 @@ impl GlobalSet {
 
         set.handle = handle.to_owned();
         set.check()?;
+        set.fill_built_in();
 
         Ok(set)
+    }
+
+    /// Gives the set for search engines the fields CRUST adds to it. A field the set defines
+    /// under one of their handles stays the set's.
+    fn fill_built_in(&mut self) {
+        self.built_in = if self.handle == SEO {
+            SEO_FIELDS
+                .into_iter()
+                .filter(|(handle, _)| self.own_fields().all(|field| field.handle != *handle))
+                .map(|(handle, kind)| Field::plain(handle, kind))
+                .collect()
+        } else {
+            Vec::new()
+        };
     }
 
     /// The values a website shows: its own, and the default website's wherever it has none.
@@ -143,16 +178,21 @@ impl GlobalSet {
         data
     }
 
-    /// Every field of the set, across all tabs, in the order the form shows them.
-    pub fn all_fields(&self) -> impl Iterator<Item = &Field> {
+    /// The fields the set's file defines, across all tabs.
+    fn own_fields(&self) -> impl Iterator<Item = &Field> {
         self.fields
             .iter()
             .chain(self.tabs.iter().flat_map(|tab| tab.fields.iter()))
     }
 
-    /// How many fields hold a value, which leaves out section headings.
+    /// Every field of the set, across all tabs, in the order the form shows them.
+    pub fn all_fields(&self) -> impl Iterator<Item = &Field> {
+        self.own_fields().chain(self.built_in.iter())
+    }
+
+    /// How many fields the set defines that hold a value, which leaves out section headings.
     pub fn count_fields(&self) -> usize {
-        self.all_fields()
+        self.own_fields()
             .filter(|field| field.kind != FieldType::Section)
             .count()
     }
@@ -162,7 +202,7 @@ impl GlobalSet {
             return Err("a global set has either `fields` or `tabs`, not both".to_owned());
         }
 
-        let fields: Vec<&Field> = self.all_fields().collect();
+        let fields: Vec<&Field> = self.own_fields().collect();
 
         content::check_fields(&fields, true, &[], content::Purpose::Globals)
     }
@@ -189,10 +229,26 @@ impl GlobalSet {
 
     /// The set as the admin shows it, with labels in the given locale and the stored values.
     pub fn for_admin(&self, locale: &str) -> Value {
+        let mut tabs = content::tabs_for_admin(&self.fields, &self.tabs, locale);
+
+        // The built-in fields follow the set's own on the form's last page, named and explained
+        // in the admin's language.
+        if let Some(fields) = tabs.last_mut().and_then(|tab| tab["fields"].as_array_mut()) {
+            fields.extend(self.built_in.iter().map(|field| {
+                let mut shown = field.for_admin(locale);
+                let key = format!("globals.seo.{}", field.handle);
+
+                shown["instructions"] = locale::translate(locale, &format!("{key}.instructions")).into();
+                shown["label"] = locale::translate(locale, &key).into();
+
+                shown
+            }));
+        }
+
         serde_json::json!({
             "handle": self.handle,
             "title": self.title.in_locale(locale),
-            "tabs": content::tabs_for_admin(&self.fields, &self.tabs, locale),
+            "tabs": tabs,
             "data": self.data,
         })
     }

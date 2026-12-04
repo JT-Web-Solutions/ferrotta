@@ -8,7 +8,7 @@ use serde_json::{Map, Value, json};
 
 use crate::assets::Container;
 use crate::content::{BLOCK_TYPE, Collection, Field, FieldType, Link, UPLOADS};
-use crate::globals::GlobalSet;
+use crate::globals::{GlobalSet, SEO};
 use crate::models::{Asset, Entry, Term, User};
 use crate::navigation::{Item, Navigation};
 use crate::richtext;
@@ -393,8 +393,6 @@ pub async fn entries(
         .collect())
 }
 
-/// The handle of the global set that holds the site's search engine settings.
-const SEO: &str = "seo";
 /// The handle of the toggle that hides the site, in the set, or one page, in an entry.
 const NOINDEX: &str = "noindex";
 
@@ -500,18 +498,20 @@ fn seo(globals: &Map<String, Value>, title: &str, entry: Option<&Map<String, Val
             .filter(|text| !text.is_empty())
             .map(str::to_owned)
     };
+    // Social networks and search engines fetch a picture from outside, so its address has to be
+    // a whole one.
+    let whole = |url: &str| {
+        if url.starts_with('/') {
+            format!("{}{url}", config.app.url.trim_end_matches('/'))
+        } else {
+            url.to_owned()
+        }
+    };
     let picture = |values: Option<&Map<String, Value>>| {
         let picture = values?.get("og_image")?;
         let url = picture.get("url")?.as_str()?;
 
-        // Social networks fetch the picture from outside, so its address has to be a whole one.
-        let url = if url.starts_with('/') {
-            format!("{}{url}", config.app.url.trim_end_matches('/'))
-        } else {
-            url.to_owned()
-        };
-
-        Some((url, picture.clone()))
+        Some((whole(url), picture.clone()))
     };
     let is_hidden =
         |values: Option<&Map<String, Value>>| values.and_then(|values| values.get(NOINDEX)) == Some(&json!(true));
@@ -528,7 +528,41 @@ fn seo(globals: &Map<String, Value>, title: &str, entry: Option<&Map<String, Val
     let modified_at = place.entry.map(|(entry, _)| entry.updated_at.to_string());
     let is_article = place.entry.is_some_and(|(_, article)| article);
 
+    let home = place.website.absolute("/");
+    let organization_name = text(defaults, "organization_name");
+    let organization_logo = defaults
+        .and_then(|values| values.get("organization_logo")?.get("url")?.as_str())
+        .map(whole);
+    // Only addresses are of use to a search engine that looks for the same organization elsewhere.
+    let profiles: Vec<&str> = defaults
+        .and_then(|values| values.get("social_profiles")?.as_array())
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter(|profile| profile.starts_with("https://") || profile.starts_with("http://"))
+        .collect();
+    let organization = (organization_name.is_some() || organization_logo.is_some()).then(|| {
+        json!({
+            "id": format!("{home}#organization"),
+            "name": organization_name.unwrap_or_else(|| site_name.clone()),
+            "logo": organization_logo,
+            "url": home,
+        })
+    });
+
     let mut seo = json!({
+        "organization": organization,
+        "profiles": profiles,
+        // Written with or without the `@`, or as the profile's whole address.
+        "x_handle": text(defaults, "x_handle")
+            .map(|handle| handle.rsplit('/').next().unwrap_or_default().trim_start_matches('@').to_owned())
+            .filter(|handle| !handle.is_empty())
+            .map(|handle| format!("@{handle}")),
+        "icon": defaults.and_then(|values| values.get("favicon")).filter(|icon| icon.get("url").is_some()),
+        "verification": {
+            "google": text(defaults, "google_verification"),
+            "bing": text(defaults, "bing_verification"),
+        },
         "title": if page_title.is_empty() || page_title == site_name {
             site_name.clone()
         } else {
@@ -592,21 +626,49 @@ fn json_ld(seo: &Value, place: &Place) -> String {
         page.extend(optional(value).map(|value| (name.to_owned(), value)));
     }
 
-    let mut graph = vec![
-        json!({
-            "@type": "WebSite",
-            "@id": site_id,
-            "url": home,
-            "name": seo["site_name"],
-            "inLanguage": website.lang,
-            "potentialAction": {
-                "@type": "SearchAction",
-                "target": format!("{search}?q={{search_term_string}}"),
-                "query-input": "required name=search_term_string",
-            },
-        }),
-        Value::Object(page),
-    ];
+    let mut site = json!({
+        "@type": "WebSite",
+        "@id": site_id,
+        "url": home,
+        "name": seo["site_name"],
+        "inLanguage": website.lang,
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": format!("{search}?q={{search_term_string}}"),
+            "query-input": "required name=search_term_string",
+        },
+    });
+    let mut graph = Vec::new();
+
+    // Who is behind the website, and so behind each of its articles.
+    if let Some(organization) = seo["organization"].as_object() {
+        let publisher = json!({ "@id": organization["id"] });
+        let mut described = json!({
+            "@type": "Organization",
+            "@id": organization["id"],
+            "name": organization["name"],
+            "url": organization["url"],
+        });
+
+        if !organization["logo"].is_null() {
+            described["logo"] = organization["logo"].clone();
+        }
+
+        if seo["profiles"].as_array().is_some_and(|profiles| !profiles.is_empty()) {
+            described["sameAs"] = seo["profiles"].clone();
+        }
+
+        site["publisher"] = publisher.clone();
+
+        if seo["type"] == "article" {
+            page.insert("publisher".to_owned(), publisher);
+        }
+
+        graph.push(described);
+    }
+
+    graph.push(site);
+    graph.push(Value::Object(page));
 
     // The home page is where every way starts, so it has none of its own.
     if !place.path.trim_end_matches('/').is_empty() {

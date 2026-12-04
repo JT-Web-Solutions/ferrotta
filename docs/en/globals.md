@@ -18,8 +18,19 @@ Values are grouped into **global sets**. CRUST comes with one set, **Search engi
     | **Description** | One or two sentences that search engines show below the title. It's used for every page that has no description of its own |
     | **Picture for shared links** | The picture shown when someone shares a page on a social network or in a messenger |
     | **Hide the site from search engines** | Asks search engines not to list any page of the site. Useful while a site is being built |
+    | **Who runs the website** | The name of the company, organization, or person behind the site. Search engines read it as the publisher of the site and its articles |
+    | **Logo** | Belongs to **Who runs the website**. Search engines may show it next to your results. Best square and at least 112 × 112 pixels |
+    | **Profiles on other sites** | The whole addresses of your profiles, such as `https://www.linkedin.com/company/example`, each as an item of its own. They tell search engines that these profiles are yours. Anything that's no address is left out |
+    | **Account on X** | Such as `@example`. X names it next to shared links |
+    | **Icon of the website** | The small picture in the browser's tab, in bookmarks, and next to search results. Best a square PNG of at least 180 × 180 pixels |
+    | **Google verification code** | Proves to Google Search Console that the site is yours. Choose the method **HTML tag** there and enter only what stands in `content="…"` |
+    | **Bing verification code** | The same for Bing Webmaster Tools, method **HTML meta tag** |
 
 3. Select **Save**, or press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> on a Mac).
+
+The fields from **Who runs the website** on are built into CRUST: they don't appear under **Edit fields** and can't be removed or renamed there. A field you add yourself with the same handle takes the built-in one's place.
+
+Without **Who runs the website** and a **Logo**, pages name no publisher. Without an **Icon of the website**, browsers show their own.
 
 The layout CRUST comes with writes these values into the head of every page. If you replaced `resources/views/site/layout.html` with your own, see [Search engine settings in templates](#search-engine-settings-in-templates).
 
@@ -100,6 +111,11 @@ Templates are also given `seo`, which holds the values of the **Search engines**
 | `seo.type` | `article` for an entry of a collection with a list or a feed, `website` for everything else |
 | `seo.locale` | The website's language as Open Graph writes it, such as `de_DE` |
 | `seo.published_at`, `seo.modified_at` | When the entry on the page was published and last changed, or nothing on other pages |
+| `seo.organization` | Who runs the website, with `name`, `logo` (a complete address, or nothing), and `url`. Nothing when neither a name nor a logo is set |
+| `seo.profiles` | The addresses from **Profiles on other sites** |
+| `seo.x_handle` | **Account on X** with its `@`, or nothing |
+| `seo.icon` | The picture from **Icon of the website**, which you hand to `image()`, or nothing |
+| `seo.verification.google`, `seo.verification.bing` | The verification codes, or nothing |
 | `seo.json_ld` | The structured data of the page as finished JSON; see [What every page says about itself](seo.md#what-every-page-says-about-itself) |
 
 A layout of your own shows them like this:

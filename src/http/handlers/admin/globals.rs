@@ -89,6 +89,7 @@ pub async fn store(form: Valid<NewGlobalSet>) -> laravel::Result<Redirect> {
         tabs: Vec::new(),
         data: Map::new(),
         websites: Default::default(),
+        built_in: Vec::new(),
     };
 
     set.save().await?;

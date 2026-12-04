@@ -12,6 +12,8 @@ The layout CRUST comes with writes this into the head of every page:
 | The page's one address (`rel="canonical"`) | Search engines count a page once, even when a link added something like `?utm_source=…` to its address. Every part of a list, such as `/blog?page=2`, has its own address |
 | Open Graph and X card details | The title, description, picture, address, and language that social networks and messengers show for a shared link. The picture comes with its size and its description from **Assets** |
 | Structured data (JSON-LD) | Describes the website with its search, the page itself, and the way to it from the home page, so a search engine can show more than a title and a text. Entries of a collection with a list or a feed are described as articles with the dates they were published and last changed, everything else as a web page |
+| Who runs the website | With a name or a logo set under **Globals**, the structured data names the organization behind the site, its profiles elsewhere, and the publisher of each article |
+| Icon and verification codes | The icon for browser tabs and search results, and the codes that prove to Google and Bing that the site is yours, once you set them under **Globals** |
 | Other languages (`hreflang`) | Where the same entry is on your other [websites](websites.md) |
 
 Addresses are written with `APP_URL` from `.env`. Enter the address your visitors use there, such as `https://example.com`.
@@ -81,6 +83,7 @@ For the large picture at the top of a page, set `loading="eager"`. The browser t
 
 - Other kinds of structured data, such as products, events, recipes, or questions and answers. A template can write its own `<script type="application/ld+json">`.
 - Pictures in AVIF.
+- Scripts for statistics or advertising, such as Google Analytics or a tag manager. Add them to your layout.
 - Scores or advice for a text, such as checking for a keyword.
 - Seeing how a shared link looks on a social network.
 - A separate title and description for social networks.

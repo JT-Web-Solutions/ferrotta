@@ -121,6 +121,8 @@ export interface Collection {
     route: string | null;
     /** The page on the site that lists the entries, such as `/blog`, if the collection has one. */
     list_url: string | null;
+    /** Whether the entries are arranged as a tree of pages, whose addresses hold the slugs of the pages above them. */
+    tree: boolean;
     /** Whether the collection keeps the versions of its entries, so that changes are saved before they go live. */
     revisions: boolean;
     /** The pages of the entry form. A form with a single page has one tab without a title. */
@@ -240,6 +242,8 @@ export interface Blueprint {
     list?: boolean;
     /** Whether the site offers the collection's newest entries as a feed. */
     feed?: boolean;
+    /** Whether the entries are arranged as a tree of pages. */
+    tree?: boolean;
     /** Whether the collection keeps the versions of its entries. */
     revisions?: boolean;
     /** The handle of the workflow entries pass before they're published, if any. */
@@ -327,6 +331,8 @@ export interface Entry {
     id: number;
     title: string;
     slug: string;
+    /** In a tree: the slugs from the top down to the entry, such as `services/design`. */
+    path?: string | null;
     published: boolean;
     /** When the entry went live, or when it will while it's still unpublished. */
     publish_at: string | null;

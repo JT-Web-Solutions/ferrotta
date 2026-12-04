@@ -52,10 +52,22 @@ pub async fn store(
         return Ok(redirect!(entries::edit, (collection.handle, existing.id)));
     }
 
+    // The new entry goes below the page its origin is below, where the website has that page.
+    let parent = match origin.parent_id.filter(|_| collection.tree) {
+        Some(parent) => Entry::query()
+            .filter(Entry::origin_id.eq(parent))
+            .filter(Entry::site.eq(&website.handle))
+            .first()
+            .await?
+            .map(|parent| parent.id),
+        None => None,
+    };
+
     let created = Entry::create()
         .collection(&collection.handle)
         .site(&website.handle)
         .origin_id(Some(origin.id))
+        .parent_id(parent)
         .slug(free_slug(&collection, &website, &origin.slug).await?)
         .title(&origin.title)
         .template(origin.template.clone())

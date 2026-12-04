@@ -188,6 +188,7 @@ Wird ein gewähltes Template gelöscht oder umbenannt, fällt die Seite des Eint
 | `site.name` | Der Name deiner Website, aus `APP_NAME` in `.env` |
 | `site.locale` | Die Sprache der gezeigten Website, etwa `en` oder `en-GB`; siehe [Die Sprache der Website](#die-sprache-der-website) |
 | `site.handle`, `site.title`, `site.url` | Die gezeigte [Website](websites.md#websites-in-templates): ihr Handle, ihr Name und die Adresse ihrer Startseite |
+| `breadcrumbs`, `parent`, `children` | Wo die Seite im [Seitenbaum](tree.md#der-baum-in-templates) ihrer Sammlung steht, und der Weg von oben zu ihr |
 | `translations` | Dieselbe Seite auf jeder [Website](websites.md#die-fassungen-einer-seite-verlinken), die sie hat, für einen Sprachumschalter |
 | `form("contact")` | Das [Formular](forms.md#ein-formular-auf-deine-website-setzen) mit diesem Handle, bereit zum Ausfüllen |
 | `year()` | Das aktuelle Jahr, wie es die Fußzeile von `layout.html` zeigt: `&copy; {{ year() }} {{ site.name }}` |
@@ -281,7 +282,7 @@ Ohne weitere Angaben liefert `entries("news")` alle veröffentlichten Einträge 
 | --- | --- | --- |
 | `limit` | Wie viele Einträge die Liste höchstens enthält | `entries("news", limit=3)` |
 | `offset` | Wie viele Einträge am Anfang übersprungen werden | `entries("news", limit=3, offset=1)` |
-| `sort` | Wonach die Einträge geordnet sind: `title`, `slug`, `published_at` oder das Handle eines Felds. Ein `-` davor kehrt die Reihenfolge um | `entries("team", sort="title")`, `entries("events", sort="-starts_on")` |
+| `sort` | Wonach die Einträge geordnet sind: `title`, `slug`, `published_at`, `position` (die Reihenfolge eines [Seitenbaums](tree.md)) oder das Handle eines Felds. Ein `-` davor kehrt die Reihenfolge um | `entries("team", sort="title")`, `entries("events", sort="-starts_on")` |
 | das Handle eines Felds | Nur Einträge, deren Feld diesen Wert hat | `entries("news", featured=true)`, `entries("products", category="shoes")` |
 | das Handle eines Felds vom Typ **Begriffe** | Nur Einträge, die den Begriff mit diesem Slug tragen | `entries("blog", topics="rust")` |
 

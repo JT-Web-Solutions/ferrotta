@@ -13,6 +13,7 @@ use crate::models::{Asset, Entry, Term, User};
 use crate::navigation::{Item, Navigation};
 use crate::richtext;
 use crate::taxonomies::Taxonomy;
+use crate::tree;
 use crate::websites::Website;
 
 /// The template that frames every page, which is no page of its own.
@@ -116,22 +117,44 @@ pub async fn page(
     website: &Website,
 ) -> laravel::Result<Value> {
     let locale = website.locale();
-    let current = collection.url_for(&entry.slug).map(|path| website.address(&path));
+    let current = collection.url_of(entry).map(|path| website.address(&path));
     let nav = menus(collections, current.as_deref(), website).await?;
     let fields: Vec<&Field> = collection.all_fields().collect();
     let site = Site::showing(collections, &fields, entry.data.as_object(), website).await?;
     let shown = site.entry(collection, &fields, entry);
     let globals = globals(collections, website).await?;
     let translations = translations_of(collection, entry, website).await?;
-    let path = collection.url_for(&entry.slug).unwrap_or_default();
+    let path = collection.url_of(entry).unwrap_or_default();
+    let (above, below) = match collection.tree {
+        true => (tree::ancestors(entry).await?, tree::children(entry).await?),
+        false => (Vec::new(), Vec::new()),
+    };
+    // The list the entry belongs on comes between the home page and the entry, and so do the
+    // pages above it in a tree.
+    let mut parents: Vec<(String, String)> = collection
+        .list_path()
+        .map(|list| (collection.title.in_locale(locale), list.to_owned()))
+        .into_iter()
+        .collect();
+
+    parents.extend(
+        above
+            .iter()
+            .filter_map(|parent| Some((parent.title.clone(), collection.url_of(parent)?))),
+    );
+
+    let mut breadcrumbs: Vec<Value> = parents
+        .iter()
+        .map(|(title, path)| json!({ "title": title, "url": website.address(path), "current": false }))
+        .collect();
+
+    breadcrumbs.push(json!({ "title": entry.title, "url": current, "current": true }));
+
     let place = Place {
         website,
         path: &path,
         page: 1,
-        // The list the entry belongs on comes between the home page and the entry.
-        parent: collection
-            .list_path()
-            .map(|list| (collection.title.in_locale(locale), list.to_owned())),
+        parents,
         entry: Some((entry, collection.list || collection.feed)),
     };
 
@@ -140,6 +163,11 @@ pub async fn page(
         "fields": listed(&fields, &shown, locale),
         "seo": seo(&globals, &entry.title, Some(&shown), &place),
         "entry": shown,
+        // The way to the page from the top of the site, the page itself last.
+        "breadcrumbs": breadcrumbs,
+        // In a tree: the page above this one, and the published pages below it in their order.
+        "parent": above.last().map(|parent| summary(collection, parent, website)),
+        "children": below.iter().map(|child| summary(collection, child, website)).collect::<Vec<_>>(),
         // Whether the page is shown to someone in the admin before it's published.
         "preview": false,
         "collection": described(collection, website),
@@ -172,7 +200,7 @@ async fn translations_of(collection: &Collection, entry: &Entry, website: &Websi
                 versions.iter().find(|version| version.site == other.handle)?
             };
 
-            let path = collection.url_for(&version.slug)?;
+            let path = collection.url_of(version)?;
 
             Some(translation(other, &path, other.handle == website.handle))
         })
@@ -451,9 +479,9 @@ struct Place<'a> {
     path: &'a str,
     /// The part of a list the page shows, counted from 1.
     page: u64,
-    /// The title and address of the page between the home page and this one, such as the list
-    /// an article belongs on.
-    parent: Option<(String, String)>,
+    /// The titles and addresses of the pages between the home page and this one, such as the
+    /// list an article belongs on or the pages above it in a tree.
+    parents: Vec<(String, String)>,
     /// The entry the page shows, and whether it's an article rather than a page: one of a
     /// collection that lists its entries or offers them as a feed.
     entry: Option<(&'a Entry, bool)>,
@@ -465,7 +493,7 @@ impl<'a> Place<'a> {
             website,
             path,
             page,
-            parent: None,
+            parents: Vec::new(),
             entry: None,
         }
     }
@@ -676,7 +704,7 @@ fn json_ld(seo: &Value, place: &Place) -> String {
 
         steps.extend(
             place
-                .parent
+                .parents
                 .iter()
                 .map(|(title, path)| (json!(title), website.absolute(path))),
         );
@@ -1212,10 +1240,19 @@ fn summary(collection: &Collection, entry: &Entry, website: &Website) -> Map<Str
         "id": entry.id,
         "title": entry.title,
         "slug": entry.slug,
-        "url": collection.url_for(&entry.slug).map(|path| website.address(&path)),
+        "url": collection.url_of(entry).map(|path| website.address(&path)),
     });
+    let mut summary = summary.as_object().cloned().unwrap_or_default();
 
-    summary.as_object().cloned().unwrap_or_default()
+    // In a tree: the page the entry is below, and how many pages are above it.
+    if collection.tree {
+        let depth = entry.path.as_deref().map_or(0, |path| path.matches('/').count());
+
+        summary.insert("parent_id".to_owned(), json!(entry.parent_id));
+        summary.insert("depth".to_owned(), json!(depth));
+    }
+
+    summary
 }
 
 /// A file's size for people to read, as in `{{ file.size|filesize }}`: `340 KB`, `1.4 MB`.

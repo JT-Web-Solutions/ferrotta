@@ -58,7 +58,7 @@ Each address below follows the API's address, such as `https://example.com/api/v
 
 ### Entries
 
-An entry comes with `id`, `title`, `slug`, `url` (its page on your site, or nothing when its collection has no pages), `published_at`, and the value of each of its fields under the field's handle. The values are the ones [templates](site.md) get: Markdown arrives as HTML, a picture with its address and description, and linked entries and terms with their titles and addresses.
+An entry comes with `id`, `title`, `slug`, `url` (its page on your site, or nothing when its collection has no pages), `published_at`, and the value of each of its fields under the field's handle. In a collection with a [page tree](tree.md), it also has `parent_id` and `depth`. The values are the ones [templates](site.md) get: Markdown arrives as HTML, a picture with its address and description, and linked entries and terms with their titles and addresses.
 
 The list comes in pages of 25 entries, the one published last first. Change that with:
 

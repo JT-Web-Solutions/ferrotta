@@ -2,9 +2,10 @@ use laravel::event::{Event, listener};
 use laravel::model::{Created, Deleted, Updated};
 
 use crate::activity::Subject;
+use crate::content::Collection;
 use crate::events::ExampleEvent;
 use crate::models::{Asset, Entry, Redirection, Term, User};
-use crate::{activity, admin_search, redirects, search, webhooks};
+use crate::{activity, admin_search, redirects, search, tree, webhooks};
 
 #[listener]
 pub async fn handle_example(event: Event<ExampleEvent>) {
@@ -36,11 +37,41 @@ async fn redirect_moved_entry(event: Event<Updated<Entry>>) -> laravel::Result<(
     let entry = &event.model;
     let was_live = !event.changes.has(Entry::published) || *event.changes.old(Entry::published);
 
-    if entry.published && was_live && event.changes.has(Entry::slug) {
+    if !event.changes.has(Entry::slug) {
+        return Ok(());
+    }
+
+    // In a tree, the pages below the entry move with it.
+    if let Some(collection) = Collection::find(&entry.collection).await?
+        && collection.tree
+    {
+        let fresh = if was_live { Vec::new() } else { vec![entry.id] };
+
+        return tree::rebuild(&collection, &entry.site, &fresh).await;
+    }
+
+    if entry.published && was_live {
         redirects::follow(entry, event.changes.old(Entry::slug)).await?;
     }
 
     Ok(())
+}
+
+/// A tree gives a new entry its place and its address, and closes the gap a deleted one leaves.
+#[listener]
+async fn place_created_entry(event: Event<Created<Entry>>) -> laravel::Result<()> {
+    match Collection::find(&event.model.collection).await? {
+        Some(collection) => tree::append(&collection, &mut event.model.clone()).await,
+        None => Ok(()),
+    }
+}
+
+#[listener]
+async fn close_gap_of_deleted_entry(event: Event<Deleted<Entry>>) -> laravel::Result<()> {
+    match Collection::find(&event.model.collection).await? {
+        Some(collection) => tree::close_gap(&collection, &event.model).await,
+        None => Ok(()),
+    }
 }
 
 /// The admin's search also follows terms, files, and users.
@@ -104,6 +135,21 @@ async fn log_created_entry(event: Event<Created<Entry>>) -> laravel::Result<()> 
 
 #[listener]
 async fn log_updated_entry(event: Event<Updated<Entry>>) -> laravel::Result<()> {
+    let changes = &event.changes;
+
+    // Moving a page in its tree changes the pages below it too, which nobody edited.
+    if !(changes.has(Entry::title)
+        || changes.has(Entry::slug)
+        || changes.has(Entry::data)
+        || changes.has(Entry::published)
+        || changes.has(Entry::publish_at)
+        || changes.has(Entry::template)
+        || changes.has(Entry::working)
+        || changes.has(Entry::review))
+    {
+        return Ok(());
+    }
+
     let action = match event.changes.has(Entry::published) {
         true if event.model.published => "published",
         true => "unpublished",
@@ -218,6 +264,7 @@ async fn announce_updated_entry(event: Event<Updated<Entry>>) -> laravel::Result
     let (entry, changes) = (&event.model, &event.changes);
     let shown = changes.has(Entry::title)
         || changes.has(Entry::slug)
+        || changes.has(Entry::path)
         || changes.has(Entry::data)
         || changes.has(Entry::template)
         || changes.has(Entry::publish_at);

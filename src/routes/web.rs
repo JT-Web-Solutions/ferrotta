@@ -262,6 +262,14 @@ pub fn routes(route: &mut Router) {
                 });
 
                 route
+                    .prefix("/collections/{collection}/tree")
+                    .middleware(permitted_to_edit_entries)
+                    .group(|route| {
+                        route.get("/", admin::entry_tree::edit);
+                        route.put("/", admin::entry_tree::update);
+                    });
+
+                route
                     .prefix("/collections/{collection}/entries")
                     .middleware(permitted_to_edit_entries)
                     .group(|route| {

@@ -4,6 +4,7 @@ import {
     ArrowUpIcon,
     ExternalLinkIcon,
     FileUpIcon,
+    ListTreeIcon,
     PlusIcon,
     SlidersHorizontalIcon,
 } from 'lucide-react';
@@ -147,6 +148,16 @@ export default function Index({ collection, entries, search, words, status, sort
                         <FileUpIcon />
                         {t('imports.title')}
                     </Button>
+                    {collection.tree && (
+                        <Button
+                            variant="outline"
+                            nativeButton={false}
+                            render={<Link href={`/admin/collections/${collection.handle}/tree`} />}
+                        >
+                            <ListTreeIcon />
+                            {t('entries.tree.title')}
+                        </Button>
+                    )}
                     <Button nativeButton={false} render={<Link href={`${entriesUrl}/create`} />}>
                         <PlusIcon />
                         {t('entries.create')}

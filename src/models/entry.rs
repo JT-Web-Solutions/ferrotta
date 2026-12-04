@@ -16,6 +16,14 @@ pub struct Entry {
     /// no value for a field, the origin's value counts.
     pub origin_id: Option<i64>,
     pub slug: String,
+    /// The page the entry is below, in a collection that arranges its entries as a tree.
+    pub parent_id: Option<i64>,
+    /// Where the entry stands among the collection's entries, in a tree.
+    #[default]
+    pub position: i32,
+    /// The slugs from the top of the tree down to the entry, such as `services/design`. See
+    /// [`crate::tree`].
+    pub path: Option<String>,
     pub title: String,
     #[default]
     pub published: bool,

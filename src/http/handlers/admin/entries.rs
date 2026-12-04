@@ -17,6 +17,7 @@ use crate::publishing::{self, Acting};
 use crate::roles::Role;
 use crate::settings::Settings;
 use crate::site;
+use crate::tree;
 use crate::websites::{self, Website, Workspace};
 use crate::workflows::Workflow;
 use crate::{admin_search, search};
@@ -42,6 +43,29 @@ pub struct SaveEntry {
     /// The template of the entry's page. Left empty, the collection's template is used.
     template: Option<String>,
     data: Option<HashMap<String, Value>>,
+    /// Only read while creating, in a collection that's a tree: the page the new entry is below.
+    parent: Option<i64>,
+}
+
+#[laravel::query]
+pub struct NewEntry {
+    /// The page a new entry is to be below, in a collection that's a tree.
+    parent: Option<i64>,
+}
+
+/// The page a new entry may be below: one of the same collection and website that takes pages.
+async fn parent_of_new(collection: &Collection, site: &str, wanted: Option<i64>) -> laravel::Result<Option<Entry>> {
+    let Some(wanted) = wanted.filter(|_| collection.tree) else {
+        return Ok(None);
+    };
+
+    Ok(Entry::query()
+        .filter(Entry::id.eq(wanted))
+        .filter(Entry::collection.eq(&collection.handle))
+        .filter(Entry::site.eq(site))
+        .first()
+        .await?
+        .filter(|parent| tree::takes_children(collection, parent)))
 }
 
 impl SaveEntry {
@@ -54,6 +78,7 @@ impl SaveEntry {
             publish_at: None,
             template: None,
             data: Some(data),
+            parent: None,
         }
     }
 }
@@ -295,9 +320,12 @@ async fn missing(collection: &Collection, website: &Website) -> laravel::Result<
 pub async fn create(
     Params(collection): Params<String>,
     Authenticated(user): Authenticated<User>,
+    Query(wanted): Query<NewEntry>,
     request: Request,
 ) -> laravel::Result<Page> {
     let collection = find_collection(&collection).await?;
+    let site = Workspace::of(&request).await?.current()?.handle.clone();
+    let parent = parent_of_new(&collection, &site, wanted.parent).await?;
     let role = Role::of(&user).await?;
     let needs_approval = Workflow::of(&collection)
         .await?
@@ -308,6 +336,11 @@ pub async fn create(
         props! {
             collection => collection.for_admin(locale::resolve(&request)),
             needs_approval => needs_approval,
+            parent => parent.map(|parent| json!({
+                "id": parent.id,
+                "title": parent.title,
+                "path": parent.path.unwrap_or(parent.slug),
+            })),
             search_result => site::search_result(Workspace::of(&request).await?.current()?).await?,
             templates => site::templates().await?,
         },
@@ -339,11 +372,16 @@ pub(super) async fn create_checked(
     form: &SaveEntry,
     worker: &Worker,
 ) -> laravel::Result<(Entry, &'static str)> {
+    let parent = parent_of_new(collection, site, form.parent)
+        .await?
+        .map(|parent| parent.id);
+
     if collection.revisions {
         let content = checked.content();
         let mut entry = Entry::create()
             .collection(&collection.handle)
             .site(site)
+            .parent_id(parent)
             .slug(&content.slug)
             .title(&content.title)
             .template(content.template.clone())
@@ -372,6 +410,7 @@ pub(super) async fn create_checked(
     let entry = Entry::create()
         .collection(&collection.handle)
         .site(site)
+        .parent_id(parent)
         .slug(&checked.slug)
         .title(&checked.title)
         .published(checked.published)

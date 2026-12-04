@@ -46,6 +46,10 @@ pub struct Collection {
     /// Whether the site offers the collection's newest entries as a feed, such as `/blog/feed.xml`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub feed: bool,
+    /// Whether the entries are arranged as a tree of pages, whose addresses hold the slugs of
+    /// the pages above them, as in `/services/design`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub tree: bool,
     /// Whether the collection keeps the versions of its entries, and lets a published entry be
     /// changed without the changes going live.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -528,6 +532,20 @@ impl Collection {
         })
     }
 
+    /// The path of an entry's page, when the collection's entries have pages. In a tree, it
+    /// holds the slugs of the pages above the entry.
+    pub fn url_of(&self, entry: &crate::models::Entry) -> Option<String> {
+        match entry.path.as_deref().filter(|_| self.tree) {
+            Some(path) => self.url_for(path),
+            None => self.url_for(&entry.slug),
+        }
+    }
+
+    /// Whether one of the entries can be the site's home page: they sit at the top of the site.
+    pub fn has_home(&self) -> bool {
+        self.route.as_deref().is_some_and(|route| route.len() == SLUG.len() + 1)
+    }
+
     /// Where a list of this route's entries would live: `/blog` for `/blog/{slug}`, nowhere for `/{slug}`.
     pub fn folder_of(route: &str) -> Option<&str> {
         route
@@ -558,7 +576,8 @@ impl Collection {
 
         let slug = path.strip_prefix(folder)?.trim_end_matches('/');
 
-        (!slug.is_empty() && !slug.contains('/')).then_some(slug)
+        // Only a tree has pages below pages.
+        (!slug.is_empty() && (self.tree || !slug.contains('/'))).then_some(slug)
     }
 
     pub async fn find(handle: &str) -> laravel::Result<Option<Self>> {
@@ -662,6 +681,10 @@ impl Collection {
             ));
         }
 
+        if self.tree && self.route.is_none() {
+            return Err("a collection needs a `route` to arrange its entries as a tree of pages".to_owned());
+        }
+
         if self.feed && self.route.is_none() {
             return Err("a collection needs a `route` to offer a feed".to_owned());
         }
@@ -700,6 +723,7 @@ impl Collection {
             "route": self.route,
             "list": self.list,
             "feed": self.feed,
+            "tree": self.tree,
             "revisions": self.revisions,
             "workflow": self.workflow,
             "tabs": tabs_for_editing(&self.fields, &self.tabs),
@@ -712,6 +736,7 @@ impl Collection {
             "handle": self.handle,
             "route": self.route,
             "list_url": self.list_path(),
+            "tree": self.tree,
             "revisions": self.revisions,
             "title": self.title.in_locale(locale),
             "tabs": tabs_for_admin(&self.fields, &self.tabs, locale),

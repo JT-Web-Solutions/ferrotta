@@ -40,6 +40,8 @@ interface Props {
     previewUrl?: string;
     /** What search engines show of a page that says nothing about itself, for an entry that has a page. */
     searchResult?: SearchResult;
+    /** In a tree: the page a new entry will be below. */
+    parent?: { id: number; title: string; path: string };
 }
 
 /** A page of the form. The one for search engines is the form's own and comes with a preview. */
@@ -88,6 +90,7 @@ export function EntryForm({
     versions,
     previewUrl,
     searchResult,
+    parent,
 }: Props) {
     const { t, message } = useTranslation();
     const seoFields = collection.seo.map((field) => {
@@ -142,6 +145,9 @@ export function EntryForm({
     }
 
     const home = isHome(collection, form.data);
+    // In a tree, the address starts with the slugs of the pages above the entry.
+    const above = collection.tree ? (parent?.path ?? entry?.path?.split('/').slice(0, -1).join('/') ?? '') : '';
+    const slugs = above ? `${above}/${form.data.slug}` : form.data.slug;
     /** The slug the entry had before it became the home page, to go back to. */
     const [ownSlug, setOwnSlug] = useState(entry && !isHome(collection, entry) ? entry.slug : '');
 
@@ -177,6 +183,7 @@ export function EntryForm({
     function values(data: typeof form.data, published: boolean) {
         return {
             ...data,
+            parent: parent?.id,
             // Only the values the entry has of its own are stored; the others stay with the origin.
             data: origin
                 ? Object.fromEntries(Object.entries(data.data).filter(([handle]) => own.includes(handle)))
@@ -324,9 +331,7 @@ export function EntryForm({
                                             defaults={searchResult}
                                             title={text(form.data.data.meta_title) || form.data.title}
                                             description={text(form.data.data.meta_description)}
-                                            path={
-                                                home ? '/' : (collection.route ?? '').replace('{slug}', form.data.slug)
-                                            }
+                                            path={home ? '/' : (collection.route ?? '').replace('{slug}', slugs)}
                                             hidden={form.data.data.noindex === true}
                                         />
                                     )}
@@ -402,6 +407,11 @@ export function EntryForm({
                                     <p className="text-sm text-muted-foreground">
                                         {t(home ? 'entries.home.slug' : 'entries.slug.description')}
                                     </p>
+                                    {collection.tree && !home && above && (
+                                        <p className="text-sm text-muted-foreground">
+                                            {t('entries.tree.below', { path: `/${above}` })}
+                                        </p>
+                                    )}
                                 </div>
 
                                 {hasHome(collection) && (

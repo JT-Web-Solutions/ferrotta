@@ -14,6 +14,7 @@ use crate::search;
 use crate::settings::Settings;
 use crate::site;
 use crate::taxonomies::Taxonomy;
+use crate::tree;
 use crate::websites::Website;
 
 /// How many entries one page of a collection's list shows.
@@ -237,7 +238,7 @@ async fn addresses(website: &Website) -> laravel::Result<Vec<(String, u64)>> {
         }
 
         for entry in published.get().await? {
-            addresses.extend(collection.url_for(&entry.slug).map(|url| (url, 1)));
+            addresses.extend(collection.url_of(&entry).map(|url| (url, 1)));
         }
     }
 
@@ -318,13 +319,7 @@ async fn draw_on(website: &Website, path: &str, page: u64) -> laravel::Result<Op
             continue;
         };
 
-        let entry = Entry::query()
-            .filter(Entry::collection.eq(&collection.handle))
-            .filter(Entry::site.eq(&website.handle))
-            .filter(Entry::slug.eq(slug))
-            .filter(Entry::published.eq(true))
-            .get()
-            .await?;
+        let entry = tree::published_at(collection, &website.handle, slug).await?;
 
         if let Some(entry) = Entry::inherited(entry).await?.first() {
             let data = site::page(&collections, collection, entry, website).await?;

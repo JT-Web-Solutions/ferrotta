@@ -188,6 +188,7 @@ If a chosen template is deleted or renamed, the entry's page falls back to the c
 | `site.name` | Your site's name, from `APP_NAME` in `.env` |
 | `site.locale` | The language of the website being shown, such as `en` or `en-GB`; see [The site's language](#the-sites-language) |
 | `site.handle`, `site.title`, `site.url` | The [website](websites.md#websites-in-templates) being shown: its handle, its name, and the address of its home page |
+| `breadcrumbs`, `parent`, `children` | Where the page is in its collection's [tree of pages](tree.md#the-tree-in-templates), and the way to it from the top |
 | `translations` | The same page on every [website](websites.md#link-the-versions-of-a-page) that has it, for a language switcher |
 | `form("contact")` | The [form](forms.md#put-a-form-on-your-site) with that handle, ready to be filled in |
 | `year()` | The current year, as the footer of `layout.html` shows it: `&copy; {{ year() }} {{ site.name }}` |
@@ -281,7 +282,7 @@ Without anything else, `entries("news")` gives all published entries of the coll
 | --- | --- | --- |
 | `limit` | How many entries the list holds at most | `entries("news", limit=3)` |
 | `offset` | How many entries to skip from the start | `entries("news", limit=3, offset=1)` |
-| `sort` | What the entries are ordered by: `title`, `slug`, `published_at`, or a field's handle. A `-` in front turns the order around | `entries("team", sort="title")`, `entries("events", sort="-starts_on")` |
+| `sort` | What the entries are ordered by: `title`, `slug`, `published_at`, `position` (the order of a [page tree](tree.md)), or a field's handle. A `-` in front turns the order around | `entries("team", sort="title")`, `entries("events", sort="-starts_on")` |
 | a field's handle | Only entries whose field has this value | `entries("news", featured=true)`, `entries("products", category="shoes")` |
 | the handle of a **Terms** field | Only entries that hold the term with this slug | `entries("blog", topics="rust")` |
 

@@ -75,6 +75,7 @@ export function BlueprintEditor({ collection, collections, actions, kind = 'coll
     const [route, setRoute] = useState(collection.route ?? '');
     const [list, setList] = useState(collection.list ?? false);
     const [feed, setFeed] = useState(collection.feed ?? false);
+    const [tree, setTree] = useState(collection.tree ?? false);
     const [revisions, setRevisions] = useState(collection.revisions ?? false);
     const [workflow, setWorkflow] = useState(collection.workflow ?? '');
     const workflows = usePage<SharedProps & { workflows?: { handle: string; title: string }[] }>().props.workflows;
@@ -169,6 +170,7 @@ export function BlueprintEditor({ collection, collections, actions, kind = 'coll
                       route,
                       list: list && listUrl !== null,
                       feed: feed && feedUrl !== null,
+                      tree: tree && route.trim() !== '',
                       revisions: revisions || workflow !== '',
                       workflow,
                   }
@@ -269,6 +271,26 @@ export function BlueprintEditor({ collection, collections, actions, kind = 'coll
                                         : t('collections.feed.description', { url: feedUrl })}
                                 </p>
                                 {errors.feed && <p className="text-sm text-destructive">{message(errors.feed)}</p>}
+                            </div>
+                            <div className="flex flex-col gap-2 sm:col-span-3">
+                                <div className="flex h-10 items-center gap-3">
+                                    <Switch
+                                        id="tree"
+                                        checked={tree && route.trim() !== ''}
+                                        disabled={route.trim() === ''}
+                                        onCheckedChange={setTree}
+                                        aria-describedby="tree-description"
+                                    />
+                                    <Label htmlFor="tree">{t('collections.tree')}</Label>
+                                </div>
+                                <p id="tree-description" className="text-sm text-muted-foreground">
+                                    {t(
+                                        route.trim() === ''
+                                            ? 'collections.tree.unavailable'
+                                            : 'collections.tree.description',
+                                    )}
+                                </p>
+                                {errors.tree && <p className="text-sm text-destructive">{message(errors.tree)}</p>}
                             </div>
                             <div className="flex flex-col gap-2 sm:col-span-3">
                                 <div className="flex h-10 items-center gap-3">

@@ -61,7 +61,7 @@ pub async fn show(request: Request) -> laravel::Result<Response> {
             }
 
             for entry in entries.iter().filter(|entry| !site::hides(entry)) {
-                if let Some(path) = collection.url_for(&entry.slug) {
+                if let Some(path) = collection.url_of(entry) {
                     pages.push(page(&website.absolute(&path), Some(day(entry.updated_at))));
                 }
             }

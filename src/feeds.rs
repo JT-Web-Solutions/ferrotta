@@ -83,7 +83,7 @@ pub async fn show(host: Option<&str>, path: &str) -> laravel::Result<Option<Stri
     );
 
     for entry in &entries {
-        let Some(url) = collection.url_for(&entry.slug).map(|path| website.absolute(&path)) else {
+        let Some(url) = collection.url_of(entry).map(|path| website.absolute(&path)) else {
             continue;
         };
         let summary = summary_of(collection, entry);

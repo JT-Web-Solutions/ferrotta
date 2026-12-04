@@ -6,6 +6,7 @@ use crate::models::Entry;
 use crate::redirects;
 use crate::site;
 use crate::taxonomies::Taxonomy;
+use crate::tree;
 use crate::websites::Website;
 
 #[laravel::query]
@@ -77,13 +78,7 @@ pub async fn show(Query(asked): Query<Asked>) -> laravel::Result<Json<Value>> {
             continue;
         };
 
-        let entry = Entry::query()
-            .filter(Entry::collection.eq(&collection.handle))
-            .filter(Entry::site.eq(&website.handle))
-            .filter(Entry::slug.eq(slug))
-            .filter(Entry::published.eq(true))
-            .get()
-            .await?;
+        let entry = tree::published_at(collection, &website.handle, slug).await?;
         let entry = Entry::inherited(entry).await?;
 
         if let Some(entry) = site::entries(&collections, collection, &entry, website).await?.pop() {

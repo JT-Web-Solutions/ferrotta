@@ -23,6 +23,7 @@ pub mod entry_publications;
 pub mod entry_rejections;
 pub mod entry_restorations;
 pub mod entry_reviews;
+pub mod entry_tree;
 pub mod forgot_password;
 pub mod form_exports;
 pub mod form_submission_files;

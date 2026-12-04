@@ -22,12 +22,15 @@ export const homeSlug = home;
  * The entry's page on the site, which only a published entry of a collection with an address has.
  * `base` is what the addresses of the entry's website start with, such as `/en`.
  */
-export function pageUrl(collection: Collection, entry: Pick<Entry, 'slug' | 'published'>, base = '') {
+export function pageUrl(collection: Collection, entry: Pick<Entry, 'slug' | 'published' | 'path'>, base = '') {
     if (!collection.route || !entry.published) {
         return null;
     }
 
-    return isHome(collection, entry) ? base || '/' : base + collection.route.replace('{slug}', entry.slug);
+    // In a tree, the address holds the slugs of the pages above the entry.
+    const slugs = (collection.tree && entry.path) || entry.slug;
+
+    return isHome(collection, entry) ? base || '/' : base + collection.route.replace('{slug}', slugs);
 }
 
 /** The website being worked on in the admin. */

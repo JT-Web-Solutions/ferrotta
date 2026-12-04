@@ -90,7 +90,7 @@ pub async fn announce_entry(event: &str, entry: &Entry) -> laravel::Result<()> {
     let websites = Website::all().await?;
     let website = websites.iter().find(|website| website.handle == entry.site);
     let url = collection
-        .and_then(|collection| collection.url_for(&entry.slug))
+        .and_then(|collection| collection.url_of(entry))
         .zip(website)
         .map(|(path, website)| website.address(&path));
 

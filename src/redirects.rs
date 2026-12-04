@@ -139,25 +139,31 @@ pub async fn follow(entry: &Entry, old_slug: &str) -> laravel::Result<()> {
         return Ok(());
     };
 
+    moved(&entry.site, &old, &new).await
+}
+
+/// Sends the visitors of a page's old address on to its new one, and with them everything that
+/// led to the old one.
+pub async fn moved(site: &str, old: &str, new: &str) -> laravel::Result<()> {
     if old == new {
         return Ok(());
     }
 
-    let of_website = || Redirection::query().filter(Redirection::site.eq(&entry.site));
+    let of_website = || Redirection::query().filter(Redirection::site.eq(site));
 
     // A redirect away from the new address would hide the page that's there now.
-    of_website().filter(Redirection::source.eq(&new)).delete().await?;
+    of_website().filter(Redirection::source.eq(new)).delete().await?;
 
-    for mut redirect in of_website().filter(Redirection::target.eq(&old)).get().await? {
-        redirect.update().target(&new).await?;
+    for mut redirect in of_website().filter(Redirection::target.eq(old)).get().await? {
+        redirect.update().target(new).await?;
     }
 
-    match of_website().filter(Redirection::source.eq(&old)).first().await? {
-        Some(mut redirect) => redirect.update().target(&new).status(MOVED_FOR_GOOD).await,
+    match of_website().filter(Redirection::source.eq(old)).first().await? {
+        Some(mut redirect) => redirect.update().target(new).status(MOVED_FOR_GOOD).await,
         None => Redirection::create()
-            .site(&entry.site)
-            .source(&old)
-            .target(&new)
+            .site(site)
+            .source(old)
+            .target(new)
             .status(MOVED_FOR_GOOD)
             .automatic(true)
             .await

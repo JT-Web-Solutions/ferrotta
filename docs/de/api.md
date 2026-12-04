@@ -58,7 +58,7 @@ Jede Adresse unten folgt auf die Adresse der API, etwa `https://example.com/api/
 
 ### Einträge
 
-Ein Eintrag kommt mit `id`, `title`, `slug`, `url` (seiner Seite auf deiner Website, oder nichts, wenn seine Sammlung keine Seiten hat), `published_at` und dem Wert jedes seiner Felder unter dem Handle des Feldes. Die Werte sind die, die auch [Templates](site.md) bekommen: Markdown kommt als HTML an, ein Bild mit seiner Adresse und Beschreibung, verknüpfte Einträge und Begriffe mit ihren Titeln und Adressen.
+Ein Eintrag kommt mit `id`, `title`, `slug`, `url` (seiner Seite auf deiner Website, oder nichts, wenn seine Sammlung keine Seiten hat), `published_at` und dem Wert jedes seiner Felder unter dem Handle des Feldes. In einer Sammlung mit [Seitenbaum](tree.md) hat er außerdem `parent_id` und `depth`. Die Werte sind die, die auch [Templates](site.md) bekommen: Markdown kommt als HTML an, ein Bild mit seiner Adresse und Beschreibung, verknüpfte Einträge und Begriffe mit ihren Titeln und Adressen.
 
 Die Liste kommt in Seiten zu 25 Einträgen, der zuletzt veröffentlichte zuerst. Das änderst du mit:
 

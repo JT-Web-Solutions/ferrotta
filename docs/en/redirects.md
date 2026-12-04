@@ -55,6 +55,8 @@ An automatic redirect is a redirect like any other: change or delete it whenever
 
 Nothing is created when a draft's slug changes, since nobody could have visited its page.
 
+In a [page tree](tree.md), the same happens to every published page whose address changes: when you move it in the tree, when the slug of a page above it changes, when a page above it is deleted, and when the tree is turned on or off.
+
 ## See how redirects are used
 
 The list shows for each redirect how often visitors followed it under **Visits**, and when someone last did under **Last visit**. A redirect nobody has followed for a long time may no longer be needed.
@@ -85,5 +87,4 @@ Select a redirect in the list, change its values, and select **Save**. To remove
 - A redirect when a collection's address or a term's slug changes, or when an entry is unpublished or deleted. Create these by hand.
 - Patterns other than `/*` at the end of an address, such as a `*` in the middle or regular expressions.
 - Redirects that depend on the domain, the language of the visitor, or what follows the `?`.
-- A list of addresses that visitors asked for and that weren't found.
 - Importing and exporting redirects as a file.

@@ -38,7 +38,7 @@ thread_local! {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 struct Wanted {
     collection: String,
-    /// `title`, `slug`, `published_at`, or a field's handle. A `-` in front turns the order around.
+    /// `title`, `slug`, `published_at`, `position`, or a field's handle. A `-` in front turns the order around.
     sort: String,
     limit: Option<usize>,
     offset: usize,
@@ -164,7 +164,7 @@ async fn find(
     };
     let is_field = |handle: &str| collection.all_fields().any(|field| field.handle == handle);
 
-    if !matches!(key, "title" | "slug" | "published_at") && !is_field(key) {
+    if !matches!(key, "title" | "slug" | "published_at" | "position") && !is_field(key) {
         return Err(problem(format!(
             "`sort` names `{key}`, which is no field of the collection"
         )));
@@ -266,6 +266,8 @@ fn sorted_by(entry: &Entry, key: &str) -> Value {
         "title" => json!(entry.title),
         "slug" => json!(entry.slug),
         "published_at" => json!(entry.publish_at),
+        // Where the entry stands in its collection's tree of pages.
+        "position" => json!(entry.position),
         handle => entry.data.get(handle).cloned().unwrap_or_default(),
     }
 }

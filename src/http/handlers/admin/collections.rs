@@ -15,6 +15,7 @@ use crate::publishing;
 use crate::roles::Role;
 use crate::search;
 use crate::taxonomies::Taxonomy;
+use crate::tree;
 use crate::workflows::Workflow;
 
 /// One text per locale. A text left empty arrives as nothing.
@@ -33,6 +34,8 @@ pub struct SaveCollection {
     list: Option<bool>,
     /// Whether the site offers the collection's newest entries as a feed.
     feed: Option<bool>,
+    /// Whether the entries are arranged as a tree of pages.
+    tree: Option<bool>,
     /// Whether the collection keeps the versions of its entries.
     revisions: Option<bool>,
     /// The handle of the workflow entries pass before they're published. Empty for none.
@@ -244,7 +247,10 @@ pub async fn update(Params(collection): Params<String>, form: Valid<SaveCollecti
     check_route(&collection.handle, &form, &mut errors).await?;
     check_versions(Some(&collection), &form, &mut errors).await?;
 
-    blueprint(collection.handle, &form, errors)?.save().await?;
+    let changed = blueprint(collection.handle.clone(), &form, errors)?;
+
+    changed.save().await?;
+    tree::follow_setting(&collection, &changed).await?;
 
     // The fields decide what the search knows of an entry, and the address whether it has a page.
     search::rebuild().await?;
@@ -367,6 +373,10 @@ async fn check_route(handle: &str, form: &SaveCollection, errors: &mut InvalidIn
             errors.add("feed", "validation.feed_route");
         }
 
+        if form.tree == Some(true) {
+            errors.add("tree", "validation.tree_route");
+        }
+
         return Ok(());
     };
 
@@ -431,6 +441,7 @@ fn blueprint(handle: String, form: &SaveCollection, mut errors: InvalidInput) ->
         route: form.route.as_deref().map(|route| route.trim().to_owned()),
         list: form.list.unwrap_or_default(),
         feed: form.feed.unwrap_or_default(),
+        tree: form.tree.unwrap_or_default(),
         // A workflow keeps what waits for approval in the versions, so it switches them on.
         revisions: form.revisions.unwrap_or(false) || wanted_workflow(form).is_some(),
         workflow: wanted_workflow(form).map(str::to_owned),

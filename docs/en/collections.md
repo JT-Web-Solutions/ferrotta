@@ -206,6 +206,8 @@ With an address that has a folder, such as `/blog/{slug}`, you can also turn on 
 
 With **Feed** turned on, your site offers the collection's newest entries as a feed, such as `/blog/feed.xml`. See [Feeds](search.md#feeds).
 
+With **Arrange entries as a tree of pages** turned on, a page can be below another page, as in `/services/design`, and pages keep the order you give them. See [Page tree](tree.md).
+
 ## Keep versions and ask for approvals
 
 In the blueprint, **Keep versions and drafts** saves changes to entries as drafts and keeps their history, and **Approval workflow** has entries approved before they're published. Both are off for a new collection. See [Versions and approvals](versions.md).
@@ -256,6 +258,7 @@ fields:
 - The types are completed by `entries`, `image`, `images`, `files`, `group`, `blocks`, and `section`.
 - `route` is the collection's [address on the site](site.md#give-a-collection-an-address). Leave the line out for a collection without pages.
 - `feed: true` offers the collection's newest entries as a [feed](search.md#feeds). It needs a `route`.
+- `tree: true` arranges the entries as a [tree of pages](tree.md). It needs a `route`.
 - `list: true` turns on the [overview page](site.md#list-a-collections-entries) at the address's folder, here `/articles`. It needs a `route` with a folder.
 - A text is written either once, for every language, or as one text per language under `en` and `de`.
 - A field's `width` is a number: `25`, `33`, `50`, `66`, `75`, or `100`.

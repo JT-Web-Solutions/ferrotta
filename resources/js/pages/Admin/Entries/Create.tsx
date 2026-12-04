@@ -12,9 +12,11 @@ interface Props {
     needs_approval: boolean;
     /** What search engines show of a page that says nothing about itself. */
     search_result: SearchResult;
+    /** In a tree: the page the new entry will be below, if it was asked for. */
+    parent: { id: number; title: string; path: string } | null;
 }
 
-export default function Create({ collection, templates, needs_approval, search_result: searchResult }: Props) {
+export default function Create({ collection, templates, needs_approval, search_result: searchResult, parent }: Props) {
     const { t } = useTranslation();
 
     return (
@@ -25,8 +27,18 @@ export default function Create({ collection, templates, needs_approval, search_r
                 collection={collection}
                 templates={templates}
                 searchResult={searchResult}
+                parent={parent ?? undefined}
                 versions={{ needs_approval, review: null }}
-                heading={<h2 className="text-2xl font-semibold tracking-tight">{t('entries.create')}</h2>}
+                heading={
+                    <div className="flex flex-col gap-1">
+                        <h2 className="text-2xl font-semibold tracking-tight">{t('entries.create')}</h2>
+                        {parent && (
+                            <p className="text-sm text-muted-foreground">
+                                {t('entries.tree.new_below', { title: parent.title })}
+                            </p>
+                        )}
+                    </div>
+                }
             />
         </AdminLayout>
     );

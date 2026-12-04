@@ -23,6 +23,7 @@ CRUST (Content for Rust) ist ein Content-Management-System. Du installierst es a
 - [Einträge importieren](import.md): viele Einträge auf einmal aus einer CSV-Datei anlegen.
 - [Versionen und Freigaben](versions.md): Änderungen als Entwurf speichern, zu früheren Versionen zurückgehen und Einträge vor dem Veröffentlichen freigeben lassen.
 - [Deine Website](site.md): Einträgen eine Adresse geben und mit Templates ändern, wie ihre Seiten aussehen.
+- [Seitenbaum](tree.md): Seiten unter andere Seiten legen, ihnen eine Reihenfolge geben und Brotkrumen zeigen.
 - [Suche und Feeds](search.md): Besucher die Website durchsuchen lassen und die neuesten Einträge einer Sammlung als Feed anbieten.
 - [Navigation](navigation.md): die Menüs deiner Website aufbauen und ihre Menüpunkte in Reihenfolge bringen.
 - [Globals](globals.md): Werte festlegen, die jede Seite teilt, etwa Name und Beschreibung der Website für Suchmaschinen.

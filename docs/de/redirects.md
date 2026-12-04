@@ -55,6 +55,8 @@ Eine automatische Weiterleitung ist eine Weiterleitung wie jede andere: Ändere 
 
 Ändert sich der Slug eines Entwurfs, entsteht nichts, denn dessen Seite konnte niemand besuchen.
 
+In einem [Seitenbaum](tree.md) geschieht dasselbe mit jeder veröffentlichten Seite, deren Adresse sich ändert: wenn du sie im Baum verschiebst, wenn sich der Slug einer Seite über ihr ändert, wenn eine Seite über ihr gelöscht wird und wenn der Baum ein- oder ausgeschaltet wird.
+
 ## Sehen, wie Weiterleitungen genutzt werden
 
 Die Liste zeigt zu jeder Weiterleitung unter **Aufrufe**, wie oft Besucher ihr gefolgt sind, und unter **Letzter Aufruf**, wann das zuletzt jemand getan hat. Eine Weiterleitung, der lange niemand gefolgt ist, wird vielleicht nicht mehr gebraucht.
@@ -85,5 +87,4 @@ Wähle eine Weiterleitung in der Liste, ändere ihre Werte und wähle **Speicher
 - Eine Weiterleitung, wenn sich die Adresse einer Sammlung oder der Slug eines Begriffs ändert oder wenn ein Eintrag zurückgezogen oder gelöscht wird. Lege diese von Hand an.
 - Andere Muster als `/*` am Ende einer Adresse, etwa ein `*` in der Mitte oder reguläre Ausdrücke.
 - Weiterleitungen, die von der Domain, der Sprache des Besuchers oder dem abhängen, was auf das `?` folgt.
-- Eine Liste der Adressen, die Besucher aufgerufen haben und die nicht gefunden wurden.
 - Weiterleitungen als Datei importieren und exportieren.

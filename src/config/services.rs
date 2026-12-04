@@ -34,6 +34,22 @@ pub struct Smtp {
     pub encryption: Option<String>,
 }
 
+/// Who stands between visitors and the server.
+#[derive(Debug, Clone, Section)]
+pub struct Proxies {
+    /// The addresses or networks of the reverse proxies whose word about the visitor is taken,
+    /// separated by commas, or `*` for whichever one calls. A proxy in another container isn't
+    /// on this machine's own address, so the default doesn't cover it.
+    #[env("TRUSTED_PROXIES", default = "127.0.0.1,::1")]
+    pub trusted: String,
+}
+
+impl Proxies {
+    pub fn trusted(&self) -> impl Iterator<Item = &str> {
+        self.trusted.split(',').map(str::trim).filter(|proxy| !proxy.is_empty())
+    }
+}
+
 /// Where the site's content structure lives.
 #[derive(Debug, Clone, Section)]
 pub struct Content {

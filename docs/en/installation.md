@@ -9,6 +9,8 @@ This page takes you from a copy of CRUST's files to a running admin you can sign
 
 You don't need a database server. CRUST keeps all of its data in a single file, `storage/app/database.sqlite`, which it creates for you.
 
+To run CRUST without Rust and Node.js, use its [Docker image or a ready-made download](packages.md) instead of this page.
+
 ## Set up CRUST
 
 1. Install the packages the admin's interface is built from:

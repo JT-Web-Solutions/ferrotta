@@ -2,7 +2,7 @@ use laravel::config::mail::MailerConfig;
 use laravel::foundation::ApplicationBuilder;
 use laravel::{Application, inertia, model};
 
-use crate::config::services::{Mailgun, Smtp};
+use crate::config::services::{Mailgun, Proxies, Smtp};
 use crate::form_pages;
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
 use crate::images;
@@ -56,9 +56,9 @@ pub fn configure() -> ApplicationBuilder {
                 environment.add_filter("filesize", site::file_size);
             });
         })
-        .with_middleware(|middleware, _| {
-            // A reverse proxy on the same machine usually terminates TLS, so redirects must keep its `https://`.
-            middleware.trust_proxies(["127.0.0.1", "::1"]);
+        .with_middleware(|middleware, config| {
+            // A reverse proxy usually terminates TLS, so redirects must keep its `https://`.
+            middleware.trust_proxies(config.section::<Proxies>().trusted());
 
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))

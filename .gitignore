@@ -21,3 +21,6 @@
 
 # Backups written by `backup:create`
 /storage/backups
+
+# Packages written by scripts/package.sh
+/dist

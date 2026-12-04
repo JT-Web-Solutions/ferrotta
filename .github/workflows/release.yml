@@ -1,0 +1,168 @@
+name: Release
+
+# A tag such as v0.2.1 builds the downloads and the Docker image and publishes both.
+# Started by hand, it builds and tries them out without publishing anything.
+on:
+    push:
+        tags: ['v*']
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+env:
+    IMAGE: ghcr.io/jt-web-solutions/crust
+    GH_TOKEN: ${{ github.token }}
+
+jobs:
+    draft:
+        name: Draft the release
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+        outputs:
+            version: ${{ steps.version.outputs.version }}
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Read the version
+              id: version
+              run: |
+                  version=$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)
+                  echo "version=$version" >> "$GITHUB_OUTPUT"
+
+                  if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+                      echo "The tag $GITHUB_REF_NAME doesn't match version $version in Cargo.toml." >&2
+                      exit 1
+                  fi
+
+            - name: Create the draft
+              if: github.ref_type == 'tag'
+              run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes --title "$GITHUB_REF_NAME"
+
+    packages:
+        name: Download for ${{ matrix.name }}
+        needs: draft
+        runs-on: ${{ matrix.runner }}
+        permissions:
+            contents: write
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    # The oldest runners, so the program starts on older Linux systems too.
+                    - name: linux-x86_64
+                      runner: ubuntu-22.04
+                    - name: linux-aarch64
+                      runner: ubuntu-22.04-arm
+                    - name: macos-aarch64
+                      runner: macos-latest
+        env:
+            CARGO_TERM_COLOR: always
+            CARGO_INCREMENTAL: 0
+            CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
+            FOLDER: crust-${{ needs.draft.outputs.version }}
+            ARCHIVE: crust-${{ needs.draft.outputs.version }}-${{ matrix.name }}.tar.gz
+        steps:
+            - uses: actions/checkout@v7
+
+            - uses: dtolnay/rust-toolchain@stable
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: Build the admin's interface
+              run: npm ci && npm run build
+
+            - name: Build the program
+              run: cargo build --release --locked
+
+            - name: Put the package together
+              run: |
+                  scripts/package.sh target/release/crust-cms "dist/$FOLDER"
+                  tar -czf "dist/$ARCHIVE" -C dist "$FOLDER"
+                  (cd dist && shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256")
+
+            - name: Try the package out
+              run: |
+                  mkdir trial && tar -xzf "dist/$ARCHIVE" -C trial && cd "trial/$FOLDER"
+                  cp .env.example .env
+                  ./crust-cms key:generate
+                  ./crust-cms migrate --force
+                  ./crust-cms &
+                  server=$!
+                  for attempt in $(seq 1 30); do
+                      curl -fsS -o /dev/null http://localhost:8000/up && break
+                      sleep 1
+                  done
+                  curl -fsS -o /dev/null http://localhost:8000/admin/login
+                  kill "$server"
+
+            - name: Add it to the release
+              if: github.ref_type == 'tag'
+              run: gh release upload "$GITHUB_REF_NAME" "dist/$ARCHIVE" "dist/$ARCHIVE.sha256"
+
+    image:
+        name: Docker image for ${{ matrix.name }}
+        needs: draft
+        runs-on: ${{ matrix.runner }}
+        permissions:
+            contents: read
+            packages: write
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - name: amd64
+                      runner: ubuntu-24.04
+                    - name: arm64
+                      runner: ubuntu-24.04-arm
+        env:
+            TAG: ${{ needs.draft.outputs.version }}-${{ matrix.name }}
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Build the image
+              run: docker build --tag "$IMAGE:$TAG" .
+
+            - name: Try the image out
+              run: |
+                  docker run --detach --name crust --publish 8000:8000 "$IMAGE:$TAG"
+                  for attempt in $(seq 1 30); do
+                      curl -fsS -o /dev/null http://localhost:8000/up && break
+                      sleep 2
+                  done
+                  docker logs crust
+                  curl -fsS -o /dev/null http://localhost:8000/admin/login
+                  docker exec crust crust-cms schedule:list
+                  docker rm --force crust
+
+            - name: Push the image
+              if: github.ref_type == 'tag'
+              run: |
+                  echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+                  docker push "$IMAGE:$TAG"
+
+    publish:
+        name: Publish
+        if: github.ref_type == 'tag'
+        needs: [draft, packages, image]
+        runs-on: ubuntu-latest
+        permissions:
+            contents: write
+            packages: write
+        env:
+            VERSION: ${{ needs.draft.outputs.version }}
+        steps:
+            - name: Join the images of both processor types
+              run: |
+                  echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+                  docker buildx imagetools create \
+                      --tag "$IMAGE:$VERSION" \
+                      --tag "$IMAGE:latest" \
+                      "$IMAGE:$VERSION-amd64" "$IMAGE:$VERSION-arm64"
+
+            - name: Publish the release
+              run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false

@@ -1,0 +1,13 @@
+.git
+.github
+.claude
+.agents
+.env
+/target
+/node_modules
+/.vite
+/public/build
+/public/hot
+/storage
+/tests
+/dist

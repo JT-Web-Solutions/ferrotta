@@ -1,0 +1,20 @@
+# Runs CRUST from its ready-made image. Start it with: docker compose up -d
+# Then create the first user with: docker compose exec crust crust-cms crust:install
+services:
+    crust:
+        image: ghcr.io/jt-web-solutions/crust:latest
+        # To build the image from these files instead, comment out `image` and use:
+        # build: .
+        restart: unless-stopped
+        ports:
+            - '8000:8000'
+        environment:
+            # The address people reach your site at.
+            APP_URL: http://localhost:8000
+            # The reverse proxy in front of CRUST, when there is one. * trusts whichever one calls.
+            # TRUSTED_PROXIES: '*'
+        volumes:
+            - crust:/data
+
+volumes:
+    crust:

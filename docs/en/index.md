@@ -8,6 +8,7 @@ CRUST (Content for Rust) is a content management system. You install it on a ser
 ## Getting started
 
 - [Installation](installation.md): set up CRUST, create your first user, and open the admin.
+- [Docker and downloads](packages.md): run CRUST from its Docker image or a ready-made download, without building it.
 
 ## Using the admin
 

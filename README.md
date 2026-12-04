@@ -15,6 +15,17 @@ CRUST (Content for Rust) is an open-source CMS built on [Laravel for Rust](https
 - **API.** A read-only JSON API with tokens, filters, webhooks, and draft previews for a frontend built elsewhere.
 - **Admin.** Users you invite, roles you define, two-factor sign-in, an activity log, backups you create, download, and restore in the admin or the terminal, sent to S3 if you like, and an interface in English and German.
 
+## Docker and downloads
+
+To run CRUST without building it, use the Docker image or the download of a [release](https://github.com/JT-Web-Solutions/crust/releases):
+
+```sh
+docker compose up -d
+docker compose exec crust crust-cms crust:install
+```
+
+[`compose.yaml`](compose.yaml) is all Docker needs. [Docker and downloads](docs/en/packages.md) explains both ways, including HTTPS, updates, and backups. The rest of this page is about working with CRUST's source.
+
 ## Requirements
 
 - Rust 1.99 or later
@@ -57,7 +68,7 @@ The user documentation lives in [`docs/`](docs/README.md), starting at [docs/en/
 
 | Area | Pages |
 | --- | --- |
-| Getting started | [Installation](docs/en/installation.md), [Signing in](docs/en/signing-in.md), [Passwords](docs/en/passwords.md), [Two-factor sign-in](docs/en/two-factor.md), [The admin](docs/en/admin.md) |
+| Getting started | [Installation](docs/en/installation.md), [Docker and downloads](docs/en/packages.md), [Signing in](docs/en/signing-in.md), [Passwords](docs/en/passwords.md), [Two-factor sign-in](docs/en/two-factor.md), [The admin](docs/en/admin.md) |
 | Content | [Collections](docs/en/collections.md), [Entries](docs/en/entries.md), [Importing entries](docs/en/import.md), [Versions and approvals](docs/en/versions.md), [Globals](docs/en/globals.md), [Taxonomies](docs/en/taxonomies.md), [Assets](docs/en/assets.md) |
 | Website | [Your website](docs/en/site.md), [Page tree](docs/en/tree.md), [Navigation](docs/en/navigation.md), [Search and feeds](docs/en/search.md), [Search engines](docs/en/seo.md), [Redirects](docs/en/redirects.md), [Forms](docs/en/forms.md), [Websites](docs/en/websites.md) |
 | Running it | [Users](docs/en/users.md), [Activity](docs/en/activity.md), [Settings](docs/en/settings.md), [API](docs/en/api.md), [Email](docs/en/email.md), [Running CRUST on a server](docs/en/deployment.md) |
@@ -105,6 +116,10 @@ npm run build               # Build the frontend assets
 ```
 
 Every text of the admin has a key in `resources/lang/en.json` and `resources/lang/de.json`; `npm run types:check` fails when the German file is missing one.
+
+## Releases
+
+Pushing a tag such as `v0.2.1`, matching the version in `Cargo.toml`, runs [`release.yml`](.github/workflows/release.yml): it builds the downloads for Linux and macOS and the Docker image for both processor types, tries each one out, and publishes them as a GitHub release and to `ghcr.io/jt-web-solutions/crust`. Started by hand under **Actions**, the workflow builds and tries everything without publishing. `scripts/package.sh` decides what a package holds.
 
 ## License
 

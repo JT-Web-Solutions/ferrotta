@@ -9,6 +9,8 @@ Diese Seite führt dich von einer Kopie der CRUST-Dateien zu einem laufenden Adm
 
 Einen Datenbankserver brauchst du nicht. CRUST hält alle Daten in einer einzigen Datei, `storage/app/database.sqlite`, die es für dich anlegt.
 
+Um CRUST ohne Rust und Node.js zu betreiben, nimm statt dieser Seite sein [Docker-Image oder einen fertigen Download](packages.md).
+
 ## CRUST einrichten
 
 1. Installiere die Pakete, aus denen die Oberfläche des Admins gebaut wird:

@@ -4,6 +4,8 @@ Diese Seite führt dich von einer laufenden Installation auf deinem Rechner zu e
 
 ## CRUST für den Betrieb bauen
 
+Bauen musst du CRUST nur, wenn du seine Dateien geändert hast. Andernfalls nimm das [Docker-Image oder einen fertigen Download](packages.md), der alles enthält, was unter [Was der Server braucht](#was-der-server-braucht) aufgeführt ist, und mach dort weiter.
+
 Baue auf dem Server oder auf einem Rechner mit demselben Betriebssystem und Prozessortyp:
 
 ```sh
@@ -101,6 +103,14 @@ Füge der Crontab des Benutzers, unter dem CRUST läuft, mit `sudo crontab -u ww
 
 Der Server lauscht auf `127.0.0.1:8000`, was nur der Rechner selbst erreicht. Stelle einen Webserver wie nginx oder Caddy davor, dem deine Domain gehört, der HTTPS übernimmt und jede Anfrage an diese Adresse weitergibt. Betreibe ihn auf demselben Rechner; CRUST erkennt die sichere Verbindung dann von selbst.
 
+Wenn der Webserver auf einem anderen Rechner oder in einem anderen Container läuft, nenne ihn in `.env`, damit CRUST seinen Angaben über die Adresse des Besuchers und die sichere Verbindung glaubt:
+
+```ini
+TRUSTED_PROXIES=10.0.0.5
+```
+
+Mehrere Adressen oder Netze, etwa `10.0.0.0/8`, werden durch Kommas getrennt. `*` vertraut dem Webserver, der CRUST gerade aufruft; verwende es nur, wenn sonst nichts den Port von CRUST erreicht.
+
 Mit Caddy ist das die ganze Konfiguration:
 
 ```
@@ -110,6 +120,8 @@ example.com {
 ```
 
 Um auf einer anderen Adresse oder einem anderen Port zu lauschen, setze `SERVER_HOST` und `SERVER_PORT` in `.env`.
+
+CRUST antwortet nur unter der Adresse aus `APP_URL` und ihren Subdomains. Unter jeder anderen Adresse sehen Besucher **400 Bad Request**.
 
 ## CRUST aktualisieren
 

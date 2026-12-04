@@ -19,12 +19,18 @@ jobs:
         env:
             CARGO_TERM_COLOR: always
             CARGO_INCREMENTAL: 0
+            # Every test file links its own program. Without debug information they fit on the runner's disk.
+            CARGO_PROFILE_DEV_DEBUG: 0
+            CARGO_PROFILE_TEST_DEBUG: 0
             # Override .cargo/config.toml's shared local build-dir for rust-cache...
             CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
             DB_CONNECTION: sqlite
             DATABASE_URL: sqlite://storage/app/database.sqlite?mode=rwc
         steps:
             - uses: actions/checkout@v7
+
+            - name: Free disk space
+              run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
 
             - uses: dtolnay/rust-toolchain@stable
               with:

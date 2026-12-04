@@ -3,7 +3,7 @@
 CRUST (Content for Rust) is a content management system. You install it on a server, sign in to its admin in your browser, and manage your website's content there.
 
 > [!NOTE]
-> CRUST is at an early stage. Today you can install it, create users, sign in, manage passwords, switch the admin's language, create collections with their own fields, edit, publish, and schedule their entries, show published entries as pages of your website, list a collection's entries on an overview page, build its menus, sort entries by topics or tags, let visitors search your site and subscribe to feeds, redirect old addresses to new ones, keep drafts and versions of entries and have them approved before they're published, set values the whole site shares, such as what search engines see, keep finished pages in a cache, manage its pictures, videos, and files in folders and containers, on your server or in an S3 bucket, build forms for your visitors and read what they send, and run several websites with their own content, such as one per language. These pages describe only what works now and grow with each release.
+> CRUST is at an early stage. Today you can install it, create users, sign in, manage passwords, switch the admin's language, create collections with their own fields, edit, publish, and schedule their entries, show published entries as pages of your website, list a collection's entries on an overview page, build its menus, sort entries by topics or tags, let visitors search your site and subscribe to feeds, redirect old addresses to new ones, keep drafts and versions of entries and have them approved before they're published, set values the whole site shares, such as what search engines see, keep finished pages in a cache, manage its pictures, videos, and files in folders and containers, on your server or in an S3 bucket, build forms for your visitors and read what they send, run several websites with their own content, such as one per language, and let other applications read your content through an API. These pages describe only what works now and grow with each release.
 
 ## Getting started
 
@@ -37,5 +37,6 @@ CRUST (Content for Rust) is a content management system. You install it on a ser
 - [Users](users.md): invite other people to the admin and decide what they may do.
 - [Activity](activity.md): see who changed what in the admin, and when.
 - [Settings](settings.md): make the site faster with the page cache, check how email is sent, and see what the installation runs on.
+- [API](api.md): let other applications read your published content, with tokens you hand out.
 - [Running CRUST on a server](deployment.md): build CRUST for production, keep it running, update it, and back it up.
 - [Email](email.md): let CRUST send email through SMTP, Mailgun, or Resend.

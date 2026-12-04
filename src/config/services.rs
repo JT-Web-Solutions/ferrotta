@@ -66,6 +66,14 @@ pub struct Forms {
     pub max_upload_mb: u64,
 }
 
+/// How much one address may ask of the API.
+#[derive(Debug, Clone, Section)]
+pub struct Api {
+    /// Requests a minute from one address. `0` lifts the limit.
+    #[env("API_RATE_LIMIT", default = 1000)]
+    pub rate_limit: u32,
+}
+
 /// The service that tells people from programs before a form is sent.
 #[derive(Debug, Clone, Section)]
 pub struct Captcha {

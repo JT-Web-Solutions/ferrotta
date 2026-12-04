@@ -82,7 +82,9 @@ Every word you type has to appear, in any order; upper and lower case make no di
 
 The search follows every change made in the admin. After changes made by hand in the database, rebuild it together with the site's search; see [Keep the search up to date](search.md#keep-the-search-up-to-date). With a [search service](search.md#use-a-search-service), the admin's search uses it too, with an index of its own.
 
-Not possible yet: a page with all results, searching what visitors sent through forms, menus, and the text inside files such as PDFs.
+The list shows the ten best matches. Its last line, **Show all results**, opens a page with up to 50 of them. There, each result shows the text around the place that was found, with the words you searched for marked.
+
+Not possible yet: more than 50 results, filtering the results by kind, and searching what visitors sent through forms, menus, and the text inside files such as PDFs.
 
 ## Get help
 

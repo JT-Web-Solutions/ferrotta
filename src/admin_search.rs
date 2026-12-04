@@ -23,8 +23,14 @@ pub const USER: &str = "user";
 /// The most documents a search weighs against each other.
 const CANDIDATES: u64 = 200;
 
-/// The most entries, terms, files, and users a search shows.
+/// The most entries, terms, files, and users a search shows while typing.
 const SHOWN: usize = 10;
+
+/// The most of them the page of results shows.
+const LISTED: usize = 50;
+
+/// The most entries of one collection whose text a search of its list goes through.
+const ENTRIES: u64 = 2000;
 
 /// The most collections, taxonomies, global sets, and forms a search shows.
 const SECTIONS: usize = 4;
@@ -38,11 +44,30 @@ pub struct Found {
     /// What sets it apart from others of the same name, such as an entry's collection.
     pub context: String,
     pub url: String,
+    /// The part of its text that holds what was searched for, on the page of results.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub excerpt: Option<String>,
 }
 
 /// What the admin holds for a search, as far as a role reaches: the parts of the admin whose
 /// names fit first, then the best matches among entries, terms, files, and users.
 pub async fn find(role: &Role, workspace: &Workspace, locale: &str, terms: &str) -> laravel::Result<Vec<Found>> {
+    gather(role, workspace, locale, terms, SHOWN, false).await
+}
+
+/// The same for the page of results: more of them, each with the text around what was found.
+pub async fn find_all(role: &Role, workspace: &Workspace, locale: &str, terms: &str) -> laravel::Result<Vec<Found>> {
+    gather(role, workspace, locale, terms, LISTED, true).await
+}
+
+async fn gather(
+    role: &Role,
+    workspace: &Workspace,
+    locale: &str,
+    terms: &str,
+    shown: usize,
+    excerpts: bool,
+) -> laravel::Result<Vec<Found>> {
     let words = search::words_of(terms);
 
     if words.is_empty() {
@@ -105,12 +130,13 @@ pub async fn find(role: &Role, workspace: &Workspace, locale: &str, terms: &str)
 
             allowed.then(|| Found {
                 kind: kind_of(&document.kind),
+                excerpt: excerpts.then(|| excerpt(&document.body, &words)).flatten(),
                 title: document.title,
                 context,
                 url,
             })
         })
-        .take(SHOWN);
+        .take(shown);
 
     found.extend(shown);
 
@@ -168,6 +194,7 @@ async fn sections(
         title,
         context: String::new(),
         url,
+        excerpt: None,
     };
     let mut found = Vec::new();
 
@@ -224,6 +251,66 @@ async fn sections(
     }
 
     Ok(found)
+}
+
+/// The part of a text around the first place that holds one of the words, or nothing when the
+/// text holds none of them.
+pub fn excerpt(text: &str, words: &[String]) -> Option<String> {
+    const BEFORE: usize = 60;
+    const LENGTH: usize = 180;
+
+    // One lowercase letter per letter keeps the places in both texts the same.
+    let lowered: String = text
+        .chars()
+        .map(|letter| letter.to_lowercase().next().unwrap_or(letter))
+        .collect();
+    let place = words
+        .iter()
+        .filter_map(|word| lowered.find(word.as_str()))
+        .min()
+        .map(|bytes| lowered[..bytes].chars().count())?;
+
+    let letters: Vec<char> = text.chars().collect();
+    let mut start = place.saturating_sub(BEFORE);
+
+    // An excerpt that starts inside the text starts at a word.
+    if start > 0 {
+        start += letters[start..place]
+            .iter()
+            .position(|letter| letter.is_whitespace())
+            .unwrap_or(0);
+    }
+
+    let end = (start + LENGTH).min(letters.len());
+    let shown: String = letters[start..end].iter().collect();
+    let shown = shown.split_whitespace().collect::<Vec<_>>().join(" ");
+
+    Some(format!(
+        "{}{shown}{}",
+        if start > 0 { "… " } else { "" },
+        if end < letters.len() { " …" } else { "" }
+    ))
+}
+
+/// The entries of a collection on a website whose text holds every word, each with its text.
+/// A list's search looks here for what the entries' fields hold, drafts included.
+pub async fn entries_holding(collection: &str, site: &str, words: &[String]) -> laravel::Result<HashMap<i64, String>> {
+    let mut query = AdminSearchDocument::query()
+        .filter(AdminSearchDocument::kind.eq(ENTRY))
+        .filter(AdminSearchDocument::scope.eq(collection))
+        .filter(AdminSearchDocument::site.eq(site));
+
+    for word in words {
+        query = query.filter(AdminSearchDocument::words.contains(word));
+    }
+
+    Ok(query
+        .limit(ENTRIES)
+        .get()
+        .await?
+        .into_iter()
+        .map(|document| (document.record_id, document.body))
+        .collect())
 }
 
 /// The documents that hold every word, the best matches first.

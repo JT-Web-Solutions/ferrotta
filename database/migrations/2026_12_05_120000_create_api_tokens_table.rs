@@ -1,0 +1,14 @@
+use laravel::db::AnyTransaction;
+
+pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+    tx.schema()
+        .create("api_tokens", |table| {
+            table.id();
+            table.string("name");
+            // Only the token's hash is kept, so reading the database gives nobody access.
+            table.string("token_hash").unique();
+            table.timestamp("last_used_at").nullable();
+            table.timestamps();
+        })
+        .await
+}

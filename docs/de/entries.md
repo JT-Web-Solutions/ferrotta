@@ -9,9 +9,11 @@ Ein Eintrag ist ein einzelner Inhalt, zum Beispiel eine Seite oder ein Artikel. 
 
 Die Liste zeigt zu jedem Eintrag **Titel**, **Slug**, **Status** (**Veröffentlicht**, **Entwurf** oder **Geplant für** ein Datum) und wann er **Zuletzt geändert** wurde. Der zuletzt geänderte Eintrag steht oben. Eine Sammlung mit mehr als 25 Einträgen wird auf mehrere Seiten verteilt; mit **Zurück** und **Weiter** unter der Liste blätterst du zwischen ihnen.
 
-Um einen Eintrag zu finden, tippe einen Teil seines Titels oder Slugs in das Feld **Suchen** über der Liste. Die Liste wird schon beim Tippen kürzer; leere das Feld, um wieder alles zu sehen. Die Suche berücksichtigt Titel und Slugs, nicht den Inhalt der Felder.
+Um einen Eintrag zu finden, tippe in das Feld **Suchen** über der Liste. Die Liste wird schon beim Tippen kürzer; leere das Feld, um wieder alles zu sehen. Die Suche berücksichtigt Titel, Slugs und den Inhalt der Felder, auch Änderungen, die noch nicht veröffentlicht sind. Bei mehreren Wörtern muss ein Eintrag jedes davon enthalten, in beliebiger Reihenfolge. Die Liste markiert, was sie gefunden hat, und zeigt bei einem Eintrag, der über seine Felder gefunden wurde, den Text um die Fundstelle unter dem Titel.
 
-Um die Liste zu sortieren, wähle die Überschrift von **Titel**, **Slug**, **Angelegt** oder **Zuletzt geändert**. Ein Pfeil zeigt die Reihenfolge; wähle die Überschrift erneut, um sie umzukehren. **Angelegt** ist nur auf breiten Bildschirmen zu sehen. Das Filtern der Liste ist noch nicht möglich.
+Um nur Einträge in einem bestimmten Zustand zu sehen, wähle ihn neben der Suche: **Veröffentlicht**, **Entwurf** oder **Geplant**, in einer Sammlung mit [Versionen](versions.md) auch **Unveröffentlichte Änderungen** und **Wartet auf Freigabe**. **Jeder Status** zeigt wieder alle. Suche und Status wirken zusammen.
+
+Um die Liste zu sortieren, wähle die Überschrift von **Titel**, **Slug**, **Angelegt** oder **Zuletzt geändert**. Ein Pfeil zeigt die Reihenfolge; wähle die Überschrift erneut, um sie umzukehren. **Angelegt** ist nur auf breiten Bildschirmen zu sehen.
 
 Mit mehr als einer [Website](websites.md) zeigt die Liste die Einträge der Website, die oben im Admin gewählt ist, und nennt diese Website neben dem Titel der Sammlung. Unter der Liste bietet **Noch nicht auf „…“** die Einträge der Standard-Website an, die diese Website nicht hat.
 
@@ -184,7 +186,7 @@ Bearbeiten zwei Personen denselben Eintrag gleichzeitig, überschreibt die Perso
 
 - Die Vorschau eines neuen Eintrags, bevor er zum ersten Mal gespeichert wurde. Änderungen an einem veröffentlichten Eintrag aufzubewahren, ohne sie zu veröffentlichen, braucht eingeschaltete [Versionen](versions.md) für die Sammlung.
 - Eine Vorschau mit jemandem teilen, der kein Konto hat.
-- Die Suche im Inhalt der Felder, das Filtern der Liste und das Löschen mehrerer Einträge auf einmal.
+- Das Filtern der Liste nach dem Wert eines Feldes, einem Datum oder einem Autor und das Löschen mehrerer Einträge auf einmal.
 - Ein geplantes Datum, an dem ein Eintrag wieder unveröffentlicht wird. Frühere Versionen eines Eintrags gibt es nur in Sammlungen mit eingeschalteten [Versionen](versions.md).
 - Videos und andere eingebettete Inhalte in formatiertem Text. Bildunterschriften, eine selbst gewählte Größe und Text, der ein Bild umfließt, sind ebenfalls nicht möglich.
 - Zellen einer Tabelle verbinden oder die Breite ihrer Spalten festlegen.

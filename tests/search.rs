@@ -352,6 +352,7 @@ async fn the_admin_finds_what_a_role_may_open(app: Application) -> laravel::Resu
     // Drafts and entries without a page are found, by their text too.
     app.get("/admin/search?q=daily")
         .acting_as(&writer)
+        .header("accept", "application/json")
         .await
         .assert_ok()
         .assert_json(json!([{
@@ -361,14 +362,29 @@ async fn the_admin_finds_what_a_role_may_open(app: Application) -> laravel::Resu
             "url": format!("/admin/collections/notes/entries/{}/edit", draft.id),
         }]));
 
+    // Asked for as a page, the search lists its results with the text around what was found.
+    app.get("/admin/search?q=Daily")
+        .acting_as(&writer)
+        .header("accept", "text/html")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Admin/Search")
+        .equals("query", "Daily")
+        .equals("words", json!(["daily"]))
+        .equals("results.0.title", "Rye starter")
+        .equals("results.0.excerpt", "starter Feed it daily");
+
     // A user is only found by whoever manages users.
     app.get("/admin/search?q=rye")
         .acting_as(&writer)
+        .header("accept", "application/json")
         .await
         .assert_json_count(1)
         .assert_json_path("0.kind", "entry");
     app.get("/admin/search?q=rye")
         .acting_as(&admin)
+        .header("accept", "application/json")
         .await
         .assert_json_count(2)
         .assert_json_path("0.url", format!("/admin/users/{}/edit", admin.id));
@@ -376,6 +392,7 @@ async fn the_admin_finds_what_a_role_may_open(app: Application) -> laravel::Resu
     // The parts of the admin are found by their names.
     app.get("/admin/search?q=artic")
         .acting_as(&writer)
+        .header("accept", "application/json")
         .await
         .assert_json(json!([{
             "kind": "collection",
@@ -387,6 +404,7 @@ async fn the_admin_finds_what_a_role_may_open(app: Application) -> laravel::Resu
     draft.delete().await?;
     app.get("/admin/search?q=daily")
         .acting_as(&writer)
+        .header("accept", "application/json")
         .await
         .assert_json(json!([]));
 

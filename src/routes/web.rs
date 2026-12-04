@@ -215,6 +215,12 @@ pub fn routes(route: &mut Router) {
                         .middleware(Throttle::per_minute(5));
                     route.get("/settings/search", admin::search_settings::show);
                     route.post("/settings/search/index", admin::search_index::store);
+                    route.get("/settings/api", admin::api_settings::edit);
+                    route.put("/settings/api", admin::api_settings::update);
+                    // A new token's page stays at this address, so reloading it must lead somewhere.
+                    route.get("/settings/api/tokens", admin::api_tokens::index);
+                    route.post("/settings/api/tokens", admin::api_tokens::store);
+                    route.delete("/settings/api/tokens/{token}", admin::api_tokens::destroy);
                     route.get("/settings/system", admin::system::show);
                     route.get("/settings/license", admin::license::show);
                 });

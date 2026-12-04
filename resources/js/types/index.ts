@@ -308,6 +308,8 @@ export interface Entry {
     changed?: boolean;
     /** Whether the entry waits for approval. Only in lists. */
     in_review?: boolean;
+    /** The part of the entry's fields that holds what the list was searched for. Only in lists. */
+    excerpt?: string | null;
     /** The template of the entry's page, when it isn't the one its collection uses. */
     template: string | null;
     data: Record<string, FieldValue>;

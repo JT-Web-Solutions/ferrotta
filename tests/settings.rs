@@ -277,6 +277,8 @@ async fn the_system_and_the_license_are_shown(app: Application) -> laravel::Resu
         .acting_as(&user)
         .await
         .assert_see("MIT License")
+        .assert_see("JT Websolutions")
+        .assert_see("Third-party licenses")
         .assert_inertia()
         .component("Admin/Settings/License");
 

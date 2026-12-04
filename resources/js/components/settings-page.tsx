@@ -11,6 +11,7 @@ const sections: { title: TranslationKey; href: string }[] = [
     { title: 'settings.tabs.websites', href: '/admin/settings/websites' },
     { title: 'settings.tabs.search', href: '/admin/settings/search' },
     { title: 'settings.tabs.email', href: '/admin/settings/email' },
+    { title: 'settings.tabs.api', href: '/admin/settings/api' },
     { title: 'settings.tabs.system', href: '/admin/settings/system' },
     { title: 'settings.tabs.license', href: '/admin/settings/license' },
 ];

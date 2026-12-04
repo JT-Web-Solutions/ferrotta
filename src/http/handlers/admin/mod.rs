@@ -1,4 +1,6 @@
 pub mod activity;
+pub mod api_settings;
+pub mod api_tokens;
 pub mod asset_alt_texts;
 pub mod asset_containers;
 pub mod asset_folders;

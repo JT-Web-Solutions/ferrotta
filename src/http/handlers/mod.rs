@@ -1,4 +1,5 @@
 pub mod admin;
+pub mod api;
 pub mod form_submissions;
 pub mod forms;
 pub mod image_variants;

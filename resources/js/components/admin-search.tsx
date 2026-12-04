@@ -22,14 +22,16 @@ import { cn } from 'cn';
 
 type Kind = 'entry' | 'term' | 'asset' | 'user' | 'collection' | 'taxonomy' | 'global' | 'form';
 
-interface Found {
+export interface Found {
     kind: Kind;
     title: string;
     context: string;
     url: string;
+    /** The part of its text that holds what was searched for. Only on the page of results. */
+    excerpt?: string;
 }
 
-const kinds: Record<Kind, { label: TranslationKey; icon: LucideIcon }> = {
+export const searchKinds: Record<Kind, { label: TranslationKey; icon: LucideIcon }> = {
     entry: { label: 'search.kind.entry', icon: FileTextIcon },
     term: { label: 'search.kind.term', icon: TagIcon },
     asset: { label: 'search.kind.asset', icon: ImageIcon },
@@ -86,13 +88,17 @@ export function AdminSearch() {
     const results = asked.length < 2 ? null : found;
     const shown = open && results !== null;
 
-    function go(result: Found) {
+    function leave(url: string) {
         setOpen(false);
         setTerms('');
         setFound(null);
         field.current?.blur();
-        router.visit(result.url);
+        router.visit(url);
     }
+
+    const go = (result: Found) => leave(result.url);
+    /** The page that lists more results, each with the text around what was found. */
+    const all = () => leave(`/admin/search?${new URLSearchParams({ q: asked })}`);
 
     function onKeyDown(event: React.KeyboardEvent) {
         if (event.key === 'Escape') {
@@ -106,13 +112,21 @@ export function AdminSearch() {
             return;
         }
 
+        // After the results comes the link to all of them.
+        const choices = results.length + 1;
+
         if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
             event.preventDefault();
             setOpen(true);
-            setChosen((chosen + (event.key === 'ArrowDown' ? 1 : results.length - 1)) % results.length);
+            setChosen((chosen + (event.key === 'ArrowDown' ? 1 : choices - 1)) % choices);
         } else if (event.key === 'Enter' && shown) {
             event.preventDefault();
-            go(results[chosen]);
+
+            if (chosen < results.length) {
+                go(results[chosen]);
+            } else {
+                all();
+            }
         }
     }
 
@@ -160,7 +174,7 @@ export function AdminSearch() {
                     ) : (
                         <ul id={`${id}-results`} role="listbox" className="max-h-96 overflow-y-auto py-1">
                             {results.map((result, index) => {
-                                const { label, icon: Icon } = kinds[result.kind];
+                                const { label, icon: Icon } = searchKinds[result.kind];
 
                                 return (
                                     <li
@@ -188,6 +202,20 @@ export function AdminSearch() {
                                     </li>
                                 );
                             })}
+                            <li
+                                id={`${id}-${results.length}`}
+                                role="option"
+                                aria-selected={chosen === results.length}
+                                className={cn(
+                                    'cursor-pointer border-t px-3 py-2 text-sm text-muted-foreground',
+                                    chosen === results.length && 'bg-accent text-accent-foreground',
+                                )}
+                                onMouseDown={(event) => event.preventDefault()}
+                                onMouseEnter={() => setChosen(results.length)}
+                                onClick={all}
+                            >
+                                {t('search.global.all', { query: asked })}
+                            </li>
                         </ul>
                     )}
                 </div>

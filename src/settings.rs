@@ -14,9 +14,23 @@ pub const LOGO_DISK: &str = "public";
 #[serde(default, deny_unknown_fields)]
 pub struct Settings {
     pub cache: PageCache,
+    #[serde(skip_serializing_if = "is_default")]
+    pub api: Api,
     /// Where the uploaded logo is kept on the public disk. Without one, the admin shows its name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub logo: Option<String>,
+}
+
+/// Who may read the site's content through the API.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Api {
+    /// Whether everyone may read what's published, without a token.
+    pub public: bool,
+}
+
+fn is_default(api: &Api) -> bool {
+    *api == Api::default()
 }
 
 /// Whether and how long the site keeps the pages it has drawn.

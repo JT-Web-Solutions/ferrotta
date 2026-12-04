@@ -3,6 +3,8 @@ name = "crust-cms"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
+license = "MIT"
+authors = ["Jens Twesmann (JT Websolutions)"]
 publish = false
 
 # Keep `app` as the library name when renaming the package.

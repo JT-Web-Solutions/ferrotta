@@ -196,6 +196,10 @@ function docsPageFor(component: string) {
         return 'two-factor';
     }
 
+    if (component === 'Admin/Settings/Api') {
+        return 'api';
+    }
+
     if (component.startsWith('Admin/Settings/')) {
         return 'settings';
     }

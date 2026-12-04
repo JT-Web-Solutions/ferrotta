@@ -9,11 +9,13 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { Highlight } from '@/components/highlight';
 import { Pagination } from '@/components/pagination';
 import { SearchField } from '@/components/search-field';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
 import { useCan } from '@/lib/auth';
@@ -26,13 +28,19 @@ interface Props {
     entries: Paginator<Omit<Entry, 'data'>>;
     /** The text the list is filtered by, if any. */
     search: string | null;
+    /** The words of the search, which the list marks. */
+    words: string[];
+    /** What the list is narrowed down to, such as `draft`, if anything. */
+    status: Status | null;
     /** What the list is ordered by, such as `title` or, turned around, `-updated_at`. */
     sort: string;
     /** Entries of the default website that the website being worked on doesn't have yet. */
     missing: { id: number; title: string; published: boolean }[];
 }
 
-export default function Index({ collection, entries, search, sort, missing }: Props) {
+type Status = 'published' | 'draft' | 'scheduled' | 'changed' | 'review';
+
+export default function Index({ collection, entries, search, words, status, sort, missing }: Props) {
     const { t, locale } = useTranslation();
     const administrator = useCan()('collections.manage');
     const entriesUrl = `/admin/collections/${collection.handle}/entries`;
@@ -50,13 +58,17 @@ export default function Index({ collection, entries, search, sort, missing }: Pr
         clearTimeout(pending.current);
 
         pending.current = setTimeout(() => {
-            show(next, sort);
+            show(next, sort, status);
         }, 250);
     }
 
     /** Asks the server for the list with a search text and an order. The usual order isn't named. */
-    function show(text: string, order: string) {
+    function show(text: string, order: string, only: Status | null) {
         const query: Record<string, string> = {};
+
+        if (only) {
+            query.status = only;
+        }
 
         if (text.trim()) {
             query.search = text.trim();
@@ -80,7 +92,7 @@ export default function Index({ collection, entries, search, sort, missing }: Pr
                 type="button"
                 className="-mx-2 inline-flex h-8 items-center gap-1.5 rounded-md px-2 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50"
                 aria-label={t('entries.sort_by', { column: label })}
-                onClick={() => show(term, next)}
+                onClick={() => show(term, next, status)}
             >
                 {label}
                 {ascending && <ArrowUpIcon className="size-3.5" />}
@@ -142,11 +154,31 @@ export default function Index({ collection, entries, search, sort, missing }: Pr
                 </div>
             </div>
 
-            {(entries.total > 0 || search) && <SearchField value={term} onChange={searchFor} />}
+            {(entries.total > 0 || search || status) && (
+                <div className="flex flex-wrap items-center gap-3">
+                    <SearchField value={term} onChange={searchFor} />
+                    <NativeSelect
+                        aria-label={t('entries.status')}
+                        value={status ?? ''}
+                        onChange={(event) => show(term, sort, (event.target.value || null) as Status | null)}
+                    >
+                        <NativeSelectOption value="">{t('entries.filter.all')}</NativeSelectOption>
+                        <NativeSelectOption value="published">{t('entries.published')}</NativeSelectOption>
+                        <NativeSelectOption value="draft">{t('entries.draft')}</NativeSelectOption>
+                        <NativeSelectOption value="scheduled">{t('entries.filter.scheduled')}</NativeSelectOption>
+                        {collection.revisions && (
+                            <>
+                                <NativeSelectOption value="changed">{t('entries.changed')}</NativeSelectOption>
+                                <NativeSelectOption value="review">{t('entries.in_review')}</NativeSelectOption>
+                            </>
+                        )}
+                    </NativeSelect>
+                </div>
+            )}
 
             {entries.data.length === 0 ? (
                 <p className="rounded-lg border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
-                    {t(search ? 'entries.search.empty' : 'entries.empty')}
+                    {t(search || status ? 'entries.search.empty' : 'entries.empty')}
                 </p>
             ) : (
                 <Card className="py-0">
@@ -188,16 +220,21 @@ export default function Index({ collection, entries, search, sort, missing }: Pr
                                                     href={`${entriesUrl}/${entry.id}/edit`}
                                                     className="font-medium underline-offset-4 hover:underline"
                                                 >
-                                                    {entry.title}
+                                                    <Highlight text={entry.title} words={words} />
                                                 </Link>
                                                 {isHome(collection, entry) && (
                                                     <Badge variant="secondary" className="ml-3">
                                                         {t('entries.home')}
                                                     </Badge>
                                                 )}
+                                                {entry.excerpt && (
+                                                    <p className="mt-1 max-w-xl text-sm whitespace-normal text-muted-foreground">
+                                                        <Highlight text={entry.excerpt} words={words} />
+                                                    </p>
+                                                )}
                                             </TableCell>
                                             <TableCell className="font-mono text-muted-foreground">
-                                                {entry.slug}
+                                                <Highlight text={entry.slug} words={words} />
                                             </TableCell>
                                             <TableCell>
                                                 {entry.published ? (

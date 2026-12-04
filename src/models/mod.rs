@@ -1,5 +1,6 @@
 mod activity;
 mod admin_search_document;
+mod api_token;
 mod asset;
 mod asset_folder;
 mod entry;
@@ -12,6 +13,7 @@ mod user;
 
 pub use activity::Activity;
 pub use admin_search_document::AdminSearchDocument;
+pub use api_token::ApiToken;
 pub use asset::{Accepted, Asset, AssetFactory};
 pub use asset_folder::AssetFolder;
 pub use entry::{Content, Entry, EntryFactory, Review};

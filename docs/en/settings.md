@@ -1,6 +1,6 @@
 # Settings
 
-**Settings** in the sidebar is where you look after the installation itself: the page cache that makes your site fast, the logo, the websites, the search, how email is sent, what the server runs on, and the license. It has seven sections, which you switch between at the top of the page.
+**Settings** in the sidebar is where you look after the installation itself: the page cache that makes your site fast, the logo, the websites, the search, how email is sent, the API, what the server runs on, and the license. It has eight sections, which you switch between at the top of the page.
 
 > [!NOTE]
 > **Settings** is open to administrators and to roles with the right **Settings**; see [Roles](users.md#roles).
@@ -114,6 +114,10 @@ The email is sent right away, without the queue worker. When your provider accep
 
 While the mailer is `log`, the page says so, and the test is written to the log instead of being sent.
 
+## API
+
+The **API** section decides who may read your published content from other applications: everyone, or only those with a token you made here. [API](api.md) explains how it works.
+
 ## System
 
 The **System** section lists what the installation runs on: the versions of CRUST, Laravel for Rust, and the Rust compiler, the environment, the server's operating system, which database, cache, queue, and mailer are in use, and how much content there is. Nothing in the list is secret.
@@ -122,7 +126,7 @@ It's the first thing to copy when you ask for help or report a problem.
 
 ## License
 
-The **License** section shows the version you run and the text of the license CRUST is published under. CRUST is open-source software, so there is no license key to enter.
+The **License** section shows the version you run and the text of the license CRUST is published under. CRUST is open-source software under the MIT license, so there is no license key to enter. Below, **Packages CRUST is built on** lists the open-source packages CRUST contains, each with its own license.
 
 ## What isn't possible yet
 

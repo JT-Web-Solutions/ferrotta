@@ -18,6 +18,7 @@ use crate::roles::Role;
 use crate::site;
 use crate::websites::{self, Website, Workspace};
 use crate::workflows::Workflow;
+use crate::{admin_search, search};
 
 const PER_PAGE: u64 = 25;
 
@@ -89,8 +90,10 @@ impl Checked {
 #[laravel::query]
 #[derive(Serialize)]
 pub struct EntryFilters {
-    /// Text to look for in titles and slugs.
+    /// Text to look for in titles, slugs, and what the fields hold.
     search: Option<String>,
+    /// Which entries to list: `published`, `draft`, `scheduled`, `changed`, or `review`.
+    status: Option<String>,
     /// What the list is ordered by: `title`, `slug`, `updated_at`, or `created_at`. A `-` in
     /// front turns the order around. Without it, the entry changed last comes first.
     sort: Option<String>,
@@ -99,6 +102,9 @@ pub struct EntryFilters {
 /// What the list of entries can be ordered by.
 const SORTS: [&str; 4] = ["title", "slug", "updated_at", "created_at"];
 const NEWEST: &str = "-updated_at";
+
+/// What the list of entries can be narrowed down to.
+const STATUSES: [&str; 5] = ["published", "draft", "scheduled", "changed", "review"];
 
 #[derive(Serialize)]
 struct EntrySummary {
@@ -111,6 +117,8 @@ struct EntrySummary {
     changed: bool,
     /// Whether the entry waits for approval.
     in_review: bool,
+    /// The part of the entry's fields that holds what was searched for.
+    excerpt: Option<String>,
     updated_at: Timestamp,
     created_at: Timestamp,
 }
@@ -180,8 +188,29 @@ pub async fn index(
         .filter(Entry::collection.eq(&collection.handle))
         .filter(Entry::site.eq(&website.handle));
 
+    let status = filters.status.as_deref().filter(|status| STATUSES.contains(status));
+
+    entries = match status {
+        Some("published") => entries.filter(Entry::published.eq(true)),
+        Some("draft") => entries.filter(Entry::published.eq(false) & Entry::publish_at.is_null()),
+        Some("scheduled") => entries.filter(Entry::published.eq(false) & Entry::publish_at.is_not_null()),
+        Some("changed") => entries.filter(Entry::working.is_not_null()),
+        Some("review") => entries.filter(Entry::review.is_not_null()),
+        _ => entries,
+    };
+
+    let words = search.map(search::words_of).unwrap_or_default();
+    // What the fields hold is found through the admin's search, which knows drafts too.
+    let texts = match words.is_empty() {
+        true => HashMap::new(),
+        false => admin_search::entries_holding(&collection.handle, &website.handle, &words).await?,
+    };
+
     if let Some(search) = search {
-        entries = entries.filter(Entry::title.contains(search) | Entry::slug.contains(search));
+        let holding: Vec<i64> = texts.keys().copied().collect();
+
+        entries =
+            entries.filter(Entry::title.contains(search) | Entry::slug.contains(search) | Entry::id.is_in(holding));
     }
 
     let entries = match sort {
@@ -201,6 +230,11 @@ pub async fn index(
         .await?
         .appends(&filters)
         .map(|entry| EntrySummary {
+            // The text starts with the slug, which the list shows in a column of its own.
+            excerpt: texts
+                .get(&entry.id)
+                .and_then(|text| text.split_once('\n'))
+                .and_then(|(_, fields)| admin_search::excerpt(fields, &words)),
             changed: entry.working.is_some(),
             in_review: entry.review.is_some(),
             id: entry.id,
@@ -218,6 +252,8 @@ pub async fn index(
             collection => collection.for_admin(locale::resolve(&request)),
             entries => entries,
             search => search,
+            words => words,
+            status => status,
             sort => sort,
             missing => missing(&collection, website).await?,
         },

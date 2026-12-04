@@ -9,9 +9,11 @@ interface Props {
     version: string;
     /** The text of `LICENSE.md`, or nothing when the installation doesn't have the file. */
     license: string | null;
+    /** The text of `THIRD-PARTY-LICENSES.md`: the packages the application is built on. */
+    third_party: string | null;
 }
 
-export default function License({ version, license }: Props) {
+export default function License({ version, license, third_party }: Props) {
     const { t } = useTranslation();
     const { name } = usePage<SharedProps>().props;
 
@@ -32,6 +34,25 @@ export default function License({ version, license }: Props) {
                     )}
                 </CardContent>
             </Card>
+
+            {third_party !== null && (
+                <Card className="w-full max-w-3xl">
+                    <CardHeader>
+                        <CardTitle>{t('settings.license.third_party')}</CardTitle>
+                        <CardDescription>{t('settings.license.third_party.description')}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <details>
+                            <summary className="cursor-pointer text-sm font-medium">
+                                {t('settings.license.third_party.show')}
+                            </summary>
+                            <pre className="mt-3 max-h-[32rem] overflow-auto rounded-lg border bg-muted p-4 text-xs leading-relaxed">
+                                {third_party}
+                            </pre>
+                        </details>
+                    </CardContent>
+                </Card>
+            )}
         </SettingsPage>
     );
 }

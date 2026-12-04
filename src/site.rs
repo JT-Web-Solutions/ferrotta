@@ -198,7 +198,7 @@ pub async fn plain(collections: &[Collection], website: &Website, title: &str, p
 }
 
 /// Every term of every taxonomy as templates see it, by the taxonomy's handle and ordered by name.
-async fn taxonomies(website: &Website) -> laravel::Result<Map<String, Value>> {
+pub async fn taxonomies(website: &Website) -> laravel::Result<Map<String, Value>> {
     let known = Taxonomy::all().await?;
 
     if known.is_empty() {
@@ -377,7 +377,7 @@ const SEO: &str = "seo";
 const NOINDEX: &str = "noindex";
 
 /// The values of the site's global sets as templates see them, by the set's handle.
-async fn globals(collections: &[Collection], website: &Website) -> laravel::Result<Map<String, Value>> {
+pub async fn globals(collections: &[Collection], website: &Website) -> laravel::Result<Map<String, Value>> {
     let mut shown = Map::new();
 
     for set in GlobalSet::all().await? {
@@ -449,7 +449,7 @@ fn seo(globals: &Map<String, Value>, title: &str, entry: Option<&Map<String, Val
     })
 }
 
-fn described(collection: &Collection, website: &Website) -> Value {
+pub fn described(collection: &Collection, website: &Website) -> Value {
     json!({
         "handle": collection.handle,
         "title": collection.title.in_locale(website.locale()),

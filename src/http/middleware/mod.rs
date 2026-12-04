@@ -1,11 +1,12 @@
 mod handle_inertia_requests;
 
 use laravel::auth::Auth;
+use laravel::http::middleware::Throttle;
 use laravel::http::{Next, middleware};
 use laravel::prelude::*;
 
 use crate::activity::{self, Actor};
-use crate::config::services::Assets;
+use crate::config::services::{Api, Assets};
 use crate::http::handlers::admin::{entry_previews, user_impersonations};
 use crate::models::User;
 use crate::pages;
@@ -83,6 +84,24 @@ pub async fn record_activity(
     activity::record_content_changes(&before).await?;
 
     Ok(response)
+}
+
+/// Lets a request read through the API when the settings open it to everyone, or when it brings
+/// one of the tokens made in the admin.
+#[middleware]
+pub async fn api_access(request: Request, next: Next) -> laravel::Result<Response> {
+    laravel::abort_unless(crate::api::allows(&request).await?, 401)?;
+
+    Ok(next.run(request).await)
+}
+
+/// Keeps one address from asking more of the API in a minute than the installation allows.
+#[middleware]
+pub async fn api_rate(request: Request, next: Next) -> laravel::Result<Response> {
+    match laravel::config().section::<Api>().rate_limit {
+        0 => Ok(next.run(request).await),
+        limit => Throttle::per_minute(limit).bucket("api").handle(request, next).await,
+    }
 }
 
 /// Lets a user through whose role includes one of these permissions. Everyone else gets a

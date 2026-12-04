@@ -61,6 +61,102 @@ async fn entries_can_be_searched_by_title_and_slug(app: Application) -> laravel:
 }
 
 #[laravel::test]
+async fn entries_are_found_by_what_their_fields_hold(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    Entry::factory()
+        .state(|entry, _| {
+            entry
+                .collection("articles")
+                .title("Opening hours")
+                .slug("hours")
+                .data(json!({ "body": "We bake fresh Sourdough every morning, long before the shop opens." }))
+        })
+        .create()
+        .await?;
+    Entry::factory()
+        .state(|entry, _| entry.collection("articles").title("Sourdough").slug("bread"))
+        .create()
+        .await?;
+    Entry::factory()
+        .state(|entry, _| entry.collection("articles").title("Contact").slug("contact"))
+        .create()
+        .await?;
+
+    app.get(format!("{ENTRIES}?search=sourdough&sort=title"))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("words", json!(["sourdough"]))
+        .equals("entries.total", 2)
+        .equals("entries.data.0.title", "Opening hours")
+        .equals(
+            "entries.data.0.excerpt",
+            "We bake fresh Sourdough every morning, long before the shop opens.",
+        )
+        // An entry that's found by its title needs no excerpt to say why.
+        .equals("entries.data.1.title", "Sourdough")
+        .equals("entries.data.1.excerpt", json!(null));
+
+    // Every word has to be there, in any order.
+    app.get(format!("{ENTRIES}?search=morning+bake"))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("entries.total", 1);
+    app.get(format!("{ENTRIES}?search=morning+pizza"))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("entries.total", 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_list_is_narrowed_down_by_status(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    for (title, published, scheduled) in [("Live", true, false), ("Idea", false, false), ("Soon", false, true)] {
+        Entry::factory()
+            .state(move |entry, _| {
+                entry
+                    .collection("articles")
+                    .title(title)
+                    .published(published)
+                    .publish_at(scheduled.then(|| laravel::now().plus(3.days())))
+            })
+            .create()
+            .await?;
+    }
+
+    for (status, title) in [("published", "Live"), ("draft", "Idea"), ("scheduled", "Soon")] {
+        app.get(format!("{ENTRIES}?status={status}"))
+            .acting_as(&user)
+            .await
+            .assert_inertia()
+            .equals("status", status)
+            .equals("entries.total", 1)
+            .equals("entries.data.0.title", title);
+    }
+
+    // A status that doesn't exist narrows nothing down, and the search works within a status.
+    app.get(format!("{ENTRIES}?status=everything"))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("status", json!(null))
+        .equals("entries.total", 3);
+    app.get(format!("{ENTRIES}?status=draft&search=live"))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("entries.total", 0);
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn an_entry_can_be_created(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
 

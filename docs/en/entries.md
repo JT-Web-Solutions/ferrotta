@@ -9,9 +9,11 @@ An entry is one piece of content, such as a single page or article. Entries belo
 
 The list shows each entry's **Title**, **Slug**, **Status** (**Published**, **Draft**, or **Scheduled for** a date), and when it was **Last changed**. The entry changed most recently comes first. A collection with more than 25 entries is split into pages; use **Previous** and **Next** below the list to move between them.
 
-To find an entry, type part of its title or slug into **Search** above the list. The list narrows as you type; clear the box to see everything again. The search looks at titles and slugs, not at the content of the fields.
+To find an entry, type into **Search** above the list. The list narrows as you type; clear the box to see everything again. The search looks at titles, slugs, and what the fields hold, including changes that aren't published yet. With several words, an entry has to hold each of them, in any order. The list marks what it found, and for an entry found by its fields it shows the text around the place below the title.
 
-To sort the list, select the heading of **Title**, **Slug**, **Created**, or **Last changed**. An arrow shows the order; select the heading again to turn it around. **Created** is shown on wide screens only. Filtering the list isn't possible yet.
+To see only entries in one state, choose it next to the search: **Published**, **Draft**, or **Scheduled**, and in a collection with [versions](versions.md) also **Unpublished changes** and **Waiting for approval**. **Every status** shows them all again. Search and status work together.
+
+To sort the list, select the heading of **Title**, **Slug**, **Created**, or **Last changed**. An arrow shows the order; select the heading again to turn it around. **Created** is shown on wide screens only.
 
 With more than one [website](websites.md), the list shows the entries of the website chosen at the top of the admin, and names that website next to the collection's title. Below the list, **Not yet on "…"** offers the entries of the default website that this website doesn't have.
 
@@ -184,7 +186,7 @@ If two people edit the same entry at once, the one who saves last overwrites the
 
 - Previewing a new entry before it's saved for the first time. Keeping changes to a published entry without publishing them needs [versions](versions.md) switched on for the collection.
 - Sharing a preview with someone who has no account.
-- Searching inside the fields' content, filtering the list, and deleting several entries at once.
+- Filtering the list by a field's value, a date, or an author, and deleting several entries at once.
 - Scheduling a date on which an entry is unpublished again. Earlier versions of an entry are kept only in collections with [versions](versions.md) switched on.
 - Videos and other embedded content in rich text. Captions, a size of your choice, and text flowing around a picture aren't possible either.
 - Merging cells of a table, or setting the width of its columns.

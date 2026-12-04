@@ -82,7 +82,9 @@ Jedes Wort, das du tippst, muss vorkommen, in beliebiger Reihenfolge; Groß- und
 
 Die Suche folgt jeder Änderung im Admin. Nach Änderungen von Hand in der Datenbank baust du sie zusammen mit der Suche der Website neu auf; siehe [Die Suche aktuell halten](search.md#die-suche-aktuell-halten). Mit einem [Suchdienst](search.md#einen-suchdienst-verwenden) nutzt ihn auch die Suche des Admins, mit einem eigenen Index.
 
-Noch nicht möglich: eine Seite mit allen Ergebnissen sowie das Durchsuchen von Formular-Einsendungen, Menüs und dem Text in Dateien wie PDFs.
+Die Liste zeigt die zehn besten Treffer. Ihre letzte Zeile, **Alle Ergebnisse anzeigen**, öffnet eine Seite mit bis zu 50 davon. Dort zeigt jedes Ergebnis den Text um die Fundstelle, und die gesuchten Wörter sind markiert.
+
+Noch nicht möglich: mehr als 50 Ergebnisse, das Filtern der Ergebnisse nach Art sowie das Durchsuchen von Formular-Einsendungen, Menüs und dem Text in Dateien wie PDFs.
 
 ## Hilfe erhalten
 

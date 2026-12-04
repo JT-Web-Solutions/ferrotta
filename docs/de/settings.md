@@ -1,6 +1,6 @@
 # Einstellungen
 
-Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installation selbst: den Seiten-Cache, der deine Website schnell macht, das Logo, die Websites, die Suche, den Versand von E-Mails, das System, auf dem der Server läuft, und die Lizenz. Es gibt sieben Bereiche, zwischen denen du oben auf der Seite wechselst.
+Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installation selbst: den Seiten-Cache, der deine Website schnell macht, das Logo, die Websites, die Suche, den Versand von E-Mails, die API, das System, auf dem der Server läuft, und die Lizenz. Es gibt acht Bereiche, zwischen denen du oben auf der Seite wechselst.
 
 > [!NOTE]
 > **Einstellungen** steht Administratoren offen und Rollen mit dem Recht **Einstellungen**; siehe [Rollen](users.md#rollen).
@@ -114,6 +114,10 @@ Die E-Mail wird sofort versendet, ohne den Queue-Worker. Nimmt dein Anbieter sie
 
 Solange der Mailer `log` ist, sagt die Seite das, und der Test wird ins Log geschrieben statt versendet.
 
+## API
+
+Der Bereich **API** legt fest, wer deine veröffentlichten Inhalte aus anderen Anwendungen lesen darf: jeder, oder nur, wer ein hier erzeugtes Token hat. [API](api.md) erklärt, wie sie funktioniert.
+
 ## System
 
 Der Bereich **System** listet auf, worauf die Installation läuft: die Versionen von CRUST, Laravel for Rust und dem Rust-Compiler, die Umgebung, das Betriebssystem des Servers, welche Datenbank, welcher Cache, welche Queue und welcher Mailer verwendet werden und wie viele Inhalte es gibt. Nichts in der Liste ist geheim.
@@ -122,7 +126,7 @@ Kopiere diese Liste als Erstes, wenn du um Hilfe bittest oder ein Problem meldes
 
 ## Lizenz
 
-Der Bereich **Lizenz** zeigt die Version, die bei dir läuft, und den Text der Lizenz, unter der CRUST veröffentlicht ist. CRUST ist Open-Source-Software, es gibt also keinen Lizenzschlüssel einzutragen.
+Der Bereich **Lizenz** zeigt die Version, die bei dir läuft, und den Text der Lizenz, unter der CRUST veröffentlicht ist. CRUST ist Open-Source-Software unter der MIT-Lizenz, es gibt also keinen Lizenzschlüssel einzutragen. Darunter listet **Pakete, auf denen CRUST aufbaut** die Open-Source-Pakete auf, die CRUST enthält, jedes mit seiner eigenen Lizenz.
 
 ## Was noch nicht möglich ist
 

@@ -266,3 +266,52 @@ async fn files_can_live_in_containers_of_their_own(app: Application) -> laravel:
 
     Ok(())
 }
+
+#[laravel::test(app = app_with_own_content)]
+async fn a_private_container_keeps_its_files_from_visitors(app: Application) -> laravel::Result<()> {
+    let _public = storage::fake("public")?;
+    let kept = storage::fake("local")?;
+    let user = User::factory().create().await?;
+
+    app.post("/admin/asset-containers")
+        .acting_as(&user)
+        .json(json!({ "handle": "contracts", "title": { "en": "Contracts" }, "path": "form-uploads", "private": true }))
+        .await
+        .assert_invalid(&["path"]);
+
+    app.post("/admin/asset-containers")
+        .acting_as(&user)
+        .json(json!({ "handle": "contracts", "title": { "en": "Contracts" }, "path": "contracts", "private": true }))
+        .await
+        .assert_session_has("status", "assets.containers.created");
+
+    upload(
+        &app,
+        &user,
+        Attachment::fake_image("signed.png", 8, 8),
+        &[("container", "contracts")],
+    )
+    .await
+    .assert_ok()
+    .assert_json_path("private", true);
+
+    let asset = Asset::query().first().await?.unwrap();
+    let file = format!("/admin/assets/{}/file", asset.id);
+
+    kept.assert_exists(&asset.path).await;
+
+    // The file opens for someone who is signed in, and for nobody else.
+    app.get(&file).acting_as(&user).await.assert_ok();
+    app.get(&file).await.assert_redirect();
+
+    let shared = app::assets::shared_url(asset.id)?;
+    let path = &shared[shared.find("/files/").unwrap()..];
+
+    app.get(path).await.assert_ok();
+    app.get(format!("{path}0")).await.assert_not_found();
+
+    app.travel(8.days());
+    app.get(path).await.assert_not_found();
+
+    Ok(())
+}

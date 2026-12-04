@@ -153,7 +153,7 @@ Deine Website liest den Eintrag mit diesem Token:
 curl -H "Authorization: Bearer crust_your-token" "https://example.com/api/v1/collections/articles/entries/12?preview=the-token"
 ```
 
-Mit einem gültigen `preview` wird der Eintrag so herausgegeben, wie er zuletzt gespeichert wurde, ob veröffentlicht oder nicht, samt Änderungen, die noch nicht live sind. Das Token gilt für diesen einen Eintrag und für eine Stunde.
+Mit einem gültigen `preview` wird der Eintrag so herausgegeben, wie er zuletzt gespeichert wurde, ob veröffentlicht oder nicht, samt Änderungen, die noch nicht live sind. Das Token gilt für diesen einen Eintrag und für eine Stunde. Ein Link aus [**Vorschau teilen**](entries.md#eine-vorschau-teilen) öffnet deine Vorschau-Adresse auf dieselbe Weise, mit einem Token, das 7 Tage gilt.
 
 Leere das Feld und speichere, um die Vorschau wieder mit den eigenen Seiten dieser Installation zu zeigen.
 

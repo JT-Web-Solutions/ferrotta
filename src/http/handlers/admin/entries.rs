@@ -9,7 +9,7 @@ use laravel::validation::ValidRequest;
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
-use crate::content::Collection;
+use crate::content::{Collection, FieldType};
 use crate::jobs::PublishEntry;
 use crate::locale;
 use crate::models::{Content, Entry, User};
@@ -20,7 +20,7 @@ use crate::site;
 use crate::tree;
 use crate::websites::{self, Website, Workspace};
 use crate::workflows::Workflow;
-use crate::{admin_search, search};
+use crate::{admin_search, api, search};
 
 const PER_PAGE: u64 = 25;
 
@@ -123,6 +123,14 @@ pub struct EntryFilters {
     /// What the list is ordered by: `title`, `slug`, `updated_at`, or `created_at`. A `-` in
     /// front turns the order around. Without it, the entry changed last comes first.
     sort: Option<String>,
+    /// A field of the collection, with what its value has to hold or be.
+    field: Option<String>,
+    value: Option<String>,
+    /// The date the list is narrowed down by: `updated_at`, `created_at`, or `publish_at`, with
+    /// the moments it lies between.
+    date: Option<String>,
+    from: Option<String>,
+    to: Option<String>,
 }
 
 /// What the list of entries can be ordered by.
@@ -131,6 +139,51 @@ const NEWEST: &str = "-updated_at";
 
 /// What the list of entries can be narrowed down to.
 const STATUSES: [&str; 5] = ["published", "draft", "scheduled", "changed", "review"];
+
+/// The dates the list of entries can be narrowed down by.
+const DATES: [&str; 3] = ["updated_at", "created_at", "publish_at"];
+
+/// How the list compares a field's value with what was asked for. Nothing for a kind of field
+/// the list can't be narrowed down by, such as a picture or a group.
+enum Comparison {
+    /// The value holds the text, whatever its case.
+    Holds,
+    /// The value is what was asked for, or one of a field's several values is.
+    Is,
+}
+
+impl Comparison {
+    fn of(kind: FieldType) -> Option<Self> {
+        match kind {
+            FieldType::Text
+            | FieldType::Textarea
+            | FieldType::Email
+            | FieldType::Phone
+            | FieldType::Date
+            | FieldType::Time
+            | FieldType::Color => Some(Self::Holds),
+            FieldType::Number
+            | FieldType::Toggle
+            | FieldType::Select
+            | FieldType::Radio
+            | FieldType::Checkboxes
+            | FieldType::Rating => Some(Self::Is),
+            _ => None,
+        }
+    }
+
+    fn allows(&self, value: &Value, wanted: &str) -> bool {
+        match (self, value) {
+            // A switch nobody touched is off.
+            (Self::Is, Value::Null) => wanted == "false",
+            (_, Value::Null) => false,
+            (Self::Is, Value::Array(values)) => values.iter().any(|value| self.allows(value, wanted)),
+            (Self::Is, Value::String(text)) => text == wanted,
+            (Self::Holds, Value::String(text)) => text.to_lowercase().contains(&wanted.to_lowercase()),
+            (_, value) => value == wanted,
+        }
+    }
+}
 
 #[derive(Serialize)]
 struct EntrySummary {
@@ -225,6 +278,59 @@ pub async fn index(
         _ => entries,
     };
 
+    let narrowed = filters
+        .field
+        .as_deref()
+        .and_then(|handle| collection.all_fields().find(|field| field.handle == handle))
+        .and_then(|field| Some((field, Comparison::of(field.kind)?)))
+        .zip(
+            filters
+                .value
+                .as_deref()
+                .map(str::trim)
+                .filter(|value| !value.is_empty()),
+        );
+
+    // The values live in one column as a whole, so they're compared here and not by the database.
+    if let Some(((field, comparison), wanted)) = &narrowed {
+        let all = Entry::query()
+            .filter(Entry::collection.eq(&collection.handle))
+            .filter(Entry::site.eq(&website.handle))
+            .get()
+            .await?;
+        let all = all.into_iter().map(Entry::with_candidate).collect();
+        let holding: Vec<i64> = Entry::inherited(all)
+            .await?
+            .into_iter()
+            .filter(|entry| comparison.allows(&entry.data[&field.handle], wanted))
+            .map(|entry| entry.id)
+            .collect();
+
+        entries = entries.filter(Entry::id.is_in(holding));
+    }
+
+    let dated = filters.date.as_deref().filter(|date| DATES.contains(date));
+    let moment = |text: &Option<String>| text.as_deref().and_then(|text| text.parse::<Timestamp>().ok());
+    let (from, to) = (moment(&filters.from), moment(&filters.to));
+
+    if let Some(from) = from {
+        entries = match dated {
+            Some("created_at") => entries.filter(Entry::created_at.ge(from)),
+            Some("publish_at") => entries.filter(Entry::publish_at.ge(from)),
+            Some(_) => entries.filter(Entry::updated_at.ge(from)),
+            None => entries,
+        };
+    }
+
+    if let Some(to) = to {
+        entries = match dated {
+            Some("created_at") => entries.filter(Entry::created_at.le(to)),
+            Some("publish_at") => entries.filter(Entry::publish_at.le(to)),
+            Some(_) => entries.filter(Entry::updated_at.le(to)),
+            None => entries,
+        };
+    }
+
     let words = search.map(search::words_of).unwrap_or_default();
     // What the fields hold is found through the admin's search, which knows drafts too.
     let texts = match words.is_empty() {
@@ -281,6 +387,19 @@ pub async fn index(
             words => words,
             status => status,
             sort => sort,
+            filter => json!({
+                "field": narrowed.as_ref().map(|((field, _), _)| &field.handle),
+                "value": narrowed.as_ref().map(|(_, wanted)| wanted),
+                "date": dated.filter(|_| from.is_some() || to.is_some()),
+                "from": from.filter(|_| dated.is_some()),
+                "to": to.filter(|_| dated.is_some()),
+            }),
+            // The fields the list can be narrowed down by.
+            filterable => collection
+                .all_fields()
+                .filter(|field| Comparison::of(field.kind).is_some())
+                .map(|field| field.for_admin(locale::resolve(&request)))
+                .collect::<Vec<Value>>(),
             missing => missing(&collection, website).await?,
         },
     ))
@@ -439,6 +558,8 @@ pub async fn edit(
 
     workspace.check(&entry.site)?;
 
+    let previews_elsewhere = Settings::load().await?.api.preview_url.is_some();
+
     // Opening an entry switches to its website, so the admin never shows one website's entry
     // under another website's name.
     if let Ok(session) = request.session() {
@@ -449,7 +570,12 @@ pub async fn edit(
         "Admin/Entries/Edit",
         props! {
             collection => collection.for_admin(locale::resolve(&request)),
-            previews_elsewhere => Settings::load().await?.api.preview_url.is_some(),
+            previews_elsewhere => previews_elsewhere,
+            // A link that shows the entry as it is saved to someone without an account.
+            shared_preview => match collection.route.is_some() || previews_elsewhere {
+                true => Some(json!({ "url": api::shared_preview_url(entry.id)?, "days": api::SHARED_PREVIEW_DAYS })),
+                false => None,
+            },
             counterparts => counterparts(&entry, &workspace).await?,
             // The values the entry takes over wherever it has none of its own.
             origin => origin.map(|origin| json!({ "id": origin.id, "title": origin.title, "data": origin.data })),
@@ -618,6 +744,13 @@ pub async fn destroy(
 
     Workspace::of(&request).await?.check(&entry.site)?;
 
+    remove(entry).await?;
+
+    Ok(redirect!(index, collection.handle).with("status", "entries.deleted"))
+}
+
+/// Deletes an entry with its history.
+pub(super) async fn remove(entry: Entry) -> laravel::Result<()> {
     // What other websites took over from this entry stays with them.
     for mut counterpart in Entry::query().filter(Entry::origin_id.eq(entry.id)).get().await? {
         let mut whole = counterpart.clone();
@@ -627,9 +760,7 @@ pub async fn destroy(
     }
 
     publishing::forget(vec![entry.id]).await?;
-    entry.delete().await?;
-
-    Ok(redirect!(index, collection.handle).with("status", "entries.deleted"))
+    entry.delete().await
 }
 
 pub(super) async fn find_collection(handle: &str) -> laravel::Result<Collection> {

@@ -57,6 +57,9 @@ pub struct Asset {
     pub crop_y: Option<i32>,
     pub crop_width: Option<i32>,
     pub crop_height: Option<i32>,
+    /// How often the file was replaced by another one.
+    #[default]
+    pub version: i32,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
 }
@@ -85,9 +88,13 @@ impl Accepted {
     }
 
     pub fn is_image(&self) -> bool {
+        self.mime().starts_with("image/")
+    }
+
+    pub fn mime(&self) -> &'static str {
         match self {
-            Self::Typed(mime) => mime.starts_with("image/"),
-            Self::Svg(_) => true,
+            Self::Typed(mime) => mime,
+            Self::Svg(_) => SVG,
         }
     }
 }
@@ -202,6 +209,7 @@ impl Asset {
 
         variant.crop = self.crop();
         variant.focus = self.shown_focus();
+        variant.version = u32::try_from(self.version).unwrap_or(0);
 
         Some(variant)
     }
@@ -247,12 +255,55 @@ impl Asset {
     }
 
     /// The address the file is served at, which depends on the disk its container lives on.
+    /// A file of a private container has none.
     pub async fn url(&self, containers: &[Container]) -> laravel::Result<Option<String>> {
-        let Some(container) = containers.iter().find(|container| container.handle == self.container) else {
+        let Some(container) = containers
+            .iter()
+            .find(|container| container.handle == self.container && !container.private)
+        else {
             return Ok(None);
         };
 
         Ok(Some(storage::disk(&container.disk)?.url(&self.path).await?))
+    }
+
+    /// Puts another file of the same type in the place of this one. The file keeps its address,
+    /// and what was set for the old picture's shape is forgotten.
+    pub async fn replace(
+        &mut self,
+        container: &Container,
+        file: &UploadedFile,
+        accepted: Accepted,
+    ) -> laravel::Result<()> {
+        let contents = match accepted {
+            Accepted::Typed(_) => file.bytes().await?,
+            Accepted::Svg(picture) => picture,
+        };
+        let dimensions = if self.is_image() {
+            images::dimensions(&contents)
+        } else {
+            None
+        };
+        let side = |side: u32| i32::try_from(side).ok();
+        let size = i64::try_from(contents.len()).unwrap_or(i64::MAX);
+        let version = self.version.saturating_add(1);
+
+        storage::disk(&container.disk)?.put(&self.path, contents).await?;
+
+        self.update()
+            .size(size)
+            .width(dimensions.and_then(|(width, _)| side(width)))
+            .height(dimensions.and_then(|(_, height)| side(height)))
+            .crop_x(None::<i32>)
+            .crop_y(None::<i32>)
+            .crop_width(None::<i32>)
+            .crop_height(None::<i32>)
+            .focus_x(None::<i32>)
+            .focus_y(None::<i32>)
+            .version(version)
+            .await?;
+
+        self.forget_variants().await
     }
 
     /// Removes the file from its disk and forgets it.

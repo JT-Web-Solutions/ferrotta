@@ -1,6 +1,15 @@
 import { Form, Head, Link, router } from '@inertiajs/react';
-import { CheckIcon, CopyIcon, ExternalLinkIcon, LoaderCircleIcon, SparklesIcon, Trash2Icon } from 'lucide-react';
-import { useState } from 'react';
+import {
+    CheckIcon,
+    CopyIcon,
+    ExternalLinkIcon,
+    LoaderCircleIcon,
+    LockIcon,
+    RefreshCwIcon,
+    SparklesIcon,
+    Trash2Icon,
+} from 'lucide-react';
+import { useRef, useState } from 'react';
 
 import { AssetThumbnail } from '@/components/asset-thumbnail';
 import { PictureEditor } from '@/components/picture-editor';
@@ -18,6 +27,7 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -46,10 +56,15 @@ interface Props {
     tags: string[];
     /** Whether an AI service is set up that can suggest a description of this picture. */
     suggestions: boolean;
+    /** A link to a private file that works for anyone, and the days it does. */
+    shared: { url: string; days: number } | null;
 }
 
-export default function Edit({ asset, entries, folders, containers, tags, suggestions }: Props) {
-    const { t, locale } = useTranslation();
+export default function Edit({ asset, entries, folders, containers, tags, suggestions, shared }: Props) {
+    const { t, locale, message } = useTranslation();
+    const replacement = useRef<HTMLInputElement>(null);
+    const [replacing, setReplacing] = useState(false);
+    const [replaceProblem, setReplaceProblem] = useState<string>();
     const [copied, setCopied] = useState(false);
     const [focus, setFocus] = useState<Focus>({ x: asset.focus_x, y: asset.focus_y });
     const [crop, setCrop] = useState<Crop | null>(
@@ -77,12 +92,31 @@ export default function Edit({ asset, entries, folders, containers, tags, sugges
         setSuggesting(false);
     }
 
+    /** Puts another file of the same type in this one's place. */
+    function replace(file: File) {
+        setReplaceProblem(undefined);
+        setReplacing(true);
+
+        router.post(
+            `/admin/assets/${asset.id}/file`,
+            { file },
+            {
+                forceFormData: true,
+                preserveScroll: true,
+                onError: (errors) => setReplaceProblem(errors.file ?? 'assets.upload.failed'),
+                onFinish: () => setReplacing(false),
+            },
+        );
+    }
+
     async function copy() {
-        if (!asset.url) {
+        const address = shared?.url ?? asset.url;
+
+        if (!address) {
             return;
         }
 
-        await navigator.clipboard.writeText(asset.url);
+        await navigator.clipboard.writeText(address);
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
     }
@@ -92,7 +126,15 @@ export default function Edit({ asset, entries, folders, containers, tags, sugges
             <Head title={asset.name} />
 
             <div className="flex flex-wrap items-center justify-between gap-4">
-                <h2 className="min-w-0 truncate text-2xl font-semibold tracking-tight">{asset.name}</h2>
+                <h2 className="flex min-w-0 items-center gap-3 text-2xl font-semibold tracking-tight">
+                    <span className="truncate">{asset.name}</span>
+                    {asset.private && (
+                        <Badge variant="outline">
+                            <LockIcon />
+                            {t('assets.private')}
+                        </Badge>
+                    )}
+                </h2>
                 {asset.url && (
                     <Button
                         variant="outline"
@@ -334,7 +376,7 @@ export default function Edit({ asset, entries, folders, containers, tags, sugges
                                 <dd>{dates.format(new Date(asset.created_at))}</dd>
                                 <dt className="text-muted-foreground">{t('assets.container')}</dt>
                                 <dd>{container?.title ?? asset.container}</dd>
-                                {asset.url && (
+                                {asset.url && !asset.private && (
                                     <>
                                         <dt className="text-muted-foreground">{t('assets.url')}</dt>
                                         <dd className="truncate font-mono" title={asset.url}>
@@ -343,11 +385,54 @@ export default function Edit({ asset, entries, folders, containers, tags, sugges
                                     </>
                                 )}
                             </dl>
+                            {shared && (
+                                <p className="text-sm text-muted-foreground">
+                                    {t('assets.shared.description', { days: shared.days })}
+                                </p>
+                            )}
+                            {replaceProblem && (
+                                <p role="alert" className="text-sm text-destructive">
+                                    {message(replaceProblem)}
+                                </p>
+                            )}
+                            <input
+                                ref={replacement}
+                                type="file"
+                                accept={asset.mime}
+                                className="hidden"
+                                onChange={(event) => {
+                                    const file = event.target.files?.[0];
+
+                                    if (file) {
+                                        replace(file);
+                                    }
+
+                                    event.target.value = '';
+                                }}
+                            />
                             <div className="flex flex-wrap items-center gap-3">
-                                {asset.url && (
+                                {(shared || asset.url) && (
                                     <Button type="button" variant="outline" onClick={() => void copy()}>
                                         {copied ? <CheckIcon /> : <CopyIcon />}
-                                        {t(copied ? 'assets.url.copied' : 'assets.url.copy')}
+                                        {t(
+                                            copied
+                                                ? 'assets.url.copied'
+                                                : shared
+                                                  ? 'assets.shared.copy'
+                                                  : 'assets.url.copy',
+                                        )}
+                                    </Button>
+                                )}
+                                {asset.url && (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        disabled={replacing}
+                                        title={t('assets.replace.description')}
+                                        onClick={() => replacement.current?.click()}
+                                    >
+                                        <RefreshCwIcon />
+                                        {t(replacing ? 'assets.replacing' : 'assets.replace')}
                                     </Button>
                                 )}
                                 <AlertDialog>

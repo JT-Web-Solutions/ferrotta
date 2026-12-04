@@ -6,6 +6,7 @@ import { ShortcutHint } from '@/components/shortcut-hint';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { Switch } from '@/components/ui/switch';
 import { assetsUrl } from '@/lib/assets';
 import { toHandle } from '@/lib/field-types';
 import { useTranslation } from '@/lib/i18n';
@@ -13,7 +14,7 @@ import type { SharedProps, Texts } from '@/types';
 
 interface Props {
     /** The container being changed. Without one, the form creates a container. */
-    container?: { handle: string; title: Texts; disk: string; path: string; assets: number };
+    container?: { handle: string; title: Texts; disk: string; path: string; private: boolean; assets: number };
     /** The names of the disks a container can keep its files on. */
     disks: string[];
 }
@@ -24,11 +25,12 @@ export function AssetContainerForm({ container, disks }: Props) {
     const { locales } = usePage<SharedProps>().props;
     // The handle follows the English name until it's typed by hand.
     const [handleEdited, setHandleEdited] = useState(false);
-    const form = useForm<{ handle: string; title: Texts; disk: string; path: string }>({
+    const form = useForm<{ handle: string; title: Texts; disk: string; path: string; private: boolean }>({
         handle: container?.handle ?? '',
         title: container?.title ?? { en: '', de: '' },
         disk: container?.disk ?? disks[0] ?? '',
         path: container?.path ?? '',
+        private: container?.private ?? false,
     });
     const errors = form.errors as Record<string, string | undefined>;
     // The files stay where they are, so a container that holds some can't move elsewhere.
@@ -87,6 +89,19 @@ export function AssetContainerForm({ container, disks }: Props) {
             )}
 
             <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-3">
+                    <Switch
+                        id="private"
+                        disabled={container !== undefined}
+                        checked={form.data.private}
+                        onCheckedChange={(chosen) => form.setData('private', chosen)}
+                    />
+                    <Label htmlFor="private">{t('assets.containers.private')}</Label>
+                </div>
+                <p className="text-sm text-muted-foreground">{t('assets.containers.private.description')}</p>
+            </div>
+
+            <div className={form.data.private ? 'hidden' : 'flex flex-col gap-2'}>
                 <Label htmlFor="disk">{t('assets.containers.disk')}</Label>
                 <NativeSelect
                     id="disk"

@@ -136,7 +136,7 @@ Ein Backup ist eine Datei, die alles enthält, was du aus den Dateien von CRUST 
 - den Ordner `content/` mit deinen Sammlungen, Formularen, Rollen und Einstellungen,
 - die Dateien, die auf den Server hochgeladen wurden.
 
-Lege eines an:
+Lege eines im Admin an: Öffne **Einstellungen**, wechsle zu **Backups**, entscheide, ob du **Hochgeladene Dateien einschließen** willst, und wähle **Backup anlegen**. Oder lege eines im Terminal an:
 
 ```sh
 ./crust-cms backup:create
@@ -151,7 +151,29 @@ Das Backup wird nach `storage/backups/` geschrieben und heißt nach dem Moment, 
 
 `./crust-cms backup:list` zeigt die vorhandenen Backups, das neueste zuerst. Um sie woanders abzulegen, setze `BACKUP_PATH` in `.env` auf einen anderen Ordner.
 
-Ein Backup auf demselben Server hilft nicht, wenn der Server verloren geht. Kopiere deine Backups regelmäßig an einen anderen Ort.
+Ein Backup auf demselben Server hilft nicht, wenn der Server verloren geht. Lade deine Backups regelmäßig herunter oder [sende sie in einen S3-Bucket](#backups-in-einen-s3-bucket-senden).
+
+### Backups im Admin
+
+**Einstellungen** › **Backups** listet die Backups auf dem Server auf, das neueste zuerst, mit ihrer Größe.
+
+- **Herunterladen** speichert die Datei eines Backups auf deinem Computer.
+- **Wiederherstellen** bringt alles auf den Stand dieses Backups zurück, nachdem du bestätigt hast. Siehe [Ein Backup wiederherstellen](#ein-backup-wiederherstellen).
+- Der Papierkorb löscht ein Backup endgültig, samt seiner Kopie im Bucket.
+
+Ein Backup mit den hochgeladenen Dateien anzulegen, kann bei einer Website mit vielen Dateien eine Weile dauern; die Seite wartet, bis es fertig ist. Nur wessen Rolle die Einstellungen umfasst, sieht diesen Bereich.
+
+### Backups in einen S3-Bucket senden
+
+Sobald [S3 eingerichtet ist](assets.md#dateien-in-einem-s3-bucket-ablegen), trage das in `.env` ein und starte CRUST neu:
+
+```ini
+BACKUP_DISK=s3
+```
+
+Jedes neue Backup, aus dem Admin oder von `backup:create`, wird dann zusätzlich in den Ordner `backups` im Bucket kopiert. Setze `BACKUP_DISK_PATH`, um einen anderen Ordner zu verwenden. Wenn `--keep` oder der Admin ein Backup löscht, verschwindet auch seine Kopie im Bucket.
+
+Scheitert die Kopie, bleibt das Backup auf dem Server, und du erfährst es: Der Admin zeigt eine Meldung, und der Befehl endet mit einem Fehler.
 
 ### Jede Nacht sichern
 
@@ -164,6 +186,10 @@ Füge der Crontab eine zweite Zeile hinzu:
 Das schreibt jede Nacht um 3:15 Uhr ein Backup und behält die von zwei Wochen.
 
 ### Ein Backup wiederherstellen
+
+Öffne im Admin **Einstellungen** › **Backups**, wähle **Wiederherstellen** neben einem Backup und bestätige. Die Website läuft dabei weiter: Einträge, Benutzer, Assets, der Ordner `content/` und die hochgeladenen Dateien werden wieder so, wie sie im Backup waren, und du bleibst angemeldet. Was seitdem geändert wurde, ist weg; lege also vorher ein Backup an, wenn du den jetzigen Stand vielleicht noch brauchst. Ein Backup ohne die hochgeladenen Dateien lässt sie, wie sie sind.
+
+Der Admin stellt Backups wieder her, die mit der Version entstanden sind, die bei dir läuft, oder mit einer nicht viel älteren. Wenn er **Das Backup konnte nicht wiederhergestellt werden, alles ist wie zuvor** meldet, stelle es stattdessen im Terminal wieder her; das geht auch, wenn der Admin nicht erreichbar ist:
 
 1. Halte den Server und den Queue-Worker an:
 
@@ -197,8 +223,9 @@ Um eine Website auf einen anderen Server umzuziehen, richte CRUST dort ein, kopi
 
 ## Was noch nicht möglich ist
 
-- Backups im Admin anlegen, herunterladen oder wiederherstellen.
-- Backups an einen anderen Server oder in einen S3-Bucket senden.
+- Die Datei eines Backups im Admin hochladen oder eines direkt aus dem Bucket wiederherstellen. Kopiere die Datei zuerst nach `storage/backups/` auf dem Server.
+- Backups im Admin nach einem Zeitplan anlegen. Nutze die [Crontab](#jede-nacht-sichern).
+- Backups woandershin senden als auf eine Disk, die CRUST kennt, etwa per SSH auf einen anderen Server.
 - Eine andere Datenbank als die eingebaute SQLite-Datei.
 - Fertige Pakete, etwa ein Docker-Image oder Downloads, die keinen Build brauchen.
 - Eine Installation auf mehreren Servern gleichzeitig betreiben.

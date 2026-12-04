@@ -7,8 +7,12 @@ use std::path::{Path, PathBuf};
 use flate2::Compression;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
-use laravel::db;
+use laravel::db::sqlx::{AssertSqlSafe, Row, Sqlite};
+use laravel::db::{self};
 use laravel::prelude::Dates;
+use laravel::storage::{self, Bytes};
+use laravel::stream::Stream;
+use tokio::io::AsyncReadExt;
 
 use crate::config::services::{Backups, Content};
 
@@ -23,6 +27,10 @@ const FILES: &str = "files";
 
 const PREFIX: &str = "crust-";
 const SUFFIX: &str = ".tar.gz";
+
+/// The tables a restore in the running admin leaves alone: they belong to the installation as
+/// it runs right now, such as who is signed in, and not to what a backup brings back.
+const KEPT_TABLES: [&str; 4] = ["migrations", "sessions", "cache", "cache_locks"];
 
 /// The folder backups are kept in.
 pub fn folder() -> PathBuf {
@@ -93,15 +101,85 @@ pub async fn create(with_files: bool) -> laravel::Result<PathBuf> {
     }
 }
 
-/// Deletes all but the newest backups, and says how many went.
-pub fn prune(keep: usize) -> laravel::Result<usize> {
+/// The backup with this file name, if there is one. A name that isn't a backup's finds nothing,
+/// so that no address can reach another file.
+pub fn find(name: &str) -> laravel::Result<Option<PathBuf>> {
+    Ok(all()?
+        .into_iter()
+        .find(|backup| backup.file_name().is_some_and(|file| file == name)))
+}
+
+/// Deletes all but the newest backups, here and where copies are kept, and says how many went.
+pub async fn prune(keep: usize) -> laravel::Result<usize> {
     let outdated: Vec<PathBuf> = all()?.into_iter().skip(keep).collect();
 
     for backup in &outdated {
-        std::fs::remove_file(backup)?;
+        delete(backup).await?;
     }
 
     Ok(outdated.len())
+}
+
+/// Deletes a backup, along with its copy on the disk backups are sent to.
+pub async fn delete(backup: &Path) -> laravel::Result<()> {
+    tokio::fs::remove_file(backup).await?;
+
+    if let Some((disk, path)) = copy_of(backup) {
+        // A copy that's gone already, or a disk that can't be reached, doesn't keep the backup here.
+        if let Err(error) = storage::disk(&disk)?.delete(&path).await {
+            tracing::warn!(%error, "A backup's copy couldn't be deleted");
+        }
+    }
+
+    Ok(())
+}
+
+/// The disk backups are copied to, if one is set.
+pub fn disk() -> Option<String> {
+    laravel::config()
+        .section::<Backups>()
+        .disk
+        .clone()
+        .filter(|disk| !disk.trim().is_empty())
+}
+
+/// Where a backup's copy lives: the disk, and its place there.
+fn copy_of(backup: &Path) -> Option<(String, String)> {
+    let name = backup.file_name()?.to_str()?;
+    let folder = laravel::config().section::<Backups>().disk_path.clone();
+
+    Some((disk()?, format!("{}/{name}", folder.trim_matches('/'))))
+}
+
+/// Copies a backup to the disk backups are sent to, and says whether one is set.
+pub async fn send(backup: &Path) -> laravel::Result<bool> {
+    let Some((disk, path)) = copy_of(backup) else {
+        return Ok(false);
+    };
+
+    storage::disk(&disk)?
+        .write_stream(&path, chunks(backup.to_owned()))
+        .await?;
+
+    Ok(true)
+}
+
+/// A file's contents piece by piece, so that a large backup never has to fit into memory.
+fn chunks(file: PathBuf) -> impl Stream<Item = std::io::Result<Bytes>> + Send + 'static {
+    laravel::stream::try_stream! {
+        let mut file = tokio::fs::File::open(file).await?;
+        let mut piece = vec![0; 1024 * 1024];
+
+        loop {
+            let read = file.read(&mut piece).await?;
+
+            if read == 0 {
+                break;
+            }
+
+            yield Bytes::copy_from_slice(&piece[..read]);
+        }
+    }
 }
 
 /// Puts back what a backup holds: the database, the content folder, and the uploaded files if
@@ -140,6 +218,140 @@ pub async fn restore(archive: &Path) -> laravel::Result<()> {
     .map_err(|error| laravel::Error::msg(error.to_string()))??;
 
     Ok(())
+}
+
+/// Puts back what a backup holds while the server keeps running: the rows of the database, the
+/// content folder, and the uploaded files if the backup has them.
+///
+/// The database's file stays the one that's open, and the backup's rows are copied into it in
+/// one step that either happens as a whole or not at all. Who is signed in stays signed in.
+pub async fn restore_live(archive: &Path) -> laravel::Result<()> {
+    let unpacked = folder().join(format!(".restore-{}", laravel::str::random(12)));
+    let (content, files) = (content_folder(), files_folder());
+
+    {
+        let (archive, unpacked) = (archive.to_owned(), unpacked.clone());
+
+        tokio::task::spawn_blocking(move || {
+            std::fs::create_dir_all(&unpacked)?;
+            unpack(&archive, &unpacked)
+        })
+        .await
+        .map_err(|error| laravel::Error::msg(error.to_string()))??;
+    }
+
+    let restored = async {
+        if !unpacked.join(DATABASE).is_file() {
+            return Err(laravel::Error::msg("the file holds no database, so it's no backup"));
+        }
+
+        take_over(&unpacked.join(DATABASE)).await?;
+
+        let unpacked = unpacked.clone();
+
+        tokio::task::spawn_blocking(move || {
+            replace(&unpacked.join(CONTENT), &content)?;
+            replace(&unpacked.join(FILES), &files)
+        })
+        .await
+        .map_err(|error| laravel::Error::msg(error.to_string()))??;
+
+        Ok(())
+    }
+    .await;
+
+    let _ = tokio::fs::remove_dir_all(&unpacked).await;
+
+    restored
+}
+
+/// Replaces the rows of the open database with those of another database file. A table or a
+/// column only one of the two has is left as it is, so a backup from before an update still fits.
+async fn take_over(file: &Path) -> laravel::Result<()> {
+    let connection = db::default_connection_for::<Sqlite>()?;
+    let other = format!("restored_{}", laravel::str::random(8).to_lowercase());
+    let file = file.to_string_lossy().into_owned();
+    let names = |rows: Vec<<Sqlite as laravel::db::sqlx::Database>::Row>| -> Vec<String> {
+        rows.iter()
+            .filter_map(|row| row.try_get::<String, _>("name").ok())
+            .filter(|name| is_plain(name))
+            .collect()
+    };
+
+    let copied = connection
+        .transaction(async |tx| {
+            tx.query(AssertSqlSafe(format!("ATTACH DATABASE ? AS {other}")))
+                .bind(file)
+                .statement()
+                .await?;
+            // Rows that point at each other are replaced in any order, and checked at the end.
+            tx.query("PRAGMA defer_foreign_keys = ON").statement().await?;
+
+            let tables = names(
+                tx.query(AssertSqlSafe(format!(
+                    "SELECT name FROM {other}.sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'"
+                )))
+                .select()
+                .await?,
+            );
+
+            for table in tables {
+                if KEPT_TABLES.contains(&table.as_str()) {
+                    continue;
+                }
+
+                let here = names(
+                    tx.query("SELECT name FROM pragma_table_info(?, 'main')")
+                        .bind(table.clone())
+                        .select()
+                        .await?,
+                );
+                let there = names(
+                    tx.query("SELECT name FROM pragma_table_info(?, ?)")
+                        .bind(table.clone())
+                        .bind(other.clone())
+                        .select()
+                        .await?,
+                );
+                let columns: Vec<String> = there
+                    .into_iter()
+                    .filter(|column| here.contains(column))
+                    .map(|column| format!("\"{column}\""))
+                    .collect();
+
+                if columns.is_empty() {
+                    continue;
+                }
+
+                let columns = columns.join(", ");
+
+                tx.query(AssertSqlSafe(format!("DELETE FROM main.\"{table}\"")))
+                    .statement()
+                    .await?;
+                tx.query(AssertSqlSafe(format!(
+                    "INSERT INTO main.\"{table}\" ({columns}) SELECT {columns} FROM {other}.\"{table}\""
+                )))
+                .statement()
+                .await?;
+            }
+
+            Ok(())
+        })
+        .await;
+
+    // Only the connection that opened the other database can let go of it. Where that isn't
+    // this one, the database stays open there until the connection closes, which harms nothing.
+    let _ = connection
+        .query(AssertSqlSafe(format!("DETACH DATABASE {other}")))
+        .statement()
+        .await;
+
+    copied
+}
+
+/// Whether a name can be written into a statement as it is.
+fn is_plain(name: &str) -> bool {
+    !name.is_empty() && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
 }
 
 /// The file the database lives in.

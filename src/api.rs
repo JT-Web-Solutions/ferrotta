@@ -60,9 +60,25 @@ pub async fn allows(request: &Request) -> laravel::Result<bool> {
 /// How long the admin's preview lets an entry be read as it is saved.
 const PREVIEW_MINUTES: i64 = 60;
 
+/// How long a link to a preview works that was made to be passed on, in days.
+pub const SHARED_PREVIEW_DAYS: i64 = 7;
+
 /// What lets one entry be read as it is saved, published or not, for an hour.
 pub fn preview_token(entry: i64) -> laravel::Result<String> {
-    let until = laravel::now().plus(PREVIEW_MINUTES.minutes()).timestamp().as_second();
+    preview_token_for(entry, PREVIEW_MINUTES)
+}
+
+/// The address that shows an entry as it is saved to anyone, for [`SHARED_PREVIEW_DAYS`].
+pub fn shared_preview_url(entry: i64) -> laravel::Result<String> {
+    Ok(format!(
+        "{}/preview/{entry}/{}",
+        laravel::config().app.url.trim_end_matches('/'),
+        preview_token_for(entry, SHARED_PREVIEW_DAYS * 24 * 60)?
+    ))
+}
+
+fn preview_token_for(entry: i64, minutes: i64) -> laravel::Result<String> {
+    let until = laravel::now().plus(minutes.minutes()).timestamp().as_second();
 
     Ok(format!("{until}.{}", preview_signature(entry, until)?))
 }

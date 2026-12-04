@@ -72,6 +72,8 @@ pub struct Shown {
     folder: String,
     /// Nothing while the asset's container is missing.
     url: Option<String>,
+    /// Whether the file is kept away from visitors, so that its address works in the admin only.
+    private: bool,
     /// A small copy for lists. Nothing for a file no variant can be made of.
     thumbnail: Option<String>,
     width: Option<i32>,
@@ -102,8 +104,16 @@ impl Shown {
             None => None,
         };
 
+        let private = containers
+            .iter()
+            .any(|container| container.handle == asset.container && container.private);
+
         Ok(Self {
-            url: asset.url(containers).await?,
+            url: match private {
+                true => Some(format!("/admin/assets/{}/file", asset.id)),
+                false => asset.url(containers).await?,
+            },
+            private,
             crop: asset.crop(),
             croppable: thumbnail.is_some() && asset.width.is_some(),
             thumbnail,
@@ -215,6 +225,7 @@ pub async fn index(Query(filters): Query<Filters>, request: Request) -> laravel:
             container => container.handle.clone(),
             folder => json!({ "id": current, "path": folder }),
             folders => below,
+            all_folders => known.iter().map(|folder| folder.path.clone()).collect::<Vec<_>>(),
             tags => tags_of(&container.handle).await?,
             search => search,
             tag => tag,
@@ -314,6 +325,11 @@ pub async fn edit(Params(asset): Params<i64>, request: Request) -> laravel::Resu
             suggestions => laravel::config().section::<Ai>().is_set_up() && asset.variant().is_some(),
             folders => folders,
             containers => described(&containers, locale),
+            // A link to a private file that can be passed on, and the days it works for.
+            shared => match containers.iter().any(|container| container.handle == asset.container && container.private) {
+                true => Some(json!({ "url": assets::shared_url(asset.id)?, "days": assets::SHARED_FOR_DAYS })),
+                false => None,
+            },
             asset => Shown::of(asset, &containers).await?,
             entries => entries,
         },
@@ -488,6 +504,7 @@ pub fn described(containers: &[Container], locale: &str) -> Vec<Value> {
                 "handle": container.handle,
                 "title": container.title.in_locale(locale),
                 "disk": container.disk,
+                "private": container.private,
             })
         })
         .collect()
@@ -502,7 +519,7 @@ pub async fn folders_of(container: &str) -> laravel::Result<Vec<AssetFolder>> {
         .await
 }
 
-async fn folder_exists(container: &str, path: &str) -> laravel::Result<bool> {
+pub(super) async fn folder_exists(container: &str, path: &str) -> laravel::Result<bool> {
     if !path.split('/').all(assets::is_name) {
         return Ok(false);
     }

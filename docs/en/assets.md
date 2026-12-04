@@ -61,6 +61,16 @@ A folder's name may have up to 100 characters and no slashes. Two folders in the
 
 A file can't be moved to another container.
 
+### Move or delete several files at once
+
+Move the pointer over a file and tick the box at its top left; once one file is chosen, every file shows its box. A bar above the files says how many are chosen:
+
+- **Move:** choose the folder and select **Move here**. The files stay in their container.
+- **Delete:** removes the chosen files for good, after you confirm. Entries that show them are left without that picture.
+- **Clear the choice** unticks everything.
+
+The choice covers the files you see; it's cleared when you open another folder or page.
+
 ## Tag files
 
 Tags are words you give a file to find it again, across folders.
@@ -152,6 +162,17 @@ Every file has an address on your website. Open the file and look under **File**
 
 To offer files for download on a page, give the collection a [**Files** field](entries.md#galleries-and-downloads).
 
+## Replace a file
+
+When a picture or a document has a newer version, put it in the old one's place instead of uploading it as a new file:
+
+1. Open the file.
+2. Under **File**, select **Replace file** and choose the new one.
+
+The file keeps its address, its name, its description, its tags, and its place in every entry that shows it. The new file has to be of the same type as the old one, such as a PNG for a PNG; otherwise you see **Choose a file of the same type as the one it replaces.**
+
+A picture's crop and focal point are reset, because they described the old picture. The smaller copies your site shows are made again and get new addresses, so visitors see the new picture right away. The file itself keeps its address, so a browser that loaded it before may show the old one for a while.
+
 ## See where a file is used
 
 Open a file. **Used in** lists the entries that show it in an **Image**, **Images**, or **Files** field or as a picture in a **Rich text** field; select one to open it. Global sets that show it aren't listed, and neither are links to the file's address written into a text or a menu.
@@ -184,6 +205,16 @@ The container **Assets** (handle `main`) always exists. It uses the `public` dis
 6. Select **Create container**.
 
 Two containers on the same disk can't use the same folder, or a folder inside the other's.
+
+### Private files
+
+A container can keep its files away from visitors. Turn on **Private files** while you create it; this can't be changed afterwards. Such a container lives on the server's own disk, in `storage/app/private` under the folder you name, so you don't choose a **Disk**.
+
+- A private file has no address on your site. Only people who are signed in to the admin can open it.
+- A field that holds a private file shows nothing on the site, and the [API](api.md) leaves it out.
+- To give a file to someone without an account, open it and select **Copy a link to pass on**. The link works for anyone for 7 days and can't be withdrawn earlier. Open the file again for a new link.
+
+Private files are part of your [backups](deployment.md#back-up-your-site). A private file is marked **Private** next to its name.
 
 ### Change or delete a container
 
@@ -299,11 +330,11 @@ The command looks through every container, adds each accepted file that isn't li
 
 - Different crops of one picture for different places, and rotating or mirroring a picture.
 - Changing the uploaded file itself. A crop is applied to the copies your site shows.
-- Smaller copies of SVG files and GIFs, and copies in the AVIF format.
+- Smaller copies of SVG files and GIFs. Uploading AVIF pictures isn't possible either; your site's templates can [ask for copies in AVIF](site.md#smaller-and-cropped-pictures).
 - Describing pictures without being asked, such as on upload or for many pictures at once. A description is suggested for one picture at a time.
 - Other file types, such as Word documents or audio.
 - Choosing which container a field uploads to. Uploads from an entry go to the **Assets** container.
-- Moving a file to another container, or several files at once.
-- Replacing a file while keeping its address.
-- Deleting several files at once.
-- Private files. Every asset can be loaded by anyone who knows its address.
+- Moving a file to another container.
+- Replacing a file with one of another type, such as a JPEG with a PNG.
+- Private files in an S3 bucket, and making an existing container private or public.
+- Showing a private file on the site to visitors who are signed in there. The site has no accounts for visitors.

@@ -438,3 +438,78 @@ async fn workflows_are_laid_out_in_the_admin(app: Application) -> laravel::Resul
 
     Ok(())
 }
+
+#[laravel::test(app = app_with_versions)]
+async fn a_version_can_be_read_to_compare_it(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.post("/admin/collections/news/entries")
+        .acting_as(&user)
+        .json(json!({ "title": "First words", "slug": "words" }))
+        .await
+        .assert_redirect();
+
+    let entry = Entry::query().first().await?.unwrap();
+    let url = format!("/admin/collections/news/entries/{}", entry.id);
+
+    app.put(&url)
+        .acting_as(&user)
+        .json(json!({ "title": "Second words", "slug": "words" }))
+        .await
+        .assert_redirect();
+
+    let revisions = EntryRevision::query().order_by(EntryRevision::id).get().await?;
+
+    app.get(format!("{url}/revisions/{}", revisions[0].id))
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_json_path("title", "First words");
+    app.get(format!("{url}/revisions/{}", revisions[1].id))
+        .acting_as(&user)
+        .await
+        .assert_json_path("title", "Second words");
+    app.get(format!("{url}/revisions/0"))
+        .acting_as(&user)
+        .await
+        .assert_not_found();
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_versions)]
+async fn a_preview_can_be_shared_with_someone_without_an_account(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let entry = Entry::factory()
+        .state(|entry, _| entry.collection("pages").title("Still a secret").slug("secret"))
+        .create()
+        .await?;
+
+    app.get("/secret").await.assert_not_found();
+
+    app.get(format!("/admin/collections/pages/entries/{}/edit", entry.id))
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("shared_preview.days", 7);
+
+    let shared = app::api::shared_preview_url(entry.id)?;
+    let path = &shared[shared.find("/preview/").unwrap()..];
+
+    // Nobody is signed in here.
+    app.get(path)
+        .await
+        .assert_ok()
+        .assert_see("Still a secret")
+        .assert_header_contains("x-robots-tag", "noindex");
+
+    // The link is good for this entry only, and not for good.
+    app.get(path.replace(&format!("/{}/", entry.id), "/999/"))
+        .await
+        .assert_not_found();
+
+    app.travel(8.days());
+    app.get(path).await.assert_not_found();
+
+    Ok(())
+}

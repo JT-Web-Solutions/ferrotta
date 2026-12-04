@@ -36,6 +36,12 @@ The **Versions** card next to the form lists what happened to the entry, the new
 
 To go back to an earlier version, select the arrow next to it and confirm with **Restore this version**. The entry's fields take the values of that version as a draft; nothing goes live until you publish. The slug stays as it is now.
 
+### Compare two versions
+
+Select the compare symbol next to a version. A panel opens with that version on the right and the one before it on the left, so you see what the step changed. Choose other versions above each side to compare any two.
+
+Only the fields that differ are listed. Words that were removed are marked in red and struck through on the left; words that were added are marked in green on the right. Rich text is compared by what it says, without its formatting. Fields that hold more than text, such as a gallery or content blocks, are shown as the values CRUST stores for them.
+
 ## Set up an approval workflow
 
 A workflow is the way an entry takes from its author to your site. It has one or more steps, and each step needs one approval.
@@ -96,7 +102,8 @@ bypass:
 
 ## What isn't possible yet
 
-- Comparing two versions side by side.
+- Comparing a version with what you've typed but not saved. Save first; the newest version is what was saved last.
+- Showing what changed in a picture, a gallery, or content blocks in a readable form. Those are compared as stored values.
 - Approvals for anything but entries, such as globals, menus, or terms.
 - Steps that need approvals from several people, or a different workflow per website.
 - Reminders for approvals that have waited for a long time.

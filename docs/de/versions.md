@@ -36,6 +36,12 @@ Die Karte **Versionen** neben dem Formular listet auf, was mit dem Eintrag passi
 
 Um zu einer früheren Version zurückzugehen, wähle den Pfeil daneben und bestätige mit **Diese Version wiederherstellen**. Die Felder des Eintrags erhalten die Werte dieser Version als Entwurf; live geht erst etwas, wenn du veröffentlichst. Der Slug bleibt, wie er jetzt ist.
 
+### Zwei Versionen vergleichen
+
+Wähle das Vergleichen-Symbol neben einer Version. Es öffnet sich ein Bereich mit dieser Version rechts und der davor links, sodass du siehst, was der Schritt geändert hat. Wähle über jeder Seite eine andere Version, um zwei beliebige zu vergleichen.
+
+Aufgeführt werden nur die Felder, die sich unterscheiden. Entfernte Wörter sind links rot markiert und durchgestrichen, hinzugefügte rechts grün markiert. Formatierter Text wird nach dem verglichen, was er sagt, ohne seine Formatierung. Felder, die mehr als Text enthalten, etwa eine Galerie oder Inhaltsblöcke, werden als die Werte gezeigt, die CRUST für sie speichert.
+
 ## Einen Freigabe-Workflow einrichten
 
 Ein Workflow ist der Weg, den ein Eintrag vom Autor bis auf deine Website nimmt. Er hat einen oder mehrere Schritte, und jeder Schritt braucht eine Freigabe.
@@ -96,7 +102,8 @@ bypass:
 
 ## Was noch nicht möglich ist
 
-- Zwei Versionen nebeneinander vergleichen.
+- Eine Version mit dem vergleichen, was du getippt, aber nicht gespeichert hast. Speichere zuerst; die neueste Version ist der zuletzt gespeicherte Stand.
+- In lesbarer Form zeigen, was sich an einem Bild, einer Galerie oder Inhaltsblöcken geändert hat. Sie werden als gespeicherte Werte verglichen.
 - Freigaben für anderes als Einträge, etwa Globals, Menüs oder Begriffe.
 - Schritte, die Freigaben mehrerer Personen brauchen, oder ein anderer Workflow pro Website.
 - Erinnerungen an Freigaben, die schon lange warten.

@@ -2,7 +2,9 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::http::middleware::{LimitUploads, Throttle};
 use laravel::prelude::*;
 
-use crate::http::handlers::{admin, form_submissions, forms, image_variants, locale, robots, site, sitemap};
+use crate::http::handlers::{
+    admin, form_submissions, forms, image_variants, locale, robots, shared_files, shared_previews, site, sitemap,
+};
 use crate::http::middleware::{
     forget_pages_after_changes, limit_asset_uploads, permitted, permitted_to_edit_entries, record_activity,
 };
@@ -14,6 +16,8 @@ pub fn routes(route: &mut Router) {
     route.get("/sitemap.xml", sitemap::show);
     route.get("/robots.txt", robots::show);
     route.get("/img/{asset}/{signature}/{name}", image_variants::show);
+    route.get("/files/{asset}/{expires}/{signature}", shared_files::show);
+    route.get("/preview/{entry}/{token}", shared_previews::show);
 
     route.get("/forms/{form}", forms::show);
     route
@@ -70,6 +74,7 @@ pub fn routes(route: &mut Router) {
                     .middleware(LimitUploads::none())
                     .middleware(limit_asset_uploads);
                 route.get("/asset-options", admin::asset_options::index);
+                route.get("/assets/{asset}/file", admin::asset_files::show);
                 route.get("/collections/{collection}/entry-options", admin::entry_options::index);
                 route.get("/taxonomies/{taxonomy}/term-options", admin::term_options::index);
                 route.get("/user-options", admin::user_options::index);
@@ -84,6 +89,12 @@ pub fn routes(route: &mut Router) {
                     route.get("/assets/{asset}/edit", admin::assets::edit);
                     route.put("/assets/{asset}", admin::assets::update);
                     route.delete("/assets/{asset}", admin::assets::destroy);
+                    route
+                        .post("/assets/{asset}/file", admin::asset_files::update)
+                        .middleware(LimitUploads::none())
+                        .middleware(limit_asset_uploads);
+                    route.put("/selected-assets", admin::selected_assets::update);
+                    route.delete("/selected-assets", admin::selected_assets::destroy);
                     route
                         .post("/assets/{asset}/alt-text", admin::asset_alt_texts::store)
                         .middleware(Throttle::per_minute(30));
@@ -228,6 +239,14 @@ pub fn routes(route: &mut Router) {
                     route.get("/settings/api/webhooks", admin::api_webhooks::index);
                     route.post("/settings/api/webhooks", admin::api_webhooks::store);
                     route.delete("/settings/api/webhooks/{webhook}", admin::api_webhooks::destroy);
+                    route.get("/settings/backups", admin::backups::index);
+                    route.post("/settings/backups", admin::backups::store);
+                    route.get("/settings/backups/{backup}", admin::backups::show);
+                    route.delete("/settings/backups/{backup}", admin::backups::destroy);
+                    route.post(
+                        "/settings/backups/{backup}/restoration",
+                        admin::backup_restorations::store,
+                    );
                     route.get("/settings/system", admin::system::show);
                     route.get("/settings/license", admin::license::show);
                 });
@@ -262,6 +281,14 @@ pub fn routes(route: &mut Router) {
                 });
 
                 route
+                    .prefix("/collections/{collection}/selected-entries")
+                    .middleware(permitted_to_edit_entries)
+                    .group(|route| {
+                        route.put("/", admin::selected_entries::update);
+                        route.delete("/", admin::selected_entries::destroy);
+                    });
+
+                route
                     .prefix("/collections/{collection}/tree")
                     .middleware(permitted_to_edit_entries)
                     .group(|route| {
@@ -287,6 +314,7 @@ pub fn routes(route: &mut Router) {
                         route.delete("/{entry}/review", admin::entry_reviews::destroy);
                         route.post("/{entry}/approval", admin::entry_approvals::store);
                         route.post("/{entry}/rejection", admin::entry_rejections::store);
+                        route.get("/{entry}/revisions/{revision}", admin::entry_revisions::show);
                         route.post(
                             "/{entry}/revisions/{revision}/restoration",
                             admin::entry_restorations::store,

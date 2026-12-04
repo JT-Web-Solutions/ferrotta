@@ -48,6 +48,13 @@ pub struct Backups {
     /// The folder the backups are written to, relative to the application's root unless absolute.
     #[env("BACKUP_PATH", default = "storage/backups")]
     pub path: String,
+    /// The disk every new backup is copied to as well, such as `s3`. Without one, backups stay
+    /// on the server.
+    #[env("BACKUP_DISK")]
+    pub disk: Option<String>,
+    /// The folder on that disk the copies are kept in.
+    #[env("BACKUP_DISK_PATH", default = "backups")]
+    pub disk_path: String,
 }
 
 /// What editors may upload.

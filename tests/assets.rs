@@ -398,3 +398,38 @@ async fn a_picture_brings_its_description_to_the_site(app: Application) -> larav
 
     Ok(())
 }
+
+#[laravel::test(app = app_with_pictures)]
+async fn a_file_is_replaced_by_another_of_its_type(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("public")?;
+    let _kept = storage::fake("local")?;
+    let user = User::factory().create().await?;
+
+    upload(&app, &user, Attachment::fake_image("photo.png", 64, 48), &[]).await;
+
+    let asset = Asset::query().first().await?.unwrap();
+    let before = asset.variant().unwrap();
+    let replace = |file: Attachment| {
+        app.post(format!("/admin/assets/{}/file", asset.id))
+            .acting_as(&user)
+            .attach("file", file)
+    };
+
+    replace(Attachment::from_data("%PDF-1.4\n%%EOF\n", "other.pdf"))
+        .await
+        .assert_invalid(&["file"]);
+
+    replace(Attachment::fake_image("larger.png", 100, 80))
+        .await
+        .assert_session_has("status", "assets.replaced");
+
+    let replaced = Asset::find(asset.id).await?.unwrap();
+
+    // The file lives where it did, and the copies made of it get new addresses.
+    assert_eq!(replaced.path, asset.path);
+    assert_eq!((replaced.width, replaced.height), (Some(100), Some(80)));
+    assert_ne!(replaced.variant().unwrap().name(), before.name());
+    disk.assert_exists(&asset.path).await;
+
+    Ok(())
+}

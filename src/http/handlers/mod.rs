@@ -5,6 +5,8 @@ pub mod forms;
 pub mod image_variants;
 pub mod locale;
 pub mod robots;
+pub mod shared_files;
+pub mod shared_previews;
 pub mod site;
 pub mod sitemap;
 pub mod welcome;

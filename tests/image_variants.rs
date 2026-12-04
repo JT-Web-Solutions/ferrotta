@@ -434,3 +434,23 @@ async fn copies_fit_the_picture_and_the_shape_asked_for(_app: Application) -> la
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_variant_can_be_an_avif_file(app: Application) -> laravel::Result<()> {
+    let _files = storage::fake("public")?;
+    let _kept = storage::fake("local")?;
+    let user = User::factory().create().await?;
+    let asset = picture(&app, &user).await?;
+
+    let mut variant = Variant::new(Format::Avif);
+    variant.width = Some(32);
+
+    assert_eq!(Variant::parse(&variant.name()), Some(variant));
+
+    app.get(variant.url(asset.id)?)
+        .await
+        .assert_ok()
+        .assert_header("content-type", "image/avif");
+
+    Ok(())
+}

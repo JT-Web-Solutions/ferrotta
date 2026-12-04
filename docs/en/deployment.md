@@ -136,7 +136,7 @@ A backup is one file that holds everything you can't get back from CRUST's own f
 - the `content/` folder with your collections, forms, roles, and settings,
 - the files that were uploaded to the server.
 
-Create one:
+Create one in the admin: open **Settings**, switch to **Backups**, decide whether to **Include the uploaded files**, and select **Create backup**. Or create one in the terminal:
 
 ```sh
 ./crust-cms backup:create
@@ -151,7 +151,29 @@ The backup is written to `storage/backups/`, named after the moment it was made,
 
 `./crust-cms backup:list` shows the backups there are, the newest first. To keep them somewhere else, set `BACKUP_PATH` in `.env` to another folder.
 
-A backup on the same server doesn't help when the server is lost. Copy your backups to another place regularly.
+A backup on the same server doesn't help when the server is lost. Download your backups regularly, or [send them to an S3 bucket](#send-backups-to-an-s3-bucket).
+
+### Backups in the admin
+
+**Settings** › **Backups** lists the backups on the server, the newest first, with their size.
+
+- **Download** saves a backup's file to your computer.
+- **Restore** puts everything back to how it was in that backup, after you confirm. See [Restore a backup](#restore-a-backup).
+- The bin deletes a backup for good, along with its copy in the bucket.
+
+Creating a backup with the uploaded files can take a while on a site with many files; the page waits until it's done. Only people whose role includes the settings see this section.
+
+### Send backups to an S3 bucket
+
+Once [S3 is set up](assets.md#keep-files-in-an-s3-bucket), add this to `.env` and restart CRUST:
+
+```ini
+BACKUP_DISK=s3
+```
+
+Every new backup, from the admin or from `backup:create`, is then copied to the folder `backups` in the bucket as well. Set `BACKUP_DISK_PATH` to use another folder. When `--keep` or the admin deletes a backup, its copy in the bucket goes too.
+
+If the copy fails, the backup stays on the server and you're told: the admin shows a message, and the command ends with an error.
 
 ### Back up every night
 
@@ -164,6 +186,10 @@ Add a second line to the crontab:
 This writes a backup every night at 3:15 and keeps two weeks of them.
 
 ### Restore a backup
+
+In the admin, open **Settings** › **Backups**, select **Restore** next to a backup, and confirm. The site keeps running: entries, users, assets, the `content/` folder, and the uploaded files go back to how they were in the backup, and you stay signed in. What was changed since is gone, so create a backup first if you might want the current state back. A backup made without the uploaded files leaves them as they are.
+
+The admin restores backups made by the version you run, or by one not much older. If it says **The backup couldn't be restored, and everything is as it was**, restore it in the terminal instead, which also works when the admin can't be reached:
 
 1. Stop the server and the queue worker:
 
@@ -197,8 +223,9 @@ To move a site to another server, set CRUST up there, copy a backup over, and re
 
 ## What isn't possible yet
 
-- Creating, downloading, or restoring backups from the admin.
-- Sending backups to another server or an S3 bucket.
+- Uploading a backup's file in the admin, or restoring one straight from the bucket. Copy the file into `storage/backups/` on the server first.
+- Creating backups on a schedule from the admin. Use the [crontab](#back-up-every-night).
+- Sending backups anywhere but to a disk CRUST knows, such as to another server over SSH.
 - A database other than the built-in SQLite file.
 - Ready-made packages, such as a Docker image or downloads that need no build.
 - Running one installation on several servers at once.

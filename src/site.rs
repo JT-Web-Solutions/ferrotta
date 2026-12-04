@@ -918,6 +918,7 @@ impl<'a> Site<'a> {
                         "width": asset.shown_size().map(|(width, _)| width),
                         "height": asset.shown_size().map(|(_, height)| height),
                         "crop": asset.crop(),
+                        "version": asset.version,
                         "focus_x": asset.shown_focus().0,
                         "focus_y": asset.shown_focus().1,
                         // Ready for CSS, as in `object-position: {{ picture.focus }}`.

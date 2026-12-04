@@ -2,6 +2,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import {
     ChevronRightIcon,
     FolderIcon,
+    FolderInputIcon,
     FolderPlusIcon,
     PencilIcon,
     PlusIcon,
@@ -16,8 +17,21 @@ import { AssetThumbnail } from '@/components/asset-thumbnail';
 import { FormField } from '@/components/form-field';
 import { Pagination } from '@/components/pagination';
 import { SearchField } from '@/components/search-field';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import AdminLayout from '@/layouts/admin-layout';
 import { assetsUrl, assetTypes, fileSize, uploadAsset } from '@/lib/assets';
 import { useCan } from '@/lib/auth';
@@ -34,6 +48,8 @@ interface Props {
     folder: { id: number | null; path: string };
     /** The folders directly inside the one being shown. */
     folders: { id: number; name: string; path: string }[];
+    /** The paths of all of the container's folders, which chosen files can move to. */
+    all_folders: string[];
     /** Every tag used in the container. */
     tags: string[];
     /** The text the list is filtered by, if any. */
@@ -49,6 +65,7 @@ export default function Index({
     container,
     folder,
     folders,
+    all_folders: allFolders,
     tags,
     search,
     tag,
@@ -66,7 +83,27 @@ export default function Index({
     const [naming, setNaming] = useState<'new' | 'rename' | null>(null);
     const [folderName, setFolderName] = useState('');
     const [folderError, setFolderError] = useState<string>();
+    const [selected, setSelected] = useState<number[]>([]);
+    const [target, setTarget] = useState<string | null>(null);
     const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+    // Another page or another folder shows other files, so nothing of the old choice stays.
+    useEffect(() => {
+        setSelected([]);
+        setTarget(null);
+    }, [assets]);
+
+    function toggle(id: number, chosen: boolean) {
+        setSelected((before) => (chosen ? [...before, id] : before.filter((other) => other !== id)));
+    }
+
+    function moveSelected() {
+        router.put('/admin/selected-assets', { ids: selected, folder: target ?? '' }, { preserveScroll: true });
+    }
+
+    function deleteSelected() {
+        router.delete('/admin/selected-assets', { data: { ids: selected }, preserveScroll: true });
+    }
 
     const current = containers.find((other) => other.handle === container);
     const filtered = search !== null || tag !== null || undescribed.showing;
@@ -320,6 +357,66 @@ export default function Index({
                 )}
             </div>
 
+            {selected.length > 0 && (
+                <div
+                    role="region"
+                    aria-label={t('assets.selection.title')}
+                    className="flex flex-wrap items-center gap-3 rounded-lg border bg-card px-4 py-3"
+                >
+                    <span className="mr-auto text-sm font-medium">
+                        {t('assets.selection.count', { count: selected.length })}
+                    </span>
+                    {target === null ? (
+                        <Button type="button" variant="outline" size="sm" onClick={() => setTarget(folder.path)}>
+                            <FolderInputIcon />
+                            {t('assets.selection.move')}
+                        </Button>
+                    ) : (
+                        <>
+                            <NativeSelect
+                                aria-label={t('assets.selection.folder')}
+                                value={target}
+                                onChange={(event) => setTarget(event.target.value)}
+                            >
+                                <NativeSelectOption value="">{current?.title ?? container}</NativeSelectOption>
+                                {allFolders.map((path) => (
+                                    <NativeSelectOption key={path} value={path}>
+                                        {path}
+                                    </NativeSelectOption>
+                                ))}
+                            </NativeSelect>
+                            <Button type="button" size="sm" onClick={moveSelected}>
+                                {t('assets.selection.move_here')}
+                            </Button>
+                        </>
+                    )}
+                    <AlertDialog>
+                        <AlertDialogTrigger render={<Button type="button" variant="outline" size="sm" />}>
+                            <Trash2Icon />
+                            {t('assets.selection.delete')}
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>{t('assets.selection.delete.title')}</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    {t('assets.selection.delete.description', { count: selected.length })}
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                                <AlertDialogAction variant="destructive" onClick={deleteSelected}>
+                                    {t('assets.selection.delete.confirm')}
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setSelected([])}>
+                        <XIcon />
+                        {t('assets.selection.clear')}
+                    </Button>
+                </div>
+            )}
+
             <div
                 onDragOver={(event) => {
                     event.preventDefault();
@@ -355,7 +452,21 @@ export default function Index({
                 ) : (
                     <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
                         {assets.data.map((asset) => (
-                            <li key={asset.id}>
+                            <li key={asset.id} className="group/asset relative">
+                                <span
+                                    className={cn(
+                                        'absolute top-2 left-2 z-10 flex rounded-md bg-background/90 p-1.5 shadow-sm transition-opacity',
+                                        !selected.includes(asset.id) &&
+                                            selected.length === 0 &&
+                                            'opacity-0 group-focus-within/asset:opacity-100 group-hover/asset:opacity-100',
+                                    )}
+                                >
+                                    <Checkbox
+                                        aria-label={t('assets.selection.one', { name: asset.name })}
+                                        checked={selected.includes(asset.id)}
+                                        onCheckedChange={(chosen) => toggle(asset.id, chosen)}
+                                    />
+                                </span>
                                 <Link
                                     href={`/admin/assets/${asset.id}/edit`}
                                     className="group flex flex-col overflow-hidden rounded-lg border bg-card outline-none hover:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"

@@ -13,9 +13,26 @@ To find an entry, type into **Search** above the list. The list narrows as you t
 
 To see only entries in one state, choose it next to the search: **Published**, **Draft**, or **Scheduled**, and in a collection with [versions](versions.md) also **Unpublished changes** and **Waiting for approval**. **Every status** shows them all again. Search and status work together.
 
+**Filter** next to it narrows the list down further:
+
+- **By a field's value:** choose the **Field** and type or choose its **Value**. Short texts, email addresses, phone numbers, dates, times, and colors match when they hold what you type; numbers, switches, ratings, and fields with options match the exact value. Other kinds of field, such as rich text or pictures, aren't offered; the search finds what texts hold.
+- **By a date:** choose **Last changed**, **Created**, or **Publication date**, and the first and the last day. One of the two days is enough.
+
+Both work together with the search and the status. **Clear filters** shows everything again.
+
 To sort the list, select the heading of **Title**, **Slug**, **Created**, or **Last changed**. An arrow shows the order; select the heading again to turn it around. **Created** is shown on wide screens only.
 
 With more than one [website](websites.md), the list shows the entries of the website chosen at the top of the admin, and names that website next to the collection's title. Below the list, **Not yet on "…"** offers the entries of the default website that this website doesn't have.
+
+### Change several entries at once
+
+Tick the box in front of each entry you mean, or the box in the heading for every entry on the page. A bar above the list says how many are chosen and offers:
+
+- **Publish:** puts the chosen entries on the site right away. In a collection with [versions](versions.md), their unpublished changes go live too, and an entry that needs someone's approval is submitted for it instead.
+- **Unpublish:** takes them off the site. They stay as drafts.
+- **Delete:** removes them for good, after you confirm.
+
+Entries that wait for approval are left as they are when you publish, and the message afterwards says so. The choice covers one page of the list; it's cleared when you move to another page or change a filter.
 
 If **Collections** says **No collections yet**, [create a collection](collections.md#create-a-collection) first. To change which fields a collection's entries have, select **Edit blueprint** above the list.
 
@@ -143,6 +160,12 @@ A draft or a scheduled entry has **Preview** at the top right instead of **Show 
 
 The preview shows the entry as it was last saved. To see changes you haven't saved, use the [live preview](#see-the-page-while-you-edit). The button is there when the entry's collection has an address on the site. When your site is built elsewhere, the preview can open there instead; see [Previewing drafts](api.md#previewing-drafts).
 
+### Share a preview
+
+To show an entry to someone who has no account, such as a client who is to read a draft, select **Share preview** at the top right. This copies a link to your clipboard. Whoever opens it sees the entry's page as it was last saved, published or not, without signing in.
+
+The link works for 7 days from the moment you opened the entry, and for this one entry only. It always shows the latest saved state, so you don't need a new link after each change. A link can't be withdrawn before it runs out, so pass it on with care. Search engines are told not to list the page.
+
 ### See the page while you edit
 
 Select **Live preview** at the top right of an entry to show its page next to the form. Whenever you pause typing, the page is drawn again with what the form holds, with the entry's template, exactly as visitors would see it. Nothing is saved for this: the website and the saved entry stay as they are until you save.
@@ -185,8 +208,9 @@ If two people edit the same entry at once, the one who saves last overwrites the
 ## What isn't possible yet
 
 - Previewing a new entry before it's saved for the first time. Keeping changes to a published entry without publishing them needs [versions](versions.md) switched on for the collection.
-- Sharing a preview with someone who has no account.
-- Filtering the list by a field's value, a date, or an author, and deleting several entries at once.
+- Withdrawing a shared preview link before its 7 days are over, or choosing how long it works.
+- Filtering the list by who wrote an entry. CRUST doesn't record an entry's author; a **Users** field of your own isn't offered as a filter either.
+- Choosing entries across several pages of the list at once.
 - Scheduling a date on which an entry is unpublished again. Earlier versions of an entry are kept only in collections with [versions](versions.md) switched on.
 - Videos and other embedded content in rich text. Captions, a size of your choice, and text flowing around a picture aren't possible either.
 - Merging cells of a table, or setting the width of its columns.

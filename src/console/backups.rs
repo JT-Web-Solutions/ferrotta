@@ -19,8 +19,19 @@ async fn create_backup(
 
     console.success(format!("Backup written to `{}`.", backup.display()));
 
+    if let Some(disk) = backups::disk() {
+        match backups::send(&backup).await {
+            Ok(_) => console.info(format!("A copy was sent to the `{disk}` disk.")),
+            Err(error) => {
+                console.error(format!("The copy couldn't be sent to the `{disk}` disk: {error}"));
+
+                return Ok(1);
+            }
+        }
+    }
+
     if let Some(keep) = keep {
-        let deleted = backups::prune(keep.max(1))?;
+        let deleted = backups::prune(keep.max(1)).await?;
 
         if deleted > 0 {
             console.info(format!("Older backups deleted: {deleted}."));

@@ -6,7 +6,7 @@ use laravel::validation::InvalidInput;
 use serde_json::json;
 
 use super::assets::list_url;
-use crate::assets::{Container, MAIN};
+use crate::assets::{Container, MAIN, PRIVATE_DISK};
 use crate::content::Label;
 use crate::locale;
 use crate::models::{Asset, AssetFolder};
@@ -23,6 +23,8 @@ pub struct SaveContainer {
     title: Option<Texts>,
     disk: Option<String>,
     path: Option<String>,
+    /// Only read while creating: whether the files are kept away from visitors.
+    private: Option<bool>,
 }
 
 pub async fn create() -> Page {
@@ -41,7 +43,7 @@ pub async fn store(form: Valid<SaveContainer>) -> laravel::Result<Redirect> {
         errors.add("handle", "validation.container_taken");
     }
 
-    let container = build(handle, &form, errors).await?;
+    let container = build(handle, &form, form.private.unwrap_or(false), errors).await?;
 
     container.save().await?;
 
@@ -64,6 +66,7 @@ pub async fn edit(Params(container): Params<String>) -> laravel::Result<Page> {
                 "title": container.title.texts(),
                 "disk": container.disk,
                 "path": container.path,
+                "private": container.private,
                 "assets": assets,
                 // The main container always exists, so it can be changed but not deleted.
                 "main": container.handle == MAIN,
@@ -86,7 +89,10 @@ pub async fn update(Params(container): Params<String>, form: Valid<SaveContainer
         errors.add("disk", "validation.container_in_use");
     }
 
-    build(container.handle, &form, errors).await?.save().await?;
+    build(container.handle, &form, container.private, errors)
+        .await?
+        .save()
+        .await?;
 
     Ok(Redirect::back().with("status", "assets.containers.updated"))
 }
@@ -118,9 +124,18 @@ pub async fn destroy(Params(container): Params<String>) -> laravel::Result<Redir
 }
 
 /// Builds the container a form describes, or reports what's wrong with it under the form's own field names.
-async fn build(handle: String, form: &SaveContainer, mut errors: InvalidInput) -> laravel::Result<Container> {
+async fn build(
+    handle: String,
+    form: &SaveContainer,
+    private: bool,
+    mut errors: InvalidInput,
+) -> laravel::Result<Container> {
     let title = form.title.as_ref().and_then(Label::from_texts);
-    let disk = form.disk.as_deref().map(str::trim).unwrap_or_default();
+    // A private container lives on the server's own disk, whatever the form names.
+    let disk = match private {
+        true => PRIVATE_DISK,
+        false => form.disk.as_deref().map(str::trim).unwrap_or_default(),
+    };
     let path = form
         .path
         .as_deref()
@@ -139,13 +154,13 @@ async fn build(handle: String, form: &SaveContainer, mut errors: InvalidInput) -
 
     if disk.is_empty() {
         errors.add("disk", "validation.required");
-    } else if !Container::disks().iter().any(|known| known == disk) {
+    } else if !private && !Container::disks().iter().any(|known| known == disk) {
         errors.add("disk", "validation.container_disk");
     }
 
     if path.is_empty() {
         errors.add("path", "validation.required");
-    } else if path.len() > 255 || !Container::is_path(path) {
+    } else if path.len() > 255 || !Container::is_path(path) || (private && !Container::is_free_privately(path)) {
         errors.add("path", "validation.container_path");
     } else if Container::all()
         .await?
@@ -164,6 +179,7 @@ async fn build(handle: String, form: &SaveContainer, mut errors: InvalidInput) -
         title: title.unwrap_or_else(|| Label::Plain(String::new())),
         disk: disk.to_owned(),
         path: path.to_owned(),
+        private,
     })
 }
 

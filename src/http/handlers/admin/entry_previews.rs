@@ -17,6 +17,26 @@ pub async fn show(Params((collection, entry)): Params<(String, i64)>, request: R
 
     Workspace::of(&request).await?.check(&entry.site)?;
 
+    let token = api::preview_token(entry.id)?;
+
+    show_saved(&collections, &collection, entry, elsewhere, &token).await
+}
+
+/// Shows an entry as it is saved to someone who came with a link that was passed on.
+pub async fn open(entry: i64, elsewhere: Option<String>, token: String) -> laravel::Result<Response> {
+    let entry = Entry::find(entry).await?.or_abort(404)?;
+    let (collections, collection, entry) = find(&entry.collection, entry.id, elsewhere.is_some()).await?;
+
+    show_saved(&collections, &collection, entry, elsewhere, &token).await
+}
+
+async fn show_saved(
+    collections: &[Collection],
+    collection: &Collection,
+    entry: Entry,
+    elsewhere: Option<String>,
+    token: &str,
+) -> laravel::Result<Response> {
     if let Some(address) = elsewhere {
         let slug = entry.candidate().slug;
         let address = address
@@ -24,13 +44,13 @@ pub async fn show(Params((collection, entry)): Params<(String, i64)>, request: R
             .replace("{id}", &entry.id.to_string())
             .replace("{slug}", &slug)
             .replace("{site}", &entry.site)
-            .replace("{token}", &api::preview_token(entry.id)?);
+            .replace("{token}", token);
 
         return Ok(Redirect::to(address).into_response());
     }
 
     // A preview shows what the entry is to hold, which may not be live yet.
-    draw(&collections, &collection, &entry.with_candidate()).await
+    draw(collections, collection, &entry.with_candidate()).await
 }
 
 /// Shows an entry's page as it would be with what the form holds, without saving any of it.

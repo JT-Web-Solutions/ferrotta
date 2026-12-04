@@ -118,6 +118,10 @@ While the mailer is `log`, the page says so, and the test is written to the log 
 
 The **API** section decides who may read your published content from other applications: everyone, or only those with a token you made here. It's also where you set up webhooks and where previews open. [API](api.md) explains how it works.
 
+## Backups
+
+The **Backups** section creates, downloads, restores, and deletes backups of your site. [Back up your site](deployment.md#back-up-your-site) explains what a backup holds and how each of these works.
+
 ## System
 
 The **System** section lists what the installation runs on: the versions of CRUST, Laravel for Rust, and the Rust compiler, the environment, the server's operating system, which database, cache, queue, and mailer are in use, and how much content there is. Nothing in the list is secret.

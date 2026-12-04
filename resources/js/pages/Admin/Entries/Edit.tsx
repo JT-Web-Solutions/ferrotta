@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { ExternalLinkIcon, EyeIcon, PlusIcon, Trash2Icon } from 'lucide-react';
+import { CheckIcon, ExternalLinkIcon, EyeIcon, PlusIcon, Share2Icon, Trash2Icon } from 'lucide-react';
+import { useState } from 'react';
 
 import { EntryForm } from '@/components/entry-form';
 import { EntryVersions } from '@/components/entry-versions';
@@ -35,6 +36,8 @@ interface Props {
     versions: Versions | null;
     /** Whether previews open on a site that's built elsewhere, which shows entries of every collection. */
     previews_elsewhere: boolean;
+    /** A link that shows the entry as it is saved to anyone, and the days it works for. */
+    shared_preview: { url: string; days: number } | null;
     /** What search engines show of a page that says nothing about itself. */
     search_result: SearchResult;
 }
@@ -47,14 +50,26 @@ export default function Edit({
     counterparts,
     versions,
     previews_elsewhere: previewsElsewhere,
+    shared_preview: sharedPreview,
     search_result: searchResult,
 }: Props) {
+    const [shared, setShared] = useState(false);
     const { t, locale } = useTranslation();
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
     const website = useWebsite();
     const url = pageUrl(collection, { ...entry, slug: versions?.live_slug ?? entry.slug }, website.url);
     const entriesUrl = `/admin/collections/${collection.handle}/entries`;
     const entryUrl = `/admin/collections/${collection.handle}/entries/${entry.id}`;
+
+    async function sharePreview() {
+        if (!sharedPreview) {
+            return;
+        }
+
+        await navigator.clipboard.writeText(sharedPreview.url);
+        setShared(true);
+        setTimeout(() => setShared(false), 2500);
+    }
 
     return (
         <AdminLayout title={collection.title}>
@@ -73,7 +88,14 @@ export default function Edit({
                 previewUrl={collection.route && !previewsElsewhere ? `${entryUrl}/preview` : undefined}
                 aside={
                     <>
-                        {versions && <EntryVersions entryUrl={entryUrl} entry={entry} versions={versions} />}
+                        {versions && (
+                            <EntryVersions
+                                entryUrl={entryUrl}
+                                entry={entry}
+                                versions={versions}
+                                fields={[...collection.tabs.flatMap((tab) => tab.fields), ...collection.seo]}
+                            />
+                        )}
                         {counterparts.length > 1 && (
                             <Card>
                                 <CardHeader>
@@ -164,6 +186,19 @@ export default function Edit({
                             >
                                 <EyeIcon />
                                 {t('entries.preview')}
+                            </Button>
+                        )}
+                        {sharedPreview && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                title={t('entries.preview.share.description', { days: sharedPreview.days })}
+                                onClick={() => void sharePreview()}
+                            >
+                                {shared ? <CheckIcon /> : <Share2Icon />}
+                                {t(shared ? 'entries.preview.share.copied' : 'entries.preview.share', {
+                                    days: sharedPreview.days,
+                                })}
                             </Button>
                         )}
                     </>

@@ -389,7 +389,7 @@ A photo from a camera is far larger than a page needs. The `image` function give
 | `width` | The copy's width in pixels, up to 4000. The height follows the picture's shape |
 | `height` | The copy's height in pixels, up to 4000. The width follows the picture's shape |
 | `width` and `height` | The picture is cropped to exactly this shape, around its [focal point](assets.md#set-a-pictures-focal-point) |
-| `format` | `"jpg"`, `"png"`, or `"webp"`. Without it, a JPEG stays a JPEG, a WebP stays a WebP, and everything else becomes a PNG |
+| `format` | `"jpg"`, `"png"`, `"webp"`, or `"avif"`. Without it, a JPEG stays a JPEG, a WebP stays a WebP, and everything else becomes a PNG. AVIF files are the smallest, but making one takes several times as long as a WebP, so the first visitor waits longer for it |
 | `quality` | How much detail a JPEG or WebP copy keeps, from 1 to 100. The default is 82 |
 
 A picture that was [cropped under **Assets**](assets.md#crop-a-picture) is cropped in every copy, and `width` and `height` then size that crop. Without any option, `image(entry.photo)` gives the crop at its full size, or the file's own address when the picture isn't cropped. So use `image(…)` rather than `url` wherever a crop should show.
@@ -416,7 +416,7 @@ The tag carries the picture's description as `alt`, its `width` and `height` so 
 | `width` | The widest copy in pixels, up to 4000. Without it, the picture's own width |
 | `ratio` | A shape every copy is cropped to, around the [focal point](assets.md#set-a-pictures-focal-point), such as `"16:9"` or `"1:1"` |
 | `widths` | Your own list of widths in pixels, such as `[400, 800, 1200]`. Without it: 320, 480, 640, 800, 1024, 1280, 1600, 1920, and 2560 |
-| `format` | `"webp"` unless you ask for `"jpg"` or `"png"` |
+| `format` | `"webp"` unless you ask for `"jpg"`, `"png"`, or `"avif"` |
 | `quality` | How much detail a copy keeps, from 1 to 100. The default is 82 |
 | `class` | The tag's `class` attribute |
 | `loading` | `"lazy"` unless you set `"eager"`. Use `"eager"` for the large picture at the top of a page; the tag then also gets `fetchpriority="high"`, so the browser fetches it first |

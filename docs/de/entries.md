@@ -13,9 +13,26 @@ Um einen Eintrag zu finden, tippe in das Feld **Suchen** über der Liste. Die Li
 
 Um nur Einträge in einem bestimmten Zustand zu sehen, wähle ihn neben der Suche: **Veröffentlicht**, **Entwurf** oder **Geplant**, in einer Sammlung mit [Versionen](versions.md) auch **Unveröffentlichte Änderungen** und **Wartet auf Freigabe**. **Jeder Status** zeigt wieder alle. Suche und Status wirken zusammen.
 
+**Filter** daneben grenzt die Liste weiter ein:
+
+- **Nach dem Wert eines Feldes:** Wähle das **Feld** und tippe oder wähle seinen **Wert**. Kurze Texte, E-Mail-Adressen, Telefonnummern, Daten, Uhrzeiten und Farben passen, wenn sie enthalten, was du tippst; Zahlen, Schalter, Bewertungen und Felder mit Optionen passen beim genauen Wert. Andere Feldtypen, etwa formatierter Text oder Bilder, werden nicht angeboten; was Texte enthalten, findet die Suche.
+- **Nach einem Datum:** Wähle **Zuletzt geändert**, **Angelegt** oder **Veröffentlichungsdatum** und den ersten und den letzten Tag. Einer der beiden Tage genügt.
+
+Beides wirkt mit der Suche und dem Status zusammen. **Filter aufheben** zeigt wieder alles.
+
 Um die Liste zu sortieren, wähle die Überschrift von **Titel**, **Slug**, **Angelegt** oder **Zuletzt geändert**. Ein Pfeil zeigt die Reihenfolge; wähle die Überschrift erneut, um sie umzukehren. **Angelegt** ist nur auf breiten Bildschirmen zu sehen.
 
 Mit mehr als einer [Website](websites.md) zeigt die Liste die Einträge der Website, die oben im Admin gewählt ist, und nennt diese Website neben dem Titel der Sammlung. Unter der Liste bietet **Noch nicht auf „…“** die Einträge der Standard-Website an, die diese Website nicht hat.
+
+### Mehrere Einträge auf einmal ändern
+
+Setze den Haken vor jedem Eintrag, den du meinst, oder den Haken in der Überschrift für alle Einträge der Seite. Eine Leiste über der Liste nennt, wie viele ausgewählt sind, und bietet an:
+
+- **Veröffentlichen:** bringt die ausgewählten Einträge sofort auf die Website. In einer Sammlung mit [Versionen](versions.md) gehen auch ihre unveröffentlichten Änderungen live, und ein Eintrag, der eine Freigabe braucht, wird stattdessen dafür eingereicht.
+- **Zurückziehen:** nimmt sie von der Website. Sie bleiben als Entwürfe erhalten.
+- **Löschen:** entfernt sie endgültig, nachdem du bestätigt hast.
+
+Einträge, die auf eine Freigabe warten, bleiben beim Veröffentlichen unverändert, und die Meldung danach sagt das. Die Auswahl gilt für eine Seite der Liste; sie wird aufgehoben, wenn du zu einer anderen Seite wechselst oder einen Filter änderst.
 
 Wenn unter **Sammlungen** der Hinweis **Noch keine Sammlungen** steht, [lege zuerst eine Sammlung an](collections.md#eine-sammlung-anlegen). Um zu ändern, welche Felder die Einträge einer Sammlung haben, wähle über der Liste **Blueprint bearbeiten**.
 
@@ -143,6 +160,12 @@ Ein Entwurf oder ein geplanter Eintrag hat oben rechts **Vorschau** statt **Im F
 
 Die Vorschau zeigt den Eintrag so, wie er zuletzt gespeichert wurde. Um Änderungen zu sehen, die du noch nicht gespeichert hast, nutze die [Live-Vorschau](#die-seite-beim-bearbeiten-sehen). Die Schaltfläche ist da, wenn die Sammlung des Eintrags eine Adresse auf der Website hat. Wenn deine Website woanders gebaut wird, kann sich die Vorschau stattdessen dort öffnen; siehe [Entwürfe in der Vorschau zeigen](api.md#entwürfe-in-der-vorschau-zeigen).
 
+### Eine Vorschau teilen
+
+Um einen Eintrag jemandem zu zeigen, der kein Konto hat, etwa einer Kundin, die einen Entwurf lesen soll, wähle oben rechts **Vorschau teilen**. Das kopiert einen Link in deine Zwischenablage. Wer ihn öffnet, sieht die Seite des Eintrags so, wie er zuletzt gespeichert wurde, veröffentlicht oder nicht, ohne sich anzumelden.
+
+Der Link funktioniert 7 Tage lang ab dem Moment, in dem du den Eintrag geöffnet hast, und nur für diesen einen Eintrag. Er zeigt immer den zuletzt gespeicherten Stand, du brauchst also nicht nach jeder Änderung einen neuen Link. Ein Link lässt sich nicht zurückziehen, bevor er abläuft; gib ihn also mit Bedacht weiter. Suchmaschinen wird gesagt, dass sie die Seite nicht aufnehmen sollen.
+
 ### Die Seite beim Bearbeiten sehen
 
 Wähle oben rechts in einem Eintrag **Live-Vorschau**, um seine Seite neben dem Formular zu zeigen. Sobald du beim Tippen kurz pausierst, wird die Seite mit dem Inhalt des Formulars neu gezeichnet, mit dem Template des Eintrags, genau so, wie Besucher sie sähen. Gespeichert wird dafür nichts: Website und gespeicherter Eintrag bleiben, wie sie sind, bis du speicherst.
@@ -185,8 +208,9 @@ Bearbeiten zwei Personen denselben Eintrag gleichzeitig, überschreibt die Perso
 ## Was noch nicht möglich ist
 
 - Die Vorschau eines neuen Eintrags, bevor er zum ersten Mal gespeichert wurde. Änderungen an einem veröffentlichten Eintrag aufzubewahren, ohne sie zu veröffentlichen, braucht eingeschaltete [Versionen](versions.md) für die Sammlung.
-- Eine Vorschau mit jemandem teilen, der kein Konto hat.
-- Das Filtern der Liste nach dem Wert eines Feldes, einem Datum oder einem Autor und das Löschen mehrerer Einträge auf einmal.
+- Einen geteilten Vorschau-Link zurückziehen, bevor seine 7 Tage um sind, oder wählen, wie lange er funktioniert.
+- Die Liste danach filtern, wer einen Eintrag geschrieben hat. CRUST hält den Autor eines Eintrags nicht fest; auch ein eigenes Feld vom Typ **Benutzer** wird nicht als Filter angeboten.
+- Einträge über mehrere Seiten der Liste hinweg auf einmal auswählen.
 - Ein geplantes Datum, an dem ein Eintrag wieder unveröffentlicht wird. Frühere Versionen eines Eintrags gibt es nur in Sammlungen mit eingeschalteten [Versionen](versions.md).
 - Videos und andere eingebettete Inhalte in formatiertem Text. Bildunterschriften, eine selbst gewählte Größe und Text, der ein Bild umfließt, sind ebenfalls nicht möglich.
 - Zellen einer Tabelle verbinden oder die Breite ihrer Spalten festlegen.

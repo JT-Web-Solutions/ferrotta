@@ -389,7 +389,7 @@ Ein Foto aus einer Kamera ist weit größer, als eine Seite es braucht. Die Funk
 | `width` | Die Breite der Kopie in Pixeln, bis 4000. Die Höhe richtet sich nach dem Seitenverhältnis des Bildes |
 | `height` | Die Höhe der Kopie in Pixeln, bis 4000. Die Breite richtet sich nach dem Seitenverhältnis des Bildes |
 | `width` und `height` | Das Bild wird genau auf dieses Format zugeschnitten, um seinen [Fokuspunkt](assets.md#den-fokuspunkt-eines-bildes-setzen) herum |
-| `format` | `"jpg"`, `"png"` oder `"webp"`. Ohne Angabe bleibt ein JPEG ein JPEG, ein WebP bleibt ein WebP, und alles andere wird zu einem PNG |
+| `format` | `"jpg"`, `"png"`, `"webp"` oder `"avif"`. Ohne Angabe bleibt ein JPEG ein JPEG, ein WebP bleibt ein WebP, und alles andere wird zu einem PNG. AVIF-Dateien sind die kleinsten, aber eine zu erzeugen dauert ein Mehrfaches eines WebP, der erste Besucher wartet also länger darauf |
 | `quality` | Wie viele Details eine JPEG- oder WebP-Kopie behält, von 1 bis 100. Der Standard ist 82 |
 
 Ein Bild, das [unter **Assets** zugeschnitten](assets.md#ein-bild-zuschneiden) wurde, ist in jeder Kopie zugeschnitten, und `width` und `height` bestimmen dann die Größe dieses Zuschnitts. Ohne jede Option gibt `image(entry.photo)` den Zuschnitt in voller Größe zurück, oder die Adresse der Datei selbst, wenn das Bild nicht zugeschnitten ist. Verwende also `image(…)` statt `url`, wo immer ein Zuschnitt zu sehen sein soll.
@@ -416,7 +416,7 @@ Das Tag enthält die Beschreibung des Bildes als `alt`, seine `width` und `heigh
 | `width` | Die breiteste Kopie in Pixeln, bis 4000. Ohne Angabe die eigene Breite des Bildes |
 | `ratio` | Ein Format, auf das jede Kopie um den [Fokuspunkt](assets.md#den-fokuspunkt-eines-bildes-setzen) herum zugeschnitten wird, etwa `"16:9"` oder `"1:1"` |
 | `widths` | Deine eigene Liste von Breiten in Pixeln, etwa `[400, 800, 1200]`. Ohne Angabe: 320, 480, 640, 800, 1024, 1280, 1600, 1920 und 2560 |
-| `format` | `"webp"`, sofern du nicht `"jpg"` oder `"png"` verlangst |
+| `format` | `"webp"`, sofern du nicht `"jpg"`, `"png"` oder `"avif"` verlangst |
 | `quality` | Wie viele Details eine Kopie behält, von 1 bis 100. Der Standard ist 82 |
 | `class` | Das Attribut `class` des Tags |
 | `loading` | `"lazy"`, sofern du nicht `"eager"` setzt. Verwende `"eager"` für das große Bild oben auf einer Seite; das Tag bekommt dann auch `fetchpriority="high"`, damit der Browser es zuerst holt |

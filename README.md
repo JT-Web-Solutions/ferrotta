@@ -7,13 +7,13 @@ CRUST (Content for Rust) is an open-source CMS built on [Laravel for Rust](https
 
 ## What it does
 
-- **Content.** Collections with fields you arrange by drag and drop, including rich text, pictures, galleries, repeating groups, and content blocks. Entries are published right away or on a date, imported from CSV, and can keep drafts and versions and pass an approval workflow.
+- **Content.** Collections with fields you arrange by drag and drop, including rich text, pictures, galleries, repeating groups, and content blocks. Entries are published right away or on a date, imported from CSV, and can keep drafts and versions and pass an approval workflow, with versions you compare side by side and previews you share by link. Lists filter by field and date and change several entries at once.
 - **Website.** Pages for published entries, overview pages, a tree of pages with nested addresses and breadcrumbs, menus, taxonomies, a site search, feeds, forms for visitors, redirects, a sitemap, and a page cache.
 - **Search engines.** Canonical addresses, Open Graph and structured data on every page, an SEO tab with a search result preview in every entry, a list of pictures without alternative text, and a list of addresses that lead nowhere.
-- **Assets.** Pictures, videos, and files in folders and containers, on your server or in an S3 bucket, with a crop editor, focal points, and resized WebP copies for every screen.
+- **Assets.** Pictures, videos, and files in folders and containers, on your server or in an S3 bucket, with a crop editor, focal points, resized WebP or AVIF copies for every screen, files you replace in place, and private containers with links to pass on.
 - **Several websites.** One installation serves several sites, such as one per language, with their own entries, menus, and global values.
 - **API.** A read-only JSON API with tokens, filters, webhooks, and draft previews for a frontend built elsewhere.
-- **Admin.** Users you invite, roles you define, two-factor sign-in, an activity log, backups from the terminal, and an interface in English and German.
+- **Admin.** Users you invite, roles you define, two-factor sign-in, an activity log, backups you create, download, and restore in the admin or the terminal, sent to S3 if you like, and an interface in English and German.
 
 ## Requirements
 

@@ -363,6 +363,8 @@ export interface Asset {
     folder: string;
     /** Nothing while the asset's container is missing. */
     url: string | null;
+    /** Whether the file is kept away from visitors, so that its address works in the admin only. */
+    private: boolean;
     /** A small copy for lists. Nothing for a file no smaller copy can be made of. */
     thumbnail: string | null;
     /** A picture's size in pixels, where it's known. */
@@ -393,6 +395,8 @@ export interface AssetContainer {
     title: string;
     /** The name of the disk the files live on, such as `public` or `s3`. */
     disk: string;
+    /** Whether the files are kept away from visitors. */
+    private: boolean;
 }
 
 export interface Paginator<T> {

@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { CheckIcon, HistoryIcon, RotateCcwIcon, Undo2Icon, XIcon } from 'lucide-react';
+import { CheckIcon, DiffIcon, HistoryIcon, RotateCcwIcon, Undo2Icon, XIcon } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
 import {
@@ -16,8 +16,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { VersionComparison } from '@/components/version-comparison';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
-import type { Entry, EntryVersions as Versions } from '@/types';
+import type { Entry, EntryVersions as Versions, Field } from '@/types';
 import { cn } from 'cn';
 
 interface Props {
@@ -25,6 +26,8 @@ interface Props {
     entryUrl: string;
     entry: Entry;
     versions: Versions;
+    /** The collection's fields, which name what changed between two versions. */
+    fields: Field[];
 }
 
 /** What a dialog asks before something is done to the entry. */
@@ -39,7 +42,8 @@ interface Question {
 }
 
 /** Where an entry stands: the approval it waits for, its changes that aren't live, and its history. */
-export function EntryVersions({ entryUrl, entry, versions }: Props) {
+export function EntryVersions({ entryUrl, entry, versions, fields }: Props) {
+    const [compared, setCompared] = useState<number | null>(null);
     const { t, locale } = useTranslation();
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
     const [question, setQuestion] = useState<Question | null>(null);
@@ -256,13 +260,26 @@ export function EntryVersions({ entryUrl, entry, versions }: Props) {
                                             </span>
                                         )}
                                     </div>
+                                    {versions.history.length > 1 && (
+                                        <Button
+                                            type="button"
+                                            size="icon-sm"
+                                            variant="ghost"
+                                            className="ml-auto shrink-0"
+                                            title={t('entries.versions.compare')}
+                                            aria-label={t('entries.versions.compare')}
+                                            onClick={() => setCompared(version.id)}
+                                        >
+                                            <DiffIcon />
+                                        </Button>
+                                    )}
                                     {/* The newest version is what the form shows already. */}
                                     {index > 0 && !locked && (
                                         <Button
                                             type="button"
                                             size="icon-sm"
                                             variant="ghost"
-                                            className="ml-auto shrink-0"
+                                            className="shrink-0"
                                             title={t('entries.versions.restore')}
                                             aria-label={t('entries.versions.restore')}
                                             onClick={() =>
@@ -290,6 +307,14 @@ export function EntryVersions({ entryUrl, entry, versions }: Props) {
                     )}
                 </CardContent>
             </Card>
+
+            <VersionComparison
+                entryUrl={entryUrl}
+                history={versions.history}
+                fields={fields}
+                version={compared}
+                onClose={() => setCompared(null)}
+            />
 
             <AlertDialog open={question !== null} onOpenChange={(open) => !open && setQuestion(null)}>
                 {question && (

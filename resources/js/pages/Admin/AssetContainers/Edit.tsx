@@ -24,6 +24,7 @@ interface Props {
         handle: string;
         title: Texts;
         disk: string;
+        private: boolean;
         path: string;
         /** How many assets the container holds. */
         assets: number;

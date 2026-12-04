@@ -61,6 +61,16 @@ Der Name eines Ordners darf bis zu 100 Zeichen lang sein und keine Schrägstrich
 
 In einen anderen Container lässt sich eine Datei nicht verschieben.
 
+### Mehrere Dateien auf einmal verschieben oder löschen
+
+Bewege den Zeiger über eine Datei und setze den Haken oben links; sobald eine Datei ausgewählt ist, zeigt jede Datei ihren Haken. Eine Leiste über den Dateien nennt, wie viele ausgewählt sind:
+
+- **Verschieben:** Wähle den Ordner und dann **Hierhin verschieben**. Die Dateien bleiben in ihrem Container.
+- **Löschen:** entfernt die ausgewählten Dateien endgültig, nachdem du bestätigt hast. Einträgen, die sie zeigen, fehlt danach dieses Bild.
+- **Auswahl aufheben** entfernt alle Haken.
+
+Die Auswahl gilt für die Dateien, die du siehst; sie wird aufgehoben, wenn du einen anderen Ordner oder eine andere Seite öffnest.
+
 ## Dateien mit Schlagworten versehen
 
 Schlagworte sind Wörter, die du einer Datei gibst, um sie über alle Ordner hinweg wiederzufinden.
@@ -152,6 +162,17 @@ Jede Datei hat eine Adresse auf deiner Website. Öffne die Datei und sieh unter 
 
 Um Dateien auf einer Seite zum Download anzubieten, gib der Sammlung ein [Feld vom Typ **Dateien**](entries.md#galerien-und-downloads).
 
+## Eine Datei ersetzen
+
+Wenn es von einem Bild oder einem Dokument eine neuere Fassung gibt, setze sie an die Stelle der alten, statt sie als neue Datei hochzuladen:
+
+1. Öffne die Datei.
+2. Wähle unter **Datei** **Datei ersetzen** und wähle die neue aus.
+
+Die Datei behält ihre Adresse, ihren Namen, ihre Beschreibung, ihre Schlagworte und ihren Platz in jedem Eintrag, der sie zeigt. Die neue Datei muss vom selben Typ sein wie die alte, etwa ein PNG für ein PNG; andernfalls siehst du **Wähle eine Datei desselben Typs wie die, die sie ersetzt.**
+
+Zuschnitt und Fokuspunkt eines Bildes werden zurückgesetzt, weil sie das alte Bild beschrieben haben. Die kleineren Kopien, die deine Website zeigt, entstehen neu und bekommen neue Adressen, Besucher sehen das neue Bild also sofort. Die Datei selbst behält ihre Adresse; ein Browser, der sie schon geladen hatte, zeigt deshalb vielleicht noch eine Weile die alte.
+
 ## Sehen, wo eine Datei verwendet wird
 
 Öffne eine Datei. **Verwendet in** listet die Einträge auf, die sie in einem Feld vom Typ **Bild**, **Bilder** oder **Dateien** oder als Bild in einem Feld vom Typ **Formatierter Text** zeigen; wähle einen aus, um ihn zu öffnen. Global-Sets, die sie zeigen, werden nicht aufgeführt, ebenso wenig Links auf die Adresse der Datei, die in einem Text oder einem Menü stehen.
@@ -184,6 +205,16 @@ Den Container **Assets** (Handle `main`) gibt es immer. Er nutzt die Disk `publi
 6. Wähle **Container anlegen**.
 
 Zwei Container auf derselben Disk können nicht denselben Ordner nutzen und auch keinen Ordner innerhalb des anderen.
+
+### Private Dateien
+
+Ein Container kann seine Dateien von Besuchern fernhalten. Schalte **Private Dateien** ein, während du ihn anlegst; später lässt sich das nicht mehr ändern. Ein solcher Container liegt auf der eigenen Disk des Servers, in `storage/app/private` unter dem Ordner, den du nennst; eine **Disk** wählst du deshalb nicht.
+
+- Eine private Datei hat keine Adresse auf deiner Website. Öffnen kann sie nur, wer im Admin angemeldet ist.
+- Ein Feld, das eine private Datei enthält, zeigt auf der Website nichts, und die [API](api.md) lässt sie weg.
+- Um eine Datei jemandem ohne Konto zu geben, öffne sie und wähle **Link zum Weitergeben kopieren**. Der Link funktioniert 7 Tage lang für jeden, der ihn hat, und lässt sich nicht früher zurückziehen. Öffne die Datei erneut, um einen neuen Link zu bekommen.
+
+Private Dateien sind Teil deiner [Backups](deployment.md#deine-website-sichern). Eine private Datei ist neben ihrem Namen mit **Privat** gekennzeichnet.
 
 ### Einen Container ändern oder löschen
 
@@ -299,11 +330,11 @@ Der Befehl durchsucht jeden Container, fügt jede zulässige Datei hinzu, die no
 
 - Verschiedene Zuschnitte eines Bildes für verschiedene Stellen sowie das Drehen oder Spiegeln eines Bildes.
 - Die hochgeladene Datei selbst ändern. Ein Zuschnitt wird auf die Kopien angewendet, die deine Website zeigt.
-- Kleinere Kopien von SVG-Dateien und GIFs sowie Kopien im AVIF-Format.
+- Kleinere Kopien von SVG-Dateien und GIFs. AVIF-Bilder lassen sich auch nicht hochladen; die Templates deiner Website können aber [Kopien im AVIF-Format verlangen](site.md#kleinere-und-zugeschnittene-bilder).
 - Bilder ungefragt beschreiben, etwa beim Hochladen oder für viele Bilder auf einmal. Eine Beschreibung wird immer nur für ein Bild vorgeschlagen.
 - Andere Dateitypen, etwa Word-Dokumente oder Audio.
 - Wählen, in welchen Container ein Feld hochlädt. Uploads aus einem Eintrag landen im Container **Assets**.
-- Eine Datei in einen anderen Container verschieben oder mehrere Dateien auf einmal verschieben.
-- Eine Datei ersetzen und dabei ihre Adresse behalten.
-- Mehrere Dateien auf einmal löschen.
-- Private Dateien. Jedes Asset kann von allen geladen werden, die seine Adresse kennen.
+- Eine Datei in einen anderen Container verschieben.
+- Eine Datei durch eine eines anderen Typs ersetzen, etwa ein JPEG durch ein PNG.
+- Private Dateien in einem S3-Bucket sowie einen bestehenden Container privat oder öffentlich machen.
+- Eine private Datei auf der Website Besuchern zeigen, die dort angemeldet sind. Die Website hat keine Konten für Besucher.

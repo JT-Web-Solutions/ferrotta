@@ -10,6 +10,15 @@ use crate::content::{self, Label};
 /// The container every installation has, whether or not a file describes it.
 pub const MAIN: &str = "main";
 
+/// The disk private containers live on: the server's own, which no address leads to.
+pub const PRIVATE_DISK: &str = "local";
+
+/// The folders on [`PRIVATE_DISK`] that are taken by something else.
+const TAKEN: [&str; 2] = ["asset-variants", "form-uploads"];
+
+/// How long a link to a private file works that was made to be passed on, in days.
+pub const SHARED_FOR_DAYS: i64 = 7;
+
 /// A place assets are kept in: a folder on one of the application's disks.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -22,6 +31,10 @@ pub struct Container {
     pub disk: String,
     /// The folder on the disk that holds the container's files.
     pub path: String,
+    /// Whether the files are kept away from visitors: they have no address on the site, and
+    /// only people who are signed in, or who were given a link that runs out, can load them.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub private: bool,
 }
 
 impl Container {
@@ -78,7 +91,15 @@ impl Container {
             title: Label::Plain("Assets".to_owned()),
             disk: "public".to_owned(),
             path: content::UPLOADS.to_owned(),
+            private: false,
         }
+    }
+
+    /// Whether a folder of the private disk is free for a container.
+    pub fn is_free_privately(path: &str) -> bool {
+        !TAKEN
+            .iter()
+            .any(|taken| path == *taken || path.starts_with(&format!("{taken}/")))
     }
 
     /// Whether a name can be a container's handle.
@@ -168,4 +189,19 @@ pub fn is_name(name: &str) -> bool {
 
 fn directory() -> PathBuf {
     content::folder("assets")
+}
+
+/// The address anyone can load a private file at until the link runs out.
+pub fn shared_url(asset: i64) -> laravel::Result<String> {
+    let expires = laravel::now().timestamp().as_second() + SHARED_FOR_DAYS * 24 * 60 * 60;
+    let signature = crate::images::sign(&format!("shared/{asset}/{expires}"))?;
+    let address = laravel::config().app.url.trim_end_matches('/').to_owned();
+
+    Ok(format!("{address}/files/{asset}/{expires}/{signature}"))
+}
+
+/// Whether a link to a private file was made by [`shared_url`] and still works.
+pub fn is_shared(asset: i64, expires: i64, signature: &str) -> bool {
+    expires > laravel::now().timestamp().as_second()
+        && crate::images::carries(&format!("shared/{asset}/{expires}"), signature)
 }

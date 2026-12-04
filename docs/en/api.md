@@ -153,7 +153,7 @@ Your site reads the entry with that token:
 curl -H "Authorization: Bearer crust_your-token" "https://example.com/api/v1/collections/articles/entries/12?preview=the-token"
 ```
 
-With a valid `preview`, the entry is given out as it was last saved, whether it's published or not, including changes that aren't live yet. The token works for this one entry and for one hour.
+With a valid `preview`, the entry is given out as it was last saved, whether it's published or not, including changes that aren't live yet. The token works for this one entry and for one hour. A link made with [**Share preview**](entries.md#share-a-preview) opens your preview address in the same way, with a token that works for 7 days.
 
 Empty the field and save to preview with this installation's own pages again.
 

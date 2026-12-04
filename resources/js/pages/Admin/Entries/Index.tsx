@@ -3,26 +3,44 @@ import {
     ArrowDownIcon,
     ArrowUpIcon,
     ExternalLinkIcon,
+    EyeIcon,
+    EyeOffIcon,
     FileUpIcon,
+    FilterIcon,
     ListTreeIcon,
     PlusIcon,
     SlidersHorizontalIcon,
+    Trash2Icon,
+    XIcon,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Highlight } from '@/components/highlight';
 import { Pagination } from '@/components/pagination';
 import { SearchField } from '@/components/search-field';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
 import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 import { isHome, pageUrl, useWebsite } from '@/lib/site';
-import type { Collection, Entry, Paginator, SharedProps } from '@/types';
+import type { Collection, Entry, Field, Paginator, SharedProps } from '@/types';
 
 interface Props {
     collection: Collection;
@@ -35,13 +53,54 @@ interface Props {
     status: Status | null;
     /** What the list is ordered by, such as `title` or, turned around, `-updated_at`. */
     sort: string;
+    /** What else the list is narrowed down by: a field's value, and a date between two moments. */
+    filter: Filter;
+    /** The fields the list can be narrowed down by. */
+    filterable: Field[];
     /** Entries of the default website that the website being worked on doesn't have yet. */
     missing: { id: number; title: string; published: boolean }[];
 }
 
 type Status = 'published' | 'draft' | 'scheduled' | 'changed' | 'review';
 
-export default function Index({ collection, entries, search, words, status, sort, missing }: Props) {
+interface Filter {
+    field: string | null;
+    value: string | null;
+    date: 'updated_at' | 'created_at' | 'publish_at' | null;
+    from: string | null;
+    to: string | null;
+}
+
+/** A moment as the day it lies on here, for a date input. */
+function dayOf(moment: string | null) {
+    if (!moment) {
+        return '';
+    }
+
+    const date = new Date(moment);
+    const pad = (part: number) => String(part).padStart(2, '0');
+
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** The first or the last moment of a day here, as the server reads it. */
+function momentOf(day: string, end: boolean) {
+    const date = new Date(`${day}T${end ? '23:59:59.999' : '00:00:00'}`);
+
+    return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+export default function Index({
+    collection,
+    entries,
+    search,
+    words,
+    status,
+    sort,
+    filter,
+    filterable,
+    missing,
+}: Props) {
     const { t, locale } = useTranslation();
     const administrator = useCan()('collections.manage');
     const entriesUrl = `/admin/collections/${collection.handle}/entries`;
@@ -49,9 +108,64 @@ export default function Index({ collection, entries, search, words, status, sort
     const { websites } = usePage<SharedProps>().props;
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
     const [term, setTerm] = useState(search ?? '');
+    const [value, setValue] = useState(filter.value ?? '');
+    const narrowed = filter.field !== null || filter.date !== null;
+    const [filtering, setFiltering] = useState(narrowed);
+    const [field, setField] = useState(filter.field ?? '');
+    const [dated, setDated] = useState<NonNullable<Filter['date']>>(filter.date ?? 'updated_at');
+    const [selected, setSelected] = useState<number[]>([]);
     const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
+    const chosenField = filterable.find((other) => other.handle === field);
+    const shown = entries.data.map((entry) => entry.id);
+    const allSelected = shown.length > 0 && shown.every((id) => selected.includes(id));
 
     useEffect(() => () => clearTimeout(pending.current), []);
+
+    // Another page or another filter shows other entries, so nothing of the old choice stays.
+    useEffect(() => setSelected([]), [entries]);
+
+    /** Publishes the chosen entries, or takes them off the site. */
+    function publish(published: boolean) {
+        router.put(
+            `/admin/collections/${collection.handle}/selected-entries`,
+            { ids: selected, published },
+            { preserveScroll: true },
+        );
+    }
+
+    function destroy() {
+        router.delete(`/admin/collections/${collection.handle}/selected-entries`, {
+            data: { ids: selected },
+            preserveScroll: true,
+        });
+    }
+
+    function toggle(id: number, chosen: boolean) {
+        setSelected((before) => (chosen ? [...before, id] : before.filter((other) => other !== id)));
+    }
+
+    /** Asks for the list narrowed down by a field's value once typing pauses. */
+    function narrowBy(handle: string, wanted: string, wait = 0) {
+        setField(handle);
+        setValue(wanted);
+        clearTimeout(pending.current);
+
+        pending.current = setTimeout(() => {
+            show(term, sort, status, { ...filter, field: handle || null, value: wanted || null });
+        }, wait);
+    }
+
+    function between(date: NonNullable<Filter['date']>, from: string | null, to: string | null) {
+        setDated(date);
+        show(term, sort, status, { ...filter, field: field || null, value: value || null, date, from, to });
+    }
+
+    function clearFilters() {
+        setField('');
+        setValue('');
+        setFiltering(false);
+        show(term, sort, status, { field: null, value: null, date: null, from: null, to: null });
+    }
 
     /** Asks the server for the matching entries once typing pauses. */
     function searchFor(next: string) {
@@ -64,8 +178,25 @@ export default function Index({ collection, entries, search, words, status, sort
     }
 
     /** Asks the server for the list with a search text and an order. The usual order isn't named. */
-    function show(text: string, order: string, only: Status | null) {
+    function show(text: string, order: string, only: Status | null, by: Filter = filter) {
         const query: Record<string, string> = {};
+
+        if (by.field && by.value) {
+            query.field = by.field;
+            query.value = by.value;
+        }
+
+        if (by.from || by.to) {
+            query.date = by.date ?? 'updated_at';
+
+            if (by.from) {
+                query.from = by.from;
+            }
+
+            if (by.to) {
+                query.to = by.to;
+            }
+        }
 
         if (only) {
             query.status = only;
@@ -165,7 +296,7 @@ export default function Index({ collection, entries, search, words, status, sort
                 </div>
             </div>
 
-            {(entries.total > 0 || search || status) && (
+            {(entries.total > 0 || search || status || narrowed) && (
                 <div className="flex flex-wrap items-center gap-3">
                     <SearchField value={term} onChange={searchFor} />
                     <NativeSelect
@@ -184,12 +315,143 @@ export default function Index({ collection, entries, search, words, status, sort
                             </>
                         )}
                     </NativeSelect>
+                    <Button
+                        type="button"
+                        variant={filtering ? 'secondary' : 'outline'}
+                        aria-expanded={filtering}
+                        onClick={() => (filtering && narrowed ? clearFilters() : setFiltering(!filtering))}
+                    >
+                        {filtering && narrowed ? <XIcon /> : <FilterIcon />}
+                        {t(filtering && narrowed ? 'entries.filter.clear' : 'entries.filter.more')}
+                    </Button>
+                </div>
+            )}
+
+            {filtering && (
+                <div className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded-lg border bg-card p-4">
+                    {filterable.length > 0 && (
+                        <div className="flex flex-wrap items-center gap-2">
+                            <NativeSelect
+                                aria-label={t('entries.filter.field')}
+                                value={field}
+                                onChange={(event) => narrowBy(event.target.value, '')}
+                            >
+                                <NativeSelectOption value="">{t('entries.filter.field')}</NativeSelectOption>
+                                {filterable.map((other) => (
+                                    <NativeSelectOption key={other.handle} value={other.handle}>
+                                        {other.label}
+                                    </NativeSelectOption>
+                                ))}
+                            </NativeSelect>
+                            {chosenField &&
+                                (chosenField.type === 'toggle' ? (
+                                    <NativeSelect
+                                        aria-label={t('entries.filter.value')}
+                                        value={value}
+                                        onChange={(event) => narrowBy(field, event.target.value)}
+                                    >
+                                        <NativeSelectOption value="">{t('entries.filter.any')}</NativeSelectOption>
+                                        <NativeSelectOption value="true">{t('entries.filter.on')}</NativeSelectOption>
+                                        <NativeSelectOption value="false">{t('entries.filter.off')}</NativeSelectOption>
+                                    </NativeSelect>
+                                ) : chosenField.options.length > 0 ? (
+                                    <NativeSelect
+                                        aria-label={t('entries.filter.value')}
+                                        value={value}
+                                        onChange={(event) => narrowBy(field, event.target.value)}
+                                    >
+                                        <NativeSelectOption value="">{t('entries.filter.any')}</NativeSelectOption>
+                                        {chosenField.options.map((option) => (
+                                            <NativeSelectOption key={option.value} value={option.value}>
+                                                {option.label}
+                                            </NativeSelectOption>
+                                        ))}
+                                    </NativeSelect>
+                                ) : (
+                                    <Input
+                                        className="w-48"
+                                        aria-label={t('entries.filter.value')}
+                                        placeholder={t('entries.filter.value')}
+                                        value={value}
+                                        onChange={(event) => narrowBy(field, event.target.value, 250)}
+                                    />
+                                ))}
+                        </div>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                        <NativeSelect
+                            aria-label={t('entries.filter.date')}
+                            value={dated}
+                            onChange={(event) =>
+                                between(event.target.value as NonNullable<Filter['date']>, filter.from, filter.to)
+                            }
+                        >
+                            <NativeSelectOption value="updated_at">{t('entries.updated_at')}</NativeSelectOption>
+                            <NativeSelectOption value="created_at">{t('entries.created_at')}</NativeSelectOption>
+                            <NativeSelectOption value="publish_at">{t('entries.publish_at')}</NativeSelectOption>
+                        </NativeSelect>
+                        <Input
+                            type="date"
+                            className="w-40"
+                            aria-label={t('entries.filter.from')}
+                            value={dayOf(filter.from)}
+                            onChange={(event) => between(dated, momentOf(event.target.value, false), filter.to)}
+                        />
+                        <span className="text-sm text-muted-foreground">{t('entries.filter.until')}</span>
+                        <Input
+                            type="date"
+                            className="w-40"
+                            aria-label={t('entries.filter.to')}
+                            value={dayOf(filter.to)}
+                            onChange={(event) => between(dated, filter.from, momentOf(event.target.value, true))}
+                        />
+                    </div>
+                </div>
+            )}
+
+            {selected.length > 0 && (
+                <div
+                    role="region"
+                    aria-label={t('entries.selection.title')}
+                    className="flex flex-wrap items-center gap-3 rounded-lg border bg-card px-4 py-3"
+                >
+                    <span className="mr-auto text-sm font-medium">
+                        {t('entries.selection.count', { count: selected.length })}
+                    </span>
+                    <Button type="button" variant="outline" size="sm" onClick={() => publish(true)}>
+                        <EyeIcon />
+                        {t('entries.selection.publish')}
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={() => publish(false)}>
+                        <EyeOffIcon />
+                        {t('entries.selection.unpublish')}
+                    </Button>
+                    <AlertDialog>
+                        <AlertDialogTrigger render={<Button type="button" variant="outline" size="sm" />}>
+                            <Trash2Icon />
+                            {t('entries.selection.delete')}
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>{t('entries.selection.delete.title')}</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    {t('entries.selection.delete.description', { count: selected.length })}
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>{t('common.cancel')}</AlertDialogCancel>
+                                <AlertDialogAction variant="destructive" onClick={destroy}>
+                                    {t('entries.delete.confirm')}
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                 </div>
             )}
 
             {entries.data.length === 0 ? (
                 <p className="rounded-lg border border-dashed px-6 py-10 text-center text-sm text-muted-foreground">
-                    {t(search || status ? 'entries.search.empty' : 'entries.empty')}
+                    {t(search || status || narrowed ? 'entries.search.empty' : 'entries.empty')}
                 </p>
             ) : (
                 <Card className="py-0">
@@ -197,6 +459,13 @@ export default function Index({ collection, entries, search, words, status, sort
                         <Table>
                             <TableHeader>
                                 <TableRow>
+                                    <TableHead className="w-px">
+                                        <Checkbox
+                                            aria-label={t('entries.selection.all')}
+                                            checked={allSelected}
+                                            onCheckedChange={(chosen) => setSelected(chosen ? shown : [])}
+                                        />
+                                    </TableHead>
                                     <TableHead aria-sort={sorted('title')}>
                                         {sortable('title', t('entries.title'))}
                                     </TableHead>
@@ -226,6 +495,13 @@ export default function Index({ collection, entries, search, words, status, sort
 
                                     return (
                                         <TableRow key={entry.id}>
+                                            <TableCell className="w-px">
+                                                <Checkbox
+                                                    aria-label={t('entries.selection.one', { title: entry.title })}
+                                                    checked={selected.includes(entry.id)}
+                                                    onCheckedChange={(chosen) => toggle(entry.id, chosen)}
+                                                />
+                                            </TableCell>
                                             <TableCell>
                                                 <Link
                                                     href={`${entriesUrl}/${entry.id}/edit`}

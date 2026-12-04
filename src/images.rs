@@ -4,6 +4,7 @@
 use std::io::Cursor;
 
 use hmac::{Hmac, KeyInit, Mac};
+use image::codecs::avif::AvifEncoder;
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::FilterType;
 use image::{DynamicImage, ImageFormat, ImageReader, Limits};
@@ -19,12 +20,17 @@ pub const DISK: &str = "local";
 
 const DEFAULT_QUALITY: u8 = 82;
 
+/// How much time writing an AVIF file may take, from 1 (slowest, smallest) to 10.
+const AVIF_SPEED: u8 = 8;
+
 /// The file types a variant can be saved as.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Format {
     Jpeg,
     Png,
     Webp,
+    /// Smaller than WebP at the same quality, but far slower to write.
+    Avif,
 }
 
 impl Format {
@@ -45,6 +51,7 @@ impl Format {
             "jpg" | "jpeg" => Some(Self::Jpeg),
             "png" => Some(Self::Png),
             "webp" => Some(Self::Webp),
+            "avif" => Some(Self::Avif),
             _ => None,
         }
     }
@@ -54,6 +61,7 @@ impl Format {
             Self::Jpeg => "jpg",
             Self::Png => "png",
             Self::Webp => "webp",
+            Self::Avif => "avif",
         }
     }
 
@@ -62,6 +70,7 @@ impl Format {
             Self::Jpeg => "image/jpeg",
             Self::Png => "image/png",
             Self::Webp => "image/webp",
+            Self::Avif => "image/avif",
         }
     }
 }
@@ -80,8 +89,11 @@ pub struct Variant {
     /// the top left of the part the variant is made of.
     pub focus: (u8, u8),
     pub format: Format,
-    /// How much detail a JPEG or WebP file keeps, from 1 to 100.
+    /// How much detail a JPEG, WebP, or AVIF file keeps, from 1 to 100.
     pub quality: u8,
+    /// How often the picture's file was replaced. Each replacement gives the variants new
+    /// addresses, so no browser keeps showing the old picture.
+    pub version: u32,
 }
 
 impl Variant {
@@ -93,6 +105,7 @@ impl Variant {
             focus: (50, 50),
             format,
             quality: DEFAULT_QUALITY,
+            version: 0,
         }
     }
 
@@ -114,6 +127,10 @@ impl Variant {
 
         parts.push(format!("f{}x{}", self.focus.0, self.focus.1));
         parts.push(format!("q{}", self.quality));
+
+        if self.version > 0 {
+            parts.push(format!("v{}", self.version));
+        }
 
         format!("{}.{}", parts.join("-"), self.format.extension())
     }
@@ -140,6 +157,7 @@ impl Variant {
                 "w" => variant.width = Some(side(value)?),
                 "h" => variant.height = Some(side(value)?),
                 "q" => variant.quality = value.parse().ok().filter(|quality| (1..=100).contains(quality))?,
+                "v" => variant.version = value.parse().ok().filter(|version| *version > 0)?,
                 "f" => {
                     let (x, y) = value.split_once('x')?;
                     let percent = |text: &str| text.parse::<u8>().ok().filter(|percent| *percent <= 100);
@@ -199,6 +217,10 @@ impl Variant {
                 .write_with_encoder(JpegEncoder::new_with_quality(&mut file, self.quality))
                 .map_err(failed)?,
             Format::Png => sized.write_to(&mut file, ImageFormat::Png).map_err(failed)?,
+            // The fastest settings that still beat WebP in size: a variant is made while a visitor waits.
+            Format::Avif => sized
+                .write_with_encoder(AvifEncoder::new_with_speed_quality(&mut file, AVIF_SPEED, self.quality))
+                .map_err(failed)?,
             Format::Webp => {
                 let encoded = if sized.color().has_alpha() {
                     let pixels = sized.to_rgba8();
@@ -306,6 +328,8 @@ struct Shown {
     focus: (u8, u8),
     /// The size the picture is shown in: its crop's, or else its own.
     size: Option<(u32, u32)>,
+    /// How often the picture's file was replaced.
+    version: u32,
 }
 
 impl Shown {
@@ -341,6 +365,9 @@ impl Shown {
                 .and_then(|sides| <[u32; 4]>::try_from(sides).ok()),
             focus: (percent("focus_x"), percent("focus_y")),
             size: side("width").zip(side("height")),
+            version: number("version")
+                .and_then(|version| u32::try_from(version).ok())
+                .unwrap_or(0),
         }
     }
 
@@ -362,6 +389,10 @@ impl Shown {
             crop: serde_json::from_value(picture["crop"].clone()).ok(),
             focus: (percent("focus_x"), percent("focus_y")),
             size: side("width").zip(side("height")),
+            version: picture["version"]
+                .as_u64()
+                .and_then(|version| u32::try_from(version).ok())
+                .unwrap_or(0),
         }
     }
 
@@ -371,6 +402,7 @@ impl Shown {
         variant.crop = self.crop;
         variant.focus = self.focus;
         variant.quality = quality.unwrap_or(variant.quality);
+        variant.version = self.version;
 
         variant
     }
@@ -488,9 +520,11 @@ fn asked_side(function: &str, name: &'static str, options: &Kwargs) -> Result<Op
 
 fn asked_format(function: &str, options: &Kwargs) -> Result<Option<Format>, Error> {
     match options.get::<Option<String>>("format")? {
-        Some(name) => Format::named(&name)
-            .map(Some)
-            .ok_or_else(|| wrong(format!("{function}(): `format` is \"jpg\", \"png\", or \"webp\""))),
+        Some(name) => Format::named(&name).map(Some).ok_or_else(|| {
+            wrong(format!(
+                "{function}(): `format` is \"jpg\", \"png\", \"webp\", or \"avif\""
+            ))
+        }),
         None => Ok(None),
     }
 }
@@ -689,8 +723,13 @@ pub fn dimensions(picture: &[u8]) -> Option<(u32, u32)> {
 
 /// Whether a variant's address carries the signature this application gives it.
 pub fn is_signed(asset: i64, name: &str, given: &str) -> bool {
+    carries(&format!("{asset}/{name}"), given)
+}
+
+/// Whether a signature is the one [`sign`] gives a text.
+pub fn carries(text: &str, given: &str) -> bool {
     // Comparing every byte keeps the time from telling how much of a guess was right.
-    signature(asset, name).is_ok_and(|expected| {
+    sign(text).is_ok_and(|expected| {
         expected.len() == given.len() && expected.bytes().zip(given.bytes()).fold(0, |all, (a, b)| all | (a ^ b)) == 0
     })
 }
@@ -701,17 +740,22 @@ pub fn folder(asset: i64) -> String {
 }
 
 fn signature(asset: i64, name: &str) -> laravel::Result<String> {
+    sign(&format!("{asset}/{name}"))
+}
+
+/// Signs a text with the application's key, so that an address holding it can't be made up.
+pub fn sign(text: &str) -> laravel::Result<String> {
     let key = laravel::config()
         .app
         .key
         .clone()
         .filter(|key| !key.is_empty())
-        .ok_or_else(|| laravel::Error::msg("picture variants need `APP_KEY` to be set"))?;
+        .ok_or_else(|| laravel::Error::msg("signed addresses need `APP_KEY` to be set"))?;
 
     let mut mac =
         Hmac::<Sha256>::new_from_slice(key.as_bytes()).map_err(|error| laravel::Error::msg(error.to_string()))?;
 
-    mac.update(format!("{asset}/{name}").as_bytes());
+    mac.update(text.as_bytes());
 
     Ok(mac.finalize().into_bytes()[..8]
         .iter()

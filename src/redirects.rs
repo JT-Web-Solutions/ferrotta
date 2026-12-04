@@ -4,7 +4,7 @@
 use laravel::time::Timestamp;
 
 use crate::content::Collection;
-use crate::models::{Entry, Redirection};
+use crate::models::{Entry, MissingPage, Redirection};
 use crate::websites::Website;
 
 /// What a source ends in when it stands for everything below an address.
@@ -15,6 +15,63 @@ const REST: char = '*';
 
 pub const MOVED_FOR_GOOD: i32 = 301;
 pub const AWAY_FOR_NOW: i32 = 302;
+
+/// How many addresses without a page are kept for a website. Scanners ask for thousands of
+/// addresses that never existed, and the list is only useful while someone can read it.
+const MISSING_PAGES: u64 = 500;
+
+/// The longest address that's noted as missing.
+const PATH_LENGTH: usize = 255;
+
+/// Notes that a visitor asked for an address that has no page and no redirect, so that an editor
+/// can send its visitors somewhere. Once the list is full, the address that was asked for the
+/// longest time ago makes room.
+pub async fn note_missing(host: Option<&str>, path: &str) -> laravel::Result<()> {
+    let websites = Website::all().await?;
+    let (website, path) = Website::answering(&websites, host, path);
+    let path = normalized(&path);
+
+    if path.len() > PATH_LENGTH || is_admin(path) {
+        return Ok(());
+    }
+
+    let of_website = || MissingPage::query().filter(MissingPage::site.eq(&website.handle));
+    let now: Timestamp = laravel::now().into();
+
+    if let Some(mut page) = of_website().filter(MissingPage::path.eq(path)).first().await? {
+        let hits = page.hits + 1;
+
+        page.update().hits(hits).last_hit_at(now).await?;
+
+        return Ok(());
+    }
+
+    if of_website().count().await? >= MISSING_PAGES
+        && let Some(oldest) = of_website().order_by(MissingPage::last_hit_at.asc()).first().await?
+    {
+        oldest.delete().await?;
+    }
+
+    MissingPage::create()
+        .site(website.handle.clone())
+        .path(path.to_owned())
+        .hits(1)
+        .last_hit_at(now)
+        .await?;
+
+    Ok(())
+}
+
+/// Forgets that an address was missing, once a redirect covers it.
+pub async fn forget_missing(site: &str, path: &str) -> laravel::Result<()> {
+    MissingPage::query()
+        .filter(MissingPage::site.eq(site))
+        .filter(MissingPage::path.eq(path))
+        .delete()
+        .await?;
+
+    Ok(())
+}
 
 /// Where a redirect sends a visitor.
 pub struct Destination {

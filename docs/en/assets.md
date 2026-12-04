@@ -84,6 +84,8 @@ Select **Save**, or press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>
 
 A video can be played right on this page.
 
+To see every picture that has no description yet, select **Pictures without alternative text** above the list of assets; see [Find pictures without a description](seo.md#find-pictures-without-a-description).
+
 ### Let an AI service suggest the description
 
 If an AI service is set up, **Suggest a description** appears below the description of JPEG, PNG, WebP, and BMP pictures.

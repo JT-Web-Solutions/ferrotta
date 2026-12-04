@@ -123,11 +123,22 @@ pub async fn page(
     let shown = site.entry(collection, &fields, entry);
     let globals = globals(collections, website).await?;
     let translations = translations_of(collection, entry, website).await?;
+    let path = collection.url_for(&entry.slug).unwrap_or_default();
+    let place = Place {
+        website,
+        path: &path,
+        page: 1,
+        // The list the entry belongs on comes between the home page and the entry.
+        parent: collection
+            .list_path()
+            .map(|list| (collection.title.in_locale(locale), list.to_owned())),
+        entry: Some((entry, collection.list || collection.feed)),
+    };
 
     Ok(json!({
         "translations": translations,
         "fields": listed(&fields, &shown, locale),
-        "seo": seo(&globals, &entry.title, Some(&shown)),
+        "seo": seo(&globals, &entry.title, Some(&shown), &place),
         "entry": shown,
         // Whether the page is shown to someone in the admin before it's published.
         "preview": false,
@@ -189,7 +200,7 @@ pub async fn plain(collections: &[Collection], website: &Website, title: &str, p
 
     Ok(json!({
         "translations": [],
-        "seo": seo(&globals, title, None),
+        "seo": seo(&globals, title, None, &Place::at(website, path, 1)),
         "site": described_site(website),
         "nav": nav,
         "globals": globals,
@@ -244,6 +255,8 @@ pub async fn term_page(
     data["taxonomy"] = taxonomy.described(website);
     data["term"] = taxonomy.shown(term, website);
     data["entries"] = json!(mixed(collections, entries, website).await?);
+    // Each part of the list is a page of its own to search engines.
+    data["seo"]["canonical"] = json!(Place::at(website, &path, pagination["page"].as_u64().unwrap_or(1)).url());
     data["pagination"] = pagination;
 
     Ok(data)
@@ -344,7 +357,16 @@ pub async fn listing(
     Ok(json!({
         "translations": translations,
         "entries": shown,
-        "seo": seo(&globals, &title, None),
+        "seo": seo(
+            &globals,
+            &title,
+            None,
+            &Place::at(
+                website,
+                collection.list_path().unwrap_or_default(),
+                pagination["page"].as_u64().unwrap_or(1),
+            ),
+        ),
         "pagination": pagination,
         "collection": described(collection, website),
         "site": described_site(website),
@@ -391,6 +413,27 @@ pub async fn globals(collections: &[Collection], website: &Website) -> laravel::
     Ok(shown)
 }
 
+/// What search engines show of a page that says nothing about itself, for the preview in the admin.
+pub async fn search_result(website: &Website) -> laravel::Result<Value> {
+    let defaults = GlobalSet::find(SEO)
+        .await?
+        .map(|set| set.data_on(website))
+        .unwrap_or_default();
+    let text = |handle: &str| {
+        defaults
+            .get(handle)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|text| !text.is_empty())
+    };
+
+    Ok(json!({
+        "site_name": text("site_name").unwrap_or(&laravel::config().app.name),
+        "description": text("meta_description"),
+        "home": website.absolute("/"),
+    }))
+}
+
 /// Whether the site asks search engines to stay away from all of its pages.
 pub async fn is_hidden() -> laravel::Result<bool> {
     let seo = GlobalSet::find(SEO).await?;
@@ -403,12 +446,50 @@ pub fn hides(entry: &Entry) -> bool {
     entry.data.get(NOINDEX) == Some(&json!(true))
 }
 
+/// Where a page is on its website, for what it tells search engines about itself.
+struct Place<'a> {
+    website: &'a Website,
+    /// The page's address inside the website.
+    path: &'a str,
+    /// The part of a list the page shows, counted from 1.
+    page: u64,
+    /// The title and address of the page between the home page and this one, such as the list
+    /// an article belongs on.
+    parent: Option<(String, String)>,
+    /// The entry the page shows, and whether it's an article rather than a page: one of a
+    /// collection that lists its entries or offers them as a feed.
+    entry: Option<(&'a Entry, bool)>,
+}
+
+impl<'a> Place<'a> {
+    fn at(website: &'a Website, path: &'a str, page: u64) -> Self {
+        Self {
+            website,
+            path,
+            page,
+            parent: None,
+            entry: None,
+        }
+    }
+
+    /// The one address search engines should know the page by.
+    fn url(&self) -> String {
+        let url = self.website.absolute(self.path);
+
+        if self.page > 1 {
+            format!("{url}?page={}", self.page)
+        } else {
+            url
+        }
+    }
+}
+
 /// What a page tells search engines and social networks.
 ///
 /// The `seo` global set holds the site's defaults. An entry overrides one for its own page when its
 /// collection has a field with the same handle and the entry fills it in; `meta_title` stands in for
 /// the entry's title.
-fn seo(globals: &Map<String, Value>, title: &str, entry: Option<&Map<String, Value>>) -> Value {
+fn seo(globals: &Map<String, Value>, title: &str, entry: Option<&Map<String, Value>>, place: &Place) -> Value {
     let config = laravel::config();
     let defaults = globals.get(SEO).and_then(Value::as_object);
     let text = |values: Option<&Map<String, Value>>, handle: &str| {
@@ -420,22 +501,34 @@ fn seo(globals: &Map<String, Value>, title: &str, entry: Option<&Map<String, Val
             .map(str::to_owned)
     };
     let picture = |values: Option<&Map<String, Value>>| {
-        let url = values?.get("og_image")?.get("url")?.as_str()?;
+        let picture = values?.get("og_image")?;
+        let url = picture.get("url")?.as_str()?;
 
         // Social networks fetch the picture from outside, so its address has to be a whole one.
-        Some(if url.starts_with('/') {
-            format!("{}{url}", config.app.url)
+        let url = if url.starts_with('/') {
+            format!("{}{url}", config.app.url.trim_end_matches('/'))
         } else {
             url.to_owned()
-        })
+        };
+
+        Some((url, picture.clone()))
     };
     let is_hidden =
         |values: Option<&Map<String, Value>>| values.and_then(|values| values.get(NOINDEX)) == Some(&json!(true));
 
     let site_name = text(defaults, "site_name").unwrap_or_else(|| config.app.name.clone());
     let page_title = text(entry, "meta_title").unwrap_or_else(|| title.trim().to_owned());
+    let description = text(entry, "meta_description").or_else(|| text(defaults, "meta_description"));
+    let image = picture(entry).or_else(|| picture(defaults));
+    let url = place.url();
+    let published_at = place
+        .entry
+        .and_then(|(entry, _)| entry.publish_at)
+        .map(|at| at.to_string());
+    let modified_at = place.entry.map(|(entry, _)| entry.updated_at.to_string());
+    let is_article = place.entry.is_some_and(|(_, article)| article);
 
-    json!({
+    let mut seo = json!({
         "title": if page_title.is_empty() || page_title == site_name {
             site_name.clone()
         } else {
@@ -443,10 +536,105 @@ fn seo(globals: &Map<String, Value>, title: &str, entry: Option<&Map<String, Val
         },
         "page_title": page_title,
         "site_name": site_name,
-        "description": text(entry, "meta_description").or_else(|| text(defaults, "meta_description")),
-        "image": picture(entry).or_else(|| picture(defaults)),
+        "description": description,
+        "image": image.as_ref().map(|(url, _)| url),
+        "image_alt": image.as_ref().and_then(|(_, picture)| picture["alt"].as_str()).filter(|alt| !alt.is_empty()),
+        "image_width": image.as_ref().map(|(_, picture)| &picture["width"]),
+        "image_height": image.as_ref().map(|(_, picture)| &picture["height"]),
         "noindex": is_hidden(entry) || is_hidden(defaults),
-    })
+        // The one address of the page, whatever was added to it on the way here.
+        "canonical": url,
+        "type": if is_article { "article" } else { "website" },
+        // As Open Graph writes a language: `de_DE` rather than `de-DE`.
+        "locale": place.website.lang.replace('-', "_"),
+        "published_at": published_at,
+        "modified_at": modified_at,
+    });
+
+    seo["json_ld"] = json!(json_ld(&seo, place));
+
+    seo
+}
+
+/// The page described for search engines as schema.org data: the website with its search, the
+/// page or article itself, and the way to it from the home page.
+fn json_ld(seo: &Value, place: &Place) -> String {
+    let website = place.website;
+    let home = website.absolute("/");
+    let site_id = format!("{home}#website");
+    let search = website.absolute(crate::pages::SEARCH);
+    let optional = |value: &Value| Some(value).filter(|value| !value.is_null()).cloned();
+
+    let mut page = Map::new();
+
+    page.insert(
+        "@type".to_owned(),
+        json!(if seo["type"] == "article" { "Article" } else { "WebPage" }),
+    );
+    page.insert(
+        "@id".to_owned(),
+        json!(format!("{}#page", seo["canonical"].as_str().unwrap_or_default())),
+    );
+    page.insert("url".to_owned(), seo["canonical"].clone());
+    page.insert(
+        if seo["type"] == "article" { "headline" } else { "name" }.to_owned(),
+        seo["page_title"].clone(),
+    );
+    page.insert("inLanguage".to_owned(), json!(website.lang));
+    page.insert("isPartOf".to_owned(), json!({ "@id": site_id }));
+
+    for (name, value) in [
+        ("description", &seo["description"]),
+        ("image", &seo["image"]),
+        ("datePublished", &seo["published_at"]),
+        ("dateModified", &seo["modified_at"]),
+    ] {
+        page.extend(optional(value).map(|value| (name.to_owned(), value)));
+    }
+
+    let mut graph = vec![
+        json!({
+            "@type": "WebSite",
+            "@id": site_id,
+            "url": home,
+            "name": seo["site_name"],
+            "inLanguage": website.lang,
+            "potentialAction": {
+                "@type": "SearchAction",
+                "target": format!("{search}?q={{search_term_string}}"),
+                "query-input": "required name=search_term_string",
+            },
+        }),
+        Value::Object(page),
+    ];
+
+    // The home page is where every way starts, so it has none of its own.
+    if !place.path.trim_end_matches('/').is_empty() {
+        let mut steps = vec![(seo["site_name"].clone(), home)];
+
+        steps.extend(
+            place
+                .parent
+                .iter()
+                .map(|(title, path)| (json!(title), website.absolute(path))),
+        );
+        steps.push((seo["page_title"].clone(), website.absolute(place.path)));
+
+        let steps: Vec<Value> = steps
+            .into_iter()
+            .enumerate()
+            .map(|(position, (name, url))| {
+                json!({ "@type": "ListItem", "position": position + 1, "name": name, "item": url })
+            })
+            .collect();
+
+        graph.push(json!({ "@type": "BreadcrumbList", "itemListElement": steps }));
+    }
+
+    // Inside a `<script>`, `</` would end the element early.
+    json!({ "@context": "https://schema.org", "@graph": graph })
+        .to_string()
+        .replace("</", "<\\/")
 }
 
 pub fn described(collection: &Collection, website: &Website) -> Value {

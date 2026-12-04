@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowRightIcon, PencilIcon, PlusIcon } from 'lucide-react';
+import { ArrowRightIcon, PencilIcon, PlusIcon, SearchXIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Pagination } from '@/components/pagination';
@@ -16,9 +16,11 @@ interface Props {
     redirects: Paginator<SiteRedirect>;
     /** The text the list is filtered by, if any. */
     search: string | null;
+    /** How many addresses visitors asked for in vain. */
+    missing: number;
 }
 
-export default function Index({ redirects, search }: Props) {
+export default function Index({ redirects, search, missing }: Props) {
     const { t, locale } = useTranslation();
     const [sought, setSought] = useState(search ?? '');
     const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -48,10 +50,16 @@ export default function Index({ redirects, search }: Props) {
                     <h2 className="text-2xl font-semibold tracking-tight">{t('redirects.title')}</h2>
                     <p className="text-sm text-muted-foreground">{t('redirects.description')}</p>
                 </div>
-                <Button nativeButton={false} render={<Link href="/admin/redirects/create" />}>
-                    <PlusIcon />
-                    {t('redirects.create')}
-                </Button>
+                <div className="flex flex-wrap items-center gap-3">
+                    <Button variant="outline" nativeButton={false} render={<Link href="/admin/redirects/missing" />}>
+                        <SearchXIcon />
+                        {t('redirects.missing.link', { count: missing })}
+                    </Button>
+                    <Button nativeButton={false} render={<Link href="/admin/redirects/create" />}>
+                        <PlusIcon />
+                        {t('redirects.create')}
+                    </Button>
+                </div>
             </div>
 
             {(redirects.total > 0 || search) && <SearchField value={sought} onChange={searchFor} />}

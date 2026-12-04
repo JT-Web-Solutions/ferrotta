@@ -81,7 +81,7 @@ CRUST tells search engines which pages your site has. There is nothing to set up
 
 Both use `APP_URL` from `.env` for the addresses they write, so set it to the address visitors use, such as `https://example.com`.
 
-To keep a page out of the sitemap, give its collection a **Toggle** field with the handle `noindex` and turn it on in the entry; see [Give one page its own values](globals.md#give-one-page-its-own-values). With **Hide the site from search engines** turned on under [Globals](globals.md#set-what-search-engines-see), the site has no sitemap and `robots.txt` no longer mentions one.
+To keep a page out of the sitemap, turn on **Hide from search engines** on the entry's **SEO** tab; see [Set what search engines see for one entry](seo.md#set-what-search-engines-see-for-one-entry). With **Hide the site from search engines** turned on under [Globals](globals.md#set-what-search-engines-see), the site has no sitemap and `robots.txt` no longer mentions one.
 
 ## Search and feeds
 
@@ -418,7 +418,7 @@ The tag carries the picture's description as `alt`, its `width` and `height` so 
 | `format` | `"webp"` unless you ask for `"jpg"` or `"png"` |
 | `quality` | How much detail a copy keeps, from 1 to 100. The default is 82 |
 | `class` | The tag's `class` attribute |
-| `loading` | `"lazy"` unless you set `"eager"`. Use `"eager"` for the large picture at the top of a page |
+| `loading` | `"lazy"` unless you set `"eager"`. Use `"eager"` for the large picture at the top of a page; the tag then also gets `fetchpriority="high"`, so the browser fetches it first |
 | `alt` | Another description than the one from **Assets** |
 
 A wide teaser at the top of a page, cropped to 16:9:

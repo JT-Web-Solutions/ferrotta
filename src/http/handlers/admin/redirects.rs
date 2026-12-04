@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use laravel::validation::InvalidInput;
 use serde::Serialize;
 
-use crate::models::{Redirection, User};
+use crate::models::{MissingPage, Redirection, User};
 use crate::redirects;
 use crate::websites::Workspace;
 
@@ -28,9 +28,19 @@ pub struct RedirectFilters {
     search: Option<String>,
 }
 
+#[laravel::query]
+pub struct Prefilled {
+    /// The address the new redirect is for, when it comes from the list of pages that weren't found.
+    source: Option<String>,
+}
+
 /// The redirects of the website being worked on.
 pub async fn index(Query(filters): Query<RedirectFilters>, request: Request) -> laravel::Result<Page> {
     let workspace = Workspace::of(&request).await?;
+    let missing = MissingPage::query()
+        .filter(MissingPage::site.eq(&workspace.current()?.handle))
+        .count()
+        .await?;
     let search = filters
         .search
         .as_deref()
@@ -54,17 +64,25 @@ pub async fn index(Query(filters): Query<RedirectFilters>, request: Request) -> 
         props! {
             redirects => redirections,
             search => search,
+            missing => missing,
         },
     ))
 }
 
-pub async fn create() -> Page {
-    inertia::render("Admin/Redirects/Create", props! {})
+pub async fn create(Query(prefilled): Query<Prefilled>) -> Page {
+    inertia::render(
+        "Admin/Redirects/Create",
+        props! {
+            source => prefilled.source,
+        },
+    )
 }
 
 pub async fn store(auth: Auth<User>, session: Session, form: Valid<SaveRedirect>) -> laravel::Result<Redirect> {
     let site = Workspace::with(&auth, &session).await?.current()?.handle.clone();
     let checked = check(&form, &site, None).await?;
+
+    redirects::forget_missing(&site, &checked.source).await?;
 
     Redirection::create()
         .site(site)

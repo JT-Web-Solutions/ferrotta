@@ -61,12 +61,27 @@ Die Liste zeigt zu jeder Weiterleitung unter **Aufrufe**, wie oft Besucher ihr g
 
 Um eine Weiterleitung zu finden, tippe einen Teil einer der beiden Adressen in **Suchen** über der Liste.
 
+## Adressen, die ins Leere führen
+
+CRUST merkt sich jede Adresse, die Besucher aufgerufen haben und für die es weder eine Seite noch eine Weiterleitung gibt. So eine Adresse stammt oft von einem alten Link auf einer anderen Website, einem Lesezeichen oder einer Seite, die du gelöscht hast.
+
+1. Wähle **Weiterleitungen** und dann **Nicht gefundene Seiten**. Die Zahl auf der Schaltfläche sagt, wie viele Adressen es sind.
+2. Die Liste zeigt zu jeder Adresse unter **Aufrufe**, wie oft sie aufgerufen wurde, und unter **Letzter Aufruf**, wann zuletzt. Die am häufigsten aufgerufene Adresse steht oben.
+3. Wähle **Weiterleitung anlegen** neben einer Adresse, die wichtig ist. Das Formular öffnet sich mit der eingetragenen Adresse; gib ein, wohin sie führen soll, und wähle **Weiterleitung anlegen**.
+
+Eine Adresse mit Weiterleitung verschwindet aus der Liste. **Entfernen** streicht eine Adresse, die dir nicht wichtig ist, und **Liste leeren** streicht alle. Eine Adresse, die erneut aufgerufen wird, kommt wieder.
+
+Viele Adressen in der Liste waren nie deine: Programme, die nach Schwachstellen suchen, fragen jede Website nach Adressen wie `/wp-login.php`. Die kannst du übergehen.
+
+Die Liste gehört zur [Website](websites.md), die oben im Admin gewählt ist. Sie behält die 500 zuletzt aufgerufenen Adressen und keine, die länger als 255 Zeichen ist.
+
 ## Eine Weiterleitung ändern oder löschen
 
 Wähle eine Weiterleitung in der Liste, ändere ihre Werte und wähle **Speichern**. Um sie zu entfernen, wähle auf derselben Seite **Weiterleitung löschen**. Besucher ihrer Adresse sehen dann wieder **Seite nicht gefunden**, sofern dort keine Seite liegt.
 
 ## Was noch nicht möglich ist
 
+- Sehen, woher die Besucher einer Adresse kamen, die ins Leere führt.
 - Eine Weiterleitung, wenn sich die Adresse einer Sammlung oder der Slug eines Begriffs ändert oder wenn ein Eintrag zurückgezogen oder gelöscht wird. Lege diese von Hand an.
 - Andere Muster als `/*` am Ende einer Adresse, etwa ein `*` in der Mitte oder reguläre Ausdrücke.
 - Weiterleitungen, die von der Domain, der Sprache des Besuchers oder dem abhängen, was auf das `?` folgt.

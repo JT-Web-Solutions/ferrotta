@@ -84,6 +84,8 @@ Wähle **Speichern** oder drücke <kbd>Strg</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd>
 
 Ein Video lässt sich direkt auf dieser Seite abspielen.
 
+Um jedes Bild zu sehen, das noch keine Beschreibung hat, wähle **Bilder ohne Alternativtext** über der Liste der Assets; siehe [Bilder ohne Beschreibung finden](seo.md#bilder-ohne-beschreibung-finden).
+
 ### Die Beschreibung von einem KI-Dienst vorschlagen lassen
 
 Ist ein KI-Dienst eingerichtet, erscheint bei JPEG-, PNG-, WebP- und BMP-Bildern unter der Beschreibung **Beschreibung vorschlagen**.

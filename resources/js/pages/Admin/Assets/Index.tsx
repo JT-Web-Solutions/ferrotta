@@ -39,9 +39,21 @@ interface Props {
     /** The text the list is filtered by, if any. */
     search: string | null;
     tag: string | null;
+    /** The container's pictures that nobody has described yet, and whether the list shows only those. */
+    undescribed: { showing: boolean; count: number };
 }
 
-export default function Index({ assets, containers, container, folder, folders, tags, search, tag }: Props) {
+export default function Index({
+    assets,
+    containers,
+    container,
+    folder,
+    folders,
+    tags,
+    search,
+    tag,
+    undescribed,
+}: Props) {
     const { t, locale, message } = useTranslation();
     const administrator = useCan()('assets.manage');
     const { max_upload_mb: maxUpload } = usePage<SharedProps>().props;
@@ -57,7 +69,7 @@ export default function Index({ assets, containers, container, folder, folders, 
     const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
 
     const current = containers.find((other) => other.handle === container);
-    const filtered = search !== null || tag !== null;
+    const filtered = search !== null || tag !== null || undescribed.showing;
     const parts = folder.path ? folder.path.split('/') : [];
 
     useEffect(() => () => clearTimeout(pending.current), []);
@@ -284,6 +296,14 @@ export default function Index({ assets, containers, container, folder, folders, 
 
             <div className="flex flex-wrap items-center gap-3">
                 <SearchField value={term} onChange={searchFor} />
+                {(undescribed.count > 0 || undescribed.showing) && (
+                    <Link href={assetsUrl(container, folder.path, undescribed.showing ? {} : { alt: 'missing' })}>
+                        <Badge variant={undescribed.showing ? 'default' : 'outline'} className="h-7 px-3">
+                            {t('assets.undescribed', { count: undescribed.count })}
+                            {undescribed.showing && <XIcon />}
+                        </Badge>
+                    </Link>
+                )}
                 {tags.length > 0 && (
                     <ul className="flex flex-wrap items-center gap-2" aria-label={t('assets.tags')}>
                         {tags.map((other) => (

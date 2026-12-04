@@ -651,7 +651,15 @@ impl Shown {
             attributes.push(("class", class));
         }
 
-        attributes.push(("loading", loading.unwrap_or_else(|| "lazy".to_owned())));
+        let loading = loading.unwrap_or_else(|| "lazy".to_owned());
+
+        // A picture that's asked for right away is the one at the top of the page, usually its
+        // largest. Browsers fetch it ahead of scripts and the pictures further down.
+        if loading == "eager" {
+            attributes.push(("fetchpriority", "high".to_owned()));
+        }
+
+        attributes.push(("loading", loading));
         attributes.push(("decoding", "async".to_owned()));
 
         let attributes: String = attributes

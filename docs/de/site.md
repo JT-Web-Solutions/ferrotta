@@ -81,7 +81,7 @@ CRUST teilt Suchmaschinen mit, welche Seiten deine Website hat. Dafür ist nicht
 
 Beide verwenden `APP_URL` aus `.env` für die Adressen, die sie schreiben. Trage dort die Adresse ein, die Besucher verwenden, etwa `https://example.com`.
 
-Um eine Seite aus der Sitemap herauszuhalten, gib ihrer Sammlung ein Feld vom Typ **Schalter** mit dem Handle `noindex` und schalte es im Eintrag ein; siehe [Einer Seite eigene Werte geben](globals.md#einer-seite-eigene-werte-geben). Ist unter [Globals](globals.md#festlegen-was-suchmaschinen-sehen) **Website vor Suchmaschinen verbergen** eingeschaltet, hat die Website keine Sitemap, und `robots.txt` erwähnt keine mehr.
+Um eine Seite aus der Sitemap herauszuhalten, schalte im Tab **SEO** des Eintrags **Vor Suchmaschinen verbergen** ein; siehe [Festlegen, was Suchmaschinen von einem Eintrag sehen](seo.md#festlegen-was-suchmaschinen-von-einem-eintrag-sehen). Ist unter [Globals](globals.md#festlegen-was-suchmaschinen-sehen) **Website vor Suchmaschinen verbergen** eingeschaltet, hat die Website keine Sitemap, und `robots.txt` erwähnt keine mehr.
 
 ## Suche und Feeds
 
@@ -418,7 +418,7 @@ Das Tag enthält die Beschreibung des Bildes als `alt`, seine `width` und `heigh
 | `format` | `"webp"`, sofern du nicht `"jpg"` oder `"png"` verlangst |
 | `quality` | Wie viele Details eine Kopie behält, von 1 bis 100. Der Standard ist 82 |
 | `class` | Das Attribut `class` des Tags |
-| `loading` | `"lazy"`, sofern du nicht `"eager"` setzt. Verwende `"eager"` für das große Bild oben auf einer Seite |
+| `loading` | `"lazy"`, sofern du nicht `"eager"` setzt. Verwende `"eager"` für das große Bild oben auf einer Seite; das Tag bekommt dann auch `fetchpriority="high"`, damit der Browser es zuerst holt |
 | `alt` | Eine andere Beschreibung als die aus **Assets** |
 
 Ein breiter Teaser oben auf einer Seite, auf 16:9 zugeschnitten:

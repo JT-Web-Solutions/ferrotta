@@ -33,6 +33,8 @@ pub mod globals;
 pub mod license;
 pub mod logo;
 pub mod mail_settings;
+pub mod missing_page_log;
+pub mod missing_pages;
 pub mod navigation;
 pub mod page_cache_settings;
 pub mod password;

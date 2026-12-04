@@ -111,6 +111,11 @@ fn entry_values_are_checked_against_the_fields() {
             "featured": true,
             "published_on": "2026-10-05",
             "category": "guide",
+            // The fields for search engines come with every collection that has pages.
+            "meta_title": "",
+            "meta_description": "",
+            "og_image": null,
+            "noindex": false,
         })
     );
 

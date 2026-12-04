@@ -20,7 +20,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import AdminLayout from '@/layouts/admin-layout';
 import { useTranslation } from '@/lib/i18n';
 import { pageUrl, useWebsite } from '@/lib/site';
-import type { Collection, Entry, EntryVersions as Versions, FieldValue } from '@/types';
+import type { Collection, Entry, EntryVersions as Versions, FieldValue, SearchResult } from '@/types';
 
 interface Props {
     collection: Collection;
@@ -35,6 +35,8 @@ interface Props {
     versions: Versions | null;
     /** Whether previews open on a site that's built elsewhere, which shows entries of every collection. */
     previews_elsewhere: boolean;
+    /** What search engines show of a page that says nothing about itself. */
+    search_result: SearchResult;
 }
 
 export default function Edit({
@@ -45,6 +47,7 @@ export default function Edit({
     counterparts,
     versions,
     previews_elsewhere: previewsElsewhere,
+    search_result: searchResult,
 }: Props) {
     const { t, locale } = useTranslation();
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
@@ -63,6 +66,7 @@ export default function Edit({
                 collection={collection}
                 entry={entry}
                 templates={templates}
+                searchResult={searchResult}
                 origin={origin ?? undefined}
                 versions={versions}
                 // The live preview draws the site's own templates, which a site built elsewhere doesn't use.

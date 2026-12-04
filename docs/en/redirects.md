@@ -61,12 +61,27 @@ The list shows for each redirect how often visitors followed it under **Visits**
 
 To find a redirect, type part of either address into **Search** above the list.
 
+## Addresses that lead nowhere
+
+CRUST notes every address visitors asked for that has neither a page nor a redirect. Such an address often comes from an old link on another site, a bookmark, or a page you deleted.
+
+1. Select **Redirects**, then **Pages not found**. The number on the button says how many addresses there are.
+2. The list shows each address with how often it was asked for under **Visits** and when last under **Last visit**. The most wanted address comes first.
+3. Select **Create redirect** next to an address that matters. The form opens with the address filled in; enter where it should lead and select **Create redirect**.
+
+An address with a redirect leaves the list. **Remove** drops an address you don't care about, and **Clear list** drops all of them. An address that's asked for again comes back.
+
+Many addresses in the list were never yours: programs that look for weak spots ask every site for addresses like `/wp-login.php`. Ignore those.
+
+The list belongs to the [website](websites.md) chosen at the top of the admin. It keeps the 500 addresses asked for most recently, and no address longer than 255 characters.
+
 ## Change or delete a redirect
 
 Select a redirect in the list, change its values, and select **Save**. To remove it, select **Delete redirect** on the same page. Visitors of its address then see **Page not found** again, unless a page is there.
 
 ## What isn't possible yet
 
+- Seeing where the visitors of an address that leads nowhere came from.
 - A redirect when a collection's address or a term's slug changes, or when an entry is unpublished or deleted. Create these by hand.
 - Patterns other than `/*` at the end of an address, such as a `*` in the middle or regular expressions.
 - Redirects that depend on the domain, the language of the visitor, or what follows the `?`.

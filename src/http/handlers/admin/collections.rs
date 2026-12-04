@@ -436,7 +436,9 @@ fn blueprint(handle: String, form: &SaveCollection, mut errors: InvalidInput) ->
         workflow: wanted_workflow(form).map(str::to_owned),
         fields,
         tabs,
-    })
+        seo: Vec::new(),
+    }
+    .with_seo())
 }
 
 /// Builds the pages of a form, reporting problems under `tabs.{position}`. What the fields are

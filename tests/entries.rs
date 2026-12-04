@@ -192,6 +192,11 @@ async fn an_entry_can_be_created(app: Application) -> laravel::Result<()> {
             "featured": true,
             "published_on": "2026-10-05",
             "category": "news",
+            // The fields for search engines come with every collection that has pages.
+            "meta_title": "",
+            "meta_description": "",
+            "og_image": null,
+            "noindex": false,
         })
     );
 

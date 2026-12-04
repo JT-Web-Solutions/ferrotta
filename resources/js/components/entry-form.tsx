@@ -5,6 +5,7 @@ import { type FormEvent, type ReactNode, useState } from 'react';
 import { FieldGrid } from '@/components/entry-field';
 import { EntryLivePreview } from '@/components/entry-live-preview';
 import { FormField } from '@/components/form-field';
+import { SeoPreview } from '@/components/seo-preview';
 import { ShortcutHint } from '@/components/shortcut-hint';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,7 +15,7 @@ import { Switch } from '@/components/ui/switch';
 import { emptyValue } from '@/lib/field-types';
 import { useTranslation } from '@/lib/i18n';
 import { hasHome, homeSlug, isHome } from '@/lib/site';
-import type { Collection, Entry, EntryVersions, FieldValue } from '@/types';
+import type { Collection, Entry, EntryVersions, Field, FieldValue, SearchResult } from '@/types';
 import { cn } from 'cn';
 
 interface Props {
@@ -37,7 +38,24 @@ interface Props {
     versions?: Pick<EntryVersions, 'needs_approval' | 'review'> | null;
     /** Where the form's values are drawn as the entry's page, for an entry that has one. */
     previewUrl?: string;
+    /** What search engines show of a page that says nothing about itself, for an entry that has a page. */
+    searchResult?: SearchResult;
 }
+
+/** A page of the form. The one for search engines is the form's own and comes with a preview. */
+interface FormTab {
+    title: string;
+    fields: Field[];
+    seo?: boolean;
+}
+
+/** The labels and hints of the fields for search engines, which the form brings along. */
+const seoTexts = {
+    meta_title: ['seo.fields.meta_title', 'seo.fields.meta_title.instructions'],
+    meta_description: ['seo.fields.meta_description', 'seo.fields.meta_description.instructions'],
+    og_image: ['seo.fields.og_image', 'seo.fields.og_image.instructions'],
+    noindex: ['seo.fields.noindex', 'seo.fields.noindex.instructions'],
+} as const;
 
 /** A moment in time as a `datetime-local` input expects it: local time, to the minute. */
 function toLocalInput(timestamp: string | null) {
@@ -53,6 +71,11 @@ function toLocalInput(timestamp: string | null) {
 
 const PREVIEWING = 'entries.live-preview';
 
+/** A field's value as text, or nothing for a field that holds something else. */
+function text(value: FieldValue | undefined) {
+    return typeof value === 'string' ? value.trim() : '';
+}
+
 export function EntryForm({
     collection,
     entry,
@@ -64,8 +87,22 @@ export function EntryForm({
     aside,
     versions,
     previewUrl,
+    searchResult,
 }: Props) {
     const { t, message } = useTranslation();
+    const seoFields = collection.seo.map((field) => {
+        const texts = seoTexts[field.handle as keyof typeof seoTexts];
+
+        return texts ? { ...field, label: t(texts[0]), instructions: t(texts[1]) } : field;
+    });
+    const tabs: FormTab[] =
+        collection.route && searchResult
+            ? [
+                  // Next to the page for search engines, a form's only page needs a name too.
+                  ...collection.tabs.map((tab) => ({ ...tab, title: tab.title || t('entries.fields') })),
+                  { title: t('seo.tab'), fields: seoFields, seo: true },
+              ]
+            : collection.tabs;
     const entriesUrl = `/admin/collections/${collection.handle}/entries`;
     // With versions, saving keeps a draft and publishing is a step of its own.
     const versioned = collection.revisions;
@@ -81,8 +118,7 @@ export function EntryForm({
         publish_at: toLocalInput(review?.publish_at ?? entry?.publish_at ?? null),
         template: entry?.template ?? '',
         data: Object.fromEntries(
-            collection.tabs
-                .flatMap((tab) => tab.fields)
+            [...collection.tabs.flatMap((tab) => tab.fields), ...collection.seo]
                 .filter((field) => field.type !== 'section')
                 .map((field) => [
                     field.handle,
@@ -95,7 +131,7 @@ export function EntryForm({
     const [own, setOwn] = useState(() => Object.keys(entry?.data ?? {}));
 
     function inherit(handle: string, wanted: boolean) {
-        const field = collection.tabs.flatMap((tab) => tab.fields).find((field) => field.handle === handle);
+        const field = tabs.flatMap((tab) => tab.fields).find((field) => field.handle === handle);
 
         setOwn(wanted ? [...own, handle] : own.filter((other) => other !== handle));
 
@@ -124,7 +160,7 @@ export function EntryForm({
     const hasFields = collection.tabs.some((tab) => tab.fields.length > 0);
 
     /** Whether any field on a tab, or anything inside one, has a validation message. */
-    function tabHasErrors(tab: Collection['tabs'][number]) {
+    function tabHasErrors(tab: FormTab) {
         return tab.fields.some((field) =>
             Object.keys(errors).some(
                 (path) => path === `data.${field.handle}` || path.startsWith(`data.${field.handle}.`),
@@ -252,9 +288,9 @@ export function EntryForm({
                                 error={errors.title}
                             />
 
-                            {collection.tabs.length > 1 && (
+                            {tabs.length > 1 && (
                                 <div className="flex flex-wrap gap-1 border-b" role="tablist">
-                                    {collection.tabs.map((tab, index) => (
+                                    {tabs.map((tab, index) => (
                                         <button
                                             key={tab.title}
                                             type="button"
@@ -275,9 +311,25 @@ export function EntryForm({
                                 </div>
                             )}
 
-                            {collection.tabs.map((tab, index) => (
+                            {tabs.map((tab, index) => (
                                 // Every tab stays mounted so that what was typed on one survives a visit to another.
-                                <div key={tab.title} role="tabpanel" hidden={index !== activeTab}>
+                                <div
+                                    key={tab.title}
+                                    role="tabpanel"
+                                    hidden={index !== activeTab}
+                                    className={cn(tab.seo && 'flex flex-col gap-6')}
+                                >
+                                    {tab.seo && searchResult && (
+                                        <SeoPreview
+                                            defaults={searchResult}
+                                            title={text(form.data.data.meta_title) || form.data.title}
+                                            description={text(form.data.data.meta_description)}
+                                            path={
+                                                home ? '/' : (collection.route ?? '').replace('{slug}', form.data.slug)
+                                            }
+                                            hidden={form.data.data.noindex === true}
+                                        />
+                                    )}
                                     <FieldGrid
                                         fields={tab.fields}
                                         path="data"

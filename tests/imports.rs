@@ -64,7 +64,19 @@ async fn a_csv_file_becomes_entries(app: Application) -> laravel::Result<()> {
         .component("Admin/Entries/Import")
         .equals(
             "columns",
-            json!(["title", "slug", "published", "summary", "featured", "stars"]),
+            // The fields for search engines come with every collection that has pages.
+            json!([
+                "title",
+                "slug",
+                "published",
+                "summary",
+                "featured",
+                "stars",
+                "meta_title",
+                "meta_description",
+                "og_image",
+                "noindex"
+            ]),
         )
         .equals("problems", json!([]));
 
@@ -89,7 +101,15 @@ async fn a_csv_file_becomes_entries(app: Application) -> laravel::Result<()> {
     assert!(entries[0].published);
     assert_eq!(
         entries[0].data,
-        json!({ "summary": "Flour; water, and time", "featured": true, "stars": 4.5 })
+        json!({
+            "summary": "Flour; water, and time",
+            "featured": true,
+            "stars": 4.5,
+            "meta_title": "",
+            "meta_description": "",
+            "og_image": null,
+            "noindex": false,
+        })
     );
     assert_eq!(entries[1].slug, "starter");
     assert!(!entries[1].published);

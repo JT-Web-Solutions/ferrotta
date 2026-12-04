@@ -308,6 +308,7 @@ pub async fn create(
         props! {
             collection => collection.for_admin(locale::resolve(&request)),
             needs_approval => needs_approval,
+            search_result => site::search_result(Workspace::of(&request).await?.current()?).await?,
             templates => site::templates().await?,
         },
     ))
@@ -413,6 +414,10 @@ pub async fn edit(
             counterparts => counterparts(&entry, &workspace).await?,
             // The values the entry takes over wherever it has none of its own.
             origin => origin.map(|origin| json!({ "id": origin.id, "title": origin.title, "data": origin.data })),
+            search_result => match Website::find(&entry.site).await? {
+                Some(website) => site::search_result(&website).await?,
+                None => Value::Null,
+            },
             entry => entry,
             versions => versions,
             templates => site::templates().await?,

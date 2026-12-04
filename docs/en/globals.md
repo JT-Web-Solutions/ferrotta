@@ -25,21 +25,9 @@ The layout CRUST comes with writes these values into the head of every page. If 
 
 ### Give one page its own values
 
-What you set under **Search engines** applies to every page. An entry can replace a value for its own page when its collection has a field for it:
+What you set under **Search engines** applies to every page. An entry replaces a value for its own page on its **SEO** tab; see [Set what search engines see for one entry](seo.md#set-what-search-engines-see-for-one-entry).
 
-1. Open the collection's blueprint; see [Collections](collections.md#field-types).
-2. Add a field with one of these handles. The label is up to you:
-
-    | Handle | Field type | Replaces |
-    | --- | --- | --- |
-    | `meta_title` | **Text** | The entry's title in the browser's tab and in search results |
-    | `meta_description` | **Text area** | **Description** |
-    | `og_image` | **Image** | **Picture for shared links** |
-    | `noindex` | **Toggle** | Turned on, it hides this page from search engines even when the site is listed |
-
-3. Save the blueprint, then fill in the new field in an entry.
-
-An entry that leaves the field empty keeps the site-wide value. A **Hide the site from search engines** switch that is on can't be turned off for a single page.
+An entry that leaves a field empty keeps the site-wide value. A **Hide the site from search engines** switch that is on can't be turned off for a single page.
 
 ## Create a global set
 
@@ -105,7 +93,14 @@ Templates are also given `seo`, which holds the values of the **Search engines**
 | `seo.site_name` | **Site name**, or `APP_NAME` when it's empty |
 | `seo.description` | The description, or nothing |
 | `seo.image` | The complete address of the picture for shared links, or nothing |
+| `seo.image_alt` | The picture's description from **Assets**, or nothing |
+| `seo.image_width`, `seo.image_height` | The picture's size in pixels, or nothing |
 | `seo.noindex` | `true` when search engines shouldn't list the page |
+| `seo.canonical` | The page's one complete address, without anything a link added after a `?`. A later part of a list ends in `?page=2` |
+| `seo.type` | `article` for an entry of a collection with a list or a feed, `website` for everything else |
+| `seo.locale` | The website's language as Open Graph writes it, such as `de_DE` |
+| `seo.published_at`, `seo.modified_at` | When the entry on the page was published and last changed, or nothing on other pages |
+| `seo.json_ld` | The structured data of the page as finished JSON; see [What every page says about itself](seo.md#what-every-page-says-about-itself) |
 
 A layout of your own shows them like this:
 
@@ -113,7 +108,13 @@ A layout of your own shows them like this:
 <title>{% block title %}{{ seo.title }}{% endblock %}</title>
 {% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
 {% if seo.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+<link rel="canonical" href="{{ seo.canonical }}">
+<meta property="og:url" content="{{ seo.canonical }}">
+<meta property="og:type" content="{{ seo.type }}">
+<script type="application/ld+json">{{ seo.json_ld|safe }}</script>
 ```
+
+`seo.json_ld` needs the `safe` filter, since it's JSON and not text. `resources/views/site/layout.html` in a fresh installation shows every tag CRUST writes.
 
 A template that fills the `title` block itself, as templates written for earlier versions do, keeps its own title.
 

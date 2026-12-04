@@ -4,7 +4,12 @@ import { RedirectForm } from '@/components/redirect-form';
 import AdminLayout from '@/layouts/admin-layout';
 import { useTranslation } from '@/lib/i18n';
 
-export default function Create() {
+interface Props {
+    /** The address the redirect is for, when it comes from the list of pages that weren't found. */
+    source: string | null;
+}
+
+export default function Create({ source }: Props) {
     const { t } = useTranslation();
 
     return (
@@ -16,7 +21,7 @@ export default function Create() {
                 <p className="text-sm text-muted-foreground">{t('redirects.create.description')}</p>
             </div>
 
-            <RedirectForm submitLabel={t('redirects.create.submit')} />
+            <RedirectForm source={source ?? undefined} submitLabel={t('redirects.create.submit')} />
         </AdminLayout>
     );
 }

@@ -141,6 +141,9 @@ pub fn routes(route: &mut Router) {
                 route.middleware(permitted(&["redirects.edit"])).group(|route| {
                     route.get("/redirects", admin::redirects::index);
                     route.get("/redirects/create", admin::redirects::create);
+                    route.get("/redirects/missing", admin::missing_pages::index);
+                    route.delete("/redirects/missing", admin::missing_page_log::destroy);
+                    route.delete("/redirects/missing/{page}", admin::missing_pages::destroy);
                     route.post("/redirects", admin::redirects::store);
                     route.get("/redirects/{redirect}/edit", admin::redirects::edit);
                     route.put("/redirects/{redirect}", admin::redirects::update);

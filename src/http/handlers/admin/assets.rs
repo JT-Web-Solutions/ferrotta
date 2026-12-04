@@ -30,7 +30,11 @@ pub struct Filters {
     folder: Option<String>,
     search: Option<String>,
     tag: Option<String>,
+    /// `missing` lists the pictures nobody has described yet.
+    alt: Option<String>,
 }
+
+const MISSING: &str = "missing";
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -149,6 +153,9 @@ pub async fn index(Query(filters): Query<Filters>, request: Request) -> laravel:
     let folder = filled(&filters.folder).unwrap_or_default();
     let search = filled(&filters.search);
     let tag = filled(&filters.tag);
+    let undescribed = filters.alt.as_deref() == Some(MISSING);
+    // A picture without a description says nothing to people who can't see it, or to search engines.
+    let lacks_alt = || Asset::mime.starts_with("image/") & (Asset::alt.is_null() | Asset::alt.eq(""));
 
     let known = folders_of(&container.handle).await?;
 
@@ -158,9 +165,14 @@ pub async fn index(Query(filters): Query<Filters>, request: Request) -> laravel:
 
     let mut assets = Asset::query().filter(Asset::container.eq(&container.handle));
 
-    // A search or a tag looks through the whole container; otherwise the list is one folder.
-    if search.is_none() && tag.is_none() {
+    // A search, a tag, or the pictures without a description are looked for in the whole
+    // container; otherwise the list is one folder.
+    if search.is_none() && tag.is_none() && !undescribed {
         assets = assets.filter(Asset::folder.eq(&folder));
+    }
+
+    if undescribed {
+        assets = assets.filter(lacks_alt());
     }
 
     if let Some(search) = &search {
@@ -206,6 +218,14 @@ pub async fn index(Query(filters): Query<Filters>, request: Request) -> laravel:
             tags => tags_of(&container.handle).await?,
             search => search,
             tag => tag,
+            undescribed => json!({
+                "showing": undescribed,
+                "count": Asset::query()
+                    .filter(Asset::container.eq(&container.handle))
+                    .filter(lacks_alt())
+                    .count()
+                    .await?,
+            }),
         },
     ))
 }

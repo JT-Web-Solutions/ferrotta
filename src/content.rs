@@ -59,7 +59,19 @@ pub struct Collection {
     /// The pages of the form, each with its own fields. A collection has either `fields` or `tabs`.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub tabs: Vec<Tab>,
+    /// The fields every collection with pages of its own brings along, for what a page tells
+    /// search engines. They aren't part of the file; see [`Collection::with_seo`].
+    #[serde(skip)]
+    pub seo: Vec<Field>,
 }
+
+/// The fields an entry overrides the site's defaults for search engines with, and their types.
+pub const SEO_FIELDS: [(&str, FieldType); 4] = [
+    ("meta_title", FieldType::Text),
+    ("meta_description", FieldType::Textarea),
+    ("og_image", FieldType::Image),
+    ("noindex", FieldType::Toggle),
+];
 
 /// One page of an entry's form.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -597,19 +609,42 @@ impl Collection {
         collection.handle = handle.to_owned();
         collection.check()?;
 
-        Ok(collection)
+        Ok(collection.with_seo())
     }
 
-    /// Every field of the collection, across all tabs, in the order the form shows them.
-    pub fn all_fields(&self) -> impl Iterator<Item = &Field> {
+    /// Adds the fields for search engines to a collection whose entries have pages of their own.
+    ///
+    /// A field the collection defines under one of their handles stays as it is, so collections
+    /// from before these fields were built in keep working.
+    pub fn with_seo(mut self) -> Self {
+        self.seo = if self.route.is_some() {
+            SEO_FIELDS
+                .into_iter()
+                .filter(|(handle, _)| self.own_fields().all(|field| field.handle != *handle))
+                .map(|(handle, kind)| Field::plain(handle, kind))
+                .collect()
+        } else {
+            Vec::new()
+        };
+
+        self
+    }
+
+    /// The fields the collection's file defines, across all tabs.
+    fn own_fields(&self) -> impl Iterator<Item = &Field> {
         self.fields
             .iter()
             .chain(self.tabs.iter().flat_map(|tab| tab.fields.iter()))
     }
 
-    /// How many fields hold a value, which leaves out section headings.
+    /// Every field of the collection, across all tabs, in the order the form shows them.
+    pub fn all_fields(&self) -> impl Iterator<Item = &Field> {
+        self.own_fields().chain(self.seo.iter())
+    }
+
+    /// How many fields the collection defines that hold a value, which leaves out section headings.
     pub fn count_fields(&self) -> usize {
-        self.all_fields()
+        self.own_fields()
             .filter(|field| field.kind != FieldType::Section)
             .count()
     }
@@ -641,7 +676,7 @@ impl Collection {
             return Err("`workflow` needs `revisions: true`, which keeps what waits for approval".to_owned());
         }
 
-        let fields: Vec<&Field> = self.all_fields().collect();
+        let fields: Vec<&Field> = self.own_fields().collect();
 
         check_fields(&fields, true, &RESERVED_HANDLES, Purpose::Entries)
     }
@@ -680,6 +715,8 @@ impl Collection {
             "revisions": self.revisions,
             "title": self.title.in_locale(locale),
             "tabs": tabs_for_admin(&self.fields, &self.tabs, locale),
+            // The form shows these on a page of their own, which it names and explains itself.
+            "seo": self.seo.iter().map(|field| field.for_admin(locale)).collect::<Vec<Value>>(),
         })
     }
 }
@@ -875,6 +912,25 @@ pub(crate) fn clean_fields<'a>(
 }
 
 impl Field {
+    /// A field with nothing but a handle and a type.
+    fn plain(handle: &str, kind: FieldType) -> Self {
+        Self {
+            handle: handle.to_owned(),
+            kind,
+            label: None,
+            instructions: None,
+            required: false,
+            options: IndexMap::new(),
+            width: full_width(),
+            collection: None,
+            taxonomy: None,
+            max: None,
+            fields: Vec::new(),
+            sets: Vec::new(),
+            show_if: None,
+        }
+    }
+
     /// Cleans the rows of a group. Problems inside a row are collected under `{path}.{row}.{handle}`.
     fn clean_rows(&self, value: Option<&Value>, path: &str, errors: &mut InvalidInput) -> Result<Value, &'static str> {
         let rows = match value {

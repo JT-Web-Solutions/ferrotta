@@ -25,21 +25,9 @@ Das Layout, das CRUST mitbringt, schreibt diese Werte in den Kopf jeder Seite. W
 
 ### Einer Seite eigene Werte geben
 
-Was du unter **Suchmaschinen** festlegst, gilt für jede Seite. Ein Eintrag kann einen Wert für seine eigene Seite ersetzen, wenn seine Sammlung ein Feld dafür hat:
+Was du unter **Suchmaschinen** festlegst, gilt für jede Seite. Ein Eintrag ersetzt einen Wert für seine eigene Seite in seinem Tab **SEO**; siehe [Festlegen, was Suchmaschinen von einem Eintrag sehen](seo.md#festlegen-was-suchmaschinen-von-einem-eintrag-sehen).
 
-1. Öffne den Blueprint der Sammlung; siehe [Sammlungen](collections.md#feldtypen).
-2. Lege ein Feld mit einem dieser Handles an. Die Beschriftung wählst du frei:
-
-    | Handle | Feldtyp | Ersetzt |
-    | --- | --- | --- |
-    | `meta_title` | **Text** | Den Titel des Eintrags im Browser-Tab und in Suchergebnissen |
-    | `meta_description` | **Textbereich** | **Beschreibung** |
-    | `og_image` | **Bild** | **Bild für geteilte Links** |
-    | `noindex` | **Schalter** | Eingeschaltet verbirgt er diese Seite vor Suchmaschinen, auch wenn die Website aufgeführt wird |
-
-3. Speichere den Blueprint und fülle das neue Feld dann in einem Eintrag aus.
-
-Ein Eintrag, der das Feld leer lässt, behält den Wert der Website. Ist **Website vor Suchmaschinen verbergen** eingeschaltet, lässt sich das für eine einzelne Seite nicht aufheben.
+Ein Eintrag, der ein Feld leer lässt, behält den Wert der Website. Ist **Website vor Suchmaschinen verbergen** eingeschaltet, lässt sich das für eine einzelne Seite nicht aufheben.
 
 ## Ein Global-Set anlegen
 
@@ -105,7 +93,14 @@ Templates bekommen außerdem `seo`. Darin stehen die Werte des Sets **Suchmaschi
 | `seo.site_name` | **Name der Website**, oder `APP_NAME`, wenn das Feld leer ist |
 | `seo.description` | Die Beschreibung, oder nichts |
 | `seo.image` | Die vollständige Adresse des Bildes für geteilte Links, oder nichts |
+| `seo.image_alt` | Die Beschreibung des Bildes aus **Assets**, oder nichts |
+| `seo.image_width`, `seo.image_height` | Die Größe des Bildes in Pixeln, oder nichts |
 | `seo.noindex` | `true`, wenn Suchmaschinen die Seite nicht aufführen sollen |
+| `seo.canonical` | Die eine vollständige Adresse der Seite, ohne das, was ein Link hinter einem `?` angehängt hat. Ein späterer Teil einer Liste endet auf `?page=2` |
+| `seo.type` | `article` für einen Eintrag einer Sammlung mit Liste oder Feed, `website` für alles andere |
+| `seo.locale` | Die Sprache der Website, wie Open Graph sie schreibt, etwa `de_DE` |
+| `seo.published_at`, `seo.modified_at` | Wann der Eintrag der Seite veröffentlicht und zuletzt geändert wurde, oder nichts auf anderen Seiten |
+| `seo.json_ld` | Die strukturierten Daten der Seite als fertiges JSON; siehe [Was jede Seite über sich sagt](seo.md#was-jede-seite-über-sich-sagt) |
 
 Ein eigenes Layout zeigt sie so:
 
@@ -113,7 +108,13 @@ Ein eigenes Layout zeigt sie so:
 <title>{% block title %}{{ seo.title }}{% endblock %}</title>
 {% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
 {% if seo.noindex %}<meta name="robots" content="noindex, nofollow">{% endif %}
+<link rel="canonical" href="{{ seo.canonical }}">
+<meta property="og:url" content="{{ seo.canonical }}">
+<meta property="og:type" content="{{ seo.type }}">
+<script type="application/ld+json">{{ seo.json_ld|safe }}</script>
 ```
+
+`seo.json_ld` braucht den Filter `safe`, denn es ist JSON und kein Text. `resources/views/site/layout.html` einer frischen Installation zeigt jedes Tag, das CRUST schreibt.
 
 Ein Template, das den Block `title` selbst füllt, wie es Templates für frühere Versionen tun, behält seinen eigenen Titel.
 

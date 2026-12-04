@@ -125,6 +125,16 @@ export interface Collection {
     revisions: boolean;
     /** The pages of the entry form. A form with a single page has one tab without a title. */
     tabs: { title: string; fields: Field[] }[];
+    /** The fields for search engines that the collection brings along, for entries with pages of their own. */
+    seo: Field[];
+}
+
+/** What a search engine shows of a page that says nothing about itself. */
+export interface SearchResult {
+    site_name: string;
+    description: string | null;
+    /** The address of the website's home page. */
+    home: string;
 }
 
 /** A taxonomy as the admin lists it, with its name in the admin's language. */
@@ -154,6 +164,14 @@ export interface SiteRedirect {
     automatic: boolean;
     hits: number;
     last_hit_at: string | null;
+}
+
+/** An address of a website that visitors asked for and that led nowhere. */
+export interface MissingPage {
+    id: number;
+    path: string;
+    hits: number;
+    last_hit_at: string;
 }
 
 /** One thing a user did in the admin. */

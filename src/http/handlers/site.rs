@@ -56,5 +56,9 @@ pub async fn show(Query(wanted): Query<Wanted>, request: Request) -> laravel::Re
         return Ok(Redirect::to(destination.url).status(destination.status).into_response());
     }
 
+    // Two visitors asking for the same new address at once may collide; neither should get an
+    // error instead of the page that says there's nothing here.
+    let _ = redirects::note_missing(request.header("host"), path).await;
+
     laravel::abort!(404)
 }

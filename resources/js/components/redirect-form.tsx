@@ -13,16 +13,18 @@ import type { SiteRedirect } from '@/types';
 interface Props {
     /** The redirect being edited. Without one, the form creates a redirect. */
     redirect?: SiteRedirect;
+    /** The address a new redirect starts out with. */
+    source?: string;
     submitLabel: string;
     /** Extra actions next to the save button, such as deleting. */
     actions?: ReactNode;
 }
 
 /** Sets where an address of the website sends its visitors. */
-export function RedirectForm({ redirect, submitLabel, actions }: Props) {
+export function RedirectForm({ redirect, source, submitLabel, actions }: Props) {
     const { t, message } = useTranslation();
     const form = useForm({
-        source: redirect?.source ?? '',
+        source: redirect?.source ?? source ?? '',
         target: redirect?.target ?? '',
         status: redirect?.status ?? 301,
     });

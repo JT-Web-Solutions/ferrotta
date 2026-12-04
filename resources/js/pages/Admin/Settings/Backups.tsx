@@ -34,9 +34,11 @@ interface Props {
     backups: Backup[];
     /** The disk every new backup is copied to as well, if one is set. */
     disk: string | null;
+    /** Whether this installation's database can be backed up from here. */
+    available: boolean;
 }
 
-export default function Backups({ backups, disk }: Props) {
+export default function Backups({ backups, disk, available }: Props) {
     const { t, locale } = useTranslation();
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
     const [files, setFiles] = useState(true);
@@ -58,6 +60,19 @@ export default function Backups({ backups, disk }: Props) {
         }
 
         setQuestion(null);
+    }
+
+    if (!available) {
+        return (
+            <SettingsPage title={t('settings.backups.title')}>
+                <Card className="w-full max-w-3xl">
+                    <CardHeader>
+                        <CardTitle>{t('settings.backups.title')}</CardTitle>
+                        <CardDescription>{t('settings.backups.unavailable')}</CardDescription>
+                    </CardHeader>
+                </Card>
+            </SettingsPage>
+        );
     }
 
     return (

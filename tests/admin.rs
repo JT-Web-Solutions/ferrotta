@@ -7,12 +7,16 @@ async fn guests_are_sent_to_the_login_page(app: Application) {
 }
 
 #[laravel::test]
-async fn the_login_page_renders(app: Application) {
+async fn the_login_page_renders(app: Application) -> laravel::Result<()> {
+    User::factory().create().await?;
+
     app.get("/admin/login")
         .await
         .assert_ok()
         .assert_inertia()
         .component("Admin/Login");
+
+    Ok(())
 }
 
 #[laravel::test]

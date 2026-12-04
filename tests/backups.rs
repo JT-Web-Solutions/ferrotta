@@ -28,6 +28,11 @@ fn app_with_backups() -> Application {
 
 #[laravel::test(app = app_with_backups)]
 async fn a_backup_holds_the_database_and_the_content(app: Application) -> laravel::Result<()> {
+    // Only SQLite's single file can be backed up; the suite also runs against other databases.
+    if !backups::are_possible() {
+        return Ok(());
+    }
+
     User::factory().create().await?;
 
     app.command("backup:list").await.assert_successful();
@@ -61,6 +66,11 @@ async fn a_backup_holds_the_database_and_the_content(app: Application) -> larave
 
 #[laravel::test(app = app_with_backups)]
 async fn old_backups_make_room_for_new_ones(app: Application) -> laravel::Result<()> {
+    // Only SQLite's single file can be backed up; the suite also runs against other databases.
+    if !backups::are_possible() {
+        return Ok(());
+    }
+
     for name in ["crust-2026-01-01-030000.tar.gz", "crust-2026-01-02-030000.tar.gz"] {
         std::fs::create_dir_all(backups::folder())?;
         std::fs::write(backups::folder().join(name), "old")?;

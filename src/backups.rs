@@ -33,6 +33,22 @@ const SUFFIX: &str = ".tar.gz";
 const KEPT_TABLES: [&str; 4] = ["migrations", "sessions", "cache", "cache_locks"];
 
 /// The folder backups are kept in.
+/// Whether CRUST can back up its database, which it can for SQLite's single file only. Other
+/// databases are backed up by the service that runs them.
+pub fn are_possible() -> bool {
+    db::default_connection_for::<Sqlite>().is_ok()
+}
+
+fn ensure_possible() -> laravel::Result<()> {
+    if are_possible() {
+        return Ok(());
+    }
+
+    Err(laravel::Error::msg(
+        "Backups work with an SQLite database only. Back up this database with the service that runs it.",
+    ))
+}
+
 pub fn folder() -> PathBuf {
     let config = laravel::config();
 
@@ -64,6 +80,8 @@ pub fn all() -> laravel::Result<Vec<PathBuf>> {
 /// Writes a backup of the database and the content folder, and of the uploaded files unless
 /// they're left out, and says where it is.
 pub async fn create(with_files: bool) -> laravel::Result<PathBuf> {
+    ensure_possible()?;
+
     let folder = folder();
 
     tokio::fs::create_dir_all(&folder).await?;
@@ -186,6 +204,8 @@ fn chunks(file: PathBuf) -> impl Stream<Item = std::io::Result<Bytes>> + Send + 
 /// the backup has them. What's there now is replaced. A running server keeps answering from the
 /// database it opened, so it has to be restarted.
 pub async fn restore(archive: &Path) -> laravel::Result<()> {
+    ensure_possible()?;
+
     let database = database_file().await?;
     let unpacked = folder().join(format!(".restore-{}", std::process::id()));
     let (content, files) = (content_folder(), files_folder());
@@ -226,6 +246,8 @@ pub async fn restore(archive: &Path) -> laravel::Result<()> {
 /// The database's file stays the one that's open, and the backup's rows are copied into it in
 /// one step that either happens as a whole or not at all. Who is signed in stays signed in.
 pub async fn restore_live(archive: &Path) -> laravel::Result<()> {
+    ensure_possible()?;
+
     let unpacked = folder().join(format!(".restore-{}", laravel::str::random(12)));
     let (content, files) = (content_folder(), files_folder());
 

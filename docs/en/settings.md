@@ -120,7 +120,7 @@ The **API** section decides who may read your published content from other appli
 
 ## Backups
 
-The **Backups** section creates, downloads, restores, and deletes backups of your site. [Back up your site](deployment.md#back-up-your-site) explains what a backup holds and how each of these works.
+The **Backups** section creates, downloads, restores, and deletes backups of your site. [Back up your site](deployment.md#back-up-your-site) explains what a backup holds and how each of these works. With a [MySQL database](deployment.md#use-a-mysql-database), the section only says that CRUST can't back it up.
 
 ## System
 

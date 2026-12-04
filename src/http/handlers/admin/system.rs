@@ -4,6 +4,7 @@ use serde::Serialize;
 use crate::assets::Container;
 use crate::config::services::{Ai, Assets, Content, Site};
 use crate::content::Collection;
+use crate::content_files;
 use crate::globals::GlobalSet;
 use crate::models::{Asset, Entry, User};
 use crate::navigation::Navigation;
@@ -63,10 +64,14 @@ pub async fn show() -> laravel::Result<Page> {
                 ),
                 fact("settings.system.process", std::process::id()),
                 fact("settings.system.base_path", absolute(&config.app.base_path)),
-                fact(
-                    "settings.system.content_path",
-                    absolute(&config.app.base_path.join(&config.section::<Content>().path)),
-                ),
+                if content_files::in_database() {
+                    fact("settings.system.content_path", "CONTENT_STORE=database")
+                } else {
+                    fact(
+                        "settings.system.content_path",
+                        absolute(&config.app.base_path.join(&config.section::<Content>().path)),
+                    )
+                },
             ],
         },
         Group {

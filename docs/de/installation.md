@@ -47,6 +47,8 @@ CRUST hat keine Registrierungsseite, niemand kann sich also selbst registrieren.
 
 Sobald er `CRUST is installed.` ausgibt, kann sich der Benutzer anmelden. Wie du später weitere Personen hinzufügst, steht unter [Benutzer](users.md).
 
+Eine Installation, die noch keinen Benutzer hat, fragt auch im Browser danach: Statt der Anmeldeseite zeigt `/admin` **Ersten Benutzer anlegen**, mit Feldern für den Namen, die E-Mail-Adresse und das Passwort. Wer sie als Erster ausfüllt, wird Administrator; lass eine neue Installation also nicht ohne Benutzer erreichbar.
+
 Du kannst `crust:install` jederzeit erneut ausführen. Der Befehl bringt die Datenbank auf den neuesten Stand und lässt alles andere, wie es ist: Eine Installation, die Benutzer hat, bekommt keinen neuen. Einen weiteren Administrator legst du im Terminal mit `cargo run -- user:create` an.
 
 ## CRUST starten

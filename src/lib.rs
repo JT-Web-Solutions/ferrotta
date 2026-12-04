@@ -8,6 +8,7 @@ pub mod captcha;
 pub mod config;
 mod console;
 pub mod content;
+pub mod content_files;
 pub mod docs;
 pub mod events;
 pub mod feeds;

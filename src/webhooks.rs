@@ -6,11 +6,12 @@ use laravel::context;
 use serde_json::{Value, json};
 use sha2::Sha256;
 
-use crate::activity::Files;
 use crate::content::Collection;
+use crate::content_files;
 use crate::jobs::NotifyWebhook;
 use crate::models::{Entry, Term, Webhook};
 use crate::websites::Website;
+use content_files::Stamps;
 
 const ANNOUNCED: &str = "webhooks.announced";
 
@@ -118,7 +119,7 @@ pub async fn announce_term(event: &str, term: &Term) -> laravel::Result<()> {
 
 /// Tells which globals and menus were saved or deleted since `before`. They live in files of the
 /// content folder, so they're found by comparing the folder.
-pub async fn announce_content_changes(before: &Files, after: &Files) -> laravel::Result<()> {
+pub async fn announce_content_changes(before: &Stamps, after: &Stamps) -> laravel::Result<()> {
     let changed = after
         .iter()
         .filter(|(file, state)| before.get(*file) != Some(state))

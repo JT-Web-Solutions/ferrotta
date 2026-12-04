@@ -1,11 +1,10 @@
 //! The approvals entries pass before they're published. Each workflow is defined in
 //! `content/workflows/{handle}.yaml` and chosen by the collections that use it.
 
-use std::path::PathBuf;
-
 use serde::{Deserialize, Serialize};
 
-use crate::content::{self, Collection, Label};
+use crate::content::{Collection, Label};
+use crate::content_files;
 use crate::models::User;
 use crate::roles::Role;
 
@@ -37,22 +36,7 @@ pub struct Step {
 impl Workflow {
     /// Every workflow, ordered by handle.
     pub async fn all() -> laravel::Result<Vec<Self>> {
-        let mut handles = Vec::new();
-
-        // A site without a workflows folder simply has no workflows yet.
-        if let Ok(mut files) = tokio::fs::read_dir(directory()).await {
-            while let Some(file) = files.next_entry().await? {
-                let path = file.path();
-
-                if path.extension().is_some_and(|extension| extension == "yaml")
-                    && let Some(handle) = path.file_stem().and_then(|stem| stem.to_str())
-                {
-                    handles.push(handle.to_owned());
-                }
-            }
-        }
-
-        handles.sort();
+        let handles = content_files::names(FOLDER).await?;
 
         let mut workflows = Vec::with_capacity(handles.len());
 
@@ -77,15 +61,15 @@ impl Workflow {
             return Ok(None);
         }
 
-        let path = directory().join(format!("{handle}.yaml"));
+        let path = format!("{FOLDER}/{handle}.yaml");
 
-        let Ok(yaml) = tokio::fs::read_to_string(&path).await else {
+        let Some(yaml) = content_files::read(&path).await? else {
             return Ok(None);
         };
 
         Self::parse(handle, &yaml)
             .map(Some)
-            .map_err(|problem| laravel::Error::msg(format!("`{}` isn't a valid workflow: {problem}", path.display())))
+            .map_err(|problem| laravel::Error::msg(format!("`{path}` isn\'t a valid workflow: {problem}")))
     }
 
     /// The workflow a collection's entries pass, if it names one that exists.
@@ -130,20 +114,14 @@ impl Workflow {
         self.check().map_err(laravel::Error::msg)?;
 
         let yaml = serde_norway::to_string(self).map_err(|error| laravel::Error::msg(error.to_string()))?;
-        let directory = directory();
-        let path = directory.join(format!("{}.yaml", self.handle));
-        // Writing next to the file and renaming keeps a half-written file from ever being read.
-        let draft = directory.join(format!(".{}.yaml.tmp", self.handle));
 
-        tokio::fs::create_dir_all(&directory).await?;
-        tokio::fs::write(&draft, yaml).await?;
-        tokio::fs::rename(&draft, &path).await?;
+        content_files::write(&format!("{FOLDER}/{}.yaml", self.handle), &yaml).await?;
 
         Ok(())
     }
 
     pub async fn delete(self) -> laravel::Result<()> {
-        tokio::fs::remove_file(directory().join(format!("{}.yaml", self.handle))).await?;
+        content_files::remove(&format!("{FOLDER}/{}.yaml", self.handle)).await?;
 
         Ok(())
     }
@@ -181,6 +159,5 @@ impl Workflow {
     }
 }
 
-fn directory() -> PathBuf {
-    content::folder("workflows")
-}
+/// The folder of the content folder these files are kept in.
+const FOLDER: &str = "workflows";

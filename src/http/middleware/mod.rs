@@ -7,6 +7,7 @@ use laravel::prelude::*;
 
 use crate::activity::{self, Actor};
 use crate::config::services::{Api, Assets};
+use crate::content_files;
 use crate::http::handlers::admin::{entry_previews, user_impersonations};
 use crate::models::User;
 use crate::pages;
@@ -79,10 +80,10 @@ pub async fn record_activity(
         return Ok(next.run(request).await);
     }
 
-    let before = activity::content_files();
+    let before = content_files::stamps().await?;
     let response = next.run(request).await;
 
-    let after = activity::content_files();
+    let after = content_files::stamps().await?;
 
     activity::record_content_changes(&before, &after).await?;
     webhooks::announce_content_changes(&before, &after).await?;

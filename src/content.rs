@@ -1,5 +1,4 @@
 use std::collections::BTreeMap;
-use std::path::PathBuf;
 
 use indexmap::IndexMap;
 
@@ -9,7 +8,7 @@ use laravel::validation::InvalidInput;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use crate::config::services::Content;
+use crate::content_files;
 use crate::locale;
 use crate::richtext;
 
@@ -449,22 +448,7 @@ impl Label {
 impl Collection {
     /// Every collection, ordered by handle.
     pub async fn all() -> laravel::Result<Vec<Self>> {
-        let mut handles = Vec::new();
-
-        // A site without a collections folder simply has no collections yet.
-        if let Ok(mut files) = tokio::fs::read_dir(directory()).await {
-            while let Some(file) = files.next_entry().await? {
-                let path = file.path();
-
-                if path.extension().is_some_and(|extension| extension == "yaml")
-                    && let Some(handle) = path.file_stem().and_then(|stem| stem.to_str())
-                {
-                    handles.push(handle.to_owned());
-                }
-            }
-        }
-
-        handles.sort();
+        let handles = content_files::names(FOLDER).await?;
 
         let mut collections = Vec::with_capacity(handles.len());
 
@@ -586,15 +570,15 @@ impl Collection {
             return Ok(None);
         }
 
-        let path = directory().join(format!("{handle}.yaml"));
+        let path = format!("{FOLDER}/{handle}.yaml");
 
-        let Ok(yaml) = tokio::fs::read_to_string(&path).await else {
+        let Some(yaml) = content_files::read(&path).await? else {
             return Ok(None);
         };
 
         Self::parse(handle, &yaml)
             .map(Some)
-            .map_err(|problem| laravel::Error::msg(format!("`{}` isn't a valid collection: {problem}", path.display())))
+            .map_err(|problem| laravel::Error::msg(format!("`{path}` isn\'t a valid collection: {problem}")))
     }
 
     /// Writes the collection to its YAML file, creating the collections folder if needed.
@@ -602,21 +586,15 @@ impl Collection {
         self.check().map_err(laravel::Error::msg)?;
 
         let yaml = serde_norway::to_string(self).map_err(|error| laravel::Error::msg(error.to_string()))?;
-        let directory = directory();
-        let path = directory.join(format!("{}.yaml", self.handle));
-        // Writing next to the file and renaming keeps a half-written file from ever being read.
-        let draft = directory.join(format!(".{}.yaml.tmp", self.handle));
 
-        tokio::fs::create_dir_all(&directory).await?;
-        tokio::fs::write(&draft, yaml).await?;
-        tokio::fs::rename(&draft, &path).await?;
+        content_files::write(&format!("{FOLDER}/{}.yaml", self.handle), &yaml).await?;
 
         Ok(())
     }
 
     /// Removes the collection's YAML file. Its entries are a separate matter.
     pub async fn delete(self) -> laravel::Result<()> {
-        tokio::fs::remove_file(directory().join(format!("{}.yaml", self.handle))).await?;
+        content_files::remove(&format!("{FOLDER}/{}.yaml", self.handle)).await?;
 
         Ok(())
     }
@@ -1468,13 +1446,5 @@ fn is_upload_path(path: &str) -> bool {
         })
 }
 
-fn directory() -> PathBuf {
-    folder("collections")
-}
-
-/// One of the folders the site's content structure is kept in, such as `collections`.
-pub fn folder(name: &str) -> PathBuf {
-    let config = laravel::config();
-
-    config.app.base_path.join(&config.section::<Content>().path).join(name)
-}
+/// The folder of the content folder these files are kept in.
+const FOLDER: &str = "collections";

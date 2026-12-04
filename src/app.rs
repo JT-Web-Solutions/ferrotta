@@ -58,7 +58,9 @@ pub fn configure() -> ApplicationBuilder {
         })
         .with_middleware(|middleware, config| {
             // A reverse proxy usually terminates TLS, so redirects must keep its `https://`.
-            middleware.trust_proxies(config.section::<Proxies>().trusted());
+            if let Some(proxies) = config.section::<Proxies>().trusted() {
+                middleware.trust_proxies(proxies);
+            }
 
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))

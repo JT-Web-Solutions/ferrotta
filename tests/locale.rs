@@ -2,7 +2,7 @@ use laravel::testing::prelude::*;
 
 #[laravel::test]
 async fn pages_default_to_english(app: Application) {
-    app.get("/admin/login")
+    app.get("/admin/forgot-password")
         .header("accept-language", "fr-FR,fr;q=0.9")
         .await
         .assert_inertia()
@@ -11,7 +11,7 @@ async fn pages_default_to_english(app: Application) {
 
 #[laravel::test]
 async fn pages_follow_the_browsers_language(app: Application) {
-    app.get("/admin/login")
+    app.get("/admin/forgot-password")
         .header("accept-language", "fr-FR,de-DE;q=0.9,en;q=0.8")
         .await
         .assert_inertia()
@@ -24,7 +24,7 @@ async fn a_chosen_locale_wins_over_the_browsers_language(app: Application) {
 
     response.assert_redirect().assert_session_has("locale", "de");
 
-    app.get("/admin/login")
+    app.get("/admin/forgot-password")
         .with_cookies_from(&response)
         .header("accept-language", "en")
         .await

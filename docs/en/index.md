@@ -42,4 +42,5 @@ CRUST (Content for Rust) is a content management system. You install it on a ser
 - [Settings](settings.md): make the site faster with the page cache, check how email is sent, and see what the installation runs on.
 - [API](api.md): let other applications read your published content, with tokens you hand out.
 - [Running CRUST on a server](deployment.md): build CRUST for production, keep it running, update it, and back it up.
+- [Running CRUST on Laravel Cloud](cloud.md): run CRUST without a server of your own, with a MySQL database and buckets.
 - [Email](email.md): let CRUST send email through SMTP, Mailgun, or Resend.

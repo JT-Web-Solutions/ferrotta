@@ -2,14 +2,12 @@
 //! language. They're kept in `content/websites.yaml`; the first one is the default website,
 //! which every installation has and which answers whatever no other website does.
 
-use std::path::PathBuf;
-
 use laravel::auth::Auth;
 use laravel::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::config::services::Site;
-use crate::content;
+use crate::content_files;
 use crate::locale;
 use crate::models::User;
 use crate::roles::Role;
@@ -61,14 +59,11 @@ impl Website {
 
     /// Every website, the default one first.
     pub async fn all() -> laravel::Result<Vec<Self>> {
-        let path = path();
-
-        let Ok(yaml) = tokio::fs::read_to_string(&path).await else {
+        let Some(yaml) = content_files::read(FILE).await? else {
             return Ok(vec![Self::standard()]);
         };
 
-        Self::parse(&yaml)
-            .map_err(|problem| laravel::Error::msg(format!("`{}` isn't valid: {problem}", path.display())))
+        Self::parse(&yaml).map_err(|problem| laravel::Error::msg(format!("`{FILE}` isn't valid: {problem}")))
     }
 
     /// Reads the websites from the contents of their YAML file, or says what's wrong with it.
@@ -107,16 +102,7 @@ impl Website {
 
         Self::parse(&yaml).map_err(laravel::Error::msg)?;
 
-        let path = path();
-        // Writing next to the file and renaming keeps a half-written file from ever being read.
-        let draft = path.with_extension("yaml.tmp");
-
-        if let Some(folder) = path.parent() {
-            tokio::fs::create_dir_all(folder).await?;
-        }
-
-        tokio::fs::write(&draft, yaml).await?;
-        tokio::fs::rename(&draft, &path).await?;
+        content_files::write(FILE, &yaml).await?;
 
         Ok(())
     }
@@ -282,9 +268,8 @@ impl Website {
     }
 }
 
-fn path() -> PathBuf {
-    content::folder("websites.yaml")
-}
+/// The file of the content folder these are kept in.
+const FILE: &str = "websites.yaml";
 
 /// The websites someone works on in the admin, and the one they are on right now.
 pub struct Workspace {

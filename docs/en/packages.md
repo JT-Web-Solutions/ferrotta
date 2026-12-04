@@ -40,13 +40,7 @@ CRUST comes ready-made in two forms, so you need neither Rust nor Node.js to run
 
     The first start generates the application key and creates the database.
 
-3. Create your first user. The command asks for a name, an email address, and a password, as described under [Create your first user](installation.md#create-your-first-user):
-
-    ```sh
-    docker compose exec crust crust-cms crust:install
-    ```
-
-4. Open <http://localhost:8000/admin> and [sign in](signing-in.md).
+3. Open <http://localhost:8000/admin>. A new installation asks for its first user there: enter a name, an email address, and a password, and you're signed in as the administrator.
 
 The container runs everything CRUST consists of: the server, the queue worker, and the scheduler. There's nothing else to start.
 

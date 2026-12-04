@@ -29,6 +29,11 @@ pub fn routes(route: &mut Router) {
             route.get("/login", admin::session::create);
             route.post("/login", admin::session::store);
 
+            route.get("/setup", admin::first_user::create);
+            route
+                .post("/setup", admin::first_user::store)
+                .middleware(Throttle::per_minute(5));
+
             route.get("/forgot-password", admin::forgot_password::create);
             route
                 .post("/forgot-password", admin::forgot_password::store)

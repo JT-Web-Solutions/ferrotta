@@ -120,7 +120,7 @@ Der Bereich **API** legt fest, wer deine veröffentlichten Inhalte aus anderen A
 
 ## Backups
 
-Im Bereich **Backups** legst du Backups deiner Website an, lädst sie herunter, stellst sie wieder her und löschst sie. [Deine Website sichern](deployment.md#deine-website-sichern) erklärt, was ein Backup enthält und wie das jeweils funktioniert.
+Im Bereich **Backups** legst du Backups deiner Website an, lädst sie herunter, stellst sie wieder her und löschst sie. [Deine Website sichern](deployment.md#deine-website-sichern) erklärt, was ein Backup enthält und wie das jeweils funktioniert. Mit einer [MySQL-Datenbank](deployment.md#eine-mysql-datenbank-verwenden) sagt der Bereich nur, dass CRUST sie nicht sichern kann.
 
 ## System
 

@@ -47,6 +47,8 @@ CRUST has no sign-up page, so nobody can register themselves. `crust:install` cr
 
 When it prints `CRUST is installed.`, the user can sign in. To add more people later, see [Users](users.md).
 
+An installation that has no user yet also asks for one in the browser: instead of the sign-in page, `/admin` shows **Create the first user**, with fields for the name, the email address, and the password. Whoever fills it in first becomes the administrator, so don't leave a new installation reachable without a user.
+
 You may run `crust:install` again at any time. It brings the database up to date and leaves everything else as it is: an installation that has users gets no new one. To create another administrator from the terminal, run `cargo run -- user:create`.
 
 ## Start CRUST

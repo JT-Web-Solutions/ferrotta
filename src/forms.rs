@@ -1,14 +1,13 @@
 //! Forms that visitors of the site fill in, such as a contact form. Each one is defined in
 //! `content/forms/{handle}.yaml`; what visitors send is kept in the database.
 
-use std::path::PathBuf;
-
 use laravel::time::civil;
 use laravel::validation::InvalidInput;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 use crate::content::{self, Field, FieldType, Label, Purpose, Tab, is_email};
+use crate::content_files;
 use crate::models::FormSubmission;
 
 fn yes() -> bool {
@@ -90,22 +89,7 @@ pub enum Closed {
 impl Form {
     /// Every form, ordered by handle.
     pub async fn all() -> laravel::Result<Vec<Self>> {
-        let mut handles = Vec::new();
-
-        // A site without a forms folder simply has no forms yet.
-        if let Ok(mut files) = tokio::fs::read_dir(directory()).await {
-            while let Some(file) = files.next_entry().await? {
-                let path = file.path();
-
-                if path.extension().is_some_and(|extension| extension == "yaml")
-                    && let Some(handle) = path.file_stem().and_then(|stem| stem.to_str())
-                {
-                    handles.push(handle.to_owned());
-                }
-            }
-        }
-
-        handles.sort();
+        let handles = content_files::names(FOLDER).await?;
 
         let mut forms = Vec::with_capacity(handles.len());
 
@@ -130,15 +114,15 @@ impl Form {
             return Ok(None);
         }
 
-        let path = directory().join(format!("{handle}.yaml"));
+        let path = format!("{FOLDER}/{handle}.yaml");
 
-        let Ok(yaml) = tokio::fs::read_to_string(&path).await else {
+        let Some(yaml) = content_files::read(&path).await? else {
             return Ok(None);
         };
 
         Self::parse(handle, &yaml)
             .map(Some)
-            .map_err(|problem| laravel::Error::msg(format!("`{}` isn't a valid form: {problem}", path.display())))
+            .map_err(|problem| laravel::Error::msg(format!("`{path}` isn\'t a valid form: {problem}")))
     }
 
     /// The form a template asks for while it's drawn, which can't wait for a file to be read.
@@ -147,7 +131,7 @@ impl Form {
             return None;
         }
 
-        let yaml = std::fs::read_to_string(directory().join(format!("{handle}.yaml"))).ok()?;
+        let yaml = content_files::read_now(&format!("{FOLDER}/{handle}.yaml"))?;
 
         Self::parse(handle, &yaml).ok()
     }
@@ -156,18 +140,7 @@ impl Form {
     ///
     /// Read without waiting, because the entry form asks for them while it's described.
     pub fn choices(locale: &str) -> Vec<Value> {
-        let mut handles: Vec<String> = std::fs::read_dir(directory())
-            .into_iter()
-            .flatten()
-            .flatten()
-            .filter_map(|file| {
-                let path = file.path();
-
-                (path.extension()? == "yaml").then(|| path.file_stem()?.to_str().map(str::to_owned))?
-            })
-            .collect();
-
-        handles.sort();
+        let handles = content_files::names_now(FOLDER);
 
         handles
             .iter()
@@ -181,14 +154,8 @@ impl Form {
         self.check().map_err(laravel::Error::msg)?;
 
         let yaml = serde_norway::to_string(self).map_err(|error| laravel::Error::msg(error.to_string()))?;
-        let directory = directory();
-        let path = directory.join(format!("{}.yaml", self.handle));
-        // Writing next to the file and renaming keeps a half-written file from ever being read.
-        let draft = directory.join(format!(".{}.yaml.tmp", self.handle));
 
-        tokio::fs::create_dir_all(&directory).await?;
-        tokio::fs::write(&draft, yaml).await?;
-        tokio::fs::rename(&draft, &path).await?;
+        content_files::write(&format!("{FOLDER}/{}.yaml", self.handle), &yaml).await?;
 
         Ok(())
     }
@@ -201,7 +168,7 @@ impl Form {
             .await?;
 
         crate::form_uploads::forget_form(&self.handle).await?;
-        tokio::fs::remove_file(directory().join(format!("{}.yaml", self.handle))).await?;
+        content_files::remove(&format!("{FOLDER}/{}.yaml", self.handle)).await?;
 
         Ok(())
     }
@@ -459,6 +426,5 @@ pub fn is_path(url: &str) -> bool {
     url.starts_with('/') && !url.starts_with("//") && !url.contains(char::is_whitespace)
 }
 
-fn directory() -> PathBuf {
-    content::folder("forms")
-}
+/// The folder of the content folder these files are kept in.
+const FOLDER: &str = "forms";

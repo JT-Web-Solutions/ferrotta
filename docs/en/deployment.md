@@ -54,6 +54,17 @@ Then set up the installation, from the folder that holds the program:
 
 It generates the key, creates the database, and asks for the first administrator, as described under [Installation](installation.md#create-your-first-user). Next, set up how CRUST [sends email](email.md).
 
+### Use a MySQL database
+
+CRUST keeps its data in the SQLite file unless you name a MySQL database in `.env` before you set up the installation:
+
+```ini
+DB_CONNECTION=mysql
+DATABASE_URL=mysql://user:password@127.0.0.1/crust
+```
+
+Create the empty database on your MySQL server first; `crust:install` creates its tables. With MySQL, [backups](#back-up-your-site) are up to you: CRUST's own back up the SQLite file only. SQLite is enough for most sites and needs no care. MySQL is for hosts without a lasting disk, such as [Laravel Cloud](cloud.md), and for several servers that share one database.
+
 ## Keep CRUST running
 
 CRUST consists of three things that have to run:
@@ -235,6 +246,7 @@ To move a site to another server, set CRUST up there, copy a backup over, and re
 
 ## What isn't possible yet
 
+- Backing up a MySQL database with CRUST, moving an installation from SQLite to MySQL, and a PostgreSQL database.
 - Uploading a backup's file in the admin, or restoring one straight from the bucket. Copy the file into `storage/backups/` on the server first.
 - Creating backups on a schedule from the admin. Use the [crontab](#back-up-every-night).
 - Sending backups anywhere but to a disk CRUST knows, such as to another server over SSH.

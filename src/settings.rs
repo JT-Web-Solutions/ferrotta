@@ -1,11 +1,9 @@
 //! What the admin's settings page changes, kept in `content/settings.yaml`.
 
-use std::path::PathBuf;
-
 use laravel::storage;
 use serde::{Deserialize, Serialize};
 
-use crate::content;
+use crate::content_files;
 
 /// The sign-in page shows the logo to people who aren't signed in, so it has to be public.
 pub const LOGO_DISK: &str = "public";
@@ -63,28 +61,16 @@ impl Default for PageCache {
 impl Settings {
     /// The settings as they were last saved. A site that never saved any has the defaults.
     pub async fn load() -> laravel::Result<Self> {
-        let path = path();
-
-        let Ok(yaml) = tokio::fs::read_to_string(&path).await else {
+        let Some(yaml) = content_files::read(FILE).await? else {
             return Ok(Self::default());
         };
 
-        serde_norway::from_str(&yaml)
-            .map_err(|problem| laravel::Error::msg(format!("`{}` isn't valid: {problem}", path.display())))
+        serde_norway::from_str(&yaml).map_err(|problem| laravel::Error::msg(format!("`{FILE}` isn't valid: {problem}")))
     }
 
     pub async fn save(&self) -> laravel::Result<()> {
         let yaml = serde_norway::to_string(self).map_err(|error| laravel::Error::msg(error.to_string()))?;
-        let path = path();
-        // Writing next to the file and renaming keeps a half-written file from ever being read.
-        let draft = path.with_extension("yaml.tmp");
-
-        if let Some(folder) = path.parent() {
-            tokio::fs::create_dir_all(folder).await?;
-        }
-
-        tokio::fs::write(&draft, yaml).await?;
-        tokio::fs::rename(&draft, &path).await?;
+        content_files::write(FILE, &yaml).await?;
 
         Ok(())
     }
@@ -100,6 +86,5 @@ impl Settings {
     }
 }
 
-fn path() -> PathBuf {
-    content::folder("settings.yaml")
-}
+/// The file of the content folder these are kept in.
+const FILE: &str = "settings.yaml";

@@ -1,6 +1,6 @@
 # CRUST
 
-CRUST (Content for Rust) is an open-source CMS built on [Laravel for Rust](https://laravel.com/rust/docs). You define your content in the admin, an Inertia + React app using shadcn/ui, and CRUST serves it as a website rendered from MiniJinja templates, or through an API to a frontend of your own. Content definitions are YAML files you can keep under version control; entries live in a single SQLite file.
+CRUST (Content for Rust) is an open-source CMS built on [Laravel for Rust](https://laravel.com/rust/docs). You define your content in the admin, an Inertia + React app using shadcn/ui, and CRUST serves it as a website rendered from MiniJinja templates, or through an API to a frontend of your own. Content definitions are YAML files you can keep under version control; entries live in a single SQLite file, or in MySQL where a host has no lasting disk, such as Laravel Cloud.
 
 > [!NOTE]
 > CRUST is at an early stage and grows with each release. The documentation describes only what works today, and every page ends with what isn't possible yet.
@@ -21,8 +21,9 @@ To run CRUST without building it, use the Docker image or the download of a [rel
 
 ```sh
 docker compose up -d
-docker compose exec crust crust-cms crust:install
 ```
+
+Then open <http://localhost:8000/admin>, which asks a new installation for its first user.
 
 [`compose.yaml`](compose.yaml) is all Docker needs. [Docker and downloads](docs/en/packages.md) explains both ways, including HTTPS, updates, and backups. The rest of this page is about working with CRUST's source.
 
@@ -71,7 +72,7 @@ The user documentation lives in [`docs/`](docs/README.md), starting at [docs/en/
 | Getting started | [Installation](docs/en/installation.md), [Docker and downloads](docs/en/packages.md), [Signing in](docs/en/signing-in.md), [Passwords](docs/en/passwords.md), [Two-factor sign-in](docs/en/two-factor.md), [The admin](docs/en/admin.md) |
 | Content | [Collections](docs/en/collections.md), [Entries](docs/en/entries.md), [Importing entries](docs/en/import.md), [Versions and approvals](docs/en/versions.md), [Globals](docs/en/globals.md), [Taxonomies](docs/en/taxonomies.md), [Assets](docs/en/assets.md) |
 | Website | [Your website](docs/en/site.md), [Page tree](docs/en/tree.md), [Navigation](docs/en/navigation.md), [Search and feeds](docs/en/search.md), [Search engines](docs/en/seo.md), [Redirects](docs/en/redirects.md), [Forms](docs/en/forms.md), [Websites](docs/en/websites.md) |
-| Running it | [Users](docs/en/users.md), [Activity](docs/en/activity.md), [Settings](docs/en/settings.md), [API](docs/en/api.md), [Email](docs/en/email.md), [Running CRUST on a server](docs/en/deployment.md) |
+| Running it | [Users](docs/en/users.md), [Activity](docs/en/activity.md), [Settings](docs/en/settings.md), [API](docs/en/api.md), [Email](docs/en/email.md), [Running CRUST on a server](docs/en/deployment.md), [Running CRUST on Laravel Cloud](docs/en/cloud.md) |
 
 ## Where things live
 
@@ -97,6 +98,7 @@ Run them with `cargo run -- <command>`, or with the built binary on a server.
 | `queue:work` | Publishes scheduled entries and sends email and webhooks |
 | `backup:create`, `backup:list`, `backup:restore` | Creates, lists, and restores backups of the database, the content files, and the uploads |
 | `pages:clear`, `pages:warm` | Clears the page cache, or draws every page ahead of the first visitor |
+| `content:import` | Brings the content folder into the database, where `CONTENT_STORE=database` keeps the structure |
 | `search:rebuild` | Builds the search index again |
 | `assets:import` | Adds files that are already on a disk to the asset library |
 | `mail:test` | Sends a test email |

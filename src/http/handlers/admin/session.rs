@@ -1,13 +1,13 @@
 use laravel::auth::Auth;
 use laravel::hash::Password;
-use laravel::inertia::{self, Inertia, Page, props};
+use laravel::inertia::{self, Inertia, props};
 use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
 use laravel::validation::{ValidRequest, invalid};
 
 use crate::activity::{self, Actor, Subject};
-use crate::http::handlers::admin::dashboard;
 use crate::http::handlers::admin::two_factor_challenge::{self, Pending};
+use crate::http::handlers::admin::{dashboard, first_user};
 use crate::locale;
 use crate::models::User;
 
@@ -25,8 +25,13 @@ pub struct Login {
 }
 
 #[laravel::auth::page(login)]
-pub async fn create() -> Page {
-    inertia::render("Admin/Login", props! {})
+pub async fn create() -> laravel::Result<Response> {
+    // Nobody can sign in to an installation without users, so it asks for its first one instead.
+    if first_user::is_needed().await? {
+        return Ok(redirect!(first_user::create).into_response());
+    }
+
+    Ok(inertia::render("Admin/Login", props! {}).into_response())
 }
 
 pub async fn store(auth: Auth<User>, session: Session, login: ValidRequest<Login>) -> laravel::Result<Redirect> {

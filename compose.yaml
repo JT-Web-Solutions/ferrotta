@@ -1,5 +1,5 @@
 # Runs CRUST from its ready-made image. Start it with: docker compose up -d
-# Then create the first user with: docker compose exec crust crust-cms crust:install
+# Then open http://localhost:8000/admin, which asks for the first user.
 services:
     crust:
         image: ghcr.io/jt-web-solutions/crust:latest

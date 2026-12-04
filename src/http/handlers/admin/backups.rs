@@ -32,6 +32,8 @@ pub async fn index() -> laravel::Result<Page> {
         "Admin/Settings/Backups",
         props! {
             backups => backups,
+            // Only SQLite's single file can be backed up from here.
+            available => backups::are_possible(),
             // The disk every new backup is copied to as well, if one is set.
             disk => backups::disk(),
         },
@@ -39,6 +41,8 @@ pub async fn index() -> laravel::Result<Page> {
 }
 
 pub async fn store(form: Valid<NewBackup>) -> laravel::Result<Redirect> {
+    laravel::abort_unless(backups::are_possible(), 404)?;
+
     let backup = backups::create(form.files.unwrap_or(false)).await?;
 
     // The backup is there either way; a copy that couldn't be sent is said, not hidden.

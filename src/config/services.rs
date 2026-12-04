@@ -38,15 +38,29 @@ pub struct Smtp {
 #[derive(Debug, Clone, Section)]
 pub struct Proxies {
     /// The addresses or networks of the reverse proxies whose word about the visitor is taken,
-    /// separated by commas, or `*` for whichever one calls. A proxy in another container isn't
-    /// on this machine's own address, so the default doesn't cover it.
-    #[env("TRUSTED_PROXIES", default = "127.0.0.1,::1")]
-    pub trusted: String,
+    /// separated by commas, or `*` for whichever one calls. Without it, a proxy on this machine
+    /// is trusted, which doesn't cover one in another container.
+    #[env("TRUSTED_PROXIES")]
+    pub trusted: Option<String>,
+    #[env("LARAVEL_CLOUD", default = false)]
+    pub on_laravel_cloud: bool,
 }
 
 impl Proxies {
-    pub fn trusted(&self) -> impl Iterator<Item = &str> {
-        self.trusted.split(',').map(str::trim).filter(|proxy| !proxy.is_empty())
+    /// The proxies to trust, or `None` to leave it to the framework, which knows Laravel
+    /// Cloud's own proxy as long as no list is given.
+    pub fn trusted(&self) -> Option<Vec<&str>> {
+        match &self.trusted {
+            Some(listed) => Some(
+                listed
+                    .split(',')
+                    .map(str::trim)
+                    .filter(|proxy| !proxy.is_empty())
+                    .collect(),
+            ),
+            None if self.on_laravel_cloud => None,
+            None => Some(vec!["127.0.0.1", "::1"]),
+        }
     }
 }
 
@@ -56,6 +70,13 @@ pub struct Content {
     /// The folder with `collections/*.yaml`, relative to the application's root unless absolute.
     #[env("CONTENT_PATH", default = "content")]
     pub path: String,
+    /// `files` keeps the structure in that folder. `database` keeps it in the database, for
+    /// servers whose disk doesn't last from one deployment to the next.
+    /// On Laravel Cloud, whose disk never lasts, `database` is the default.
+    #[env("CONTENT_STORE")]
+    pub store: Option<String>,
+    #[env("LARAVEL_CLOUD", default = false)]
+    pub on_laravel_cloud: bool,
 }
 
 /// Where backups are kept.

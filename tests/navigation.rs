@@ -251,7 +251,7 @@ fn a_menu_file_with_a_mistake_says_what_is_wrong() {
 #[laravel::test(app = app_with_own_content)]
 async fn an_item_can_lead_to_a_collections_list(app: Application) -> laravel::Result<()> {
     let user = User::factory().create().await?;
-    let content = app::content::folder("collections");
+    let content = app::content_files::folder("collections");
 
     std::fs::write(
         content.join("blog.yaml"),

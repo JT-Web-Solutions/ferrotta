@@ -4,15 +4,11 @@
 //! listeners, and changes to the files of the content folder by comparing the folder before and
 //! after the request, so nothing that saves a file has to report it.
 
-use std::collections::BTreeMap;
-use std::path::Path;
-use std::time::SystemTime;
-
 use laravel::context;
 use laravel::prelude::*;
 use serde::{Deserialize, Serialize};
 
-use crate::content;
+use crate::content_files;
 use crate::models::{Activity, User};
 
 const ACTOR: &str = "activity.actor";
@@ -114,44 +110,11 @@ pub async fn prune(days: i64) -> laravel::Result<u64> {
     Activity::query().filter(Activity::created_at.lt(oldest)).delete().await
 }
 
-/// The content folder's files with what tells a changed one apart.
-pub type Files = BTreeMap<String, (Option<SystemTime>, u64)>;
-
-pub fn content_files() -> Files {
-    let mut files = Files::new();
-
-    collect(&content::folder(""), "", &mut files);
-
-    files
-}
-
-fn collect(folder: &Path, prefix: &str, files: &mut Files) {
-    let Ok(children) = std::fs::read_dir(folder) else {
-        return;
-    };
-
-    for child in children.flatten() {
-        let name = child.file_name().to_string_lossy().into_owned();
-
-        // Files are written under a hidden name first and renamed once they're complete.
-        if name.starts_with('.') {
-            continue;
-        }
-
-        let Ok(metadata) = child.metadata() else {
-            continue;
-        };
-
-        if metadata.is_dir() {
-            collect(&child.path(), &format!("{prefix}{name}/"), files);
-        } else {
-            files.insert(format!("{prefix}{name}"), (metadata.modified().ok(), metadata.len()));
-        }
-    }
-}
-
 /// Records every file of the content folder that was added, changed, or deleted between two looks at it.
-pub async fn record_content_changes(before: &Files, after: &Files) -> laravel::Result<()> {
+pub async fn record_content_changes(
+    before: &content_files::Stamps,
+    after: &content_files::Stamps,
+) -> laravel::Result<()> {
     for (file, state) in after {
         match before.get(file) {
             None => record("created", file_subject(file)).await?,

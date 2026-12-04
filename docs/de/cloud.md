@@ -41,11 +41,26 @@
 
     Der erste bringt die Datenbank auf den neuesten Stand. Der zweite bringt die Dateien aus dem Ordner `content/` des Repositorys in die Datenbank, wie unter [Die Struktur deiner Website](#die-struktur-deiner-website) beschrieben.
 
-6. Füge einen **Background Process** hinzu, der `/var/www/bin/crust-cms queue:work` ausführt. Er versendet E-Mails und Webhooks und veröffentlicht geplante Einträge.
+6. Starte den Queue-Worker, der E-Mails und Webhooks versendet und geplante Einträge veröffentlicht. Von selbst läuft er nicht; siehe [Der Queue-Worker](#der-queue-worker).
 
 7. Schalte den **Scheduler** der Umgebung ein. Er räumt einmal am Tag auf, löscht etwa Uploads abgebrochener Formulare.
 
 8. Deploye und öffne dann `/admin` unter der Adresse, die Laravel Cloud deiner Anwendung gegeben hat.
+
+## Der Queue-Worker
+
+Es gibt zwei Wege, ihn zu betreiben. Ohne einen von beiden verlässt keine E-Mail CRUST, und geplante Einträge bleiben unveröffentlicht.
+
+**Ein Background Process** ist der einfachere:
+
+1. Wähle auf dem Canvas der Umgebung den **App**-Cluster.
+2. Wähle unter **Background processes** **New background process**.
+3. Lass **Queue worker** ausgewählt und stelle einen Prozess ein.
+4. Speichere und deploye die Umgebung erneut.
+
+Laravel Cloud lässt dann den Worker von CRUST laufen und startet ihn nach jedem Deployment neu. Wenn der App-Cluster schlafen geht, sobald niemand die Website besucht, schläft der Worker mit, und ein für die Nacht geplanter Eintrag geht live, wenn die Anwendung aufwacht. Um den Worker wach zu halten, schalte den Ruhezustand des Clusters aus oder füge einen eigenen Worker-Cluster hinzu.
+
+**Managed Queues** starten und skalieren die Worker für dich: Schalte sie für die Umgebung ein und trage `QUEUE_CONNECTION=cloud` bei ihren Variablen ein. Einen Background Process brauchst du dann nicht.
 
 ## Den ersten Benutzer anlegen
 

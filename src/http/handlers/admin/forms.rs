@@ -5,6 +5,7 @@ use laravel::validation::InvalidInput;
 use serde::Serialize;
 
 use super::collections::{TabInput, Texts, build_tabs, filled, single_page_as_fields};
+use crate::captcha;
 use crate::content::{Label, Purpose, is_email};
 use crate::forms::{Confirmation, Form, is_path, is_web_address};
 use crate::locale;
@@ -38,6 +39,7 @@ pub struct SaveForm {
     webhook: Option<String>,
     max_submissions: Option<u32>,
     closes_on: Option<String>,
+    captcha: Option<bool>,
 }
 
 #[laravel::input]
@@ -115,6 +117,7 @@ pub async fn store(form: Valid<NewForm>) -> laravel::Result<Redirect> {
         webhook: None,
         max_submissions: None,
         closes_on: None,
+        captcha: false,
     };
 
     form.save().await?;
@@ -128,7 +131,8 @@ pub async fn edit(Params(form): Params<String>) -> laravel::Result<Page> {
 
     Ok(inertia::render(
         "Admin/Forms/Edit",
-        props! { form => form.for_editing() },
+        // Whether a CAPTCHA is set up in `.env`, so the editor can say when the switch does nothing.
+        props! { form => form.for_editing(), captcha_ready => captcha::is_ready() },
     ))
 }
 
@@ -145,6 +149,7 @@ pub async fn update(Params(form): Params<String>, sent: Valid<SaveForm>) -> lara
     form.submit = sent.submit.as_ref().and_then(Label::from_texts);
     form.success = sent.success.as_ref().and_then(Label::from_texts);
     form.store = sent.store.unwrap_or(true);
+    form.captcha = sent.captcha.unwrap_or(false);
 
     form.redirect = given(sent.redirect.as_deref());
     if form
@@ -201,8 +206,11 @@ pub async fn update(Params(form): Params<String>, sent: Valid<SaveForm>) -> lara
         }
     }
 
-    // Answers that are neither kept nor passed on would be lost without anyone noticing.
-    if !form.store && form.notify.is_empty() && form.webhook.is_none() {
+    // A file has no other place than the submission it came with.
+    if !form.store && form.has_uploads() {
+        errors.add("store", "validation.form_upload_needs_store");
+    } else if !form.store && form.notify.is_empty() && form.webhook.is_none() {
+        // Answers that are neither kept nor passed on would be lost without anyone noticing.
         errors.add("store", "validation.form_keeps_nothing");
     }
 

@@ -100,6 +100,10 @@ pub fn routes(route: &mut Router) {
                         "/forms/{form}/submissions/{submission}",
                         admin::form_submissions::destroy,
                     );
+                    route.get(
+                        "/forms/{form}/submissions/{submission}/files/{field}",
+                        admin::form_submission_files::show,
+                    );
                     route.get("/forms/{form}/export", admin::form_exports::show);
                 });
                 route.middleware(permitted(&["forms.manage"])).group(|route| {

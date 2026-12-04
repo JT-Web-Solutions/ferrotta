@@ -58,6 +58,7 @@ Für Redakteure ändert sich nichts, bis du speicherst. Um deine Änderungen zu 
 | **Dateien** | Dieselbe Liste für Dateien jeder Art: Bilder, PDFs und Videos | Welche Dateien aus den [Assets](assets.md) es sind, in deiner Reihenfolge, etwa Downloads |
 | **Wiederholbare Gruppe** | Zeilen mit jeweils denselben Feldern, zum Beispiel eine Liste von Downloads mit Bezeichnung und Dateigröße | Die Zeilen in ihrer Reihenfolge |
 | **Inhaltsblöcke** | Blöcke verschiedener Art, die Redakteure frei hinzufügen und anordnen, etwa Text, eine Galerie oder ein Zitat: ein Seitenbaukasten | Die Blöcke in ihrer Reihenfolge, jeder mit seinem Typ |
+| **Formular** | Ein Dropdown mit den [Formularen](forms.md) deiner Website | Welches Formular die Seite zeigt; siehe [Ein Formular auf deine Website setzen](forms.md#ein-formular-auf-deine-website-setzen) |
 | **Abschnitt** | Eine Überschrift, auf Wunsch mit Text darunter, die das Formular gliedert | Nichts |
 
 Ein paar Einzelheiten, die du kennen solltest:

@@ -17,6 +17,10 @@ use crate::jobs::PostToWebhook;
 use crate::locale;
 use crate::mail::{FormConfirmation, FormNotification};
 use crate::models::FormSubmission;
+use crate::{captcha, form_uploads};
+
+/// The name the message about a CAPTCHA that wasn't passed is kept under, next to the fields' messages.
+pub const CAPTCHA: &str = "_captcha";
 
 /// The template that draws a form.
 pub const TEMPLATE: &str = "site._form";
@@ -97,6 +101,15 @@ pub fn shown(form: &Form, place: &Place<'_>, progress: &Progress, closed: Option
         "last": step + 1 == steps.len(),
         "submit": text(form.submit.as_ref(), "forms.submit"),
         "fields": fields,
+        // A form that takes files has to be sent in the way browsers send files.
+        "uploads": form.has_uploads(),
+        // The challenge stands on the last page, right before the form is sent.
+        "captcha": captcha::widget()
+            .filter(|_| form.captcha && step + 1 == steps.len())
+            .map(|mut widget| {
+                widget["error"] = json!(progress.errors.get(CAPTCHA).map(|key| locale::translate(locale, key)));
+                widget
+            }),
     })
 }
 
@@ -134,6 +147,11 @@ fn shown_field(form: &Form, field: &Field, progress: &Progress, locale: &str) ->
             Some(Value::Bool(on)) => json!(on),
             _ => json!(""),
         },
+        // A file that was sent on an earlier try is kept, since a browser can't fill the input in again.
+        "file": answer.filter(|answer| form_uploads::is_kept(answer)).map(form_uploads::described),
+        "accept": (field.kind == FieldType::Upload)
+            .then(|| form_uploads::EXTENSIONS.map(|extension| format!(".{extension}")).join(",")),
+        "max_megabytes": form_uploads::max_megabytes(),
         "error": progress.errors.get(&field.handle).map(|key| locale::translate(locale, key)),
         "show_if": field.show_if,
     })
@@ -248,7 +266,10 @@ pub async fn accept(form: &Form, site: &str, locale: &str, data: Map<String, Val
                 "form": form.handle,
                 "site": site,
                 "submitted_at": laravel::now().timestamp().to_string(),
-                "data": data,
+                "data": data
+                    .iter()
+                    .map(|(handle, answer)| (handle.clone(), form_uploads::described(answer)))
+                    .collect::<Map<String, Value>>(),
             }),
         }
         .dispatch()

@@ -213,7 +213,7 @@ export function EntryField({ field, path, value, errors, onChange }: Props) {
                     onChange={onChange}
                 />
             )}
-            {field.type === 'select' && (
+            {(field.type === 'select' || field.type === 'form') && (
                 <NativeSelect
                     {...control}
                     className="w-full"

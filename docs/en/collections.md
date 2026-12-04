@@ -58,6 +58,7 @@ Nothing changes for editors until you save. To throw away what you changed, leav
 | **Files** | The same list for files of any kind: pictures, PDFs, and videos | Which files of the [assets](assets.md) they are, in your order, such as downloads |
 | **Repeating group** | Rows that each hold the same fields, such as a list of downloads with a label and a file size | The rows, in their order |
 | **Content blocks** | Blocks of different kinds that editors add and arrange freely, such as text, a gallery, or a quote: a page builder | The blocks, in their order, each with its kind |
+| **Form** | A dropdown with the [forms](forms.md) of your site | Which form the page shows; see [Put a form on your site](forms.md#put-a-form-on-your-site) |
 | **Section** | A heading, with optional text below it, that divides the form | Nothing |
 
 A few details worth knowing:

@@ -3,6 +3,7 @@ use laravel::prelude::*;
 use serde::Serialize;
 use serde_json::{Value, json};
 
+use crate::form_uploads;
 use crate::forms::{Answer, Form};
 use crate::locale;
 use crate::models::FormSubmission;
@@ -67,6 +68,7 @@ pub async fn show(Params((form, submission)): Params<(String, i64)>, request: Re
             answers.push(Answer {
                 handle: handle.clone(),
                 label: handle.clone(),
+                file: false,
                 value: match value {
                     Value::String(text) => text.clone(),
                     other => other.to_string(),
@@ -87,13 +89,16 @@ pub async fn show(Params((form, submission)): Params<(String, i64)>, request: Re
 pub async fn destroy(Params((form, submission)): Params<(String, i64)>, request: Request) -> laravel::Result<Redirect> {
     let form = Form::find(&form).await?.or_abort(404)?;
 
-    found(&form, submission, &request).await?.delete().await?;
+    let submission = found(&form, submission, &request).await?;
+
+    form_uploads::forget_submission(&submission).await?;
+    submission.delete().await?;
 
     Ok(redirect!(index, form.handle).with("status", "forms.submission_deleted"))
 }
 
 /// A submission of this form that was sent on the website the user works on.
-async fn found(form: &Form, id: i64, request: &Request) -> laravel::Result<FormSubmission> {
+pub(super) async fn found(form: &Form, id: i64, request: &Request) -> laravel::Result<FormSubmission> {
     let workspace = Workspace::of(request).await?;
     let website = workspace.current()?;
 

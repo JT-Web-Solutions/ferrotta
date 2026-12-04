@@ -14,6 +14,7 @@ pub mod entry_options;
 pub mod entry_previews;
 pub mod forgot_password;
 pub mod form_exports;
+pub mod form_submission_files;
 pub mod form_submissions;
 pub mod forms;
 pub mod global_blueprints;

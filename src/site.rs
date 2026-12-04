@@ -570,9 +570,17 @@ impl<'a> Site<'a> {
                 "label": field.options.get(text).map(|label| label.in_locale(self.website.locale())),
             }),
             FieldType::Checkboxes | FieldType::Rating => stored.cloned().unwrap_or_default(),
-            FieldType::Text | FieldType::Textarea | FieldType::Section | FieldType::Email | FieldType::Phone => {
+            // The handle of the form, which a template hands to `form()`.
+            FieldType::Text
+            | FieldType::Textarea
+            | FieldType::Section
+            | FieldType::Email
+            | FieldType::Phone
+            | FieldType::Form => {
                 json!(text)
             }
+            // Only forms take files, and their answers aren't shown on the site.
+            FieldType::Upload => Value::Null,
         }
     }
 }

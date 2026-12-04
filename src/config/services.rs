@@ -50,6 +50,26 @@ pub struct Assets {
     pub max_upload_mb: u64,
 }
 
+/// What visitors may send through forms.
+#[derive(Debug, Clone, Section)]
+pub struct Forms {
+    /// The largest file a form takes, in megabytes.
+    #[env("FORMS_MAX_UPLOAD_MB", default = 10)]
+    pub max_upload_mb: u64,
+}
+
+/// The service that tells people from programs before a form is sent.
+#[derive(Debug, Clone, Section)]
+pub struct Captcha {
+    /// `turnstile`, `hcaptcha`, or `recaptcha`. Empty for none.
+    #[env("CAPTCHA_PROVIDER", default = "")]
+    pub provider: String,
+    #[env("CAPTCHA_SITE_KEY", default = "")]
+    pub site_key: String,
+    #[env("CAPTCHA_SECRET", default = "")]
+    pub secret: String,
+}
+
 /// How the site presents itself to visitors.
 #[derive(Debug, Clone, Section)]
 pub struct Site {

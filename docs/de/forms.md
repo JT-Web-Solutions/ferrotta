@@ -2,7 +2,7 @@
 
 Über Formulare schreiben dir die Besucher deiner Website: ein Kontaktformular, die Anmeldung zu einer Veranstaltung, eine Umfrage. Du baust ein Formular im Admin aus Fragen, setzt es auf eine Seite und liest unter **Formulare**, was Besucher gesendet haben.
 
-Ein Formular kann seine Fragen auf mehreren Seiten stellen, eine Frage erst nach einer bestimmten Antwort zeigen, E-Mails versenden und jede Einsendung an einen anderen Dienst weitergeben.
+Ein Formular kann seine Fragen auf mehreren Seiten stellen, eine Frage erst nach einer bestimmten Antwort zeigen, Dateien annehmen, ein CAPTCHA verlangen, E-Mails versenden und jede Einsendung an einen anderen Dienst weitergeben.
 
 > [!NOTE]
 > Was du hier tun kannst, hängt von deiner Rolle ab. Einsendungen lesen, exportieren und löschen braucht das Recht **Einsendungen lesen**; Formulare anlegen, ändern und löschen braucht **Formulare verwalten**. Die Rolle Redakteur, die CRUST mitbringt, hat das erste; siehe [Rollen](users.md#rollen).
@@ -39,6 +39,7 @@ Besucher sehen das geänderte Formular, sobald du speicherst.
 | **Checkboxen** | Dieselben Optionen, von denen beliebig viele gewählt werden können | Die gespeicherten Werte der gewählten Optionen |
 | **Schalter** | Ein einzelnes Häkchen mit der Bezeichnung daneben, etwa für eine Einwilligung | Ja oder nein |
 | **Bewertung** | Fünf Sterne, von denen Besucher einen bis fünf wählen | Eine Zahl von 1 bis 5 |
+| **Datei-Upload** | Ein Button, um eine Datei zu wählen; siehe [Besucher Dateien senden lassen](#besucher-dateien-senden-lassen) | Die Datei, dort, wo nur der Admin sie erreicht |
 | **Abschnitt** | Eine Überschrift, wahlweise mit Text darunter, die das Formular gliedert | Nichts |
 
 Felder, die Inhalte statt einer Antwort enthalten, etwa **Formatierter Text**, **Bild** oder **Inhaltsblöcke**, gehören zu [Sammlungen](collections.md#feldtypen) und lassen sich einem Formular nicht hinzufügen.
@@ -90,6 +91,24 @@ Solange ein Feld verborgen ist, wird es nicht abgefragt, auch wenn es ein Pflich
 
 Ein Feld hat eine Bedingung. Mehrere zu verknüpfen oder eine ganze Seite zu überspringen ist noch nicht möglich.
 
+### Besucher Dateien senden lassen
+
+Ein Feld vom Typ **Datei-Upload** nimmt eine Datei an, etwa einen Lebenslauf oder das Foto eines beschädigten Pakets:
+
+- Besucher können Bilder (JPEG, PNG, GIF, WebP, HEIC), PDFs, Text- und CSV-Dateien, Office-Dokumente (Word, Excel, PowerPoint, OpenDocument, RTF) und ZIP-Archive senden. Andere Dateien werden abgelehnt.
+- Eine Datei darf bis zu 10 MB groß sein. `FORMS_MAX_UPLOAD_MB` in `.env` ändert das; alles, was ein Besucher mit einer Seite sendet, darf zusammen nicht mehr als 16 MB haben.
+- Muss ein anderes Feld der Seite korrigiert werden, bleibt die Datei erhalten, und das Formular sagt, welche Datei es hat.
+
+Dateien gehören nicht zu deinen [Assets](assets.md) und haben keine Adresse auf der Website. Sie liegen in `storage/app/private/form-uploads`, und nur wer Einsendungen lesen darf, kann sie herunterladen; siehe [Lesen, was Besucher gesendet haben](#lesen-was-besucher-gesendet-haben). E-Mails und der Webhook nennen eine Datei und ihre Größe, enthalten sie aber nicht.
+
+Ein Formular mit einem Feld vom Typ **Datei-Upload** muss seine Einsendungen speichern, weil die Dateien keinen anderen Ort haben.
+
+Eine Datei, die mit einem Formular gesendet wurde, das niemand abgeschlossen hat, bleibt zurück. Dieser Befehl entfernt solche Dateien, sobald sie älter als ein Tag sind; führe ihn hin und wieder aus, zum Beispiel jede Nacht:
+
+```shell
+laravel forms:prune-uploads
+```
+
 ## Festlegen, was mit den Antworten geschieht
 
 Die Karten unter den Fragen legen fest, was das Formular sagt und wohin die Antworten gehen. Wähle **Speichern**, nachdem du sie geändert hast.
@@ -135,15 +154,32 @@ Ein geschlossenes Formular sagt das anstelle seiner Fragen. Lass beides leer, da
 
 ## Ein Formular auf deine Website setzen
 
-Jedes Formular hat eine eigene Seite unter `/forms/`, gefolgt von seinem Handle, etwa `/forms/contact`. **Formular öffnen** oben auf der Seite des Formulars im Admin führt dorthin. Verlinke sie aus einem [Menü](navigation.md) oder aus jedem Text.
+Es gibt drei Wege, und ein Formular kann auf allen zugleich gezeigt werden.
 
-Um ein Formular innerhalb einer anderen Seite zu zeigen, rufe im [Template](site.md#das-aussehen-einer-seite-ändern) der Seite `form()` mit dem Handle des Formulars auf:
+### Auf der Seite eines Eintrags
+
+Redakteure wählen ein Formular in einem Eintrag aus, so wie sie ein Bild wählen:
+
+1. Öffne den Blueprint der Sammlung und füge ein Feld vom Typ **Formular** hinzu; siehe [Sammlungen](collections.md#feldtypen). Damit Redakteure Formulare frei zwischen anderen Inhalten platzieren können, füge das Feld stattdessen einem [Blocktyp](collections.md#blocktypen) hinzu, etwa einem Block namens „Formular“.
+2. Speichere den Blueprint, öffne einen Eintrag und wähle das Formular im neuen Feld.
+
+Die Seiten, die CRUST mitbringt, zeigen das Formular dort, wo das Feld steht. Ein eigenes Template übergibt das Feld an `form()`, wie in `{{ form(entry.contact) }}`, oder `{{ form(block.which) }}` für einen Block. Ein Feld, das leer geblieben ist, zeigt nichts.
+
+### Auf einer eigenen Seite
+
+Jedes Formular hat eine Seite unter `/forms/`, gefolgt von seinem Handle, etwa `/forms/contact`. **Formular öffnen** oben auf der Seite des Formulars im Admin führt dorthin. Verlinke sie aus einem [Menü](navigation.md) oder aus jedem Text.
+
+### In einem Template
+
+Um dasselbe Formular auf jeder Seite zu zeigen, die ein [Template](site.md#das-aussehen-einer-seite-ändern) zeichnet, rufe `form()` mit dem Handle des Formulars auf:
 
 ```html
 {{ form("contact") }}
 ```
 
-Ein Handle, das kein Formular hat, zeigt nichts. Ein Formular im Admin für einen einzelnen Eintrag auszuwählen, ohne Template, ist noch nicht möglich.
+Ein Handle, das kein Formular hat, zeigt nichts.
+
+### Wie ein Formular auf der Seite funktioniert
 
 Das Formular sendet seine Antworten, ohne die Seite zu verlassen. In einem Browser ohne JavaScript führt das Abschicken der ersten Seite zur eigenen Seite des Formulars, wo es genauso funktioniert, nur mit neu geladenen Seiten.
 
@@ -155,11 +191,11 @@ Mit mehr als einer [Website](websites.md) zeigt ein Formular die Bezeichnungen i
 
 1. Wähle **Formulare**, dann den Namen des Formulars.
 2. Die Liste zeigt die Einsendungen der Website, die oben im Admin gewählt ist, das Neueste zuerst, mit den Antworten auf die ersten drei Fragen.
-3. Wähle das Datum einer Einsendung, um alle ihre Antworten zu lesen.
+3. Wähle das Datum einer Einsendung, um alle ihre Antworten zu lesen. Eine Datei, die ein Besucher gesendet hat, ist ein Link, der sie herunterlädt.
 
 **Als CSV exportieren** lädt alle Einsendungen der Liste als Datei herunter, die Tabellenprogramme öffnen, mit einer Spalte pro Frage.
 
-Um eine Einsendung zu entfernen, öffne sie, wähle **Einsendung löschen** und bestätige. Sie ist endgültig weg.
+Um eine Einsendung zu entfernen, öffne sie, wähle **Einsendung löschen** und bestätige. Sie ist endgültig weg, ebenso ihre Dateien.
 
 ## Einsendungen an einen anderen Dienst weitergeben
 
@@ -174,13 +210,38 @@ Ein Formular mit einem **Webhook** sendet jede Einsendung als `POST`-Anfrage mit
 }
 ```
 
-`data` enthält die Antworten unter den Handles ihrer Felder. Antwortet die Adresse nicht innerhalb von zehn Sekunden mit Erfolg, versucht CRUST es nach zehn Sekunden und noch einmal nach einer Minute erneut und gibt dann auf. Die Einsendung selbst bleibt in jedem Fall gespeichert.
+`data` enthält die Antworten unter den Handles ihrer Felder. Eine Datei wird mit `name` und `size` angegeben. Antwortet die Adresse nicht innerhalb von zehn Sekunden mit Erfolg, versucht CRUST es nach zehn Sekunden und noch einmal nach einer Minute erneut und gibt dann auf. Die Einsendung selbst bleibt in jedem Fall gespeichert.
 
 ## Schutz vor Spam
 
 Jedes Formular hat ein Feld, das Menschen nicht sehen. Einem Programm, das es ausfüllt, wird wie einem Besucher gedankt, und was es gesendet hat, wird verworfen. Von einer Adresse können außerdem höchstens 30 Formularseiten pro Minute gesendet werden.
 
-Ein CAPTCHA gibt es noch nicht.
+### Ein CAPTCHA verlangen
+
+Mit einem CAPTCHA bestehen Besucher eine kurze Prüfung, bevor das Formular abgeschickt wird. CRUST arbeitet mit drei Diensten; jeder gibt dir einen Site-Key und einen Secret-Key, sobald du deine Website dort angemeldet hast:
+
+| `CAPTCHA_PROVIDER` | Dienst |
+| --- | --- |
+| `turnstile` | Cloudflare Turnstile |
+| `hcaptcha` | hCaptcha |
+| `recaptcha` | Google reCAPTCHA v2 („Ich bin kein Roboter“) |
+
+1. Trage den Dienst und seine Schlüssel in `.env` ein und starte CRUST neu:
+
+    ```ini
+    CAPTCHA_PROVIDER=turnstile
+    CAPTCHA_SITE_KEY=your-site-key
+    CAPTCHA_SECRET=your-secret-key
+    ```
+
+2. Öffne das Formular, schalte unter **Schutz vor Spam** **CAPTCHA verlangen** ein und wähle **Speichern**.
+
+Die Prüfung erscheint über dem Button, der das Formular abschickt, auf der letzten Seite. Ein Formular, das ohne bestandene Prüfung gesendet wird, kommt mit den Antworten und der Bitte um Bestätigung zurück. Solange kein Dienst eingerichtet ist, bewirkt der Schalter nichts, und das Formular sagt das im Admin.
+
+Gut zu wissen:
+
+- Die Prüfung zeichnet das Skript des Dienstes; Besucher brauchen für ein Formular mit CAPTCHA also JavaScript, und ihr Browser spricht mit dem Dienst. Erwähne den Dienst in deiner Datenschutzerklärung.
+- Ist der Dienst nicht erreichbar, wird das Formular nicht gesendet, statt alles durchzulassen.
 
 ## Wo Formulare gespeichert sind
 
@@ -195,11 +256,10 @@ Das Formular und alles, was Besucher darüber gesendet haben, ist endgültig weg
 
 ## Was noch nicht möglich ist
 
-- Dateien mit einem Formular hochladen.
+- Mehr als eine Datei pro Upload-Feld und Dateien als Anhang der E-Mails.
 - Felder für eine Adresse, eine Unterschrift oder eine Rangfolge sowie die Auswahl zwischen Bildern.
 - Mehr als eine Bedingung pro Feld und das Überspringen von Seiten abhängig von einer Antwort.
-- Ein CAPTCHA und die Beschränkung eines Formulars auf angemeldete Besucher.
+- Andere CAPTCHA-Dienste als die drei oben und die Beschränkung eines Formulars auf angemeldete Besucher.
 - Diagramme der Antworten. Der Export enthält alles für eine Tabellenkalkulation.
 - Einsendungen direkt an einen Newsletter- oder CRM-Dienst weitergeben. Ein Webhook erreicht Dienste, die einen annehmen.
-- Ein Formular im Admin für einen Eintrag auswählen; ein Template zeigt es.
 - Das Handle eines Formulars umbenennen.

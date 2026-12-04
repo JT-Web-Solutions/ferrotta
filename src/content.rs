@@ -150,6 +150,8 @@ fn as_answer(value: &Value) -> Option<String> {
         Value::String(text) if !text.is_empty() => Some(text.clone()),
         Value::Number(number) => Some(number.to_string()),
         Value::Bool(true) => Some("true".to_owned()),
+        // A file that was sent along counts as an answer, under its name.
+        Value::Object(file) => file.get("name").and_then(Value::as_str).map(str::to_owned),
         _ => None,
     }
 }
@@ -191,7 +193,9 @@ pub enum FieldType {
     Group,
     /// Blocks of different kinds in an order of the editor's choice, each with its kind's fields.
     Blocks,
-    /// An email address. Like the four types below, only forms have it.
+    /// A form of the site that the page shows, by its handle.
+    Form,
+    /// An email address. Like the five types below, only forms have it.
     Email,
     Phone,
     /// One of the options, all of them in view.
@@ -200,6 +204,8 @@ pub enum FieldType {
     Checkboxes,
     /// A number of stars, from one to five.
     Rating,
+    /// A file the visitor sends along, kept where only the admin reaches it.
+    Upload,
     /// A heading that divides the form; it stores nothing.
     Section,
 }
@@ -214,7 +220,7 @@ impl FieldType {
     pub fn only_in_forms(self) -> bool {
         matches!(
             self,
-            Self::Email | Self::Phone | Self::Radio | Self::Checkboxes | Self::Rating
+            Self::Email | Self::Phone | Self::Radio | Self::Checkboxes | Self::Rating | Self::Upload
         )
     }
 
@@ -932,6 +938,16 @@ impl Field {
             };
         }
 
+        if self.kind == FieldType::Upload {
+            return match value {
+                // Only the server puts a file's record here; see `form_uploads::keep`.
+                Some(file) if crate::form_uploads::is_kept(file) => Ok(file.clone()),
+                None | Some(Value::Null) if self.required => Err("validation.required"),
+                None | Some(Value::Null) => Ok(Value::Null),
+                Some(_) => Err("validation.invalid"),
+            };
+        }
+
         if self.kind == FieldType::Number {
             let number = match value {
                 None | Some(Value::Null) => None,
@@ -999,6 +1015,7 @@ impl Field {
             FieldType::Select | FieldType::Radio if !self.options.contains_key(text) => Err("validation.option"),
             FieldType::Email if !is_email(text) => Err("validation.email"),
             FieldType::Phone if !is_phone(text) => Err("validation.phone"),
+            FieldType::Form if crate::forms::Form::find_now(text).is_none() => Err("validation.form_missing"),
             FieldType::Email | FieldType::Phone if text.chars().count() > 255 => Err("validation.too_long"),
             FieldType::Text if text.contains('\n') => Err("validation.single_line"),
             _ => Ok(Value::String(text.to_owned())),
@@ -1018,6 +1035,12 @@ impl Field {
             .iter()
             .map(|(value, label)| serde_json::json!({ "value": value, "label": label.in_locale(locale) }))
             .collect();
+        // An editor chooses among the forms the site has right now.
+        let options = if self.kind == FieldType::Form {
+            crate::forms::Form::choices(locale)
+        } else {
+            options
+        };
         let fields: Vec<Value> = self.fields.iter().map(|field| field.for_admin(locale)).collect();
         let sets: Vec<Value> = self
             .sets

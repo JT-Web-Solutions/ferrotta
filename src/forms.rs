@@ -60,6 +60,9 @@ pub struct Form {
     /// The last day the form takes submissions, such as `2026-12-24`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub closes_on: Option<civil::Date>,
+    /// Whether visitors prove they're people before the form is sent, once a CAPTCHA is set up.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub captcha: bool,
 }
 
 /// The email that confirms a submission to the person who sent it.
@@ -149,6 +152,30 @@ impl Form {
         Self::parse(handle, &yaml).ok()
     }
 
+    /// The forms an editor can put on a page, each with its handle as `value` and its name as `label`.
+    ///
+    /// Read without waiting, because the entry form asks for them while it's described.
+    pub fn choices(locale: &str) -> Vec<Value> {
+        let mut handles: Vec<String> = std::fs::read_dir(directory())
+            .into_iter()
+            .flatten()
+            .flatten()
+            .filter_map(|file| {
+                let path = file.path();
+
+                (path.extension()? == "yaml").then(|| path.file_stem()?.to_str().map(str::to_owned))?
+            })
+            .collect();
+
+        handles.sort();
+
+        handles
+            .iter()
+            .filter_map(|handle| Self::find_now(handle))
+            .map(|form| serde_json::json!({ "value": form.handle, "label": form.title.in_locale(locale) }))
+            .collect()
+    }
+
     /// Writes the form to its YAML file, creating the forms folder if needed.
     pub async fn save(&self) -> laravel::Result<()> {
         self.check().map_err(laravel::Error::msg)?;
@@ -173,6 +200,7 @@ impl Form {
             .delete()
             .await?;
 
+        crate::form_uploads::forget_form(&self.handle).await?;
         tokio::fs::remove_file(directory().join(format!("{}.yaml", self.handle))).await?;
 
         Ok(())
@@ -231,6 +259,10 @@ impl Form {
             ));
         }
 
+        if !self.store && self.has_uploads() {
+            return Err("a form that takes files has to keep its submissions".to_owned());
+        }
+
         if self.webhook.as_deref().is_some_and(|url| !is_web_address(url)) {
             return Err("`webhook` must be an address that starts with `https://` or `http://`".to_owned());
         }
@@ -244,6 +276,11 @@ impl Form {
         }
 
         Ok(())
+    }
+
+    /// Whether the form asks for a file.
+    pub fn has_uploads(&self) -> bool {
+        self.all_fields().any(|field| field.kind == FieldType::Upload)
     }
 
     pub fn is_email_field(&self, handle: &str) -> bool {
@@ -350,6 +387,7 @@ impl Form {
                 .map(option)
                 .collect::<Vec<_>>()
                 .join(", "),
+            Some(Value::Object(file)) => file.get("name").and_then(Value::as_str).unwrap_or_default().to_owned(),
             Some(Value::Bool(on)) => crate::locale::translate(locale, if *on { "forms.yes" } else { "forms.no" }),
             Some(Value::Number(number)) if field.kind == FieldType::Rating => {
                 format!("{number} / {}", content::STARS)
@@ -367,6 +405,7 @@ impl Form {
                 handle: field.handle.clone(),
                 label: field.label_in(locale),
                 value: Self::readable(field, data.get(&field.handle), locale),
+                file: data.get(&field.handle).is_some_and(crate::form_uploads::is_kept),
             })
             .collect()
     }
@@ -392,6 +431,7 @@ impl Form {
             "webhook": self.webhook,
             "max_submissions": self.max_submissions,
             "closes_on": self.closes_on,
+            "captcha": self.captcha,
         })
     }
 }
@@ -402,6 +442,8 @@ pub struct Answer {
     pub handle: String,
     pub label: String,
     pub value: String,
+    /// Whether the answer is a file, which the admin offers to download.
+    pub file: bool,
 }
 
 /// Whether a text is an address on the web.

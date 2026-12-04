@@ -202,6 +202,7 @@ Was der Wert eines Feldes ist, hängt von seinem Typ ab:
 | **Dateien** | Eine Liste von Dateien, jede mit `url`, `name`, `type`, `size` und mehr | `{% for file in entry.downloads %}<a href="{{ file.url }}">{{ file.name }}</a>{% endfor %}` |
 | **Einträge** | Eine Liste der verknüpften Einträge, jeweils mit `title`, `slug` und `url` | `{% for item in entry.related %}…{% endfor %}` |
 | **Wiederholbare Gruppe** | Eine Liste von Zeilen; jede Zeile enthält ihre Felder nach Handle | `{% for step in entry.steps %}{{ step.name }}{% endfor %}` |
+| **Formular** | Das Handle des gewählten [Formulars](forms.md#ein-formular-auf-deine-website-setzen), oder nichts | `{{ form(entry.contact) }}` |
 | **Inhaltsblöcke** | Eine Liste von Blöcken; jeder Block enthält seinen Typ als `type` und seine Felder nach Handle, siehe [Inhaltsblöcke in Templates](#inhaltsblöcke-in-templates) | `{% for block in entry.content %}…{% endfor %}` |
 
 Verknüpfte Einträge, die Entwürfe oder geplant sind, fehlen in der Liste. Die `url` eines verknüpften Eintrags ist leer, wenn seine Sammlung keine Adresse hat.

@@ -202,6 +202,7 @@ What a field's value is depends on its type:
 | **Files** | A list of files, each with `url`, `name`, `type`, `size`, and more | `{% for file in entry.downloads %}<a href="{{ file.url }}">{{ file.name }}</a>{% endfor %}` |
 | **Entries** | A list of the linked entries, each with `title`, `slug`, and `url` | `{% for item in entry.related %}…{% endfor %}` |
 | **Repeating group** | A list of rows; each row holds its fields by handle | `{% for step in entry.steps %}{{ step.name }}{% endfor %}` |
+| **Form** | The handle of the chosen [form](forms.md#put-a-form-on-your-site), or nothing | `{{ form(entry.contact) }}` |
 | **Content blocks** | A list of blocks; each block holds its kind as `type` and its fields by handle, see [Content blocks in templates](#content-blocks-in-templates) | `{% for block in entry.content %}…{% endfor %}` |
 
 Linked entries that are drafts or scheduled are left out of the list. A linked entry's `url` is empty when its collection has no address.

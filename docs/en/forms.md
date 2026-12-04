@@ -2,7 +2,7 @@
 
 Forms let visitors of your site write to you: a contact form, a signup for an event, a survey. You build a form in the admin from questions, put it on a page, and read what visitors sent under **Forms**.
 
-A form can ask its questions on several pages, show a question only after a certain answer, send emails, and pass every submission on to another service.
+A form can ask its questions on several pages, show a question only after a certain answer, take files, ask for a CAPTCHA, send emails, and pass every submission on to another service.
 
 > [!NOTE]
 > What you can do here depends on your role. Reading, exporting, and deleting submissions needs the right **Read submissions**; creating, changing, and deleting forms needs **Manage forms**. The editor role that comes with CRUST has the first; see [Roles](users.md#roles).
@@ -39,6 +39,7 @@ Visitors see the changed form as soon as you save.
 | **Checkboxes** | The same options, of which any number can be chosen | The stored values of the chosen options |
 | **Toggle** | A single box to tick, with the label next to it, such as a consent | Yes or no |
 | **Rating** | Five stars, of which visitors choose one to five | A number from 1 to 5 |
+| **File upload** | A button to choose one file; see [Let visitors send files](#let-visitors-send-files) | The file, where only the admin reaches it |
 | **Section** | A heading, with optional text below it, that divides the form | Nothing |
 
 Fields that hold content rather than an answer, such as **Rich text**, **Image**, or **Content blocks**, belong to [collections](collections.md#field-types) and can't be added to a form.
@@ -90,6 +91,24 @@ While a field is hidden, it isn't asked for, even when it's required, and nothin
 
 A field has one condition. Combining several, or skipping a whole page, isn't possible yet.
 
+### Let visitors send files
+
+A **File upload** field takes one file, such as a CV or a photo of a damaged parcel:
+
+- Visitors can send pictures (JPEG, PNG, GIF, WebP, HEIC), PDFs, text and CSV files, office documents (Word, Excel, PowerPoint, OpenDocument, RTF), and ZIP archives. Other files are turned down.
+- A file may have up to 10 MB. `FORMS_MAX_UPLOAD_MB` in `.env` changes that; everything a visitor sends with one page can't be more than 16 MB.
+- When another field of the page has to be corrected, the file stays, and the form says which file it has.
+
+Files aren't part of your [assets](assets.md) and have no address on the site. They lie in `storage/app/private/form-uploads`, and only someone who may read submissions can download them; see [Read what visitors sent](#read-what-visitors-sent). Emails and the webhook name a file and its size, but don't carry it.
+
+A form with a **File upload** field has to keep its submissions, because the files have no other place.
+
+A file that was sent with a form nobody finished stays behind. This command removes such files once they're older than a day; run it now and then, for example every night:
+
+```shell
+laravel forms:prune-uploads
+```
+
 ## Decide what happens with the answers
 
 The cards below the questions set what the form says and where the answers go. Select **Save** after changing them.
@@ -135,15 +154,32 @@ A closed form says so in place of its questions. Leave both empty to keep the fo
 
 ## Put a form on your site
 
-Every form has a page of its own at `/forms/` followed by its handle, such as `/forms/contact`. **Open form** at the top of the form's page in the admin takes you there. Link to it from a [menu](navigation.md) or from any text.
+There are three ways, and a form can be shown in all of them at once.
 
-To show a form inside another page, call `form()` with the form's handle in the page's [template](site.md#change-what-a-page-looks-like):
+### On an entry's page
+
+Editors choose a form in an entry, like they choose a picture:
+
+1. Open the collection's blueprint and add a field of the type **Form**; see [Collections](collections.md#field-types). To let editors place forms freely among other content, add the field to a [kind of block](collections.md#kinds-of-blocks) instead, such as a block named "Form".
+2. Save the blueprint, open an entry, and choose the form in the new field.
+
+The pages CRUST comes with show the form where the field stands. A template of your own hands the field to `form()`, as in `{{ form(entry.contact) }}`, or `{{ form(block.which) }}` for a block. A field that was left empty shows nothing.
+
+### On a page of its own
+
+Every form has a page at `/forms/` followed by its handle, such as `/forms/contact`. **Open form** at the top of the form's page in the admin takes you there. Link to it from a [menu](navigation.md) or from any text.
+
+### In a template
+
+To show the same form on every page a [template](site.md#change-what-a-page-looks-like) draws, call `form()` with the form's handle:
 
 ```html
 {{ form("contact") }}
 ```
 
-A handle that no form has shows nothing. Choosing a form for a single entry in the admin, without a template, isn't possible yet.
+A handle that no form has shows nothing.
+
+### How a form works on the page
 
 The form sends its answers without leaving the page. In a browser without JavaScript, sending the first page leads to the form's own page, where the form works the same way with page loads.
 
@@ -155,11 +191,11 @@ With more than one [website](websites.md), a form shows the labels of the websit
 
 1. Select **Forms**, then the form's name.
 2. The list shows the submissions of the website chosen at the top of the admin, newest first, with the answers to the first three questions.
-3. Select a submission's date to read all of its answers.
+3. Select a submission's date to read all of its answers. A file a visitor sent is a link that downloads it.
 
 **Export as CSV** downloads every submission of the list as a file that spreadsheet programs open, with one column per question.
 
-To remove a submission, open it, select **Delete submission**, and confirm. It's gone for good.
+To remove a submission, open it, select **Delete submission**, and confirm. It's gone for good, and so are its files.
 
 ## Pass submissions on to another service
 
@@ -174,13 +210,38 @@ A form with a **Webhook** sends every submission to that address as a `POST` req
 }
 ```
 
-`data` holds the answers under their fields' handles. If the address doesn't answer with success within ten seconds, CRUST tries again after ten seconds and once more after a minute, and then gives up. The submission itself is kept either way.
+`data` holds the answers under their fields' handles. A file is given as its `name` and `size`. If the address doesn't answer with success within ten seconds, CRUST tries again after ten seconds and once more after a minute, and then gives up. The submission itself is kept either way.
 
 ## Protection against spam
 
 Every form has a field that people can't see. A program that fills it in is thanked like a visitor, and what it sent is thrown away. One address can also send at most 30 pages of forms per minute.
 
-A CAPTCHA isn't available yet.
+### Ask for a CAPTCHA
+
+A CAPTCHA has visitors pass a short check before the form is sent. CRUST works with three services; each gives you a site key and a secret key once you registered your site there:
+
+| `CAPTCHA_PROVIDER` | Service |
+| --- | --- |
+| `turnstile` | Cloudflare Turnstile |
+| `hcaptcha` | hCaptcha |
+| `recaptcha` | Google reCAPTCHA v2 ("I'm not a robot") |
+
+1. Add the service and its keys to `.env` and restart CRUST:
+
+    ```ini
+    CAPTCHA_PROVIDER=turnstile
+    CAPTCHA_SITE_KEY=your-site-key
+    CAPTCHA_SECRET=your-secret-key
+    ```
+
+2. Open the form, turn on **Ask for a CAPTCHA** under **Protection against spam**, and select **Save**.
+
+The check appears above the button that sends the form, on the last page. A form that's sent without passing it comes back with the answers and a request to confirm. Until a service is set up, the switch does nothing, and the form says so in the admin.
+
+Things to know:
+
+- The check is drawn by the service's script, so visitors need JavaScript for a form with a CAPTCHA, and their browser talks to the service. Mention the service in your privacy policy.
+- If the service can't be reached, the form isn't sent, rather than letting everything through.
 
 ## Where forms are stored
 
@@ -195,11 +256,10 @@ The form and everything visitors sent through it are gone for good. Pages that s
 
 ## What isn't possible yet
 
-- Uploading files with a form.
+- More than one file per upload field, and files attached to the emails.
 - Fields for an address, a signature, or a ranking, and choosing among pictures.
 - More than one condition per field, and skipping pages depending on an answer.
-- A CAPTCHA, and limiting a form to visitors who are signed in.
+- CAPTCHA services other than the three above, and limiting a form to visitors who are signed in.
 - Charts of the answers. The export holds everything for a spreadsheet.
 - Passing submissions on to a newsletter or CRM service directly. A webhook reaches services that accept one.
-- Choosing a form for an entry in the admin; a template shows it.
 - Renaming a form's handle.

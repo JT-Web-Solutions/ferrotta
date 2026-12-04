@@ -1,14 +1,16 @@
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 
+use laravel::http::UploadedFile;
 use laravel::prelude::*;
 use laravel::validation::ValidRequest;
 use serde_json::{Map, Value};
 
 use super::forms::{alone, asked_website};
 use crate::content::FieldType;
-use crate::form_pages::{self, Progress};
+use crate::form_pages::{self, CAPTCHA, Progress};
 use crate::forms::Form;
 use crate::websites::Website;
+use crate::{captcha, form_uploads};
 
 /// What a visitor sends from one page of a form.
 #[laravel::input]
@@ -20,6 +22,10 @@ pub struct Sent {
     step: Option<usize>,
     /// Set by the button that goes back a page.
     back: Option<String>,
+    /// The files of the page's upload fields, by field handle.
+    files: Option<HashMap<String, UploadedFile>>,
+    /// What the CAPTCHA handed the page once the visitor passed it.
+    captcha: Option<String>,
     /// A field people don't see. Whatever fills it in isn't a person.
     fax: Option<String>,
 }
@@ -50,7 +56,7 @@ pub async fn store(
     }
 
     if form.closed().await?.is_none() {
-        let answers: Map<String, Value> = sent.data.clone().unwrap_or_default().into_iter().collect();
+        let mut answers: Map<String, Value> = sent.data.clone().unwrap_or_default().into_iter().collect();
         // A page can be sent again, but none can be skipped.
         let step = sent.step.unwrap_or(progress.step).min(progress.step);
 
@@ -64,7 +70,15 @@ pub async fn store(
             progress.step = step.saturating_sub(1);
             progress.errors.clear();
         } else {
-            progress = advance(&form, website, progress, step, &answers).await?;
+            let refused = take_files(&form, step, sent.files.as_ref(), &progress, &mut answers).await?;
+            let page = Page {
+                step,
+                answers: &answers,
+                refused,
+                captcha: sent.captcha.as_deref(),
+            };
+
+            progress = advance(&form, website, progress, page).await?;
         }
 
         session.put(&key, &progress);
@@ -84,25 +98,94 @@ pub async fn store(
     })
 }
 
-/// Checks a page's answers and says where the visitor stands afterward.
-async fn advance(
-    form: &Form,
-    website: &Website,
-    mut progress: Progress,
+/// One page of a form as a visitor sent it.
+struct Page<'a> {
     step: usize,
-    answers: &Map<String, Value>,
-) -> laravel::Result<Progress> {
-    let errors = form.answer(step, answers, &mut progress.answers);
+    answers: &'a Map<String, Value>,
+    /// Why files of the page weren't taken, by field handle.
+    refused: BTreeMap<String, String>,
+    captcha: Option<&'a str>,
+}
+
+/// Keeps the files that were sent for a page's upload fields and puts them among its answers.
+/// Answers with the fields whose file wasn't taken, and why.
+///
+/// Whatever else was sent under an upload field's name is dropped: only a file the server
+/// kept itself can be its answer. A field without a new file keeps the one sent before.
+async fn take_files(
+    form: &Form,
+    step: usize,
+    files: Option<&HashMap<String, UploadedFile>>,
+    progress: &Progress,
+    answers: &mut Map<String, Value>,
+) -> laravel::Result<BTreeMap<String, String>> {
+    let mut refused = BTreeMap::new();
+    let steps = form.steps();
+    let uploads = steps
+        .get(step)
+        .copied()
+        .unwrap_or_default()
+        .iter()
+        .filter(|field| field.kind == FieldType::Upload);
+
+    for field in uploads {
+        let before = progress
+            .answers
+            .get(&field.handle)
+            .filter(|answer| form_uploads::is_kept(answer));
+        let file = files
+            .and_then(|files| files.get(&field.handle))
+            .filter(|file| !form_uploads::is_empty(file));
+
+        answers.remove(&field.handle);
+
+        let answer = match file {
+            Some(file) => match form_uploads::keep(&form.handle, file).await? {
+                Ok(kept) => {
+                    if let Some(replaced) = before {
+                        form_uploads::forget(replaced).await?;
+                    }
+
+                    Some(kept)
+                }
+                Err(message) => {
+                    refused.insert(field.handle.clone(), message.to_owned());
+                    before.cloned()
+                }
+            },
+            None => before.cloned(),
+        };
+
+        answers.extend(answer.map(|answer| (field.handle.clone(), answer)));
+    }
+
+    Ok(refused)
+}
+
+/// Checks a page's answers and says where the visitor stands afterward.
+async fn advance(form: &Form, website: &Website, mut progress: Progress, page: Page<'_>) -> laravel::Result<Progress> {
+    let step = page.step;
+    let errors = form.answer(step, page.answers, &mut progress.answers);
 
     progress.step = step;
     progress.errors = messages(&errors);
+    progress.errors.extend(page.refused);
 
-    if !errors.is_empty() {
+    if !progress.errors.is_empty() {
         return Ok(progress);
     }
 
     if let Some(next) = form.step_after(step) {
         progress.step = next;
+
+        return Ok(progress);
+    }
+
+    // A service that can't be reached lets nobody through, rather than everybody.
+    if form.captcha && !captcha::passes(page.captcha).await.unwrap_or(false) {
+        progress
+            .errors
+            .insert(CAPTCHA.to_owned(), "forms.captcha_failed".to_owned());
 
         return Ok(progress);
     }

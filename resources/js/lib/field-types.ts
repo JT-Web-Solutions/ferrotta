@@ -4,6 +4,7 @@ import {
     BlocksIcon,
     CalendarIcon,
     CircleDotIcon,
+    ClipboardListIcon,
     HeadingIcon,
     ImageIcon,
     Link2Icon,
@@ -15,6 +16,7 @@ import {
     ListChecksIcon,
     ListIcon,
     type LucideIcon,
+    PaperclipIcon,
     PhoneIcon,
     PilcrowIcon,
     StarIcon,
@@ -56,6 +58,7 @@ export const fieldTypes: { type: FieldType; icon: LucideIcon; name: TranslationK
     { type: 'files', icon: FilesIcon, name: 'fieldtypes.files', description: 'fieldtypes.files.description' },
     { type: 'group', icon: Rows3Icon, name: 'fieldtypes.group', description: 'fieldtypes.group.description' },
     { type: 'blocks', icon: BlocksIcon, name: 'fieldtypes.blocks', description: 'fieldtypes.blocks.description' },
+    { type: 'form', icon: ClipboardListIcon, name: 'fieldtypes.form', description: 'fieldtypes.form.description' },
     { type: 'section', icon: HeadingIcon, name: 'fieldtypes.section', description: 'fieldtypes.section.description' },
     { type: 'email', icon: AtSignIcon, name: 'fieldtypes.email', description: 'fieldtypes.email.description' },
     { type: 'phone', icon: PhoneIcon, name: 'fieldtypes.phone', description: 'fieldtypes.phone.description' },
@@ -67,10 +70,11 @@ export const fieldTypes: { type: FieldType; icon: LucideIcon; name: TranslationK
         description: 'fieldtypes.checkboxes.description',
     },
     { type: 'rating', icon: StarIcon, name: 'fieldtypes.rating', description: 'fieldtypes.rating.description' },
+    { type: 'upload', icon: PaperclipIcon, name: 'fieldtypes.upload', description: 'fieldtypes.upload.description' },
 ];
 
 /** The types only a form of the site has. */
-const onlyInForms: FieldType[] = ['email', 'phone', 'radio', 'checkboxes', 'rating'];
+const onlyInForms: FieldType[] = ['email', 'phone', 'radio', 'checkboxes', 'rating', 'upload'];
 
 /** The types a form of the site asks for, in the order its editor offers them. */
 const inForms: FieldType[] = [
@@ -85,6 +89,7 @@ const inForms: FieldType[] = [
     'checkboxes',
     'toggle',
     'rating',
+    'upload',
     'section',
 ];
 

@@ -13,12 +13,14 @@ interface Props {
     /** The form's saved email fields, one of which can hold the address a confirmation goes to. */
     emailFields: { handle: string; label: string }[];
     locales: Locale[];
+    /** Whether a CAPTCHA service is set up in `.env`. Without one the switch protects nothing. */
+    captchaReady: boolean;
     errors: Errors;
     onChange: (settings: Settings) => void;
 }
 
 /** What a form says around its questions and what happens with the answers. */
-export function FormSettings({ settings, emailFields, locales, errors, onChange }: Props) {
+export function FormSettings({ settings, emailFields, locales, captchaReady, errors, onChange }: Props) {
     const { t, message } = useTranslation();
     const change = (changed: Partial<Settings>) => onChange({ ...settings, ...changed });
     const confirm = (changed: Partial<Settings['confirmation']>) =>
@@ -186,6 +188,27 @@ export function FormSettings({ settings, emailFields, locales, errors, onChange 
                             </p>
                         </>
                     )}
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>{t('forms.protection')}</CardTitle>
+                    <CardDescription>{t('forms.protection.description')}</CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-2">
+                    <div className="flex h-10 items-center gap-3">
+                        <Switch
+                            id="captcha"
+                            checked={settings.captcha}
+                            onCheckedChange={(captcha) => change({ captcha })}
+                            aria-describedby="captcha-description"
+                        />
+                        <Label htmlFor="captcha">{t('forms.captcha')}</Label>
+                    </div>
+                    <p id="captcha-description" className="text-sm text-muted-foreground">
+                        {t(captchaReady ? 'forms.captcha.description' : 'forms.captcha.not_ready')}
+                    </p>
                 </CardContent>
             </Card>
 

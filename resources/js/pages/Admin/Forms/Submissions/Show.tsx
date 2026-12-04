@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Trash2Icon } from 'lucide-react';
+import { PaperclipIcon, Trash2Icon } from 'lucide-react';
 
 import {
     AlertDialog,
@@ -23,7 +23,7 @@ interface Props {
         id: number;
         created_at: string;
         /** The questions with their answers as people read them. */
-        answers: { handle: string; label: string; value: string }[];
+        answers: { handle: string; label: string; value: string; file: boolean }[];
     };
 }
 
@@ -49,7 +49,19 @@ export default function Show({ form, submission }: Props) {
                             <div key={answer.handle} className="flex flex-col gap-1">
                                 <dt className="text-sm font-medium">{answer.label}</dt>
                                 <dd className="text-sm whitespace-pre-line text-muted-foreground">
-                                    {answer.value || '–'}
+                                    {answer.file ? (
+                                        // A download isn't a page, so the browser fetches it itself.
+                                        <a
+                                            href={`${list}/${submission.id}/files/${answer.handle}`}
+                                            className="inline-flex items-center gap-1.5 text-foreground underline underline-offset-4"
+                                            download
+                                        >
+                                            <PaperclipIcon className="size-4" />
+                                            {answer.value}
+                                        </a>
+                                    ) : (
+                                        answer.value || '–'
+                                    )}
                                 </dd>
                             </div>
                         ))}

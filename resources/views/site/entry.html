@@ -54,10 +54,13 @@
                 {% for row in field.rows %}
                     <div class="my-6">
                         {% for part in row %}
-                            <div>{{ show(part) }}</div>
+                            {# A form is drawn here rather than in the macro, which doesn't know the website. #}
+                            <div>{% if part.type == "form" %}{{ form(part.value) }}{% else %}{{ show(part) }}{% endif %}</div>
                         {% endfor %}
                     </div>
                 {% endfor %}
+            {% elif field.type == "form" %}
+                {{ form(field.value) }}
             {% else %}
                 <div class="my-6">
                     {% if field.type not in ["markdown", "richtext", "textarea", "image", "text"] and field.label %}

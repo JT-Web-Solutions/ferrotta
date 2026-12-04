@@ -70,7 +70,9 @@ export type FieldType =
     | 'phone'
     | 'radio'
     | 'checkboxes'
-    | 'rating';
+    | 'rating'
+    | 'form'
+    | 'upload';
 
 /** A collection's field, with its texts already in the admin's language. */
 export interface Field {
@@ -173,6 +175,8 @@ export interface FormSettings {
     max_submissions: number | null;
     /** The last day the form takes submissions, such as `2026-12-24`. */
     closes_on: string | null;
+    /** Whether visitors pass a CAPTCHA before the form is sent. */
+    captcha: boolean;
 }
 
 /** A set of values that belong to the whole site, with its fields and what they hold. */

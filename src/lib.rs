@@ -1,11 +1,13 @@
 mod app;
 pub mod assets;
+pub mod captcha;
 pub mod config;
 mod console;
 pub mod content;
 pub mod docs;
 pub mod events;
 pub mod form_pages;
+pub mod form_uploads;
 pub mod forms;
 pub mod globals;
 pub mod http;

@@ -11,7 +11,7 @@
     {% elif form.closed %}
         <p class="rounded-md border border-line px-4 py-3 text-muted">{{ form.closed }}</p>
     {% else %}
-        <form method="post" action="{{ form.url }}" class="flex flex-col gap-6" novalidate>
+        <form method="post" action="{{ form.url }}"{% if form.uploads %} enctype="multipart/form-data"{% endif %} class="flex flex-col gap-6" novalidate>
             {# A session's token only belongs on a page that was drawn for one visitor. #}
             {% if form.live %}{{ csrf_field() }}{% endif %}
             <input type="hidden" name="step" value="{{ form.step - 1 }}">
@@ -86,6 +86,13 @@
                                         <option value="{{ option.value }}"{% if option.chosen %} selected{% endif %}>{{ option.label }}</option>
                                     {% endfor %}
                                 </select>
+                            {% elif field.type == "upload" %}
+                                {# A file that was already sent stays, so the field only asks for one while it has none. #}
+                                {% if field.file %}
+                                    <p class="my-0 text-sm">{{ trans("forms.upload.kept", site.locale)|replace(":name", field.file.name) }} <span class="text-muted">({{ field.file.size|filesize }})</span></p>
+                                {% endif %}
+                                <input class="{{ input }} file:mr-3 file:cursor-pointer file:rounded file:border-0 file:bg-line file:px-3 file:py-1 file:text-ink" type="file" id="{{ field.id }}" name="files[{{ field.handle }}]" accept="{{ field.accept }}"{% if field.required and not field.file %} required{% endif %}{% if field.error %} aria-invalid="true"{% endif %}{% if describedby|trim %} aria-describedby="{{ describedby|trim }}"{% endif %}>
+                                <p class="my-0 text-sm text-muted">{{ trans("forms.upload.hint", site.locale)|replace(":max", field.max_megabytes|string) }}</p>
                             {% elif field.type == "email" %}
                                 <input class="{{ input }}" type="email" autocomplete="email" value="{{ field.value }}" {{ attrs }}>
                             {% elif field.type == "phone" %}
@@ -108,6 +115,18 @@
                     </div>
                 {% endfor %}
             </div>
+
+            {% if form.captcha %}
+                {# The site's script draws the challenge here and notes that it was passed. #}
+                <div class="flex flex-col gap-1.5">
+                    <div data-captcha="{{ form.captcha.api }}" data-captcha-script="{{ form.captcha.script }}" data-sitekey="{{ form.captcha.site_key }}"></div>
+                    <input type="hidden" name="captcha">
+                    <noscript><p class="my-0 text-sm text-accent">{{ trans("forms.captcha.needs_script", site.locale) }}</p></noscript>
+                    {% if form.captcha.error %}
+                        <p class="my-0 text-sm text-accent" role="alert">{{ form.captcha.error }}</p>
+                    {% endif %}
+                </div>
+            {% endif %}
 
             <div class="flex flex-wrap gap-3">
                 {% if not form.first %}

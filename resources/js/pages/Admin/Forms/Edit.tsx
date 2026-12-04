@@ -22,14 +22,16 @@ import type { FormBlueprint, FormSettings as Settings, SharedProps } from '@/typ
 
 interface Props {
     form: FormBlueprint;
+    /** Whether a CAPTCHA service is set up in `.env`. */
+    captcha_ready: boolean;
 }
 
-export default function Edit({ form }: Props) {
+export default function Edit({ form, captcha_ready }: Props) {
     // A saved form comes back cleaned up, so the editor starts over from it.
-    return <Editor key={JSON.stringify(form)} form={form} />;
+    return <Editor key={JSON.stringify(form)} form={form} captcha_ready={captcha_ready} />;
 }
 
-function Editor({ form }: Props) {
+function Editor({ form, captcha_ready }: Props) {
     const { t, locale } = useTranslation();
     const { locales } = usePage<SharedProps>().props;
     const title = form.title[locale] || form.title.en;
@@ -95,6 +97,7 @@ function Editor({ form }: Props) {
                         settings={settings}
                         emailFields={emailFields}
                         locales={locales}
+                        captchaReady={captcha_ready}
                         errors={errors}
                         onChange={setSettings}
                     />

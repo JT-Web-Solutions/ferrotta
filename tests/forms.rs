@@ -4,11 +4,12 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use app::content::Collection;
 use app::forms::Form;
 use app::mail::{FormConfirmation, FormNotification};
+use app::models::Entry;
 use app::models::{FormSubmission, User};
 use app::websites::Website;
-use laravel::http::client;
-use laravel::mail;
+use laravel::http::client::{self, Attachment};
 use laravel::testing::prelude::*;
+use laravel::{mail, storage};
 use serde_json::json;
 
 const SIGNUP: &str = "
@@ -75,6 +76,41 @@ fields:
     required: true
 max_submissions: 1
 redirect: /thanks
+captcha: true
+";
+
+const APPLICATION: &str = "
+title: Application
+pages:
+  - title: You
+    fields:
+      - handle: name
+        type: text
+        required: true
+      - handle: cv
+        type: upload
+        required: true
+      - handle: photo
+        type: upload
+  - title: Note
+    fields:
+      - handle: note
+        type: textarea
+";
+
+const LANDING_PAGES: &str = "
+title: Landing pages
+route: /landing/{slug}
+fields:
+  - handle: contact
+    type: form
+  - handle: content
+    type: blocks
+    sets:
+      - handle: signup
+        fields:
+          - handle: which
+            type: form
 ";
 
 const OVER: &str = "
@@ -89,6 +125,21 @@ closes_on: 2020-01-01
 /// two pages, a contact form that takes one submission, and a raffle that's over. A reader may
 /// read what visitors sent, and nothing else.
 fn app_with_forms() -> Application {
+    configured().create()
+}
+
+/// The same application with a CAPTCHA service set up.
+fn app_with_captcha() -> Application {
+    configured()
+        .with_envs([
+            ("CAPTCHA_PROVIDER", "turnstile"),
+            ("CAPTCHA_SITE_KEY", "site-key"),
+            ("CAPTCHA_SECRET", "secret-key"),
+        ])
+        .create()
+}
+
+fn configured() -> laravel::foundation::ApplicationBuilder {
     static NEXT: AtomicU32 = AtomicU32::new(0);
 
     let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!(
@@ -104,6 +155,8 @@ fn app_with_forms() -> Application {
     std::fs::write(folder.join("forms/raffle.yaml"), OVER).unwrap();
     std::fs::create_dir_all(folder.join("collections")).unwrap();
     std::fs::write(folder.join("collections/pages.yaml"), "title: Pages\n").unwrap();
+    std::fs::write(folder.join("collections/landing.yaml"), LANDING_PAGES).unwrap();
+    std::fs::write(folder.join("forms/application.yaml"), APPLICATION).unwrap();
     std::fs::create_dir_all(folder.join("roles")).unwrap();
     std::fs::write(
         folder.join("roles/reader.yaml"),
@@ -116,7 +169,6 @@ fn app_with_forms() -> Application {
         .with_views(|views, _| {
             views.namespace("tests", "tests/fixtures/views");
         })
-        .create()
 }
 
 #[laravel::test(app = app_with_forms)]
@@ -441,9 +493,9 @@ async fn a_form_is_created_and_its_questions_and_settings_are_checked(app: Appli
         .acting_as(&user)
         .await
         .assert_inertia()
-        .equals("forms.0.handle", "callback")
-        .equals("forms.0.pages", 2)
-        .equals("forms.0.fields", 3);
+        .equals("forms.1.handle", "callback")
+        .equals("forms.1.pages", 2)
+        .equals("forms.1.fields", 3);
 
     // Collections and global sets don't get the kinds of field only forms have.
     app.put("/admin/collections/pages")
@@ -580,6 +632,217 @@ async fn a_template_shows_a_form_that_starts_empty_for_everyone(_app: Applicatio
     assert!(!html.contains("_token"));
     // A form that doesn't exist leaves nothing behind.
     assert!(html.contains("<p>after::</p>"));
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_forms)]
+async fn an_editor_puts_a_form_on_an_entry_or_into_a_block(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let save = |data: serde_json::Value| {
+        app.post("/admin/collections/landing/entries")
+            .acting_as(&user)
+            .json(json!({ "title": "Workshop", "slug": "workshop", "published": true, "data": data }))
+            .header("x-inertia", "true")
+    };
+
+    // The entry form offers the forms the site has.
+    app.get("/admin/collections/landing/entries/create")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("collection.tabs.0.fields.0.type", "form")
+        .equals("collection.tabs.0.fields.0.options.0.value", "application")
+        .equals("collection.tabs.0.fields.0.options.3.label", "Workshop signup");
+
+    save(json!({ "contact": "gone", "content": [{ "type": "signup", "which": "../signup" }] }))
+        .await
+        .assert_invalid_messages(&[
+            ("data.contact", "validation.form_missing"),
+            ("data.content.0.which", "validation.form_missing"),
+        ]);
+
+    save(json!({ "contact": "raffle", "content": [{ "type": "signup", "which": "signup" }] }))
+        .await
+        .assert_session_has("status", "entries.created");
+
+    // The stock page draws both forms where the fields stand.
+    app.get("/landing/workshop")
+        .await
+        .assert_ok()
+        .assert_see("data-form=\"raffle\"")
+        .assert_see("data-form=\"signup\"")
+        .assert_see("Step 1 of 2");
+
+    let entry = Entry::query().first().await?.unwrap();
+    assert_eq!(entry.data["contact"], "raffle");
+
+    // A form can't hold another form.
+    app.put("/admin/forms/raffle")
+        .acting_as(&user)
+        .json(json!({ "title": { "en": "Raffle" }, "tabs": [{ "fields": [{ "handle": "more", "type": "form" }] }] }))
+        .header("x-inertia", "true")
+        .await
+        .assert_invalid_messages(&[("tabs.0.fields.0.type", "validation.invalid")]);
+
+    Ok(())
+}
+
+/// How many files visitors sent that are still kept.
+async fn kept_files(disk: &storage::Disk) -> laravel::Result<usize> {
+    use laravel::stream::TryStreamExt;
+
+    let files: Vec<String> = disk.all_files("form-uploads").try_collect().await?;
+
+    Ok(files.len())
+}
+
+#[laravel::test(app = app_with_forms)]
+async fn a_visitor_sends_files_that_only_the_admin_reaches(app: Application) -> laravel::Result<()> {
+    let disk = storage::fake("local")?;
+    let user = User::factory().create().await?;
+    let pdf = || Attachment::from_data(b"%PDF-1.4 a short one".to_vec(), "../My CV.pdf");
+
+    app.get("/forms/application")
+        .await
+        .assert_see("enctype=\"multipart/form-data\"")
+        .assert_see("name=\"files[cv]\"");
+
+    // A kind of file that isn't taken, and a record of a file that the visitor made up.
+    let refused = app
+        .post("/forms/application")
+        .form([
+            ("data[name]", "Ada"),
+            ("data[photo][name]", "x.png"),
+            ("data[photo][path]", "form-uploads/application/x.png"),
+            ("data[photo][size]", "3"),
+        ])
+        .attach("files[cv]", Attachment::from_data(b"MZ".to_vec(), "setup.exe"))
+        .follow_redirects()
+        .await;
+
+    refused
+        .assert_see("Step 1 of 2")
+        .assert_see("This kind of file can't be sent.");
+    assert_eq!(kept_files(&disk).await?, 0);
+
+    // The file is kept while another field of the page still has to be corrected.
+    let kept = app
+        .post("/forms/application")
+        .with_cookies_from(&refused)
+        .attach("files[cv]", pdf())
+        .follow_redirects()
+        .await;
+
+    kept.assert_see("Step 1 of 2")
+        .assert_see("This field is required.")
+        .assert_see("Sent: My CV.pdf.");
+    assert_eq!(kept_files(&disk).await?, 1);
+
+    // Sending another file replaces the one before.
+    let second = app
+        .post("/forms/application")
+        .with_cookies_from(&kept)
+        .form([("data[name]", "Ada")])
+        .attach("files[cv]", pdf())
+        .follow_redirects()
+        .await;
+
+    second.assert_see("Step 2 of 2");
+    assert_eq!(kept_files(&disk).await?, 1);
+
+    app.post("/forms/application")
+        .with_cookies_from(&second)
+        .form([("step", "1"), ("data[note]", "Hello")])
+        .follow_redirects()
+        .await
+        .assert_see("data-form-sent");
+
+    let submission = FormSubmission::query().first().await?.unwrap();
+    let path = submission.data["cv"]["path"].as_str().unwrap().to_owned();
+
+    assert_eq!(submission.data["cv"]["name"], "My CV.pdf");
+    assert_eq!(submission.data["photo"], json!(null));
+    assert!(path.starts_with("form-uploads/application/"));
+    disk.assert_exists(&path).await;
+
+    let page = format!("/admin/forms/application/submissions/{}", submission.id);
+
+    app.get(&page)
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("submission.answers.1.value", "My CV.pdf")
+        .equals("submission.answers.1.file", true);
+
+    app.get(format!("{page}/files/cv"))
+        .acting_as(&user)
+        .await
+        .assert_ok()
+        .assert_header_contains("content-disposition", "My CV.pdf")
+        .assert_see("%PDF-1.4");
+    app.get(format!("{page}/files/name"))
+        .acting_as(&user)
+        .await
+        .assert_not_found();
+    app.get(format!("{page}/files/cv")).await.assert_redirect();
+
+    // A form that takes files has nowhere to put them without its submissions.
+    app.put("/admin/forms/application")
+        .acting_as(&user)
+        .json(json!({
+            "title": { "en": "Application" },
+            "tabs": [{ "fields": [{ "handle": "cv", "type": "upload" }] }],
+            "store": false,
+            "notify": "office@example.com",
+        }))
+        .header("x-inertia", "true")
+        .await
+        .assert_invalid_messages(&[("store", "validation.form_upload_needs_store")]);
+
+    // The file goes with its submission.
+    app.delete(&page).acting_as(&user).await;
+    disk.assert_missing(&path).await;
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_captcha)]
+async fn a_form_with_a_captcha_is_only_sent_once_the_visitor_passed_it(app: Application) -> laravel::Result<()> {
+    let http = client::fake().with("challenges.cloudflare.com/*", |request: &client::Request| {
+        json!({ "success": request.data()["secret"] == "secret-key" && request.data()["response"] == "passed" })
+    });
+
+    app.get("/forms/contact")
+        .await
+        .assert_see("data-captcha=\"turnstile\"")
+        .assert_see("data-sitekey=\"site-key\"")
+        .assert_dont_see("secret-key");
+
+    // The raffle doesn't ask for one.
+    app.get("/forms/signup").await.assert_dont_see("data-captcha");
+
+    for token in [None, Some("made-up")] {
+        let mut fields = vec![("data[message]", "Hello")];
+        fields.extend(token.map(|token| ("captcha", token)));
+
+        app.post("/forms/contact")
+            .form(fields)
+            .follow_redirects()
+            .await
+            .assert_see("Please confirm that you're not a robot.")
+            .assert_see("Hello");
+    }
+
+    assert_eq!(FormSubmission::query().count().await?, 0);
+
+    app.post("/forms/contact")
+        .form([("data[message]", "Hello"), ("captcha", "passed")])
+        .await
+        .assert_redirect_to("/thanks");
+
+    assert_eq!(FormSubmission::query().count().await?, 1);
+    http.assert_sent_count(2);
 
     Ok(())
 }

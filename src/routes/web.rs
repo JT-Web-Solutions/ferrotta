@@ -189,6 +189,8 @@ pub fn routes(route: &mut Router) {
                     route
                         .post("/settings/email/tests", admin::test_emails::store)
                         .middleware(Throttle::per_minute(5));
+                    route.get("/settings/search", admin::search_settings::show);
+                    route.post("/settings/search/index", admin::search_index::store);
                     route.get("/settings/system", admin::system::show);
                     route.get("/settings/license", admin::license::show);
                 });

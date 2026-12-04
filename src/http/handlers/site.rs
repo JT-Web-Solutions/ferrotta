@@ -1,6 +1,8 @@
 use laravel::prelude::*;
 use laravel::view::Html;
 
+use crate::content::FEED;
+use crate::feeds;
 use crate::http::handlers::welcome;
 use crate::pages::{self, Shown};
 
@@ -8,6 +10,8 @@ use crate::pages::{self, Shown};
 pub struct Wanted {
     /// The part of a collection's list to show. Anything that's no number means the first part.
     page: Option<String>,
+    /// What a visitor searches for, on the page of the search.
+    q: Option<String>,
 }
 
 /// Shows what a collection puts at the requested path: the list of its entries, or a published entry.
@@ -19,6 +23,20 @@ pub async fn show(Query(wanted): Query<Wanted>, request: Request) -> laravel::Re
         Some(Shown::Drawn(view)) => return Ok((*view).into_response()),
         Some(Shown::Stored(html)) => return Ok(Html::raw(html).into_response()),
         None => {}
+    }
+
+    if path.ends_with(FEED)
+        && let Some(feed) = feeds::show(request.header("host"), path).await?
+    {
+        return Ok(feed
+            .with_header("content-type", "application/atom+xml; charset=utf-8")
+            .into_response());
+    }
+
+    let terms = wanted.q.unwrap_or_default();
+
+    if let Some(found) = pages::search(request.header("host"), path, &terms, page).await? {
+        return Ok(found.into_response());
     }
 
     // A site without a home page of its own keeps the welcome page.

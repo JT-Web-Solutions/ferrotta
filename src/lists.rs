@@ -15,7 +15,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
 use crate::content::{Collection, FieldType};
+use crate::feeds;
 use crate::models::{Entry, Term};
+use crate::pages;
 use crate::site;
 use crate::websites::Website;
 
@@ -115,6 +117,10 @@ pub async fn draw(
 ) -> laravel::Result<Drawn> {
     let mut lists = Map::new();
     let mut drawings = 0;
+
+    // Every page links the feeds of its website, and knows where its search is.
+    data["feeds"] = json!(feeds::of(collections, website));
+    data["search_url"] = json!(website.address(pages::SEARCH));
 
     loop {
         data[LISTS] = Value::Object(lists.clone());

@@ -22,6 +22,9 @@ const SLUG: &str = "{slug}";
 /// The slug of the entry that answers `/` in a collection whose entries sit at the top of the site.
 pub const HOME: &str = "home";
 
+/// The file name of a collection's feed.
+pub const FEED: &str = "feed.xml";
+
 /// First path segments that belong to the application, so no collection may claim them.
 const RESERVED_SEGMENTS: [&str; 6] = ["admin", "api", "build", "forms", "storage", "up"];
 
@@ -40,6 +43,9 @@ pub struct Collection {
     /// Whether the site lists the collection's entries at the route's folder, such as `/blog`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub list: bool,
+    /// Whether the site offers the collection's newest entries as a feed, such as `/blog/feed.xml`.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub feed: bool,
     /// Whether the collection keeps the versions of its entries, and lets a published entry be
     /// changed without the changes going live.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -416,6 +422,13 @@ impl Collection {
         self.route.as_deref().filter(|_| self.list).and_then(Self::folder_of)
     }
 
+    /// Where the collection's feed lives: next to its entries' pages, as in `/blog/feed.xml`.
+    pub fn feed_path(&self) -> Option<String> {
+        let route = self.route.as_deref().filter(|_| self.feed)?;
+
+        Some(format!("{}/{FEED}", Self::folder_of(route).unwrap_or_default()))
+    }
+
     /// The slug of the entry a path asks for, when the path fits the collection's route.
     pub fn slug_for<'a>(&self, path: &'a str) -> Option<&'a str> {
         let folder = self.route.as_deref()?.strip_suffix(SLUG)?;
@@ -507,6 +520,10 @@ impl Collection {
             ));
         }
 
+        if self.feed && self.route.is_none() {
+            return Err("a collection needs a `route` to offer a feed".to_owned());
+        }
+
         if self.list && self.list_path().is_none() {
             return Err(format!(
                 "`list` needs a route with a folder, such as `/blog/{SLUG}`, where the list can live"
@@ -540,6 +557,7 @@ impl Collection {
             "title": self.title.texts(),
             "route": self.route,
             "list": self.list,
+            "feed": self.feed,
             "revisions": self.revisions,
             "workflow": self.workflow,
             "tabs": tabs_for_editing(&self.fields, &self.tabs),

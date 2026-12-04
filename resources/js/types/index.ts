@@ -171,6 +171,8 @@ export interface Blueprint {
     route?: string | null;
     /** Whether the site lists the entries at the address's folder, such as `/blog`. */
     list?: boolean;
+    /** Whether the site offers the collection's newest entries as a feed. */
+    feed?: boolean;
     /** Whether the collection keeps the versions of its entries. */
     revisions?: boolean;
     /** The handle of the workflow entries pass before they're published, if any. */

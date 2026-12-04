@@ -33,6 +33,8 @@ pub mod page_cache_settings;
 pub mod password;
 pub mod reset_password;
 pub mod roles;
+pub mod search_index;
+pub mod search_settings;
 pub mod session;
 pub mod settings;
 pub mod system;

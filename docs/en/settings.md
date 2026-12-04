@@ -1,6 +1,6 @@
 # Settings
 
-**Settings** in the sidebar is where you look after the installation itself: the page cache that makes your site fast, the logo, the websites, how email is sent, what the server runs on, and the license. It has six sections, which you switch between at the top of the page.
+**Settings** in the sidebar is where you look after the installation itself: the page cache that makes your site fast, the logo, the websites, the search, how email is sent, what the server runs on, and the license. It has seven sections, which you switch between at the top of the page.
 
 > [!NOTE]
 > **Settings** is open to administrators and to roles with the right **Settings**; see [Roles](users.md#roles).
@@ -94,6 +94,10 @@ To go back to the name, select **Remove logo**.
 ## Websites
 
 The **Websites** section lists the websites your installation serves, such as one per language, and is where you add, change, and delete them. [Websites](websites.md) explains how they work.
+
+## Search
+
+The **Search** section shows what searches your site, the database or a search service, and how many pages the search knows. **Rebuild the search** writes all of it anew, which is only needed after files or the database were changed by hand. See [Search and feeds](search.md).
 
 ## Email
 

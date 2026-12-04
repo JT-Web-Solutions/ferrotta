@@ -83,6 +83,10 @@ Beide verwenden `APP_URL` aus `.env` für die Adressen, die sie schreiben. Trage
 
 Um eine Seite aus der Sitemap herauszuhalten, gib ihrer Sammlung ein Feld vom Typ **Schalter** mit dem Handle `noindex` und schalte es im Eintrag ein; siehe [Einer Seite eigene Werte geben](globals.md#einer-seite-eigene-werte-geben). Ist unter [Globals](globals.md#festlegen-was-suchmaschinen-sehen) **Website vor Suchmaschinen verbergen** eingeschaltet, hat die Website keine Sitemap, und `robots.txt` erwähnt keine mehr.
 
+## Suche und Feeds
+
+Jede Website hat eine Suche unter `/search`, und eine Sammlung kann ihre neuesten Einträge als Feed anbieten. Siehe [Suche und Feeds](search.md).
+
 ## Das Aussehen einer Seite ändern
 
 Seiten werden von Templates erzeugt. Das sind HTML-Dateien im Ordner `resources/views/site` deiner CRUST-Installation. CRUST bringt drei mit:
@@ -537,7 +541,7 @@ Sobald du unter **Einstellungen**, dann **Websites** eine Sprache für die Stand
 
 ## Was noch nicht möglich ist
 
-- Eine Suche, ein Feed und über mehrere Seiten verteilte Listen außer der Übersichtsseite einer Sammlung. Auch lässt sich nicht ändern, wie viele Einträge eine Übersichtsseite fasst oder in welcher Reihenfolge sie stehen; ein eigenes Template mit [`entries()`](#listen-von-einträgen-in-templates) kann sie anders zeigen.
+- Über mehrere Seiten verteilte Listen außer der Übersichtsseite einer Sammlung und der [Suche](search.md). Auch lässt sich nicht ändern, wie viele Einträge eine Übersichtsseite fasst oder in welcher Reihenfolge sie stehen; ein eigenes Template mit [`entries()`](#listen-von-einträgen-in-templates) kann sie anders zeigen.
 - Eine Liste nach mehr als genauen Werten filtern: nach einem Zeitraum, nach einem Teil eines Texts oder nach verknüpften Einträgen.
 - Eigene Regeln in der `robots.txt` und mehr als 50.000 Adressen in der Sitemap.
 - Das Bearbeiten von Templates, Stylesheet oder Skript im Admin. Es sind Dateien auf dem Server.

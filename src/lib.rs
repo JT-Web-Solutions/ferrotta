@@ -6,6 +6,7 @@ mod console;
 pub mod content;
 pub mod docs;
 pub mod events;
+pub mod feeds;
 pub mod form_pages;
 pub mod form_uploads;
 pub mod forms;
@@ -24,6 +25,7 @@ pub mod publishing;
 pub mod richtext;
 pub mod roles;
 pub mod routes;
+pub mod search;
 #[path = "../database/seeders/mod.rs"]
 pub mod seeders;
 pub mod settings;

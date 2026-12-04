@@ -1,6 +1,6 @@
 # Einstellungen
 
-Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installation selbst: den Seiten-Cache, der deine Website schnell macht, das Logo, die Websites, den Versand von E-Mails, das System, auf dem der Server läuft, und die Lizenz. Es gibt sechs Bereiche, zwischen denen du oben auf der Seite wechselst.
+Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installation selbst: den Seiten-Cache, der deine Website schnell macht, das Logo, die Websites, die Suche, den Versand von E-Mails, das System, auf dem der Server läuft, und die Lizenz. Es gibt sieben Bereiche, zwischen denen du oben auf der Seite wechselst.
 
 > [!NOTE]
 > **Einstellungen** steht Administratoren offen und Rollen mit dem Recht **Einstellungen**; siehe [Rollen](users.md#rollen).
@@ -94,6 +94,10 @@ Um zum Namen zurückzukehren, wähle **Logo entfernen**.
 ## Websites
 
 Der Bereich **Websites** listet die Websites auf, die deine Installation ausliefert, etwa eine pro Sprache. Hier fügst du sie hinzu, änderst und löschst sie. [Websites](websites.md) erklärt, wie sie funktionieren.
+
+## Suche
+
+Der Bereich **Suche** zeigt, was deine Website durchsucht, die Datenbank oder ein Suchdienst, und wie viele Seiten die Suche kennt. **Suche neu aufbauen** schreibt alles neu, was nur nötig ist, nachdem Dateien oder die Datenbank von Hand geändert wurden. Siehe [Suche und Feeds](search.md).
 
 ## E-Mail
 

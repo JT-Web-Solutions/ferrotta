@@ -74,11 +74,14 @@ export function BlueprintEditor({ collection, collections, actions, kind = 'coll
     const [title, setTitle] = useState(collection.title);
     const [route, setRoute] = useState(collection.route ?? '');
     const [list, setList] = useState(collection.list ?? false);
+    const [feed, setFeed] = useState(collection.feed ?? false);
     const [revisions, setRevisions] = useState(collection.revisions ?? false);
     const [workflow, setWorkflow] = useState(collection.workflow ?? '');
     const workflows = usePage<SharedProps & { workflows?: { handle: string; title: string }[] }>().props.workflows;
     // A list lives at the address's folder, which `/{slug}` doesn't have.
     const listUrl = /^\/.+\/\{slug\}$/.test(route.trim()) ? route.trim().replace(/\/\{slug\}$/, '') : null;
+    // The feed lives next to the entries' pages, which every address has a place for.
+    const feedUrl = route.trim().endsWith('/{slug}') ? route.trim().replace(/\{slug\}$/, 'feed.xml') : null;
     const [tabs, setTabs] = useState<EditorTab[]>(() =>
         collection.tabs.map((tab) => ({
             key: crypto.randomUUID(),
@@ -161,7 +164,14 @@ export function BlueprintEditor({ collection, collections, actions, kind = 'coll
         const saved = { title, tabs: tabs.map((tab) => ({ title: tab.title, fields: tab.fields.map(toSaved) })) };
         const blueprint =
             kind === 'collection'
-                ? { ...saved, route, list: list && listUrl !== null, revisions: revisions || workflow !== '', workflow }
+                ? {
+                      ...saved,
+                      route,
+                      list: list && listUrl !== null,
+                      feed: feed && feedUrl !== null,
+                      revisions: revisions || workflow !== '',
+                      workflow,
+                  }
                 : { ...saved, ...payload };
         const url = globalSet ? `/admin/globals/${collection.handle}/blueprint` : `/admin/${home}/${collection.handle}`;
 
@@ -241,6 +251,24 @@ export function BlueprintEditor({ collection, collections, actions, kind = 'coll
                                         : t('collections.list.description', { url: listUrl })}
                                 </p>
                                 {errors.list && <p className="text-sm text-destructive">{message(errors.list)}</p>}
+                            </div>
+                            <div className="flex flex-col gap-2 sm:col-span-3">
+                                <div className="flex h-10 items-center gap-3">
+                                    <Switch
+                                        id="feed"
+                                        checked={feed && feedUrl !== null}
+                                        disabled={feedUrl === null}
+                                        onCheckedChange={setFeed}
+                                        aria-describedby="feed-description"
+                                    />
+                                    <Label htmlFor="feed">{t('collections.feed')}</Label>
+                                </div>
+                                <p id="feed-description" className="text-sm text-muted-foreground">
+                                    {feedUrl === null
+                                        ? t('collections.feed.unavailable')
+                                        : t('collections.feed.description', { url: feedUrl })}
+                                </p>
+                                {errors.feed && <p className="text-sm text-destructive">{message(errors.feed)}</p>}
                             </div>
                             <div className="flex flex-col gap-2 sm:col-span-3">
                                 <div className="flex h-10 items-center gap-3">

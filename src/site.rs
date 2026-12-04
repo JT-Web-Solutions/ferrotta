@@ -26,6 +26,8 @@ const TERM: &str = "term";
 const TERMS: &str = "terms";
 const TERM_SUFFIX: &str = "-term";
 const TERMS_SUFFIX: &str = "-terms";
+/// The template of the page that shows what a search found.
+pub const SEARCH: &str = "search";
 
 /// The view of an entry's page: the template the entry chose, else `site/{handle}.html` if the
 /// site has one for its collection, else the stock page.
@@ -97,7 +99,7 @@ pub async fn templates() -> laravel::Result<Vec<String>> {
 /// Whether a name can be a page's template. Names come from forms, so they must stay inside the folder.
 fn is_template(name: &str) -> bool {
     name != LAYOUT
-        && ![LIST, TERM, TERMS].contains(&name)
+        && ![LIST, TERM, TERMS, SEARCH].contains(&name)
         && ![LIST_SUFFIX, TERM_SUFFIX, TERMS_SUFFIX]
             .iter()
             .any(|suffix| name.ends_with(suffix))

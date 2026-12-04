@@ -1,0 +1,45 @@
+{#
+    The page that shows what a search found, at `/search` of every website.
+    `search.results` holds entries as lists do, each with an `excerpt` and the name of its `collection`.
+#}
+{% extends "site.layout" %}
+
+{% block content %}
+    <h1>{{ trans("site.search.title", site.locale) }}</h1>
+
+    <form class="my-8 flex flex-wrap gap-3" action="{{ search_url }}" method="get" role="search">
+        <label class="sr-only" for="search-terms">{{ trans("site.search", site.locale) }}</label>
+        <input class="min-w-0 flex-1 rounded-lg border border-line bg-page px-4 py-2" id="search-terms" type="search" name="q" value="{{ search.query }}" placeholder="{{ trans("site.search.placeholder", site.locale) }}" autofocus>
+        <button class="rounded-lg border border-line px-4 py-2 font-semibold" type="submit">{{ trans("site.search", site.locale) }}</button>
+    </form>
+
+    {% if search.query %}
+        <p class="text-muted" role="status">
+            {% if search.total == 0 %}
+                {{ trans("site.search.none", site.locale)|replace(":query", search.query) }}
+            {% elif search.total == 1 %}
+                {{ trans("site.search.one", site.locale)|replace(":query", search.query) }}
+            {% else %}
+                {{ trans("site.search.many", site.locale)|replace(":count", search.total|string)|replace(":query", search.query) }}
+            {% endif %}
+        </p>
+
+        <ul class="my-8 list-none divide-y divide-line border-y border-line pl-0">
+            {% for entry in search.results %}
+                <li class="flex flex-col gap-1 py-4">
+                    <a class="font-heading text-xl font-semibold" href="{{ entry.url }}">{{ entry.title }}</a>
+                    {% if entry.excerpt %}<p class="my-0 text-muted">{{ entry.excerpt }}</p>{% endif %}
+                    <span class="text-sm text-muted">{{ entry.collection }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+
+        {% if pagination.pages > 1 %}
+            <nav class="flex items-center justify-between text-muted">
+                {% if pagination.previous_url %}<a class="rounded-lg border border-line px-4 py-2 no-underline" href="{{ pagination.previous_url }}" rel="prev">←</a>{% else %}<span></span>{% endif %}
+                <span>{{ pagination.page }} / {{ pagination.pages }}</span>
+                {% if pagination.next_url %}<a class="rounded-lg border border-line px-4 py-2 no-underline" href="{{ pagination.next_url }}" rel="next">→</a>{% else %}<span></span>{% endif %}
+            </nav>
+        {% endif %}
+    {% endif %}
+{% endblock %}

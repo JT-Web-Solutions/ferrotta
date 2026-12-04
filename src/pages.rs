@@ -8,7 +8,9 @@ use sha2::{Digest, Sha256};
 
 use crate::content::Collection;
 use crate::lists::{self, Drawn};
+use crate::locale;
 use crate::models::{Entry, Term};
+use crate::search;
 use crate::settings::Settings;
 use crate::site;
 use crate::taxonomies::Taxonomy;
@@ -20,6 +22,12 @@ const PER_PAGE: u64 = 10;
 /// Counts how often the cache was cleared. Pages are stored under the count they were drawn at,
 /// so raising it leaves every stored page behind at once.
 const GENERATION: &str = "site-pages:generation";
+
+/// Where a website's search lives, unless a page of its own is at that address.
+pub const SEARCH: &str = "/search";
+
+/// How many entries one page of a search's results shows.
+const RESULTS: u64 = 10;
 
 /// A page of the site, either drawn for this request or taken from the cache.
 pub enum Shown {
@@ -55,6 +63,75 @@ pub async fn show(host: Option<&str>, path: &str, page: u64) -> laravel::Result<
     cache::put(&key, &drawn.html, i64::from(settings.minutes).minutes()).await?;
 
     Ok(Some(Shown::Stored(drawn.html)))
+}
+
+/// The page that shows what a search found on a website, when the path is the search's address.
+/// Nothing of it is kept in the cache, since every visitor searches for something else.
+pub async fn search(host: Option<&str>, path: &str, terms: &str, page: u64) -> laravel::Result<Option<Drawn>> {
+    let websites = Website::all().await?;
+    let (website, path) = Website::answering(&websites, host, path);
+
+    if normalized(&path) != SEARCH {
+        return Ok(None);
+    }
+
+    let collections = Collection::all().await?;
+    let terms = terms.trim();
+    let page = page.max(1);
+    let found = search::find(website, terms, page, RESULTS).await?;
+    let pages = found.total.div_ceil(RESULTS).max(1);
+    let mut results = Vec::new();
+
+    for hit in &found.hits {
+        let Some(collection) = collections
+            .iter()
+            .find(|collection| collection.handle == hit.entry.collection)
+        else {
+            continue;
+        };
+
+        let shown = site::entries(&collections, collection, std::slice::from_ref(&hit.entry), website).await?;
+
+        for mut entry in shown {
+            entry.insert("excerpt".to_owned(), json!(hit.excerpt));
+            entry.insert(
+                "collection".to_owned(),
+                json!(collection.title.in_locale(website.locale())),
+            );
+            results.push(entry);
+        }
+    }
+
+    let address = website.address(SEARCH);
+    let url = |page: u64| {
+        let query: String = terms
+            .bytes()
+            .map(|byte| match byte {
+                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => char::from(byte).to_string(),
+                b' ' => "+".to_owned(),
+                byte => format!("%{byte:02X}"),
+            })
+            .collect();
+
+        format!("{address}?q={query}&page={page}")
+    };
+    let title = locale::translate(website.locale(), "site.search.title");
+    let mut data = site::plain(&collections, website, &title, SEARCH).await?;
+
+    data["search"] = json!({ "query": terms, "results": results, "total": found.total });
+    data["pagination"] = json!({
+        "page": page,
+        "pages": pages,
+        "total": found.total,
+        "previous_url": (page > 1).then(|| url(page - 1)),
+        "next_url": (page < pages).then(|| url(page + 1)),
+    });
+    // Search engines have no use for pages of results.
+    data["seo"]["noindex"] = json!(true);
+
+    let template = format!("site.{}", site::SEARCH);
+
+    Ok(Some(lists::draw(&collections, &template, data, website).await?))
 }
 
 /// Forgets every page the cache holds.

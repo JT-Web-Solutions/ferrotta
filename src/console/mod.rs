@@ -3,6 +3,7 @@ mod forms;
 mod inspire;
 mod mail;
 mod pages;
+mod search;
 mod users;
 
 use laravel::schedule::{self, Schedule};

@@ -17,6 +17,12 @@
                 <link rel="alternate" hreflang="{{ translation.locale }}" href="{{ translation.absolute_url }}">
             {% endfor %}
         {% endif %}
+        {# The feeds of the collections that offer one, for feed readers and browsers to find. #}
+        {% if feeds is defined %}
+            {% for feed in feeds %}
+                <link rel="alternate" type="application/atom+xml" title="{{ feed.title }}" href="{{ feed.url }}">
+            {% endfor %}
+        {% endif %}
         {{ vite("resources/css/site.css", "resources/js/site.ts") }}
         {% block head %}{% endblock %}
     </head>
@@ -56,6 +62,14 @@
                             {% endfor %}
                         </ul>
                     </nav>
+                {% endif %}
+
+                {# The search of the website. Its results are drawn by `site/search.html`. #}
+                {% if search_url is defined %}
+                    <form action="{{ search_url }}" method="get" role="search">
+                        <label class="sr-only" for="site-search">{{ trans("site.search", site.locale) }}</label>
+                        <input class="w-44 rounded-lg border border-line bg-page px-3 py-1.5 text-sm placeholder:text-muted" id="site-search" type="search" name="q" value="{{ search.query if search is defined else '' }}" placeholder="{{ trans("site.search.placeholder", site.locale) }}">
+                    </form>
                 {% endif %}
             </div>
         </header>

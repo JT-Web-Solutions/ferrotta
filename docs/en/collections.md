@@ -189,6 +189,8 @@ Open the blueprint, fill in **Address on the site** with a pattern such as `/blo
 
 With an address that has a folder, such as `/blog/{slug}`, you can also turn on **Overview page**. Your site then lists the collection's published entries at `/blog`, the newest first. See [List a collection's entries](site.md#list-a-collections-entries).
 
+With **Feed** turned on, your site offers the collection's newest entries as a feed, such as `/blog/feed.xml`. See [Feeds](search.md#feeds).
+
 ## Keep versions and ask for approvals
 
 In the blueprint, **Keep versions and drafts** saves changes to entries as drafts and keeps their history, and **Approval workflow** has entries approved before they're published. Both are off for a new collection. See [Versions and approvals](versions.md).
@@ -238,6 +240,7 @@ fields:
 - The types are written `text`, `textarea`, `richtext`, `markdown`, `number`, `toggle`, `date`, and `select`.
 - The types are completed by `entries`, `image`, `images`, `files`, `group`, `blocks`, and `section`.
 - `route` is the collection's [address on the site](site.md#give-a-collection-an-address). Leave the line out for a collection without pages.
+- `feed: true` offers the collection's newest entries as a [feed](search.md#feeds). It needs a `route`.
 - `list: true` turns on the [overview page](site.md#list-a-collections-entries) at the address's folder, here `/articles`. It needs a `route` with a folder.
 - A text is written either once, for every language, or as one text per language under `en` and `de`.
 - A field's `width` is a number: `25`, `33`, `50`, `66`, `75`, or `100`.

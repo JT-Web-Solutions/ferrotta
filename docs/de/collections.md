@@ -189,6 +189,8 @@ Das Feld verschwindet aus dem Eintragsformular. Jeder Eintrag behält den Wert d
 
 Bei einer Adresse mit Ordner, zum Beispiel `/blog/{slug}`, kannst du außerdem **Übersichtsseite** einschalten. Deine Website listet dann die veröffentlichten Einträge der Sammlung unter `/blog` auf, die neuesten zuerst. Siehe [Die Einträge einer Sammlung auflisten](site.md#die-einträge-einer-sammlung-auflisten).
 
+Ist **Feed** eingeschaltet, bietet deine Website die neuesten Einträge der Sammlung als Feed an, etwa `/blog/feed.xml`. Siehe [Feeds](search.md#feeds).
+
 ## Versionen führen und Freigaben verlangen
 
 Im Blueprint speichert **Versionen und Entwürfe führen** Änderungen an Einträgen als Entwurf und behält ihren Verlauf, und **Freigabe-Workflow** lässt Einträge vor dem Veröffentlichen freigeben. Beides ist bei einer neuen Sammlung aus. Siehe [Versionen und Freigaben](versions.md).
@@ -238,6 +240,7 @@ fields:
 - Die Typen heißen `text`, `textarea`, `richtext`, `markdown`, `number`, `toggle`, `date` und `select`.
 - Dazu kommen die Typen `entries`, `image`, `images`, `files`, `group`, `blocks` und `section`.
 - `route` ist die [Adresse auf der Website](site.md#einer-sammlung-eine-adresse-geben) der Sammlung. Lass die Zeile weg, wenn die Sammlung keine Seiten hat.
+- `feed: true` bietet die neuesten Einträge der Sammlung als [Feed](search.md#feeds) an. Es braucht eine `route`.
 - `list: true` schaltet die [Übersichtsseite](site.md#die-einträge-einer-sammlung-auflisten) im Ordner der Adresse ein, hier `/articles`. Dafür braucht es eine `route` mit Ordner.
 - Ein Text wird entweder einmal für alle Sprachen geschrieben oder als je ein Text pro Sprache unter `en` und `de`.
 - Die `width` eines Feldes ist eine Zahl: `25`, `33`, `50`, `66`, `75` oder `100`.

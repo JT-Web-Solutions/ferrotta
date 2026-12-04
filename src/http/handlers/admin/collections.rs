@@ -13,6 +13,7 @@ use crate::locale;
 use crate::models::{Entry, User};
 use crate::publishing;
 use crate::roles::Role;
+use crate::search;
 use crate::taxonomies::Taxonomy;
 use crate::workflows::Workflow;
 
@@ -30,6 +31,8 @@ pub struct SaveCollection {
     route: Option<String>,
     /// Whether the site lists the entries at the address's folder.
     list: Option<bool>,
+    /// Whether the site offers the collection's newest entries as a feed.
+    feed: Option<bool>,
     /// Whether the collection keeps the versions of its entries.
     revisions: Option<bool>,
     /// The handle of the workflow entries pass before they're published. Empty for none.
@@ -243,6 +246,9 @@ pub async fn update(Params(collection): Params<String>, form: Valid<SaveCollecti
 
     blueprint(collection.handle, &form, errors)?.save().await?;
 
+    // The fields decide what the search knows of an entry, and the address whether it has a page.
+    search::rebuild().await?;
+
     Ok(Redirect::back().with("status", "collections.updated"))
 }
 
@@ -257,6 +263,7 @@ pub async fn destroy(Params(collection): Params<String>) -> laravel::Result<Redi
     entries.delete().await?;
 
     collection.delete().await?;
+    search::rebuild().await?;
 
     Ok(redirect!(index).with("status", "collections.deleted"))
 }
@@ -356,6 +363,10 @@ async fn check_route(handle: &str, form: &SaveCollection, errors: &mut InvalidIn
             errors.add("list", "validation.list_route");
         }
 
+        if form.feed == Some(true) {
+            errors.add("feed", "validation.feed_route");
+        }
+
         return Ok(());
     };
 
@@ -377,6 +388,18 @@ async fn check_route(handle: &str, form: &SaveCollection, errors: &mut InvalidIn
             .any(|taxonomy| taxonomy.route.as_deref() == Some(route))
     {
         errors.add("route", "validation.route_taken");
+    }
+
+    // Two collections whose pages share a folder would share the feed's address too.
+    if form.feed == Some(true)
+        && Collection::is_route(route)
+        && Collection::all().await?.iter().any(|other| {
+            other.handle != handle
+                && other.feed
+                && other.route.as_deref().map(Collection::folder_of) == Some(Collection::folder_of(route))
+        })
+    {
+        errors.add("feed", "validation.feed_taken");
     }
 
     Ok(())
@@ -407,6 +430,7 @@ fn blueprint(handle: String, form: &SaveCollection, mut errors: InvalidInput) ->
         title: title.unwrap_or_else(|| Label::Plain(String::new())),
         route: form.route.as_deref().map(|route| route.trim().to_owned()),
         list: form.list.unwrap_or_default(),
+        feed: form.feed.unwrap_or_default(),
         // A workflow keeps what waits for approval in the versions, so it switches them on.
         revisions: form.revisions.unwrap_or(false) || wanted_workflow(form).is_some(),
         workflow: wanted_workflow(form).map(str::to_owned),

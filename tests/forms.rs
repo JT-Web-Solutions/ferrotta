@@ -282,7 +282,9 @@ async fn a_form_in_pages_is_filled_in_step_by_step(app: Application) -> laravel:
         .follow_redirects()
         .await;
 
-    sent.assert_ok().assert_see("See you there!").assert_dont_see("<form");
+    sent.assert_ok()
+        .assert_see("See you there!")
+        .assert_dont_see("method=\"post\"");
 
     let submission = FormSubmission::query().first().await?.unwrap();
 
@@ -351,7 +353,7 @@ async fn a_form_closes_after_its_last_day_or_when_it_is_full(app: Application) -
         .await
         .assert_ok()
         .assert_see("This form is closed.")
-        .assert_dont_see("<form");
+        .assert_dont_see("method=\"post\"");
 
     app.post("/forms/raffle").form([("data[name]", "Ada")]).await;
     assert_eq!(FormSubmission::query().count().await?, 0);

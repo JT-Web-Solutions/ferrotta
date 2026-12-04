@@ -83,6 +83,10 @@ Both use `APP_URL` from `.env` for the addresses they write, so set it to the ad
 
 To keep a page out of the sitemap, give its collection a **Toggle** field with the handle `noindex` and turn it on in the entry; see [Give one page its own values](globals.md#give-one-page-its-own-values). With **Hide the site from search engines** turned on under [Globals](globals.md#set-what-search-engines-see), the site has no sitemap and `robots.txt` no longer mentions one.
 
+## Search and feeds
+
+Every website has a search at `/search`, and a collection can offer its newest entries as a feed. See [Search and feeds](search.md).
+
 ## Change what a page looks like
 
 Pages are drawn by templates, which are HTML files in the `resources/views/site` folder of your CRUST installation. CRUST comes with three:
@@ -537,7 +541,7 @@ Once you set a language for the default website under **Settings**, then **Websi
 
 ## What isn't possible yet
 
-- A search, a feed, and lists spread over several pages other than a collection's overview page. Changing how many entries an overview page holds, or their order, isn't possible either; a template of your own with [`entries()`](#lists-of-entries-in-templates) can show them differently.
+- Lists spread over several pages other than a collection's overview page and the [search](search.md). Changing how many entries an overview page holds, or their order, isn't possible either; a template of your own with [`entries()`](#lists-of-entries-in-templates) can show them differently.
 - Filtering a list by more than exact values: by a date range, by part of a text, or by linked entries.
 - Rules of your own in `robots.txt`, and more than 50,000 addresses in the sitemap.
 - Editing templates, the stylesheet, or the script in the admin. They are files on the server.

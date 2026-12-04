@@ -72,6 +72,7 @@ pub fn routes(route: &mut Router) {
                 route.get("/asset-options", admin::asset_options::index);
                 route.get("/collections/{collection}/entry-options", admin::entry_options::index);
                 route.get("/taxonomies/{taxonomy}/term-options", admin::term_options::index);
+                route.get("/user-options", admin::user_options::index);
 
                 // The list holds what the user's role lets them open.
                 route.get("/collections", admin::collections::index);

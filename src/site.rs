@@ -7,9 +7,9 @@ use markdown::Options;
 use serde_json::{Map, Value, json};
 
 use crate::assets::Container;
-use crate::content::{BLOCK_TYPE, Collection, Field, FieldType, UPLOADS};
+use crate::content::{BLOCK_TYPE, Collection, Field, FieldType, Link, UPLOADS};
 use crate::globals::GlobalSet;
-use crate::models::{Asset, Entry, Term};
+use crate::models::{Asset, Entry, Term, User};
 use crate::navigation::{Item, Navigation};
 use crate::richtext;
 use crate::taxonomies::Taxonomy;
@@ -572,6 +572,8 @@ struct Site<'a> {
     pictures: HashMap<i64, Value>,
     /// The terms that fields hold, as templates see them, by the term's id.
     terms: HashMap<i64, Value>,
+    /// The users that fields name, as templates see them, by the user's id.
+    users: HashMap<i64, Value>,
 }
 
 impl<'a> Site<'a> {
@@ -585,11 +587,23 @@ impl<'a> Site<'a> {
         let mut ids = Vec::new();
         let mut images = Vec::new();
         let mut held = Vec::new();
+        let mut named = Vec::new();
 
         for data in stored {
             linked_ids(fields, data, FieldType::Entries, &mut ids);
             linked_ids(fields, data, FieldType::Terms, &mut held);
+            linked_ids(fields, data, FieldType::Users, &mut named);
             image_ids(fields, data, &mut images);
+            link_ids(fields, data, &mut ids, &mut images);
+        }
+
+        let mut users = HashMap::new();
+
+        if !named.is_empty() {
+            for user in User::query().filter(User::id.is_in(named)).get().await? {
+                // Only the name leaves the admin; how to reach or sign in as a user stays inside.
+                users.insert(user.id, json!({ "id": user.id, "name": user.name }));
+            }
         }
 
         let mut terms = HashMap::new();
@@ -640,6 +654,7 @@ impl<'a> Site<'a> {
         Ok(Self {
             pictures,
             terms,
+            users,
             website,
             linked: linked_entries(collections, ids, website).await?,
             uploads: storage::disk("public")?.url(UPLOADS).await?,
@@ -664,6 +679,23 @@ impl<'a> Site<'a> {
             .filter(|field| field.kind != FieldType::Section)
             .map(|field| (field.handle.clone(), self.value(field, data.get(&field.handle))))
             .collect()
+    }
+
+    /// Where a link leads: its address, what kind of thing is there, and the title of an entry or
+    /// the name of a file. A link to something visitors can't see leads nowhere.
+    fn link(&self, stored: &str) -> Value {
+        match Link::parse(stored) {
+            Some(Link::Address(url)) => json!({ "type": "url", "url": url }),
+            Some(Link::Entry(id)) => self.linked.get(&id).map_or(
+                Value::Null,
+                |entry| json!({ "type": "entry", "url": entry["url"], "title": entry["title"], "id": entry["id"] }),
+            ),
+            Some(Link::Asset(id)) => self.pictures.get(&id).map_or(
+                Value::Null,
+                |file| json!({ "type": "asset", "url": file["url"], "title": file["name"], "id": file["id"] }),
+            ),
+            None => Value::Null,
+        }
     }
 
     fn value(&self, field: &Field, stored: Option<&Value>) -> Value {
@@ -718,6 +750,12 @@ impl<'a> Site<'a> {
                     Value::Object(values)
                 })
                 .collect(),
+            FieldType::Users => ids_in(stored).filter_map(|id| self.users.get(&id)).cloned().collect(),
+            FieldType::List | FieldType::Table => {
+                stored.filter(|stored| stored.is_array()).cloned().unwrap_or(json!([]))
+            }
+            FieldType::Video => video(text),
+            FieldType::Link => self.link(text),
             FieldType::Toggle => json!(stored.and_then(Value::as_bool).unwrap_or_default()),
             FieldType::Number | FieldType::Date => stored.cloned().unwrap_or_default(),
             FieldType::Richtext => json!(richtext::shown(text, &self.pictures)),
@@ -725,10 +763,25 @@ impl<'a> Site<'a> {
                 "value": text,
                 "label": field.options.get(text).map(|label| label.in_locale(self.website.locale())),
             }),
-            FieldType::Checkboxes | FieldType::Rating => stored.cloned().unwrap_or_default(),
+            FieldType::Checkboxes => stored
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(|value| {
+                    json!({
+                        "value": value,
+                        "label": field.options.get(value).map(|label| label.in_locale(self.website.locale())),
+                    })
+                })
+                .collect(),
+            FieldType::Rating => stored.cloned().unwrap_or_default(),
             // The handle of the form, which a template hands to `form()`.
             FieldType::Text
             | FieldType::Textarea
+            | FieldType::Color
+            | FieldType::Time
+            | FieldType::Code
             | FieldType::Section
             | FieldType::Email
             | FieldType::Phone
@@ -768,6 +821,82 @@ fn linked_ids(fields: &[&Field], data: &Map<String, Value>, kind: FieldType, ids
             }
             _ => {}
         }
+    }
+}
+
+/// The entries and files that `link` fields lead to, also inside rows and blocks.
+fn link_ids(fields: &[&Field], data: &Map<String, Value>, entries: &mut Vec<i64>, assets: &mut Vec<i64>) {
+    for field in fields {
+        let stored = data.get(&field.handle);
+
+        match field.kind {
+            FieldType::Link => match stored.and_then(Value::as_str).and_then(Link::parse) {
+                Some(Link::Entry(id)) => entries.push(id),
+                Some(Link::Asset(id)) => assets.push(id),
+                _ => {}
+            },
+            FieldType::Group | FieldType::Blocks => {
+                for (fields, row) in field.rows(stored) {
+                    link_ids(&fields, row, entries, assets);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// A video as templates take it: where it is, who hosts it, and the address a player is
+/// embedded from. YouTube is embedded from its domain that sets no cookies before the video plays.
+fn video(url: &str) -> Value {
+    if url.is_empty() {
+        return Value::Null;
+    }
+
+    let address = url.split_once("://").map_or(url, |(_, address)| address);
+    let address = address
+        .strip_prefix("www.")
+        .or_else(|| address.strip_prefix("m."))
+        .unwrap_or(address);
+    let id = |rest: &str| {
+        let id: String = rest
+            .chars()
+            .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+            .collect();
+
+        Some(id).filter(|id| !id.is_empty())
+    };
+    let youtube = address
+        .strip_prefix("youtu.be/")
+        .or_else(|| address.strip_prefix("youtube.com/embed/"))
+        .or_else(|| address.strip_prefix("youtube.com/shorts/"))
+        .or_else(|| address.strip_prefix("youtube-nocookie.com/embed/"))
+        .or_else(|| {
+            address
+                .strip_prefix("youtube.com/watch?")
+                .and_then(|query| query.split('&').find_map(|pair| pair.strip_prefix("v=")))
+        })
+        .and_then(id);
+    let vimeo = address
+        .strip_prefix("vimeo.com/video/")
+        .or_else(|| address.strip_prefix("player.vimeo.com/video/"))
+        .or_else(|| address.strip_prefix("vimeo.com/"))
+        .and_then(id)
+        .filter(|id| id.chars().all(|digit| digit.is_ascii_digit()));
+
+    match (youtube, vimeo) {
+        (Some(id), _) => json!({
+            "url": url,
+            "provider": "youtube",
+            "id": id,
+            "embed_url": format!("https://www.youtube-nocookie.com/embed/{id}"),
+        }),
+        (None, Some(id)) => json!({
+            "url": url,
+            "provider": "vimeo",
+            "id": id,
+            "embed_url": format!("https://player.vimeo.com/video/{id}"),
+        }),
+        (None, None) => json!({ "url": url, "provider": "file", "id": null, "embed_url": null }),
     }
 }
 

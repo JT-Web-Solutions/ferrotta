@@ -60,6 +60,18 @@ Nothing changes for editors until you save. To throw away what you changed, leav
 | **Repeating group** | Rows that each hold the same fields, such as a list of downloads with a label and a file size | The rows, in their order |
 | **Content blocks** | Blocks of different kinds that editors add and arrange freely, such as text, a gallery, or a quote: a page builder | The blocks, in their order, each with its kind |
 | **Form** | A dropdown with the [forms](forms.md) of your site | Which form the page shows; see [Put a form on your site](forms.md#put-a-form-on-your-site) |
+| **Link** | A choice between an address, an entry, and a file, with the box or the picker that fits | Where a button or a teaser leads |
+| **Video** | A box for the address of a video on YouTube or Vimeo, or of a video file | The address |
+| **Color** | A color picker next to a box for the value | A color such as `#1a73e8` |
+| **Time** | A time picker | A time of day such as `18:30` |
+| **Users** | A search box to name users of the admin, such as an article's authors | The users, in the order they were picked |
+| **List** | Short texts one below the other, with a button to add the next | The texts, in their order |
+| **Table** | A grid of cells, with buttons to add and remove rows and columns | The rows with their cells |
+| **Code** | A box with a typewriter font that keeps line breaks and indentation | The text, as typed |
+| **Email** | A box for an email address. An address that can't be one is turned down | The address |
+| **Phone** | A box for a phone number | The number, as typed |
+| **Radio buttons** | The options you define, all in view, of which one can be chosen | The stored value of the chosen option |
+| **Checkboxes** | The options you define, of which any number can be chosen | The stored values of the chosen options |
 | **Section** | A heading, with optional text below it, that divides the form | Nothing |
 
 A few details worth knowing:
@@ -82,7 +94,10 @@ Select a field in the list to open or close its settings.
 | **Instructions** | A hint shown below the field, in English and optionally in German |
 | **Required** | Turn it on if entries can't be saved while the field is empty. A **Toggle** is always on or off, so it has no such setting |
 | **Width** | How much of the form's width the field takes: 25, 33, 50, 66, 75, or 100 %. See [Put fields side by side](#put-fields-side-by-side) |
-| **Options** | Only for **Select**: the choices the editor can pick from |
+| **Options** | Only for **Select**, **Radio buttons**, and **Checkboxes**: the choices the editor can pick from |
+| **Entries to link** | Only for **Link**: the collection whose entries the link may lead to. Without one, the link leads to addresses and files only |
+| **Maximum number of users** | Only for **Users**: how many users may be named. Leave it empty for no limit, or enter `1` for a single author |
+| **Maximum number of items** | Only for **List**: how many texts the list may hold. Leave it empty for no limit |
 | **Collection** | Only for **Entries**: the collection whose entries can be linked |
 | **Maximum number of entries** | Only for **Entries**: how many entries may be linked. Leave it empty for no limit, or enter `1` for a single link |
 | **Maximum number of files** | Only for **Images** and **Files**: how many files the field may hold. Leave it empty for no limit |
@@ -322,3 +337,4 @@ CRUST writes this message to its log. While `APP_DEBUG=true` is set in `.env`, t
 - Groups or content blocks inside groups or blocks, and dragging a field onto another tab instead of choosing the tab in its settings.
 - Copying a kind of block to another field or collection, and blocks that several collections share.
 - Changing a collection's handle, a saved field's handle, or a field's type.
+- A **Link** that leads to entries of more than one collection, a **Color** field with a fixed palette to choose from, a date together with a time in one field, and dragging the items of a **List** or the rows of a **Table** into another order.

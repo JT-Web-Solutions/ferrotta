@@ -4,6 +4,14 @@ import {
     BlocksIcon,
     CalendarIcon,
     CircleDotIcon,
+    ClockIcon,
+    CodeIcon,
+    ExternalLinkIcon,
+    ListOrderedIcon,
+    PaletteIcon,
+    TableIcon,
+    UsersIcon,
+    VideoIcon,
     ClipboardListIcon,
     HeadingIcon,
     ImageIcon,
@@ -28,7 +36,7 @@ import {
 import type { TranslationKey } from '@/lib/i18n';
 import type { Field, FieldType, FieldValue } from '@/types';
 
-/** Every kind of field, for collections and global sets first and then those only forms have. */
+/** Every kind of field, those only forms have last. */
 export const fieldTypes: { type: FieldType; icon: LucideIcon; name: TranslationKey; description: TranslationKey }[] = [
     { type: 'text', icon: TypeIcon, name: 'fieldtypes.text', description: 'fieldtypes.text.description' },
     {
@@ -61,6 +69,14 @@ export const fieldTypes: { type: FieldType; icon: LucideIcon; name: TranslationK
     { type: 'group', icon: Rows3Icon, name: 'fieldtypes.group', description: 'fieldtypes.group.description' },
     { type: 'blocks', icon: BlocksIcon, name: 'fieldtypes.blocks', description: 'fieldtypes.blocks.description' },
     { type: 'form', icon: ClipboardListIcon, name: 'fieldtypes.form', description: 'fieldtypes.form.description' },
+    { type: 'link', icon: ExternalLinkIcon, name: 'fieldtypes.link', description: 'fieldtypes.link.description' },
+    { type: 'video', icon: VideoIcon, name: 'fieldtypes.video', description: 'fieldtypes.video.description' },
+    { type: 'color', icon: PaletteIcon, name: 'fieldtypes.color', description: 'fieldtypes.color.description' },
+    { type: 'time', icon: ClockIcon, name: 'fieldtypes.time', description: 'fieldtypes.time.description' },
+    { type: 'users', icon: UsersIcon, name: 'fieldtypes.users', description: 'fieldtypes.users.description' },
+    { type: 'list', icon: ListOrderedIcon, name: 'fieldtypes.list', description: 'fieldtypes.list.description' },
+    { type: 'table', icon: TableIcon, name: 'fieldtypes.table', description: 'fieldtypes.table.description' },
+    { type: 'code', icon: CodeIcon, name: 'fieldtypes.code', description: 'fieldtypes.code.description' },
     { type: 'section', icon: HeadingIcon, name: 'fieldtypes.section', description: 'fieldtypes.section.description' },
     { type: 'email', icon: AtSignIcon, name: 'fieldtypes.email', description: 'fieldtypes.email.description' },
     { type: 'phone', icon: PhoneIcon, name: 'fieldtypes.phone', description: 'fieldtypes.phone.description' },
@@ -76,7 +92,7 @@ export const fieldTypes: { type: FieldType; icon: LucideIcon; name: TranslationK
 ];
 
 /** The types only a form of the site has. */
-const onlyInForms: FieldType[] = ['email', 'phone', 'radio', 'checkboxes', 'rating', 'upload'];
+const onlyInForms: FieldType[] = ['rating', 'upload'];
 
 /** The types a form of the site asks for, in the order its editor offers them. */
 const inForms: FieldType[] = [
@@ -147,5 +163,9 @@ export function emptyValue(field: Pick<Field, 'type'>): FieldValue {
         return null;
     }
 
-    return ['entries', 'terms', 'images', 'files', 'group', 'blocks'].includes(field.type) ? [] : '';
+    return ['entries', 'terms', 'users', 'images', 'files', 'list', 'table', 'checkboxes', 'group', 'blocks'].includes(
+        field.type,
+    )
+        ? []
+        : '';
 }

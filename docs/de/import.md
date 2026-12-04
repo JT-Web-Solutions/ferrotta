@@ -37,8 +37,11 @@ Speichere die Datei als CSV in UTF-8. Wähle in Excel beim Speichern **CSV UTF-8
 | Schalter | `1` oder `true` für an; leer, `0` oder `false` für aus. |
 | Datum | Ein Datum als `2026-10-05`. |
 | Auswahl | Der Wert der Option, nicht ihre Beschriftung. |
-| Einträge, Begriffe, Bilder, Dateien | Die IDs dessen, was das Feld verknüpft, getrennt durch `|`, zum Beispiel `12|15`. |
-| Wiederholbare Gruppe, Inhaltsblöcke | Die Zeilen als JSON, so wie CRUST sie speichert. |
+| Einträge, Begriffe, Benutzer, Bilder, Dateien | Die IDs dessen, was das Feld verknüpft, getrennt durch `|`, zum Beispiel `12|15`. |
+| Liste, Checkboxen | Die Texte oder die Werte der Optionen, getrennt durch `|`. |
+| Link | Eine Adresse, oder `entry::12` und `asset::7` für einen Eintrag und eine Datei. |
+| Farbe, Uhrzeit | Der Wert, wie CRUST ihn speichert, etwa `#1a73e8` und `18:30`. |
+| Wiederholbare Gruppe, Inhaltsblöcke, Tabelle | Die Zeilen als JSON, so wie CRUST sie speichert. |
 
 ## Die Datei importieren
 

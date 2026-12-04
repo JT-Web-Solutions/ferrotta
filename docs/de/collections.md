@@ -60,6 +60,18 @@ Für Redakteure ändert sich nichts, bis du speicherst. Um deine Änderungen zu 
 | **Wiederholbare Gruppe** | Zeilen mit jeweils denselben Feldern, zum Beispiel eine Liste von Downloads mit Bezeichnung und Dateigröße | Die Zeilen in ihrer Reihenfolge |
 | **Inhaltsblöcke** | Blöcke verschiedener Art, die Redakteure frei hinzufügen und anordnen, etwa Text, eine Galerie oder ein Zitat: ein Seitenbaukasten | Die Blöcke in ihrer Reihenfolge, jeder mit seinem Typ |
 | **Formular** | Ein Dropdown mit den [Formularen](forms.md) deiner Website | Welches Formular die Seite zeigt; siehe [Ein Formular auf deine Website setzen](forms.md#ein-formular-auf-deine-website-setzen) |
+| **Link** | Eine Wahl zwischen Adresse, Eintrag und Datei, mit dem passenden Feld oder der passenden Auswahl | Wohin ein Button oder Teaser führt |
+| **Video** | Ein Feld für die Adresse eines Videos auf YouTube oder Vimeo oder einer Videodatei | Die Adresse |
+| **Farbe** | Ein Farbwähler neben einem Feld für den Wert | Eine Farbe wie `#1a73e8` |
+| **Uhrzeit** | Eine Zeitauswahl | Eine Uhrzeit wie `18:30` |
+| **Benutzer** | Ein Suchfeld, um Benutzer des Admins zu nennen, etwa die Autoren eines Artikels | Die Benutzer in der Reihenfolge, in der sie gewählt wurden |
+| **Liste** | Kurze Texte untereinander, mit einer Schaltfläche für den nächsten | Die Texte in ihrer Reihenfolge |
+| **Tabelle** | Ein Raster aus Zellen, mit Schaltflächen zum Hinzufügen und Entfernen von Zeilen und Spalten | Die Zeilen mit ihren Zellen |
+| **Code** | Ein Feld mit Schreibmaschinenschrift, das Zeilenumbrüche und Einrückungen behält | Der Text, wie er getippt wurde |
+| **E-Mail** | Ein Feld für eine E-Mail-Adresse. Eine Adresse, die keine sein kann, wird abgelehnt | Die Adresse |
+| **Telefon** | Ein Feld für eine Telefonnummer | Die Nummer, wie sie getippt wurde |
+| **Optionsfelder** | Die Optionen, die du festlegst, alle sichtbar, von denen eine gewählt werden kann | Der gespeicherte Wert der gewählten Option |
+| **Checkboxen** | Die Optionen, die du festlegst, von denen beliebig viele gewählt werden können | Die gespeicherten Werte der gewählten Optionen |
 | **Abschnitt** | Eine Überschrift, auf Wunsch mit Text darunter, die das Formular gliedert | Nichts |
 
 Ein paar Einzelheiten, die du kennen solltest:
@@ -82,7 +94,10 @@ Wähle ein Feld in der Liste, um seine Einstellungen zu öffnen oder zu schließ
 | **Hinweis** | Ein Hinweis, der unter dem Feld steht, auf Englisch und optional auf Deutsch |
 | **Pflichtfeld** | Schalte es ein, wenn sich Einträge nicht speichern lassen sollen, solange das Feld leer ist. Ein **Schalter** ist immer ein oder aus und hat diese Einstellung deshalb nicht |
 | **Breite** | Wie viel von der Breite des Formulars das Feld einnimmt: 25, 33, 50, 66, 75 oder 100 %. Siehe [Felder nebeneinander anordnen](#felder-nebeneinander-anordnen) |
-| **Optionen** | Nur bei **Auswahl**: die Optionen, aus denen der Redakteur wählen kann |
+| **Optionen** | Nur bei **Auswahl**, **Optionsfelder** und **Checkboxen**: die Optionen, aus denen der Redakteur wählen kann |
+| **Verlinkbare Einträge** | Nur bei **Link**: die Sammlung, zu deren Einträgen der Link führen darf. Ohne eine führt der Link nur zu Adressen und Dateien |
+| **Maximale Anzahl an Benutzern** | Nur bei **Benutzer**: wie viele Benutzer genannt werden dürfen. Lass das Feld leer für keine Begrenzung oder gib `1` für einen einzelnen Autor ein |
+| **Maximale Anzahl an Einträgen der Liste** | Nur bei **Liste**: wie viele Texte die Liste aufnehmen darf. Lass das Feld leer für keine Begrenzung |
 | **Sammlung** | Nur bei **Einträge**: die Sammlung, deren Einträge verknüpft werden können |
 | **Höchstzahl an Einträgen** | Nur bei **Einträge**: wie viele Einträge verknüpft werden dürfen. Lass das Feld leer für keine Begrenzung oder gib `1` für eine einzelne Verknüpfung ein |
 | **Höchstzahl an Dateien** | Nur bei **Bilder** und **Dateien**: wie viele Dateien das Feld aufnehmen darf. Lass das Feld leer für keine Begrenzung |
@@ -322,3 +337,4 @@ CRUST schreibt diese Meldung in sein Log. Solange in `.env` `APP_DEBUG=true` ges
 - Gruppen oder Inhaltsblöcke innerhalb von Gruppen oder Blöcken sowie das Ziehen eines Feldes auf einen anderen Tab, statt den Tab in seinen Einstellungen zu wählen.
 - Einen Blocktyp in ein anderes Feld oder eine andere Sammlung kopieren sowie Blöcke, die sich mehrere Sammlungen teilen.
 - Das Handle einer Sammlung, das Handle eines gespeicherten Feldes oder den Typ eines Feldes zu ändern.
+- Ein **Link**, der zu Einträgen mehrerer Sammlungen führt, ein Feld vom Typ **Farbe** mit einer festen Palette zur Auswahl, ein Datum zusammen mit einer Uhrzeit in einem Feld und das Umsortieren der Punkte einer **Liste** oder der Zeilen einer **Tabelle** durch Ziehen.

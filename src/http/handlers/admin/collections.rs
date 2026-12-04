@@ -570,10 +570,13 @@ fn build_field(
         .collection
         .as_deref()
         .map(str::trim)
-        .filter(|_| kind == FieldType::Entries)
+        .filter(|collection| kind == FieldType::Entries || (kind == FieldType::Link && !collection.is_empty()))
         .map(str::to_owned);
 
-    if kind == FieldType::Entries && !collection.as_deref().is_some_and(Collection::is_handle) {
+    // A link may lead to entries of one collection, or to addresses and files only.
+    let needs_collection = kind == FieldType::Entries || (kind == FieldType::Link && collection.is_some());
+
+    if needs_collection && !collection.as_deref().is_some_and(Collection::is_handle) {
         errors.add(at("collection"), "validation.required");
     }
 
@@ -655,7 +658,12 @@ fn build_field(
 
     let counts = matches!(
         kind,
-        FieldType::Entries | FieldType::Terms | FieldType::Group | FieldType::Blocks
+        FieldType::Entries
+            | FieldType::Terms
+            | FieldType::Users
+            | FieldType::List
+            | FieldType::Group
+            | FieldType::Blocks
     ) || kind.lists_assets();
 
     if counts && input.max == Some(0) {

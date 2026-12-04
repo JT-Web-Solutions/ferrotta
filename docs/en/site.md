@@ -207,6 +207,17 @@ What a field's value is depends on its type:
 | **Files** | A list of files, each with `url`, `name`, `type`, `size`, and more | `{% for file in entry.downloads %}<a href="{{ file.url }}">{{ file.name }}</a>{% endfor %}` |
 | **Entries** | A list of the linked entries, each with `title`, `slug`, and `url` | `{% for item in entry.related %}…{% endfor %}` |
 | **Terms** | A list of the [terms](taxonomies.md) the entry holds, each with `title`, `slug`, and `url` | `{% for topic in entry.topics %}<a href="{{ topic.url }}">{{ topic.title }}</a>{% endfor %}` |
+| **Link** | The `url` the link leads to and its `type`: `url`, `entry`, or `asset`. An entry or a file also brings its `title`. Nothing when the entry isn't published or the file is gone | `{% if entry.button %}<a href="{{ entry.button.url }}">More</a>{% endif %}` |
+| **Video** | The `url`, the `provider` (`youtube`, `vimeo`, or `file`), and for the two services the video's `id` and the `embed_url` of its player. YouTube's player comes from the domain that sets no cookies before the video starts | `{% if entry.film.embed_url %}<iframe src="{{ entry.film.embed_url }}" allowfullscreen></iframe>{% endif %}` |
+| **Color** | The color as `#rrggbb` | `<div style="background: {{ entry.accent }}">` |
+| **Time** | The time as `18:30` | `{{ entry.opens }}` |
+| **Users** | A list of the users, each with `id` and `name`. Nothing else of a user is given out | `{% for author in entry.authors %}{{ author.name }}{% endfor %}` |
+| **List** | A list of the texts | `{% for step in entry.steps %}<li>{{ step }}</li>{% endfor %}` |
+| **Table** | A list of rows, each a list of its cells' texts. Whether the first row is a heading is yours to decide | `{% for row in entry.prices %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}` |
+| **Code** | The text, with its line breaks | `<pre><code>{{ entry.snippet }}</code></pre>` |
+| **Email**, **Phone** | The text | `<a href="mailto:{{ entry.contact }}">{{ entry.contact }}</a>` |
+| **Radio buttons** | The option's stored `value` and its `label` | `{{ entry.size.label }}` |
+| **Checkboxes** | A list of the chosen options, each with `value` and `label` | `{% for extra in entry.extras %}{{ extra.label }}{% endfor %}` |
 | **Repeating group** | A list of rows; each row holds its fields by handle | `{% for step in entry.steps %}{{ step.name }}{% endfor %}` |
 | **Form** | The handle of the chosen [form](forms.md#put-a-form-on-your-site), or nothing | `{{ form(entry.contact) }}` |
 | **Content blocks** | A list of blocks; each block holds its kind as `type` and its fields by handle, see [Content blocks in templates](#content-blocks-in-templates) | `{% for block in entry.content %}…{% endfor %}` |

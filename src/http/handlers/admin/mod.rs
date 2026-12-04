@@ -53,6 +53,7 @@ pub mod two_factor;
 pub mod two_factor_challenge;
 pub mod two_factor_recovery_codes;
 pub mod user_impersonations;
+pub mod user_options;
 pub mod user_two_factor;
 pub mod users;
 pub mod website_menus;

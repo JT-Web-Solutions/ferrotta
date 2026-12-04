@@ -337,6 +337,31 @@ fn gather(fields: &[&Field], values: &Map<String, Value>, texts: &mut Vec<String
             FieldType::Richtext => {
                 texts.extend(value.as_str().map(without_tags).filter(|text| !text.is_empty()));
             }
+            FieldType::List => {
+                texts.extend(
+                    value
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .filter_map(Value::as_str)
+                        .map(plain),
+                );
+            }
+            FieldType::Table => {
+                let cells = value
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Value::as_array)
+                    .flatten();
+
+                texts.extend(
+                    cells
+                        .filter_map(Value::as_str)
+                        .filter(|cell| !cell.is_empty())
+                        .map(plain),
+                );
+            }
             FieldType::Group => {
                 let rows = value.as_array().into_iter().flatten().filter_map(Value::as_object);
                 let inner: Vec<&Field> = field.fields.iter().collect();

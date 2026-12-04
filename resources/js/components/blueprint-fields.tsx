@@ -505,6 +505,39 @@ function FieldRow({
                         </div>
                     )}
 
+                    {field.type === 'link' && (
+                        <div className="flex flex-col gap-2">
+                            <Label htmlFor={id('collection')}>{t('blueprint.link_collection')}</Label>
+                            <NativeSelect
+                                id={id('collection')}
+                                className="w-full sm:max-w-sm"
+                                value={field.collection ?? ''}
+                                aria-invalid={errors.collection !== undefined}
+                                onChange={(event) => onChange({ ...field, collection: event.target.value || null })}
+                            >
+                                <NativeSelectOption value="">{t('blueprint.link_collection.none')}</NativeSelectOption>
+                                {collections.map((collection) => (
+                                    <NativeSelectOption key={collection.handle} value={collection.handle}>
+                                        {collection.title}
+                                    </NativeSelectOption>
+                                ))}
+                            </NativeSelect>
+                            <p className="text-sm text-muted-foreground">
+                                {t('blueprint.link_collection.description')}
+                            </p>
+                        </div>
+                    )}
+
+                    {(field.type === 'users' || field.type === 'list') && (
+                        <MaxField
+                            id={id('max')}
+                            label={t(field.type === 'users' ? 'blueprint.max_users' : 'blueprint.max_items')}
+                            value={field.max}
+                            error={errors.max}
+                            onChange={setMax}
+                        />
+                    )}
+
                     {(field.type === 'images' || field.type === 'files') && (
                         <MaxField
                             id={id('max')}

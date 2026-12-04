@@ -21,10 +21,14 @@ import React, { useState } from 'react';
 import { AssetsField } from '@/components/assets-field';
 import { EntriesPicker } from '@/components/entries-picker';
 import { ImageField } from '@/components/image-field';
+import { LinkField } from '@/components/link-field';
+import { ListField } from '@/components/list-field';
 import { MarkdownEditor } from '@/components/markdown-editor';
 import { RichtextEditor } from '@/components/richtext-editor';
+import { TableField } from '@/components/table-field';
 import { TermsPicker } from '@/components/terms-picker';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -36,6 +40,7 @@ import { Label } from '@/components/ui/label';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { UsersPicker } from '@/components/users-picker';
 import { emptyValue, widthClasses } from '@/lib/field-types';
 import { useTranslation } from '@/lib/i18n';
 import type { BlockSet, Field, FieldRow, FieldValue } from '@/types';
@@ -182,6 +187,150 @@ export function EntryField({ field, path, value, errors, onChange }: Props) {
                     className="w-fit"
                     value={text}
                     onChange={(event) => onChange(event.target.value)}
+                />
+            )}
+            {field.type === 'email' && (
+                <Input
+                    {...control}
+                    type="email"
+                    autoComplete="off"
+                    value={text}
+                    onChange={(event) => onChange(event.target.value)}
+                />
+            )}
+            {field.type === 'phone' && (
+                <Input
+                    {...control}
+                    type="tel"
+                    autoComplete="off"
+                    className="max-w-72"
+                    value={text}
+                    onChange={(event) => onChange(event.target.value)}
+                />
+            )}
+            {field.type === 'time' && (
+                <Input
+                    {...control}
+                    type="time"
+                    className="w-fit"
+                    value={text}
+                    onChange={(event) => onChange(event.target.value)}
+                />
+            )}
+            {field.type === 'video' && (
+                <Input
+                    {...control}
+                    inputMode="url"
+                    placeholder="https://"
+                    value={text}
+                    onChange={(event) => onChange(event.target.value)}
+                />
+            )}
+            {field.type === 'color' && (
+                <div className="flex items-center gap-2">
+                    {/* The browser's own picker, next to the value for those who know it. */}
+                    <input
+                        type="color"
+                        aria-label={t('fields.color.pick')}
+                        className="size-10 shrink-0 cursor-pointer rounded-md border bg-transparent p-1"
+                        value={/^#[0-9a-f]{6}$/i.test(text) ? text : '#000000'}
+                        onChange={(event) => onChange(event.target.value)}
+                    />
+                    <Input
+                        {...control}
+                        className="max-w-32 font-mono"
+                        placeholder="#rrggbb"
+                        value={text}
+                        onChange={(event) => onChange(event.target.value)}
+                    />
+                </div>
+            )}
+            {field.type === 'code' && (
+                <Textarea
+                    {...control}
+                    spellCheck={false}
+                    className="min-h-40 font-mono text-sm"
+                    value={text}
+                    onChange={(event) => onChange(event.target.value)}
+                />
+            )}
+            {field.type === 'radio' && (
+                <div role="radiogroup" aria-describedby={describedBy} className="flex flex-col gap-2">
+                    {field.options.map((option, position) => (
+                        <label key={option.value} className="flex items-center gap-2 text-sm">
+                            <input
+                                id={position === 0 ? id : undefined}
+                                type="radio"
+                                name={id}
+                                className="size-4 accent-primary"
+                                checked={text === option.value}
+                                // Clicking the chosen option again takes the choice back, unless one is needed.
+                                onClick={() => !field.required && text === option.value && onChange('')}
+                                onChange={() => onChange(option.value)}
+                            />
+                            {option.label}
+                        </label>
+                    ))}
+                </div>
+            )}
+            {field.type === 'checkboxes' && (
+                <div role="group" aria-describedby={describedBy} className="flex flex-col gap-2">
+                    {field.options.map((option, position) => {
+                        const chosen = Array.isArray(value) ? (value as string[]) : [];
+
+                        return (
+                            <label key={option.value} className="flex items-center gap-2 text-sm">
+                                <Checkbox
+                                    id={position === 0 ? id : undefined}
+                                    checked={chosen.includes(option.value)}
+                                    onCheckedChange={(checked) =>
+                                        onChange(
+                                            checked
+                                                ? [...chosen, option.value]
+                                                : chosen.filter((other) => other !== option.value),
+                                        )
+                                    }
+                                />
+                                {option.label}
+                            </label>
+                        );
+                    })}
+                </div>
+            )}
+            {field.type === 'link' && (
+                <LinkField
+                    id={id}
+                    collection={field.collection}
+                    value={text}
+                    invalid={error !== undefined}
+                    describedBy={describedBy}
+                    onChange={onChange}
+                />
+            )}
+            {field.type === 'users' && (
+                <UsersPicker
+                    id={id}
+                    max={field.max}
+                    value={Array.isArray(value) ? (value as number[]) : []}
+                    invalid={error !== undefined}
+                    onChange={onChange}
+                />
+            )}
+            {field.type === 'list' && (
+                <ListField
+                    id={id}
+                    max={field.max}
+                    value={Array.isArray(value) ? (value as string[]) : []}
+                    invalid={error !== undefined}
+                    onChange={onChange}
+                />
+            )}
+            {field.type === 'table' && (
+                <TableField
+                    id={id}
+                    value={Array.isArray(value) ? (value as string[][]) : []}
+                    invalid={error !== undefined}
+                    onChange={onChange}
                 />
             )}
             {field.type === 'textarea' && (

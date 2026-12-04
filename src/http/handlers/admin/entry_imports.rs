@@ -229,8 +229,14 @@ fn read(collection: &Collection, bytes: &[u8]) -> Result<Vec<(usize, SaveEntry)>
 /// A cell's text as the value its field takes. Fields that hold a list or rows take JSON, and
 /// those that link entries, terms, or files also take their ids separated by `|`.
 fn value_of(field: &Field, cell: &str) -> Value {
-    let links = matches!(field.kind, FieldType::Entries | FieldType::Terms) || field.kind.lists_assets();
-    let nested = matches!(field.kind, FieldType::Group | FieldType::Blocks | FieldType::Checkboxes);
+    let links = matches!(
+        field.kind,
+        FieldType::Entries | FieldType::Terms | FieldType::Users | FieldType::List
+    ) || field.kind.lists_assets();
+    let nested = matches!(
+        field.kind,
+        FieldType::Group | FieldType::Blocks | FieldType::Checkboxes | FieldType::Table
+    );
 
     if (links || nested) && cell.starts_with('[') {
         return serde_json::from_str(cell).unwrap_or_else(|_| Value::String(cell.to_owned()));

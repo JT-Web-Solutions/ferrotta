@@ -99,14 +99,15 @@ pub struct Field {
     /// How much of the form's width the field takes, in percent. Narrower fields sit side by side.
     #[serde(default = "full_width", skip_serializing_if = "is_full_width")]
     pub width: u8,
-    /// The collection an `entries` field picks its entries from.
+    /// The collection an `entries` field picks its entries from, or a `link` field may lead into.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub collection: Option<String>,
     /// The taxonomy a `terms` field picks its terms from.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub taxonomy: Option<String>,
     /// The most entries an `entries` field may link, terms a `terms` field may hold, files an `images` or `files` field may
-    /// hold, rows a `group` field may have, or blocks a `blocks` field may have.
+    /// hold, users a `users` field may name, items a `list` field may have, rows a `group` field may have, or blocks a
+    /// `blocks` field may have.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max: Option<u32>,
     /// The fields of each row of a `group` field.
@@ -186,6 +187,89 @@ pub struct BlockSet {
 /// Where a stored block names its kind, which is why no field of a block may use that handle.
 pub const BLOCK_TYPE: &str = "type";
 
+/// The most items a `list` field holds, and the most rows and columns of a `table` field.
+const LIST_ITEMS: usize = 200;
+const TABLE_ROWS: usize = 200;
+const TABLE_COLUMNS: usize = 20;
+/// How long an item of a list or a cell of a table may be.
+const CELL_LENGTH: usize = 1000;
+
+/// What a `link` field holds: an address as it is, or `entry::12` and `asset::7` for an entry
+/// and a file, whose addresses are looked up when the page is shown.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Link<'a> {
+    Address(&'a str),
+    Entry(i64),
+    Asset(i64),
+}
+
+impl<'a> Link<'a> {
+    pub fn parse(stored: &'a str) -> Option<Self> {
+        let id = |id: &str| id.parse::<i64>().ok().filter(|id| *id > 0);
+
+        if let Some(entry) = stored.strip_prefix("entry::") {
+            return id(entry).map(Self::Entry);
+        }
+
+        if let Some(asset) = stored.strip_prefix("asset::") {
+            return id(asset).map(Self::Asset);
+        }
+
+        is_address(stored, &["http://", "https://", "mailto:", "tel:", "/", "#"]).then_some(Self::Address(stored))
+    }
+}
+
+/// Whether a text is an address that starts in one of these ways and has something after it.
+fn is_address(text: &str, starts: &[&str]) -> bool {
+    !text.contains(char::is_whitespace)
+        && starts.iter().any(|start| {
+            text.strip_prefix(start)
+                .is_some_and(|rest| !rest.is_empty() || *start == "/")
+        })
+}
+
+/// The text of an item of a list or a cell of a table. An empty one arrives as nothing.
+fn text_of(value: &Value) -> Option<&str> {
+    match value {
+        Value::Null => Some(""),
+        Value::String(text) => Some(text.trim()),
+        _ => None,
+    }
+}
+
+/// A color as `#rrggbb`, from that or the short `#rgb`.
+fn color(text: &str) -> Option<String> {
+    let digits = text.strip_prefix('#')?;
+
+    if !digits.chars().all(|digit| digit.is_ascii_hexdigit()) {
+        return None;
+    }
+
+    match digits.len() {
+        6 => Some(format!("#{}", digits.to_ascii_lowercase())),
+        3 => Some(
+            std::iter::once('#')
+                .chain(digits.chars().flat_map(|digit| [digit, digit]))
+                .collect::<String>()
+                .to_ascii_lowercase(),
+        ),
+        _ => None,
+    }
+}
+
+/// A time of day as `HH:MM`. Browsers may send seconds along, which are dropped.
+fn time(text: &str) -> Option<String> {
+    let mut parts = text.split(':');
+    let (hours, minutes) = (parts.next()?, parts.next()?);
+    let two_digits = |part: &str| part.len() == 2 && part.chars().all(|digit| digit.is_ascii_digit());
+
+    if !two_digits(hours) || !two_digits(minutes) || parts.count() > 1 {
+        return None;
+    }
+
+    (hours.parse::<u8>().ok()? < 24 && minutes.parse::<u8>().ok()? < 60).then(|| format!("{hours}:{minutes}"))
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum FieldType {
@@ -213,7 +297,23 @@ pub enum FieldType {
     Blocks,
     /// A form of the site that the page shows, by its handle.
     Form,
-    /// An email address. Like the five types below, only forms have it.
+    /// A color, as `#rrggbb`.
+    Color,
+    /// A time of day, as `HH:MM`.
+    Time,
+    /// Text that keeps its line breaks and spaces, such as a code sample or an embed code.
+    Code,
+    /// The address of a video on YouTube or Vimeo, or of a video file.
+    Video,
+    /// Where a button or a teaser leads: an address, an entry, or a file. See [`Link`].
+    Link,
+    /// Users of the admin, such as the authors of an article, by their ids.
+    Users,
+    /// Short texts in an order, such as the steps of a recipe.
+    List,
+    /// Rows of cells, each a short text.
+    Table,
+    /// An email address.
     Email,
     Phone,
     /// One of the options, all of them in view.
@@ -236,10 +336,7 @@ impl FieldType {
 
     /// Whether only forms on the site have fields of this type.
     pub fn only_in_forms(self) -> bool {
-        matches!(
-            self,
-            Self::Email | Self::Phone | Self::Radio | Self::Checkboxes | Self::Rating | Self::Upload
-        )
+        matches!(self, Self::Rating | Self::Upload)
     }
 
     /// Whether a visitor of the site can fill in a field of this type.
@@ -247,7 +344,17 @@ impl FieldType {
         self.only_in_forms()
             || matches!(
                 self,
-                Self::Text | Self::Textarea | Self::Number | Self::Toggle | Self::Date | Self::Select | Self::Section
+                Self::Text
+                    | Self::Textarea
+                    | Self::Number
+                    | Self::Toggle
+                    | Self::Date
+                    | Self::Select
+                    | Self::Section
+                    | Self::Email
+                    | Self::Phone
+                    | Self::Radio
+                    | Self::Checkboxes
             )
     }
 
@@ -913,9 +1020,86 @@ impl Field {
         Ok(serde_json::json!(ids))
     }
 
+    /// Short texts in their order, without the empty ones.
+    fn clean_list(&self, value: Option<&Value>) -> Result<Value, &'static str> {
+        let items: Vec<&str> = match value {
+            None | Some(Value::Null) => Vec::new(),
+            Some(Value::Array(items)) => items
+                .iter()
+                .map(|item| text_of(item).ok_or("validation.invalid"))
+                .collect::<Result<_, _>>()?,
+            Some(_) => return Err("validation.invalid"),
+        };
+        let items: Vec<&str> = items.into_iter().filter(|item| !item.is_empty()).collect();
+
+        if items.is_empty() && self.required {
+            return Err("validation.required");
+        }
+
+        if items.len() > self.max.map_or(LIST_ITEMS, |max| max as usize) {
+            return Err("validation.too_many");
+        }
+
+        if items.iter().any(|item| item.chars().count() > CELL_LENGTH) {
+            return Err("validation.too_long");
+        }
+
+        Ok(serde_json::json!(items))
+    }
+
+    /// Rows of the same number of cells, without the rows that are empty all through.
+    fn clean_table(&self, value: Option<&Value>) -> Result<Value, &'static str> {
+        let mut rows: Vec<Vec<String>> = Vec::new();
+
+        for row in value.and_then(Value::as_array).into_iter().flatten() {
+            let cells = row
+                .as_array()
+                .ok_or("validation.invalid")?
+                .iter()
+                .map(|cell| text_of(cell).map(str::to_owned).ok_or("validation.invalid"))
+                .collect::<Result<Vec<_>, _>>()?;
+
+            if cells.iter().any(|cell| !cell.is_empty()) {
+                rows.push(cells);
+            }
+        }
+
+        if !matches!(value, None | Some(Value::Null | Value::Array(_))) {
+            return Err("validation.invalid");
+        }
+
+        if rows.is_empty() && self.required {
+            return Err("validation.required");
+        }
+
+        let columns = rows.iter().map(Vec::len).max().unwrap_or_default();
+
+        if rows.len() > TABLE_ROWS || columns > TABLE_COLUMNS {
+            return Err("validation.too_many");
+        }
+
+        if rows.iter().flatten().any(|cell| cell.chars().count() > CELL_LENGTH) {
+            return Err("validation.too_long");
+        }
+
+        for row in &mut rows {
+            row.resize(columns, String::new());
+        }
+
+        Ok(serde_json::json!(rows))
+    }
+
     pub(crate) fn clean(&self, value: Option<&Value>) -> Result<Value, &'static str> {
-        if matches!(self.kind, FieldType::Entries | FieldType::Terms) || self.kind.lists_assets() {
+        if matches!(self.kind, FieldType::Entries | FieldType::Terms | FieldType::Users) || self.kind.lists_assets() {
             return self.clean_ids(value);
+        }
+
+        if self.kind == FieldType::List {
+            return self.clean_list(value);
+        }
+
+        if self.kind == FieldType::Table {
+            return self.clean_table(value);
         }
 
         if self.kind == FieldType::Toggle {
@@ -1063,6 +1247,14 @@ impl Field {
             FieldType::Form if crate::forms::Form::find_now(text).is_none() => Err("validation.form_missing"),
             FieldType::Email | FieldType::Phone if text.chars().count() > 255 => Err("validation.too_long"),
             FieldType::Text if text.contains('\n') => Err("validation.single_line"),
+            FieldType::Color => color(text).map(Value::String).ok_or("validation.color"),
+            FieldType::Time => time(text).map(Value::String).ok_or("validation.time"),
+            FieldType::Video if !is_address(text, &["http://", "https://", "/"]) => Err("validation.video"),
+            FieldType::Link => match Link::parse(text) {
+                Some(Link::Entry(_)) if self.collection.is_none() => Err("validation.link"),
+                Some(_) => Ok(Value::String(text.to_owned())),
+                None => Err("validation.link"),
+            },
             _ => Ok(Value::String(text.to_owned())),
         }
     }

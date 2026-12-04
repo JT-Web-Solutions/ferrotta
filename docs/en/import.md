@@ -37,8 +37,11 @@ Save the file as CSV in UTF-8. In Excel, choose **CSV UTF-8** when saving. Value
 | Toggle | `1` or `true` for on; empty, `0`, or `false` for off. |
 | Date | A date as `2026-10-05`. |
 | Select | The option's value, not its label. |
-| Entries, Terms, Images, Files | The ids of what the field links, separated by `|`, such as `12|15`. |
-| Repeating group, Content blocks | The rows as JSON, as CRUST stores them. |
+| Entries, Terms, Users, Images, Files | The ids of what the field links, separated by `|`, such as `12|15`. |
+| List, Checkboxes | The texts or the options' values, separated by `|`. |
+| Link | An address, or `entry::12` and `asset::7` for an entry and a file. |
+| Color, Time | The value as CRUST stores it, such as `#1a73e8` and `18:30`. |
+| Repeating group, Content blocks, Table | The rows as JSON, as CRUST stores them. |
 
 ## Import the file
 

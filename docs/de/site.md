@@ -207,6 +207,17 @@ Was der Wert eines Feldes ist, hängt von seinem Typ ab:
 | **Dateien** | Eine Liste von Dateien, jede mit `url`, `name`, `type`, `size` und mehr | `{% for file in entry.downloads %}<a href="{{ file.url }}">{{ file.name }}</a>{% endfor %}` |
 | **Einträge** | Eine Liste der verknüpften Einträge, jeweils mit `title`, `slug` und `url` | `{% for item in entry.related %}…{% endfor %}` |
 | **Begriffe** | Eine Liste der [Begriffe](taxonomies.md), die der Eintrag trägt, jeweils mit `title`, `slug` und `url` | `{% for topic in entry.topics %}<a href="{{ topic.url }}">{{ topic.title }}</a>{% endfor %}` |
+| **Link** | Die `url`, zu der der Link führt, und sein `type`: `url`, `entry` oder `asset`. Ein Eintrag oder eine Datei bringt auch den `title` mit. Nichts, wenn der Eintrag nicht veröffentlicht oder die Datei weg ist | `{% if entry.button %}<a href="{{ entry.button.url }}">Mehr</a>{% endif %}` |
+| **Video** | Die `url`, der `provider` (`youtube`, `vimeo` oder `file`) und bei den beiden Diensten die `id` des Videos und die `embed_url` seines Players. Der Player von YouTube kommt von der Domain, die vor dem Start des Videos keine Cookies setzt | `{% if entry.film.embed_url %}<iframe src="{{ entry.film.embed_url }}" allowfullscreen></iframe>{% endif %}` |
+| **Farbe** | Die Farbe als `#rrggbb` | `<div style="background: {{ entry.accent }}">` |
+| **Uhrzeit** | Die Uhrzeit als `18:30` | `{{ entry.opens }}` |
+| **Benutzer** | Eine Liste der Benutzer, jeweils mit `id` und `name`. Mehr wird von einem Benutzer nicht herausgegeben | `{% for author in entry.authors %}{{ author.name }}{% endfor %}` |
+| **Liste** | Eine Liste der Texte | `{% for step in entry.steps %}<li>{{ step }}</li>{% endfor %}` |
+| **Tabelle** | Eine Liste von Zeilen, jede eine Liste der Texte ihrer Zellen. Ob die erste Zeile eine Überschrift ist, entscheidest du | `{% for row in entry.prices %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}` |
+| **Code** | Der Text mit seinen Zeilenumbrüchen | `<pre><code>{{ entry.snippet }}</code></pre>` |
+| **E-Mail**, **Telefon** | Der Text | `<a href="mailto:{{ entry.contact }}">{{ entry.contact }}</a>` |
+| **Optionsfelder** | Der gespeicherte `value` der Option und ihr `label` | `{{ entry.size.label }}` |
+| **Checkboxen** | Eine Liste der gewählten Optionen, jeweils mit `value` und `label` | `{% for extra in entry.extras %}{{ extra.label }}{% endfor %}` |
 | **Wiederholbare Gruppe** | Eine Liste von Zeilen; jede Zeile enthält ihre Felder nach Handle | `{% for step in entry.steps %}{{ step.name }}{% endfor %}` |
 | **Formular** | Das Handle des gewählten [Formulars](forms.md#ein-formular-auf-deine-website-setzen), oder nichts | `{{ form(entry.contact) }}` |
 | **Inhaltsblöcke** | Eine Liste von Blöcken; jeder Block enthält seinen Typ als `type` und seine Felder nach Handle, siehe [Inhaltsblöcke in Templates](#inhaltsblöcke-in-templates) | `{% for block in entry.content %}…{% endfor %}` |

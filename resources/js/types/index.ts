@@ -75,6 +75,14 @@ export type FieldType =
     | 'checkboxes'
     | 'rating'
     | 'form'
+    | 'color'
+    | 'time'
+    | 'code'
+    | 'video'
+    | 'link'
+    | 'users'
+    | 'list'
+    | 'table'
     | 'upload';
 
 /** A collection's field, with its texts already in the admin's language. */
@@ -295,7 +303,7 @@ export interface FieldRow {
     [handle: string]: FieldValue;
 }
 
-export type FieldValue = string | boolean | number | null | number[] | FieldRow[];
+export type FieldValue = string | boolean | number | null | number[] | string[] | string[][] | FieldRow[];
 
 export interface Entry {
     id: number;

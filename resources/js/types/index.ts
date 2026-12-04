@@ -134,6 +134,18 @@ export interface Term {
     titles: Record<string, string>;
 }
 
+/** An address of a website that sends visitors on to another one. */
+export interface SiteRedirect {
+    id: number;
+    source: string;
+    target: string;
+    status: 301 | 302;
+    /** Whether CRUST made the redirect itself, when an entry's address changed. */
+    automatic: boolean;
+    hits: number;
+    last_hit_at: string | null;
+}
+
 /** One text per language of the admin. */
 export type Texts = Record<Locale, string>;
 

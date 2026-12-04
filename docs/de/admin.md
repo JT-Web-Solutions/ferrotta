@@ -15,6 +15,7 @@ Nach dem [Anmelden](signing-in.md) arbeitest du im Admin. Diese Seite erklärt, 
 | | **Assets** | Bilder und Dateien | Verfügbar |
 | | **Globals** | [Werte, die die ganze Website teilt](globals.md), etwa die Einstellungen für Suchmaschinen | Verfügbar |
 | | **Formulare** | [Formulare für deine Besucher](forms.md) und was sie gesendet haben | Verfügbar |
+| | **Weiterleitungen** | [Adressen, die Besucher weiterschicken](redirects.md) | Verfügbar |
 | **System** | **Freigaben** | [Workflows](versions.md#einen-freigabe-workflow-einrichten), mit denen Einträge vor dem Veröffentlichen freigegeben werden | Verfügbar |
 | | **Benutzer** | [Personen, die sich anmelden können](users.md), und ihre Rollen | Verfügbar |
 | | **Einstellungen** | [Der Seiten-Cache, E-Mail und das System](settings.md) | Verfügbar |

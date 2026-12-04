@@ -11,7 +11,7 @@ Select **Assets** in the sidebar. You see the folders and files of one container
 
 A *container* is a place files are kept in, such as a folder on your server or an S3 bucket. CRUST starts with one container, **Assets**. With several containers, the row below the heading switches between them. See [Containers](#containers).
 
-To find a file, type part of its name into **Search**, or press <kbd>Ctrl</kbd> + <kbd>F</kbd> (<kbd>⌘</kbd> + <kbd>F</kbd> on a Mac) to jump there. The search looks through the whole container, not just the folder you are in, and shows each file's folder next to its size.
+To find a file, type part of its name into **Search**. The search looks through the whole container, not just the folder you are in, and shows each file's folder next to its size.
 
 ## Upload files
 

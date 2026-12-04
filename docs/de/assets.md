@@ -11,7 +11,7 @@ Wähle **Assets** in der Seitenleiste. Du siehst die Ordner und Dateien eines Co
 
 Ein *Container* ist ein Ort, an dem Dateien liegen, etwa ein Ordner auf deinem Server oder ein S3-Bucket. CRUST bringt einen Container mit: **Assets**. Gibt es mehrere Container, wechselst du in der Zeile unter der Überschrift zwischen ihnen. Siehe [Container](#container).
 
-Um eine Datei zu finden, gib einen Teil ihres Namens in **Suchen** ein oder drücke <kbd>Strg</kbd> + <kbd>F</kbd> (<kbd>⌘</kbd> + <kbd>F</kbd> auf einem Mac), um direkt dorthin zu springen. Die Suche durchsucht den ganzen Container, nicht nur den Ordner, in dem du gerade bist, und zeigt neben der Größe jeder Datei ihren Ordner.
+Um eine Datei zu finden, gib einen Teil ihres Namens in **Suchen** ein. Die Suche durchsucht den ganzen Container, nicht nur den Ordner, in dem du gerade bist, und zeigt neben der Größe jeder Datei ihren Ordner.
 
 ## Dateien hochladen
 

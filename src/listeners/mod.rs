@@ -3,7 +3,7 @@ use laravel::model::{Created, Deleted, Updated};
 
 use crate::events::ExampleEvent;
 use crate::models::{Asset, Entry, Term, User};
-use crate::{admin_search, search};
+use crate::{admin_search, redirects, search};
 
 #[listener]
 pub async fn handle_example(event: Event<ExampleEvent>) {
@@ -27,6 +27,19 @@ async fn index_updated_entry(event: Event<Updated<Entry>>) -> laravel::Result<()
 async fn forget_deleted_entry(event: Event<Deleted<Entry>>) -> laravel::Result<()> {
     search::refresh(event.model.id).await?;
     admin_search::refresh_entry(event.model.id).await
+}
+
+/// A published entry whose slug changes leaves a redirect behind, so its old address still works.
+#[listener]
+async fn redirect_moved_entry(event: Event<Updated<Entry>>) -> laravel::Result<()> {
+    let entry = &event.model;
+    let was_live = !event.changes.has(Entry::published) || *event.changes.old(Entry::published);
+
+    if entry.published && was_live && event.changes.has(Entry::slug) {
+        redirects::follow(entry, event.changes.old(Entry::slug)).await?;
+    }
+
+    Ok(())
 }
 
 /// The admin's search also follows terms, files, and users.

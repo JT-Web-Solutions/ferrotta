@@ -15,6 +15,7 @@ The sidebar on the left is how you move between the areas of the admin. It's gro
 | | **Assets** | Images and files | Available |
 | | **Globals** | [Values the whole site shares](globals.md), such as search engine settings | Available |
 | | **Forms** | [Forms for your visitors](forms.md), and what they sent | Available |
+| | **Redirects** | [Addresses that send visitors on](redirects.md) to another one | Available |
 | **System** | **Approvals** | [Workflows](versions.md#set-up-an-approval-workflow) that have entries approved before they're published | Available |
 | | **Users** | [People who can sign in](users.md), and their roles | Available |
 | | **Settings** | [The page cache, email, and the system](settings.md) | Available |

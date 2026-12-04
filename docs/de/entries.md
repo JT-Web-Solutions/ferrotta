@@ -9,7 +9,7 @@ Ein Eintrag ist ein einzelner Inhalt, zum Beispiel eine Seite oder ein Artikel. 
 
 Die Liste zeigt zu jedem Eintrag **Titel**, **Slug**, **Status** (**Veröffentlicht**, **Entwurf** oder **Geplant für** ein Datum) und wann er **Zuletzt geändert** wurde. Der zuletzt geänderte Eintrag steht oben. Eine Sammlung mit mehr als 25 Einträgen wird auf mehrere Seiten verteilt; mit **Zurück** und **Weiter** unter der Liste blätterst du zwischen ihnen.
 
-Um einen Eintrag zu finden, tippe einen Teil seines Titels oder Slugs in das Feld **Suchen** über der Liste. Mit <kbd>Strg</kbd> + <kbd>F</kbd> (<kbd>⌘</kbd> + <kbd>F</kbd> auf dem Mac) springst du direkt dorthin. Die Liste wird schon beim Tippen kürzer; leere das Feld, um wieder alles zu sehen. Die Suche berücksichtigt Titel und Slugs, nicht den Inhalt der Felder.
+Um einen Eintrag zu finden, tippe einen Teil seines Titels oder Slugs in das Feld **Suchen** über der Liste. Die Liste wird schon beim Tippen kürzer; leere das Feld, um wieder alles zu sehen. Die Suche berücksichtigt Titel und Slugs, nicht den Inhalt der Felder.
 
 Um die Liste zu sortieren, wähle die Überschrift von **Titel**, **Slug**, **Angelegt** oder **Zuletzt geändert**. Ein Pfeil zeigt die Reihenfolge; wähle die Überschrift erneut, um sie umzukehren. **Angelegt** ist nur auf breiten Bildschirmen zu sehen. Das Filtern der Liste ist noch nicht möglich.
 
@@ -35,7 +35,7 @@ Der Slug ist der Name des Eintrags in URLs, zum Beispiel `about-us`. Lass **Slug
 
 Um den Slug selbst festzulegen, trage ihn unter **Einstellungen** ein. Ein Slug darf Kleinbuchstaben, Ziffern und Bindestriche enthalten, und jeder Slug kann pro Sammlung nur einmal vergeben werden. Zwei Sammlungen dürfen denselben Slug verwenden.
 
-Wenn du einen Eintrag später umbenennst, bleibt sein Slug unverändert, damit Adressen, die ihn schon verwenden, weiter funktionieren. Ändere den Slug von Hand, wenn er zum neuen Titel passen soll, oder leere das Feld, damit CRUST einen neuen bildet.
+Wenn du einen Eintrag später umbenennst, bleibt sein Slug unverändert, damit Adressen, die ihn schon verwenden, weiter funktionieren. Ändere den Slug von Hand, wenn er zum neuen Titel passen soll, oder leere das Feld, damit CRUST einen neuen bildet. Ändert sich der Slug eines veröffentlichten Eintrags, [leitet CRUST seine alte Adresse](redirects.md#weiterleitungen-die-crust-für-dich-anlegt) auf die neue weiter.
 
 ### Formatierten Text schreiben
 

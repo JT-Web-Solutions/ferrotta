@@ -23,6 +23,7 @@ pub mod models;
 pub mod navigation;
 pub mod pages;
 pub mod publishing;
+pub mod redirects;
 pub mod richtext;
 pub mod roles;
 pub mod routes;

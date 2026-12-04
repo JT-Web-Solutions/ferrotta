@@ -2,6 +2,7 @@ import { Link, router, usePage } from '@inertiajs/react';
 import {
     ChevronsUpDownIcon,
     CircleHelpIcon,
+    CornerUpRightIcon,
     FileTextIcon,
     ClipboardListIcon,
     GlobeIcon,
@@ -113,6 +114,12 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
                 href: '/admin/forms',
                 needs: ['forms.submissions', 'forms.manage'],
             },
+            {
+                title: 'nav.redirects',
+                icon: CornerUpRightIcon,
+                href: '/admin/redirects',
+                needs: ['redirects.edit'],
+            },
         ],
     },
     {
@@ -164,6 +171,10 @@ function docsPageFor(component: string) {
 
     if (component.startsWith('Admin/Forms/')) {
         return 'forms';
+    }
+
+    if (component.startsWith('Admin/Redirects/')) {
+        return 'redirects';
     }
 
     if (component.startsWith('Admin/Users/') || component.startsWith('Admin/Roles/')) {

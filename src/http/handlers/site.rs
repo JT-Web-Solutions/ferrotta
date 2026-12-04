@@ -5,6 +5,7 @@ use crate::content::FEED;
 use crate::feeds;
 use crate::http::handlers::welcome;
 use crate::pages::{self, Shown};
+use crate::redirects;
 
 #[laravel::query]
 pub struct Wanted {
@@ -46,6 +47,13 @@ pub async fn show(Query(wanted): Query<Wanted>, request: Request) -> laravel::Re
     // A site without a home page of its own keeps the welcome page.
     if path == "/" {
         return Ok(welcome::show().await.into_response());
+    }
+
+    let url = request.full_url();
+    let query = url.split_once('?').map(|(_, query)| query);
+
+    if let Some(destination) = redirects::resolve(request.header("host"), path, query).await? {
+        return Ok(Redirect::to(destination.url).status(destination.status).into_response());
     }
 
     laravel::abort!(404)

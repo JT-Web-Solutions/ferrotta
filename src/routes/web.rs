@@ -124,6 +124,15 @@ pub fn routes(route: &mut Router) {
                     route.delete("/forms/{form}", admin::forms::destroy);
                 });
 
+                route.middleware(permitted(&["redirects.edit"])).group(|route| {
+                    route.get("/redirects", admin::redirects::index);
+                    route.get("/redirects/create", admin::redirects::create);
+                    route.post("/redirects", admin::redirects::store);
+                    route.get("/redirects/{redirect}/edit", admin::redirects::edit);
+                    route.put("/redirects/{redirect}", admin::redirects::update);
+                    route.delete("/redirects/{redirect}", admin::redirects::destroy);
+                });
+
                 route
                     .get("/globals", admin::globals::index)
                     .middleware(permitted(&["globals.edit", "globals.manage"]));

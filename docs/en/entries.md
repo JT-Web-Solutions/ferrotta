@@ -9,7 +9,7 @@ An entry is one piece of content, such as a single page or article. Entries belo
 
 The list shows each entry's **Title**, **Slug**, **Status** (**Published**, **Draft**, or **Scheduled for** a date), and when it was **Last changed**. The entry changed most recently comes first. A collection with more than 25 entries is split into pages; use **Previous** and **Next** below the list to move between them.
 
-To find an entry, type part of its title or slug into **Search** above the list, or press <kbd>Ctrl</kbd> + <kbd>F</kbd> (<kbd>⌘</kbd> + <kbd>F</kbd> on a Mac) to jump there. The list narrows as you type; clear the box to see everything again. The search looks at titles and slugs, not at the content of the fields.
+To find an entry, type part of its title or slug into **Search** above the list. The list narrows as you type; clear the box to see everything again. The search looks at titles and slugs, not at the content of the fields.
 
 To sort the list, select the heading of **Title**, **Slug**, **Created**, or **Last changed**. An arrow shows the order; select the heading again to turn it around. **Created** is shown on wide screens only. Filtering the list isn't possible yet.
 
@@ -35,7 +35,7 @@ The slug is the entry's name in URLs, such as `about-us`. Leave **Slug** empty a
 
 To choose the slug yourself, enter it under **Settings**. A slug may contain lowercase letters, digits, and hyphens, and each slug can be used once per collection. Two collections may use the same slug.
 
-When you rename an entry later, its slug stays as it is, so addresses that already use it keep working. Change the slug by hand if you want it to follow the new title, or clear the field to have CRUST make a new one.
+When you rename an entry later, its slug stays as it is, so addresses that already use it keep working. Change the slug by hand if you want it to follow the new title, or clear the field to have CRUST make a new one. When a published entry's slug changes, CRUST [redirects its old address](redirects.md#redirects-crust-creates-for-you) to the new one.
 
 ### Writing formatted text
 

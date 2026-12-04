@@ -28,6 +28,7 @@ Der Admin blendet die Schaltflächen und Einträge der Seitenleiste aus, die ein
 | Weitere Inhalte | **Begriffe bearbeiten** | Begriffe von [Taxonomien](taxonomies.md) hinzufügen, umbenennen und löschen |
 | Weitere Inhalte | **Assets verwalten** | Dateien und Ordner durchsehen, bearbeiten, verschieben und löschen |
 | Weitere Inhalte | **Einsendungen lesen** | Lesen, exportieren und löschen, was Besucher über [Formulare](forms.md) gesendet haben |
+| Weitere Inhalte | **Weiterleitungen verwalten** | [Weiterleitungen](redirects.md) anlegen, ändern und löschen |
 | Struktur | **Sammlungen verwalten** | Sammlungen anlegen und löschen, ihre Felder und Einstellungen ändern und [Freigabe-Workflows](versions.md) festlegen |
 | Struktur | **Menüs anlegen und löschen** | Ganze Menüs hinzufügen und entfernen |
 | Struktur | **Global-Sets verwalten** | Sets anlegen und löschen und ihre Felder ändern |

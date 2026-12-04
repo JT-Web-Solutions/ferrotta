@@ -31,6 +31,7 @@ pub mod mail_settings;
 pub mod navigation;
 pub mod page_cache_settings;
 pub mod password;
+pub mod redirects;
 pub mod reset_password;
 pub mod roles;
 pub mod search;

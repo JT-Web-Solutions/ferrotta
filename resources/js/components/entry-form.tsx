@@ -1,4 +1,5 @@
 import { Link, useForm } from '@inertiajs/react';
+import { SendIcon, UploadIcon } from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';
 
 import { FieldGrid } from '@/components/entry-field';
@@ -12,7 +13,7 @@ import { Switch } from '@/components/ui/switch';
 import { emptyValue } from '@/lib/field-types';
 import { useTranslation } from '@/lib/i18n';
 import { hasHome, homeSlug, isHome } from '@/lib/site';
-import type { Collection, Entry, FieldValue } from '@/types';
+import type { Collection, Entry, EntryVersions, FieldValue } from '@/types';
 import { cn } from 'cn';
 
 interface Props {
@@ -31,6 +32,8 @@ interface Props {
     origin?: { data: Record<string, FieldValue> };
     /** What stands below the settings, such as where the entry is on other websites. */
     aside?: ReactNode;
+    /** The entry's versions, in a collection that keeps them. A new entry only says whether publishing needs approval. */
+    versions?: Pick<EntryVersions, 'needs_approval' | 'review'> | null;
 }
 
 /** A moment in time as a `datetime-local` input expects it: local time, to the minute. */
@@ -45,16 +48,21 @@ function toLocalInput(timestamp: string | null) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
-export function EntryForm({ collection, entry, templates, heading, links, actions, origin, aside }: Props) {
+export function EntryForm({ collection, entry, templates, heading, links, actions, origin, aside, versions }: Props) {
     const { t, message } = useTranslation();
     const entriesUrl = `/admin/collections/${collection.handle}/entries`;
+    // With versions, saving keeps a draft and publishing is a step of its own.
+    const versioned = collection.revisions;
+    const review = versions?.review ?? null;
+    // While an entry waits for approval, only those who may give it change the entry.
+    const locked = review !== null && !review.may_decide;
 
     const form = useForm({
         title: entry?.title ?? '',
         slug: entry?.slug ?? '',
         // A scheduled entry isn't live yet, but the form shows what was asked for: published, on a date.
         published: entry ? entry.published || entry.publish_at !== null : false,
-        publish_at: toLocalInput(entry?.publish_at ?? null),
+        publish_at: toLocalInput(review?.publish_at ?? entry?.publish_at ?? null),
         template: entry?.template ?? '',
         data: Object.fromEntries(
             collection.tabs
@@ -110,7 +118,10 @@ export function EntryForm({ collection, entry, templates, heading, links, action
 
     function submit(event: FormEvent) {
         event.preventDefault();
+        save(versioned ? false : form.data.published);
+    }
 
+    function save(published: boolean) {
         // The browser edits the date in local time; the server stores a moment in time.
         form.transform((data) => ({
             ...data,
@@ -118,7 +129,8 @@ export function EntryForm({ collection, entry, templates, heading, links, action
             data: origin
                 ? Object.fromEntries(Object.entries(data.data).filter(([handle]) => own.includes(handle)))
                 : data.data,
-            publish_at: data.published && data.publish_at ? new Date(data.publish_at).toISOString() : null,
+            published,
+            publish_at: published && data.publish_at ? new Date(data.publish_at).toISOString() : null,
         }));
 
         if (entry) {
@@ -126,6 +138,35 @@ export function EntryForm({ collection, entry, templates, heading, links, action
         } else {
             form.post(entriesUrl);
         }
+    }
+
+    /** The buttons that save: one without versions, a draft and a publishing one with them. */
+    function saveButtons(hint: boolean) {
+        if (locked) {
+            return null;
+        }
+
+        if (!versioned || review) {
+            return (
+                <Button type="submit" disabled={form.processing}>
+                    {t('common.save')}
+                    {hint && <ShortcutHint shortcut="s" />}
+                </Button>
+            );
+        }
+
+        return (
+            <>
+                <Button type="submit" variant="outline" disabled={form.processing}>
+                    {t('entries.versions.save_draft')}
+                    {hint && <ShortcutHint shortcut="s" />}
+                </Button>
+                <Button type="button" disabled={form.processing} onClick={() => save(true)}>
+                    {versions?.needs_approval ? <SendIcon /> : <UploadIcon />}
+                    {t(versions?.needs_approval ? 'entries.versions.submit' : 'entries.versions.publish')}
+                </Button>
+            </>
+        );
     }
 
     return (
@@ -139,11 +180,15 @@ export function EntryForm({ collection, entry, templates, heading, links, action
                     <Button variant="outline" nativeButton={false} render={<Link href={entriesUrl} />}>
                         {t('common.cancel')}
                     </Button>
-                    <Button type="submit" disabled={form.processing}>
-                        {t('common.save')}
-                    </Button>
+                    {saveButtons(false)}
                 </div>
             </div>
+
+            {errors.review && (
+                <p role="alert" className="text-sm text-destructive">
+                    {message(errors.review)}
+                </p>
+            )}
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
                 {/* The list of an entries field's matches reaches past the card's edge. */}
@@ -151,7 +196,7 @@ export function EntryForm({ collection, entry, templates, heading, links, action
                     <CardHeader>
                         <CardTitle>{t('entries.fields')}</CardTitle>
                     </CardHeader>
-                    <CardContent className="flex flex-col gap-5">
+                    <CardContent className="flex flex-col gap-5" inert={locked}>
                         <FormField
                             label={t('entries.title')}
                             name="title"
@@ -207,23 +252,25 @@ export function EntryForm({ collection, entry, templates, heading, links, action
                         <CardHeader>
                             <CardTitle>{t('entries.settings')}</CardTitle>
                         </CardHeader>
-                        <CardContent className="flex flex-col gap-5">
-                            <div className="flex flex-col gap-2">
-                                <div className="flex items-center gap-3">
-                                    <Switch
-                                        id="published"
-                                        checked={form.data.published}
-                                        onCheckedChange={(published) => form.setData('published', published)}
-                                        aria-describedby="published-hint"
-                                    />
-                                    <Label htmlFor="published">{t('entries.published')}</Label>
+                        <CardContent className="flex flex-col gap-5" inert={locked}>
+                            {!versioned && (
+                                <div className="flex flex-col gap-2">
+                                    <div className="flex items-center gap-3">
+                                        <Switch
+                                            id="published"
+                                            checked={form.data.published}
+                                            onCheckedChange={(published) => form.setData('published', published)}
+                                            aria-describedby="published-hint"
+                                        />
+                                        <Label htmlFor="published">{t('entries.published')}</Label>
+                                    </div>
+                                    <p id="published-hint" className="text-sm text-muted-foreground">
+                                        {t('entries.published.description')}
+                                    </p>
                                 </div>
-                                <p id="published-hint" className="text-sm text-muted-foreground">
-                                    {t('entries.published.description')}
-                                </p>
-                            </div>
+                            )}
 
-                            {form.data.published && (
+                            {(versioned || form.data.published) && (
                                 <div className="flex flex-col gap-2">
                                     <FormField
                                         label={t('entries.publish_at')}
@@ -234,7 +281,11 @@ export function EntryForm({ collection, entry, templates, heading, links, action
                                         error={errors.publish_at}
                                     />
                                     <p className="text-sm text-muted-foreground">
-                                        {t('entries.publish_at.description')}
+                                        {t(
+                                            versioned
+                                                ? 'entries.versions.publish_at.description'
+                                                : 'entries.publish_at.description',
+                                        )}
                                     </p>
                                 </div>
                             )}
@@ -306,10 +357,7 @@ export function EntryForm({ collection, entry, templates, heading, links, action
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-                <Button type="submit" disabled={form.processing}>
-                    {t('common.save')}
-                    <ShortcutHint shortcut="s" />
-                </Button>
+                {saveButtons(true)}
                 <Button variant="outline" nativeButton={false} render={<Link href={entriesUrl} />}>
                     {t('common.cancel')}
                 </Button>

@@ -53,6 +53,7 @@ Für Redakteure ändert sich nichts, bis du speicherst. Um deine Änderungen zu 
 | **Datum** | Eine Datumsauswahl | Ein Datum wie `2026-10-05` |
 | **Auswahl** | Ein Dropdown mit den Optionen, die du festlegst | Der gespeicherte Wert der gewählten Option |
 | **Einträge** | Ein Suchfeld, um Einträge einer Sammlung deiner Wahl zu verknüpfen | Die verknüpften Einträge in der Reihenfolge, in der sie ausgewählt wurden |
+| **Begriffe** | Ein Suchfeld, um dem Eintrag Begriffe einer [Taxonomie](taxonomies.md) deiner Wahl zu geben, etwa Themen oder Schlagwörter | Die Begriffe in der Reihenfolge, in der sie ausgewählt wurden |
 | **Bild** | Schaltflächen, um ein Bild hochzuladen oder eines aus den Assets zu wählen, mit Vorschau | Welches Bild aus den [Assets](assets.md) es ist |
 | **Bilder** | Eine Liste von Bildern, die du hochlädst oder aus den Assets wählst, mit Schaltflächen zum Umsortieren | Welche Bilder aus den [Assets](assets.md) es sind, in deiner Reihenfolge: eine Galerie |
 | **Dateien** | Dieselbe Liste für Dateien jeder Art: Bilder, PDFs und Videos | Welche Dateien aus den [Assets](assets.md) es sind, in deiner Reihenfolge, etwa Downloads |
@@ -187,6 +188,10 @@ Das Feld verschwindet aus dem Eintragsformular. Jeder Eintrag behält den Wert d
 Öffne den Blueprint, trage unter **Adresse auf der Website** ein Muster wie `/blog/{slug}` ein und wähle **Speichern**. Jeder veröffentlichte Eintrag hat dann eine Seite unter dieser Adresse, wobei `{slug}` durch den Slug des Eintrags ersetzt wird. Lass das Feld leer, wenn die Einträge einer Sammlung keine eigenen Seiten brauchen. [Deine Website](site.md) erklärt Adressen und Templates.
 
 Bei einer Adresse mit Ordner, zum Beispiel `/blog/{slug}`, kannst du außerdem **Übersichtsseite** einschalten. Deine Website listet dann die veröffentlichten Einträge der Sammlung unter `/blog` auf, die neuesten zuerst. Siehe [Die Einträge einer Sammlung auflisten](site.md#die-einträge-einer-sammlung-auflisten).
+
+## Versionen führen und Freigaben verlangen
+
+Im Blueprint speichert **Versionen und Entwürfe führen** Änderungen an Einträgen als Entwurf und behält ihren Verlauf, und **Freigabe-Workflow** lässt Einträge vor dem Veröffentlichen freigeben. Beides ist bei einer neuen Sammlung aus. Siehe [Versionen und Freigaben](versions.md).
 
 ## Eine Sammlung umbenennen
 

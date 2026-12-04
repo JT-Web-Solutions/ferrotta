@@ -13,11 +13,18 @@ import type { SharedProps, Texts } from '@/types';
 const groups: { title: TranslationKey; permissions: string[] }[] = [
     {
         title: 'roles.group.content',
-        permissions: ['navigation.edit', 'globals.edit', 'assets.edit', 'forms.submissions'],
+        permissions: ['navigation.edit', 'globals.edit', 'taxonomies.edit', 'assets.edit', 'forms.submissions'],
     },
     {
         title: 'roles.group.structure',
-        permissions: ['collections.manage', 'navigation.manage', 'globals.manage', 'assets.manage', 'forms.manage'],
+        permissions: [
+            'collections.manage',
+            'navigation.manage',
+            'globals.manage',
+            'taxonomies.manage',
+            'assets.manage',
+            'forms.manage',
+        ],
     },
     { title: 'roles.group.system', permissions: ['settings', 'users', 'users.impersonate'] },
 ];

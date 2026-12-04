@@ -20,6 +20,7 @@ pub mod mail;
 pub mod models;
 pub mod navigation;
 pub mod pages;
+pub mod publishing;
 pub mod richtext;
 pub mod roles;
 pub mod routes;
@@ -28,7 +29,9 @@ pub mod seeders;
 pub mod settings;
 pub mod site;
 pub mod svg;
+pub mod taxonomies;
 pub mod testing;
 pub mod websites;
+pub mod workflows;
 
 pub use app::{configure, create};

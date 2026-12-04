@@ -25,11 +25,13 @@ The admin hides the buttons and sidebar entries a role doesn't allow. A user who
 | Entries | **Entries of "…"** | The same, for one collection. There is one checkbox per collection |
 | Other content | **Edit menus** | Add, change, and arrange a menu's items |
 | Other content | **Fill in globals** | Change the values of the global sets |
+| Other content | **Edit terms** | Add, rename, and delete the terms of [taxonomies](taxonomies.md) |
 | Other content | **Manage assets** | Browse, edit, move, and delete files and folders |
 | Other content | **Read submissions** | Read, export, and delete what visitors sent through [forms](forms.md) |
-| Structure | **Manage collections** | Create and delete collections and change their fields and settings |
+| Structure | **Manage collections** | Create and delete collections, change their fields and settings, and set up [approval workflows](versions.md) |
 | Structure | **Create and delete menus** | Add and remove whole menus |
 | Structure | **Manage global sets** | Create and delete sets and change their fields |
+| Structure | **Manage taxonomies** | Create and delete taxonomies and change their settings |
 | Structure | **Manage asset containers** | Create, change, and delete the places files are stored in |
 | Structure | **Manage forms** | Create and delete forms and change their questions and settings |
 | System | **Settings** | The page cache, email, system information, and the license |

@@ -14,8 +14,8 @@ use laravel::view::minijinja::{Error, ErrorKind, State};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 
-use crate::content::Collection;
-use crate::models::Entry;
+use crate::content::{Collection, FieldType};
+use crate::models::{Entry, Term};
 use crate::site;
 use crate::websites::Website;
 
@@ -40,7 +40,8 @@ struct Wanted {
     sort: String,
     limit: Option<usize>,
     offset: usize,
-    /// The values that fields must have, by the field's handle.
+    /// The values that fields must have, by the field's handle. A `terms` field must hold the
+    /// term that's named by its slug.
     having: Map<String, Value>,
 }
 
@@ -166,6 +167,20 @@ async fn find(
         return Err(problem(format!("`{unknown}` is no field of the collection")));
     }
 
+    let mut having = Vec::new();
+
+    for (handle, value) in &wanted.having {
+        let taxonomy = collection
+            .all_fields()
+            .find(|field| &field.handle == handle && field.kind == FieldType::Terms)
+            .and_then(|field| field.taxonomy.as_deref());
+
+        having.push(match taxonomy {
+            Some(taxonomy) => (handle, Sought::Term(term_id(taxonomy, value).await?)),
+            None => (handle, Sought::Value(value)),
+        });
+    }
+
     let entries = Entry::query()
         .filter(Entry::collection.eq(&collection.handle))
         .filter(Entry::site.eq(&website.handle))
@@ -176,7 +191,7 @@ async fn find(
         .await?;
     let mut entries = Entry::inherited(entries).await?;
 
-    entries.retain(|entry| wanted.having.iter().all(|(handle, value)| has(entry, handle, value)));
+    entries.retain(|entry| having.iter().all(|(handle, sought)| has(entry, handle, sought)));
 
     // The newest come first already, and stay in that order among entries that sort alike.
     if wanted.sort != NEWEST {
@@ -196,12 +211,47 @@ async fn find(
     site::entries(collections, collection, &entries, website).await
 }
 
+/// What a template wants a field to hold.
+enum Sought<'a> {
+    Value(&'a Value),
+    /// The id of a term, or nothing when no term has the slug that was named.
+    Term(Option<i64>),
+}
+
+/// The id of the term a template names by its slug, as in `entries("blog", topics="rust")`, or by
+/// the term itself, as in `entries("blog", topics=term)`.
+async fn term_id(taxonomy: &str, named: &Value) -> laravel::Result<Option<i64>> {
+    let Some(slug) = named.as_str().or_else(|| named.get("slug")?.as_str()) else {
+        return Ok(None);
+    };
+
+    let term = Term::query()
+        .filter(Term::taxonomy.eq(taxonomy))
+        .filter(Term::slug.eq(slug))
+        .first()
+        .await?;
+
+    Ok(term.map(|term| term.id))
+}
+
 /// Whether an entry's field holds a value. An empty field is the same as one that's switched off.
-fn has(entry: &Entry, handle: &str, value: &Value) -> bool {
-    match entry.data.get(handle) {
-        Some(stored) => stored == value,
-        None => matches!(value, Value::Null | Value::Bool(false)),
+fn has(entry: &Entry, handle: &str, sought: &Sought<'_>) -> bool {
+    let stored = entry.data.get(handle);
+
+    match sought {
+        Sought::Term(id) => id.is_some_and(|id| holds(stored, id)),
+        Sought::Value(value) => match stored {
+            Some(stored) => stored == *value,
+            None => matches!(value, Value::Null | Value::Bool(false)),
+        },
     }
+}
+
+/// Whether a stored list of ids, such as a `terms` field's, has an id in it.
+pub fn holds(stored: Option<&Value>, id: i64) -> bool {
+    stored
+        .and_then(Value::as_array)
+        .is_some_and(|ids| ids.iter().any(|held| held.as_i64() == Some(id)))
 }
 
 fn sorted_by(entry: &Entry, key: &str) -> Value {

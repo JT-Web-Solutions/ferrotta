@@ -53,6 +53,7 @@ Nothing changes for editors until you save. To throw away what you changed, leav
 | **Date** | A date picker | A date such as `2026-10-05` |
 | **Select** | A dropdown with the options you define | The stored value of the chosen option |
 | **Entries** | A search box to link entries of a collection you choose | The linked entries, in the order they were picked |
+| **Terms** | A search box to give the entry terms of a [taxonomy](taxonomies.md) you choose, such as topics or tags | The terms, in the order they were picked |
 | **Image** | Buttons to upload one picture or choose one from the assets, with a preview | Which picture of the [assets](assets.md) it is |
 | **Images** | A list of pictures you upload or choose from the assets, with buttons to reorder them | Which pictures of the [assets](assets.md) they are, in your order: a gallery |
 | **Files** | The same list for files of any kind: pictures, PDFs, and videos | Which files of the [assets](assets.md) they are, in your order, such as downloads |
@@ -187,6 +188,10 @@ The field disappears from the entry form. Each entry keeps the field's value unt
 Open the blueprint, fill in **Address on the site** with a pattern such as `/blog/{slug}`, and select **Save**. Each published entry then has a page at that address, with `{slug}` replaced by the entry's slug. Leave the field empty for a collection whose entries need no pages of their own. [Your website](site.md) explains addresses and templates.
 
 With an address that has a folder, such as `/blog/{slug}`, you can also turn on **Overview page**. Your site then lists the collection's published entries at `/blog`, the newest first. See [List a collection's entries](site.md#list-a-collections-entries).
+
+## Keep versions and ask for approvals
+
+In the blueprint, **Keep versions and drafts** saves changes to entries as drafts and keeps their history, and **Approval workflow** has entries approved before they're published. Both are off for a new collection. See [Versions and approvals](versions.md).
 
 ## Rename a collection
 

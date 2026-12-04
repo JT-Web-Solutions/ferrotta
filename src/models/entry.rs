@@ -1,5 +1,6 @@
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 /// One piece of content in a collection, such as a page or an article.
@@ -24,14 +25,80 @@ pub struct Entry {
     pub template: Option<String>,
     /// The values of the collection's fields, keyed by field handle.
     pub data: Value,
+    /// What a published entry will hold once its changes go live, as a [`Content`]. Only
+    /// collections that keep versions use it.
+    pub working: Option<Value>,
+    /// The approval the entry waits for, as a [`Review`].
+    pub review: Option<Value>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
+}
+
+/// What an editor writes into an entry, apart from when and whether it's published.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Content {
+    pub title: String,
+    pub slug: String,
+    pub template: Option<String>,
+    pub data: Value,
+}
+
+/// An entry's wait for approval.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Review {
+    /// The step of the collection's workflow that has to approve next, counted from 0.
+    pub step: usize,
+    /// Who asked for the approval.
+    pub by: i64,
+    pub by_name: String,
+    pub at: Timestamp,
+    /// When the entry is to go live once it's approved. Without a date, right away.
+    pub publish_at: Option<Timestamp>,
 }
 
 impl Entry {
     /// Whether the entry waits for its publication date.
     pub fn is_scheduled(&self) -> bool {
         !self.published && self.publish_at.is_some()
+    }
+
+    /// What the entry's row holds: what's live, or the draft of an entry that isn't.
+    pub fn content(&self) -> Content {
+        Content {
+            title: self.title.clone(),
+            slug: self.slug.clone(),
+            template: self.template.clone(),
+            data: self.data.clone(),
+        }
+    }
+
+    /// What the entry will hold once it's published: its unpublished changes if it has any.
+    pub fn candidate(&self) -> Content {
+        self.working
+            .clone()
+            .and_then(|working| serde_json::from_value(working).ok())
+            .unwrap_or_else(|| self.content())
+    }
+
+    /// The entry as editors and previews see it, with its unpublished changes in place.
+    pub fn with_candidate(mut self) -> Self {
+        let Content {
+            title,
+            slug,
+            template,
+            data,
+        } = self.candidate();
+
+        (self.title, self.slug, self.template, self.data) = (title, slug, template, data);
+
+        self
+    }
+
+    /// The approval the entry waits for, if any.
+    pub fn in_review(&self) -> Option<Review> {
+        self.review
+            .clone()
+            .and_then(|review| serde_json::from_value(review).ok())
     }
 
     /// The entries with the values they take over from their origins filled in, in the same order.

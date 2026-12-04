@@ -76,7 +76,7 @@ To open an entry's page from the admin, select **Show in frontend** next to the 
 
 CRUST tells search engines which pages your site has. There is nothing to set up.
 
-- `/sitemap.xml` lists the page of every published entry and every [overview page](#list-a-collections-entries), each with the day it last changed. Drafts, scheduled entries, and entries of collections without an address are left out.
+- `/sitemap.xml` lists the page of every published entry, every [overview page](#list-a-collections-entries), and the [pages of terms](taxonomies.md#pages-for-terms), each with the day it last changed. Drafts, scheduled entries, and entries of collections without an address are left out.
 - `/robots.txt` asks search engines to stay out of the admin and tells them where the sitemap is.
 
 Both use `APP_URL` from `.env` for the addresses they write, so set it to the address visitors use, such as `https://example.com`.
@@ -178,6 +178,7 @@ If a chosen template is deleted or renamed, the entry's page falls back to the c
 | `collection.url` | The address of the collection's [overview page](#list-a-collections-entries), or nothing when it has none |
 | `nav.` + a menu's handle | The items of that [menu](navigation.md#show-a-menu-on-your-site) |
 | `globals.` + a set's handle | The values of that [global set](globals.md#use-globals-in-templates), such as `globals.company.phone` |
+| `taxonomies.` + a taxonomy's handle | Every term of that [taxonomy](#taxonomies-in-templates), by name |
 | `seo.title`, `seo.description`, … | What the page tells search engines; see [Search engine settings in templates](globals.md#search-engine-settings-in-templates) |
 | `preview` | `true` while the page is shown as a [preview](entries.md#preview-an-entry-before-its-published) in the admin, so a template can mark it or leave out tracking scripts |
 | `site.name` | Your site's name, from `APP_NAME` in `.env` |
@@ -201,6 +202,7 @@ What a field's value is depends on its type:
 | **Images** | A list of pictures, each with everything an **Image** field gives; see [Galleries and downloads](#galleries-and-downloads) | `{% for item in entry.gallery %}{{ picture(item, width=600) }}{% endfor %}` |
 | **Files** | A list of files, each with `url`, `name`, `type`, `size`, and more | `{% for file in entry.downloads %}<a href="{{ file.url }}">{{ file.name }}</a>{% endfor %}` |
 | **Entries** | A list of the linked entries, each with `title`, `slug`, and `url` | `{% for item in entry.related %}…{% endfor %}` |
+| **Terms** | A list of the [terms](taxonomies.md) the entry holds, each with `title`, `slug`, and `url` | `{% for topic in entry.topics %}<a href="{{ topic.url }}">{{ topic.title }}</a>{% endfor %}` |
 | **Repeating group** | A list of rows; each row holds its fields by handle | `{% for step in entry.steps %}{{ step.name }}{% endfor %}` |
 | **Form** | The handle of the chosen [form](forms.md#put-a-form-on-your-site), or nothing | `{{ form(entry.contact) }}` |
 | **Content blocks** | A list of blocks; each block holds its kind as `type` and its fields by handle, see [Content blocks in templates](#content-blocks-in-templates) | `{% for block in entry.content %}…{% endfor %}` |
@@ -266,6 +268,7 @@ Without anything else, `entries("news")` gives all published entries of the coll
 | `offset` | How many entries to skip from the start | `entries("news", limit=3, offset=1)` |
 | `sort` | What the entries are ordered by: `title`, `slug`, `published_at`, or a field's handle. A `-` in front turns the order around | `entries("team", sort="title")`, `entries("events", sort="-starts_on")` |
 | a field's handle | Only entries whose field has this value | `entries("news", featured=true)`, `entries("products", category="shoes")` |
+| the handle of a **Terms** field | Only entries that hold the term with this slug | `entries("blog", topics="rust")` |
 
 A few details worth knowing:
 
@@ -302,6 +305,47 @@ A common case: the [home page](#the-home-page) is an entry of the `pages` collec
     ```
 
 2. Open the home page's entry, choose **home** under **Template**, and save; see [A template for one entry](#a-template-for-one-entry).
+
+## Taxonomies in templates
+
+A **Terms** field gives a template the [terms](taxonomies.md) an entry holds. Each term has a `title`, a `slug`, the `taxonomy` it belongs to, and a `url`, which is empty when the taxonomy has no address:
+
+```html
+{% for topic in entry.topics %}
+    <a href="{{ topic.url }}">{{ topic.title }}</a>
+{% endfor %}
+```
+
+Every page also knows all terms of every taxonomy, by name, as `taxonomies.` plus the taxonomy's handle. A list of all topics in a sidebar:
+
+```html
+<ul>
+    {% for topic in taxonomies.topics %}
+        <li><a href="{{ topic.url }}">{{ topic.title }}</a></li>
+    {% endfor %}
+</ul>
+```
+
+To list the entries that hold a term anywhere, hand [`entries()`](#lists-of-entries-in-templates) the term's slug, or the term itself, under the field's handle. More posts on the first topic of the one being shown:
+
+```html
+{% for item in entries("blog", topics=entry.topics[0], limit=3) %}
+    <a href="{{ item.url }}">{{ item.title }}</a>
+{% endfor %}
+```
+
+### Templates for a taxonomy's pages
+
+The [pages of terms](taxonomies.md#pages-for-terms) are drawn by two stock templates in `resources/views/site`. To give a taxonomy pages of its own, add a file named after its handle:
+
+| Page | Stock template | A taxonomy's own, for `topics` | What it can use |
+| --- | --- | --- | --- |
+| One term, such as `/topics/rust` | `term.html` | `topics-term.html` | `term`, `entries` with everything [`entries()`](#lists-of-entries-in-templates) gives, and `pagination` as on an [overview page](#a-template-for-one-collections-overview-page) |
+| All terms, at `/topics` | `terms.html` | `topics-terms.html` | `terms`, the list of all terms |
+
+Both also have `taxonomy.title`, `taxonomy.handle`, and `taxonomy.url`, the address of the list of all terms, along with `site`, `nav`, `globals`, `taxonomies`, and `seo`. Copy the stock template to start from it.
+
+Files named `term.html` or `terms.html`, or ending in `-term.html` or `-terms.html`, aren't offered as templates for entries.
 
 ## Pictures in templates
 

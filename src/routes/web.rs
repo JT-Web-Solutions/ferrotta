@@ -56,6 +56,7 @@ pub fn routes(route: &mut Router) {
                     .middleware(limit_asset_uploads);
                 route.get("/asset-options", admin::asset_options::index);
                 route.get("/collections/{collection}/entry-options", admin::entry_options::index);
+                route.get("/taxonomies/{taxonomy}/term-options", admin::term_options::index);
 
                 // The list holds what the user's role lets them open.
                 route.get("/collections", admin::collections::index);
@@ -88,6 +89,13 @@ pub fn routes(route: &mut Router) {
                     route.get("/collections/{collection}/edit", admin::collections::edit);
                     route.put("/collections/{collection}", admin::collections::update);
                     route.delete("/collections/{collection}", admin::collections::destroy);
+
+                    route.get("/workflows", admin::workflows::index);
+                    route.get("/workflows/create", admin::workflows::create);
+                    route.post("/workflows", admin::workflows::store);
+                    route.get("/workflows/{workflow}/edit", admin::workflows::edit);
+                    route.put("/workflows/{workflow}", admin::workflows::update);
+                    route.delete("/workflows/{workflow}", admin::workflows::destroy);
                 });
 
                 route
@@ -127,6 +135,25 @@ pub fn routes(route: &mut Router) {
                     route.delete("/globals/{set}", admin::globals::destroy);
                     route.get("/globals/{set}/blueprint", admin::global_blueprints::edit);
                     route.put("/globals/{set}/blueprint", admin::global_blueprints::update);
+                });
+
+                route
+                    .get("/taxonomies", admin::taxonomies::index)
+                    .middleware(permitted(&["taxonomies.edit", "taxonomies.manage"]));
+                route.middleware(permitted(&["taxonomies.manage"])).group(|route| {
+                    route.get("/taxonomies/create", admin::taxonomies::create);
+                    route.post("/taxonomies", admin::taxonomies::store);
+                    route.get("/taxonomies/{taxonomy}/edit", admin::taxonomies::edit);
+                    route.put("/taxonomies/{taxonomy}", admin::taxonomies::update);
+                    route.delete("/taxonomies/{taxonomy}", admin::taxonomies::destroy);
+                });
+                route.middleware(permitted(&["taxonomies.edit"])).group(|route| {
+                    route.get("/taxonomies/{taxonomy}/terms", admin::terms::index);
+                    route.post("/taxonomies/{taxonomy}/terms", admin::terms::store);
+                    route.get("/taxonomies/{taxonomy}/terms/{term}/edit", admin::terms::edit);
+                    route.put("/taxonomies/{taxonomy}/terms/{term}", admin::terms::update);
+                    route.delete("/taxonomies/{taxonomy}/terms/{term}", admin::terms::destroy);
+                    route.post("/taxonomies/{taxonomy}/term-options", admin::term_options::store);
                 });
 
                 route
@@ -198,6 +225,15 @@ pub fn routes(route: &mut Router) {
                         route.delete("/{entry}", admin::entries::destroy);
                         route.get("/{entry}/preview", admin::entry_previews::show);
                         route.post("/{entry}/localizations", admin::entry_localizations::store);
+                        route.delete("/{entry}/publication", admin::entry_publications::destroy);
+                        route.delete("/{entry}/draft", admin::entry_drafts::destroy);
+                        route.delete("/{entry}/review", admin::entry_reviews::destroy);
+                        route.post("/{entry}/approval", admin::entry_approvals::store);
+                        route.post("/{entry}/rejection", admin::entry_rejections::store);
+                        route.post(
+                            "/{entry}/revisions/{revision}/restoration",
+                            admin::entry_restorations::store,
+                        );
                     });
             });
     });

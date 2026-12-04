@@ -8,9 +8,10 @@ use sha2::{Digest, Sha256};
 
 use crate::content::Collection;
 use crate::lists::{self, Drawn};
-use crate::models::Entry;
+use crate::models::{Entry, Term};
 use crate::settings::Settings;
 use crate::site;
+use crate::taxonomies::Taxonomy;
 use crate::websites::Website;
 
 /// How many entries one page of a collection's list shows.
@@ -85,8 +86,29 @@ pub async fn warm() -> laravel::Result<usize> {
 /// Every path a website answers: each published entry's page and each part of each list.
 async fn addresses(website: &Website) -> laravel::Result<Vec<(String, u64)>> {
     let mut addresses = Vec::new();
+    let collections = Collection::all().await?;
 
-    for collection in Collection::all().await? {
+    for taxonomy in Taxonomy::all().await? {
+        let Some(list) = taxonomy.list_path() else {
+            continue;
+        };
+
+        addresses.push((list.to_owned(), 1));
+
+        for term in Term::query().filter(Term::taxonomy.eq(&taxonomy.handle)).get().await? {
+            let held = entries_with(&collections, &taxonomy, &term, website).await?.len() as u64;
+            let pages = held.div_ceil(PER_PAGE).max(1);
+
+            addresses.extend(
+                taxonomy
+                    .url_for(&term.slug)
+                    .into_iter()
+                    .flat_map(|url| (1..=pages).map(move |page| (url.clone(), page))),
+            );
+        }
+    }
+
+    for collection in collections {
         let published = Entry::query()
             .filter(Entry::collection.eq(&collection.handle))
             .filter(Entry::site.eq(&website.handle))
@@ -161,6 +183,20 @@ async fn draw_on(website: &Website, path: &str, page: u64) -> laravel::Result<Op
         return draw_list(&collections, collection, page, website).await;
     }
 
+    // A taxonomy's pages have a folder of their own, so they come before pages at the top of the site.
+    for taxonomy in Taxonomy::all().await? {
+        if taxonomy.list_path() == Some(folder) {
+            let data = site::terms_page(&collections, &taxonomy, website).await?;
+            let drawn = lists::draw(&collections, &site::terms_template(&taxonomy), data, website).await?;
+
+            return Ok(Some(drawn));
+        }
+
+        if let Some(slug) = taxonomy.slug_for(path) {
+            return draw_term(&collections, &taxonomy, slug, page, website).await;
+        }
+    }
+
     for collection in &collections {
         let Some(slug) = collection.slug_for(path) else {
             continue;
@@ -184,6 +220,90 @@ async fn draw_on(website: &Website, path: &str, page: u64) -> laravel::Result<Op
     }
 
     Ok(None)
+}
+
+/// The published entries of a website that hold a term, newest first.
+pub async fn entries_with(
+    collections: &[Collection],
+    taxonomy: &Taxonomy,
+    term: &Term,
+    website: &Website,
+) -> laravel::Result<Vec<Entry>> {
+    let mut found = Vec::new();
+
+    for collection in collections {
+        let fields = taxonomy.fields_of(collection);
+
+        if fields.is_empty() {
+            continue;
+        }
+
+        let entries = Entry::query()
+            .filter(Entry::collection.eq(&collection.handle))
+            .filter(Entry::site.eq(&website.handle))
+            .filter(Entry::published.eq(true))
+            .get()
+            .await?;
+        let entries = Entry::inherited(entries).await?;
+
+        found.extend(
+            entries
+                .into_iter()
+                .filter(|entry| fields.iter().any(|field| lists::holds(entry.data.get(*field), term.id))),
+        );
+    }
+
+    found.sort_by_key(|entry| std::cmp::Reverse((entry.publish_at, entry.id)));
+
+    Ok(found)
+}
+
+/// Draws one part of a term's page: the published entries that hold the term, newest first.
+async fn draw_term(
+    collections: &[Collection],
+    taxonomy: &Taxonomy,
+    slug: &str,
+    page: u64,
+    website: &Website,
+) -> laravel::Result<Option<Drawn>> {
+    let term = Term::query()
+        .filter(Term::taxonomy.eq(&taxonomy.handle))
+        .filter(Term::slug.eq(slug))
+        .first()
+        .await?;
+
+    let Some(term) = term else {
+        return Ok(None);
+    };
+
+    let entries = entries_with(collections, taxonomy, &term, website).await?;
+    let total = entries.len() as u64;
+    let pages = total.div_ceil(PER_PAGE).max(1);
+
+    if page == 0 || page > pages {
+        return Ok(None);
+    }
+
+    let shown: Vec<Entry> = entries
+        .into_iter()
+        .skip(((page - 1) * PER_PAGE) as usize)
+        .take(PER_PAGE as usize)
+        .collect();
+    let address = website.address(&taxonomy.url_for(&term.slug).unwrap_or_default());
+    let url = |page: u64| format!("{address}?page={page}");
+
+    let pagination = json!({
+        "page": page,
+        "pages": pages,
+        "total": total,
+        "previous_url": (page > 1).then(|| url(page - 1)),
+        "next_url": (page < pages).then(|| url(page + 1)),
+    });
+
+    let data = site::term_page(collections, taxonomy, &term, &shown, pagination, website).await?;
+    let drawn = lists::draw(collections, &site::term_template(taxonomy), data, website).await?;
+
+    Ok(Some(drawn))
 }
 
 /// Draws an entry's page as it is saved, published or not, for someone working in the admin.

@@ -1,8 +1,10 @@
 use laravel::prelude::*;
 
 use crate::content::Collection;
-use crate::models::Entry;
+use crate::models::{Entry, Term};
+use crate::pages::entries_with;
 use crate::site;
+use crate::taxonomies::Taxonomy;
 use crate::websites::Website;
 
 /// The most addresses one sitemap may hold.
@@ -19,9 +21,28 @@ pub async fn show(request: Request) -> laravel::Result<Response> {
 
     let websites = Website::all().await?;
     let collections = Collection::all().await?;
+    let taxonomies = Taxonomy::all().await?;
     let mut pages = Vec::new();
 
     for website in Website::on_host(&websites, request.header("host")) {
+        for taxonomy in &taxonomies {
+            let Some(list) = taxonomy.list_path() else {
+                continue;
+            };
+
+            pages.push(page(&website.absolute(list), None));
+
+            for term in Term::query().filter(Term::taxonomy.eq(&taxonomy.handle)).get().await? {
+                let held = entries_with(&collections, taxonomy, &term, website).await?;
+                let changed = held.iter().map(|entry| entry.updated_at).max();
+
+                // A term no published entry holds has an empty page, which is left out.
+                if let (Some(changed), Some(path)) = (changed, taxonomy.url_for(&term.slug)) {
+                    pages.push(page(&website.absolute(&path), Some(day(changed))));
+                }
+            }
+        }
+
         for collection in collections.iter().filter(|collection| collection.route.is_some()) {
             let entries = Entry::query()
                 .filter(Entry::collection.eq(&collection.handle))

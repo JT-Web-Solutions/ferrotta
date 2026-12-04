@@ -110,7 +110,7 @@ Ein Block, der als **Unbekannter Block** angezeigt wird, gehört zu einem Typ, d
 
 ## Einen Eintrag veröffentlichen
 
-Ein Eintrag ist ein **Entwurf**, bis du ihn veröffentlichst. Unter **Einstellungen**:
+Ein Eintrag ist ein **Entwurf**, bis du ihn veröffentlichst. In einer Sammlung, die Versionen führt, hat das Formular statt des hier beschriebenen Schalters **Entwurf speichern** und **Veröffentlichen** und verlangt möglicherweise zuerst eine Freigabe; siehe [Versionen und Freigaben](versions.md). Sonst unter **Einstellungen**:
 
 | Was du möchtest | Was zu tun ist |
 | --- | --- |
@@ -170,10 +170,10 @@ Bearbeiten zwei Personen denselben Eintrag gleichzeitig, überschreibt die Perso
 
 ## Was noch nicht möglich ist
 
-- Die Vorschau von Änderungen, bevor sie gespeichert sind, oder von Änderungen an einem veröffentlichten Eintrag, ohne sie zu veröffentlichen.
+- Die Vorschau von Änderungen, bevor sie gespeichert sind. Die Vorschau von Änderungen an einem veröffentlichten Eintrag, ohne sie zu veröffentlichen, braucht eingeschaltete [Versionen](versions.md) für die Sammlung.
 - Eine Vorschau mit jemandem teilen, der kein Konto hat.
 - Die Suche im Inhalt der Felder, das Filtern der Liste und das Löschen mehrerer Einträge auf einmal.
-- Frühere Versionen eines Eintrags oder ein geplantes Datum, an dem ein Eintrag wieder unveröffentlicht wird.
+- Ein geplantes Datum, an dem ein Eintrag wieder unveröffentlicht wird. Frühere Versionen eines Eintrags gibt es nur in Sammlungen mit eingeschalteten [Versionen](versions.md).
 - Videos und andere eingebettete Inhalte in formatiertem Text. Bildunterschriften, eine selbst gewählte Größe und Text, der ein Bild umfließt, sind ebenfalls nicht möglich.
 - Zellen einer Tabelle verbinden oder die Breite ihrer Spalten festlegen.
 - Das Umsortieren verknüpfter Einträge. Entferne sie und verknüpfe sie erneut in der gewünschten Reihenfolge.

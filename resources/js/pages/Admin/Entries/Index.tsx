@@ -196,6 +196,17 @@ export default function Index({ collection, entries, search, sort, missing }: Pr
                                                 ) : (
                                                     <Badge variant="secondary">{t('entries.draft')}</Badge>
                                                 )}
+                                                {entry.in_review ? (
+                                                    <Badge variant="outline" className="ml-2">
+                                                        {t('entries.in_review')}
+                                                    </Badge>
+                                                ) : (
+                                                    entry.changed && (
+                                                        <Badge variant="outline" className="ml-2">
+                                                            {t('entries.changed')}
+                                                        </Badge>
+                                                    )
+                                                )}
                                             </TableCell>
                                             <TableCell className="hidden text-right text-muted-foreground tabular-nums xl:table-cell">
                                                 {dates.format(new Date(entry.created_at))}

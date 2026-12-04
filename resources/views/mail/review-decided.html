@@ -1,0 +1,20 @@
+{% extends "laravel::mail.message" %}
+{% import "laravel::mail.components" as mail %}
+
+{% block content %}
+    {% if approved %}
+        <h1>{{ trans("mail.review.approved.heading", locale) }}</h1>
+        <p>{{ trans("mail.review.approved.intro", locale)|replace(":by", by)|replace(":title", title) }}</p>
+    {% else %}
+        <h1>{{ trans("mail.review.rejected.heading", locale) }}</h1>
+        <p>{{ trans("mail.review.rejected.intro", locale)|replace(":by", by)|replace(":title", title) }}</p>
+    {% endif %}
+
+    {% if note %}<p style="white-space: pre-line">{{ note }}</p>{% endif %}
+
+    {{ mail.button(trans("mail.review.action", locale), url) }}
+{% endblock %}
+
+{% block subcopy %}
+    {% call mail.subcopy() %}{{ trans("mail.reset.fallback", locale) }} <a href="{{ url }}">{{ url }}</a>{% endcall %}
+{% endblock %}

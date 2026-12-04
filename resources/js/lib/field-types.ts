@@ -20,6 +20,7 @@ import {
     PhoneIcon,
     PilcrowIcon,
     StarIcon,
+    TagsIcon,
     ToggleLeftIcon,
     TypeIcon,
 } from 'lucide-react';
@@ -53,6 +54,7 @@ export const fieldTypes: { type: FieldType; icon: LucideIcon; name: TranslationK
     { type: 'date', icon: CalendarIcon, name: 'fieldtypes.date', description: 'fieldtypes.date.description' },
     { type: 'select', icon: ListIcon, name: 'fieldtypes.select', description: 'fieldtypes.select.description' },
     { type: 'entries', icon: Link2Icon, name: 'fieldtypes.entries', description: 'fieldtypes.entries.description' },
+    { type: 'terms', icon: TagsIcon, name: 'fieldtypes.terms', description: 'fieldtypes.terms.description' },
     { type: 'image', icon: ImageIcon, name: 'fieldtypes.image', description: 'fieldtypes.image.description' },
     { type: 'images', icon: ImagesIcon, name: 'fieldtypes.images', description: 'fieldtypes.images.description' },
     { type: 'files', icon: FilesIcon, name: 'fieldtypes.files', description: 'fieldtypes.files.description' },
@@ -145,5 +147,5 @@ export function emptyValue(field: Pick<Field, 'type'>): FieldValue {
         return null;
     }
 
-    return ['entries', 'images', 'files', 'group', 'blocks'].includes(field.type) ? [] : '';
+    return ['entries', 'terms', 'images', 'files', 'group', 'blocks'].includes(field.type) ? [] : '';
 }

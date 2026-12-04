@@ -110,7 +110,7 @@ A block shown as **Unknown block** is of a kind that was removed from the bluepr
 
 ## Publish an entry
 
-An entry is a **Draft** until you publish it. Under **Settings**:
+An entry is a **Draft** until you publish it. In a collection that keeps versions, the form has **Save draft** and **Publish** in place of the switch described here, and may ask for an approval first; see [Versions and approvals](versions.md). Otherwise, under **Settings**:
 
 | What you want | What to do |
 | --- | --- |
@@ -170,10 +170,10 @@ If two people edit the same entry at once, the one who saves last overwrites the
 
 ## What isn't possible yet
 
-- Previewing changes before they're saved, or previewing changes to a published entry without publishing them.
+- Previewing changes before they're saved. Previewing changes to a published entry without publishing them needs [versions](versions.md) switched on for the collection.
 - Sharing a preview with someone who has no account.
 - Searching inside the fields' content, filtering the list, and deleting several entries at once.
-- Earlier versions of an entry, or scheduling a date on which an entry is unpublished again.
+- Scheduling a date on which an entry is unpublished again. Earlier versions of an entry are kept only in collections with [versions](versions.md) switched on.
 - Videos and other embedded content in rich text. Captions, a size of your choice, and text flowing around a picture aren't possible either.
 - Merging cells of a table, or setting the width of its columns.
 - Reordering linked entries. Remove them and link them again in the order you want.

@@ -23,7 +23,8 @@ pub async fn show(Params((collection, entry)): Params<(String, i64)>, request: R
 
     Workspace::of(&request).await?.check(&entry.site)?;
 
-    let page = pages::preview(&collections, collection, &entry).await?;
+    // A preview shows what the entry is to hold, which may not be live yet.
+    let page = pages::preview(&collections, collection, &entry.with_candidate()).await?;
 
     Ok(page
         .into_response()

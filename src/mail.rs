@@ -120,3 +120,34 @@ pub struct FormConfirmation {
     /// The email's text, one paragraph each.
     pub paragraphs: Vec<String>,
 }
+
+/// Tells someone that an entry waits for their approval.
+#[derive(Mailable)]
+#[mail(subject = "{subject}", view = "mail.review-requested")]
+pub struct ReviewRequested {
+    pub subject: String,
+    pub locale: &'static str,
+    /// The entry's title.
+    pub title: String,
+    /// The name of the entry's collection.
+    pub collection: String,
+    /// The name of the step that waits.
+    pub step: String,
+    /// Who asked, or who approved the step before.
+    pub by: String,
+    /// Where the entry is read and approved.
+    pub url: String,
+}
+
+/// Tells whoever asked for an approval that their entry was published or sent back.
+#[derive(Mailable)]
+#[mail(subject = "{subject}", view = "mail.review-decided")]
+pub struct ReviewDecided {
+    pub subject: String,
+    pub locale: &'static str,
+    pub title: String,
+    pub approved: bool,
+    pub by: String,
+    pub note: Option<String>,
+    pub url: String,
+}

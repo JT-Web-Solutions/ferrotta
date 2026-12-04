@@ -10,11 +10,13 @@ The sidebar on the left is how you move between the areas of the admin. It's gro
 | --- | --- | --- | --- |
 | **Overview** | **Dashboard** | Your starting page | Available |
 | **Content** | **Collections** | [Entries](entries.md) such as pages or articles | Available |
+| | **Taxonomies** | [Topics, tags, and other terms](taxonomies.md) that sort entries | Available |
 | | **Navigation** | [Your site's menus](navigation.md) | Available |
-| | **Globals** | [Values the whole site shares](globals.md), such as search engine settings | Available |
 | | **Assets** | Images and files | Available |
+| | **Globals** | [Values the whole site shares](globals.md), such as search engine settings | Available |
 | | **Forms** | [Forms for your visitors](forms.md), and what they sent | Available |
-| **System** | **Users** | [People who can sign in](users.md), and their roles | Available |
+| **System** | **Approvals** | [Workflows](versions.md#set-up-an-approval-workflow) that have entries approved before they're published | Available |
+| | **Users** | [People who can sign in](users.md), and their roles | Available |
 | | **Settings** | [The page cache, email, and the system](settings.md) | Available |
 
 The sidebar shows the areas your role allows. An administrator sees all of them; the editor role that comes with CRUST sees those under **Overview** and **Content**; see [Roles](users.md#roles).
@@ -77,7 +79,7 @@ The documentation follows the admin's language: it is in German when the admin i
 
 ## The dashboard
 
-The dashboard is the first page you see. It shows a card for each main area: select **Open** on the **Collections** card to go to your content. An overview of your content will follow.
+The dashboard is the first page you see. It shows a card for each main area: select **Open** on the **Collections** card to go to your content. When entries wait for an [approval](versions.md#approve-or-reject-an-entry) you may give, the dashboard lists them under **Waiting for your approval**. An overview of your content will follow.
 
 ## Change the language
 

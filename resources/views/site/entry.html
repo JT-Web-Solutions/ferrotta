@@ -27,6 +27,12 @@
         {{ field.value.label or field.value.value }}
     {% elif field.type == "toggle" %}
         {{ "✓" if field.value else "–" }}
+    {% elif field.type == "terms" %}
+        <ul class="my-0 flex list-none flex-wrap gap-2 pl-0">
+            {% for term in field.value %}
+                <li>{% if term.url %}<a class="rounded-full border border-line px-3 py-1 text-sm no-underline" href="{{ term.url }}">{{ term.title }}</a>{% else %}<span class="rounded-full border border-line px-3 py-1 text-sm">{{ term.title }}</span>{% endif %}</li>
+            {% endfor %}
+        </ul>
     {% elif field.type == "entries" %}
         <ul>
             {% for linked in field.value %}

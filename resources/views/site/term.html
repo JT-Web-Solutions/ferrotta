@@ -1,0 +1,33 @@
+{#
+    The stock page of a term: the published entries that hold it, newest first.
+    Give a taxonomy a page of its own by adding `site/{handle}-term.html`.
+#}
+{% extends "site.layout" %}
+
+{% block content %}
+    {% if taxonomy.url %}<p class="my-0 text-sm text-muted"><a href="{{ taxonomy.url }}">{{ taxonomy.title }}</a></p>{% endif %}
+    <h1>{{ term.title }}</h1>
+
+    {% if entries %}
+        <ul class="my-8 list-none divide-y divide-line border-y border-line pl-0">
+            {% for entry in entries %}
+                <li class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
+                    {% if entry.url %}<a class="font-heading text-xl font-semibold" href="{{ entry.url }}">{{ entry.title }}</a>{% else %}<span class="font-heading text-xl font-semibold">{{ entry.title }}</span>{% endif %}
+                    {% if entry.published_at %}
+                        <time class="text-sm text-muted" datetime="{{ entry.published_at }}">{{ entry.published_at|date }}</time>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted">{{ trans("site.terms.empty", site.locale) }}</p>
+    {% endif %}
+
+    {% if pagination.pages > 1 %}
+        <nav class="flex items-center justify-between text-muted">
+            {% if pagination.previous_url %}<a class="rounded-lg border border-line px-4 py-2 no-underline" href="{{ pagination.previous_url }}" rel="prev">←</a>{% else %}<span></span>{% endif %}
+            <span>{{ pagination.page }} / {{ pagination.pages }}</span>
+            {% if pagination.next_url %}<a class="rounded-lg border border-line px-4 py-2 no-underline" href="{{ pagination.next_url }}" rel="next">→</a>{% else %}<span></span>{% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

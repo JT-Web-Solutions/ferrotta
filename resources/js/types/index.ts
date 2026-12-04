@@ -60,6 +60,7 @@ export type FieldType =
     | 'date'
     | 'select'
     | 'entries'
+    | 'terms'
     | 'image'
     | 'images'
     | 'files'
@@ -86,7 +87,9 @@ export interface Field {
     width: number;
     /** The collection an `entries` field links to. */
     collection: string | null;
-    /** The most entries, files, or rows the field may hold. */
+    /** The taxonomy a `terms` field takes its terms from. */
+    taxonomy: string | null;
+    /** The most entries, terms, files, or rows the field may hold. */
     max: number | null;
     /** The fields of each row of a `group` field. */
     fields: Field[];
@@ -108,8 +111,27 @@ export interface Collection {
     route: string | null;
     /** The page on the site that lists the entries, such as `/blog`, if the collection has one. */
     list_url: string | null;
+    /** Whether the collection keeps the versions of its entries, so that changes are saved before they go live. */
+    revisions: boolean;
     /** The pages of the entry form. A form with a single page has one tab without a title. */
     tabs: { title: string; fields: Field[] }[];
+}
+
+/** A taxonomy as the admin lists it, with its name in the admin's language. */
+export interface Taxonomy {
+    handle: string;
+    title: string;
+    /** Where the terms' pages live on the site, such as `/topics/{slug}`, if they have any. */
+    route: string | null;
+}
+
+/** One of the words a taxonomy sorts entries by. */
+export interface Term {
+    id: number;
+    title: string;
+    slug: string;
+    /** What the term is called on other websites than the default one, by the website's handle. */
+    titles: Record<string, string>;
 }
 
 /** One text per language of the admin. */
@@ -125,6 +147,7 @@ export interface BlueprintField {
     options: { value: string; label: Texts }[];
     width: number;
     collection: string | null;
+    taxonomy: string | null;
     max: number | null;
     fields: BlueprintField[];
     sets: { handle: string; label: Texts; fields: BlueprintField[] }[];
@@ -148,7 +171,43 @@ export interface Blueprint {
     route?: string | null;
     /** Whether the site lists the entries at the address's folder, such as `/blog`. */
     list?: boolean;
+    /** Whether the collection keeps the versions of its entries. */
+    revisions?: boolean;
+    /** The handle of the workflow entries pass before they're published, if any. */
+    workflow?: string | null;
     tabs: { title: Texts; fields: BlueprintField[] }[];
+}
+
+/** What the admin knows of an entry's versions, in a collection that keeps them. */
+export interface EntryVersions {
+    /** Whether a published entry has changes that aren't live. */
+    changed: boolean;
+    /** The slug of the entry's page as it's live, which the changes may be about to replace. */
+    live_slug: string;
+    /** Whether publishing asks the user for someone else's approval first. */
+    needs_approval: boolean;
+    /** The approval the entry waits for, if any. */
+    review: {
+        /** The position of the step that's waited for among `steps`. */
+        step: number;
+        steps: string[];
+        by: string;
+        at: string;
+        publish_at: string | null;
+        may_decide: boolean;
+        may_withdraw: boolean;
+    } | null;
+    /** What happened to the entry, newest first. */
+    history: { id: number; event: string; note: string | null; by: string; at: string; title: string }[];
+}
+
+/** A workflow as its editor edits it: the approvals entries need before they're published. */
+export interface WorkflowValues {
+    handle: string;
+    title: Texts;
+    steps: { title: Texts; roles: string[]; users: number[] }[];
+    /** The handles of the roles that publish without asking anyone. */
+    bypass: string[];
 }
 
 /** A form of the site as its editor edits it: the questions and what happens with the answers. */
@@ -202,6 +261,10 @@ export interface Entry {
     published: boolean;
     /** When the entry went live, or when it will while it's still unpublished. */
     publish_at: string | null;
+    /** Whether a published entry has changes that aren't live. Only in lists. */
+    changed?: boolean;
+    /** Whether the entry waits for approval. Only in lists. */
+    in_review?: boolean;
     /** The template of the entry's page, when it isn't the one its collection uses. */
     template: string | null;
     data: Record<string, FieldValue>;

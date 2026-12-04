@@ -5,15 +5,19 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use laravel::validation::InvalidInput;
+use laravel::validation::ValidRequest;
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
 use crate::content::Collection;
 use crate::jobs::PublishEntry;
 use crate::locale;
-use crate::models::{Entry, User};
+use crate::models::{Content, Entry, User};
+use crate::publishing::{self, Acting};
+use crate::roles::Role;
 use crate::site;
 use crate::websites::{self, Website, Workspace};
+use crate::workflows::Workflow;
 
 const PER_PAGE: u64 = 25;
 
@@ -28,6 +32,8 @@ pub struct SaveEntry {
     title: Option<String>,
     /// Left empty, the slug is made from the title.
     slug: Option<String>,
+    /// In a collection that keeps versions, this asks to publish what's saved; without it, the
+    /// changes are kept as a draft and what's live stays as it is.
     published: Option<bool>,
     /// The publication date. One in the future schedules the entry instead of publishing it now.
     publish_at: Option<Timestamp>,
@@ -47,6 +53,15 @@ struct Checked {
 }
 
 impl Checked {
+    fn content(&self) -> Content {
+        Content {
+            title: self.title.clone(),
+            slug: self.slug.clone(),
+            template: self.template.clone(),
+            data: self.data.clone(),
+        }
+    }
+
     /// Queues the entry's publication when it's scheduled for later.
     async fn schedule(&self, entry: &Entry) -> laravel::Result<()> {
         if let Some(at) = self.publish_at.filter(|_| !self.published) {
@@ -78,8 +93,53 @@ struct EntrySummary {
     slug: String,
     published: bool,
     publish_at: Option<Timestamp>,
+    /// Whether a published entry has changes that aren't live.
+    changed: bool,
+    /// Whether the entry waits for approval.
+    in_review: bool,
     updated_at: Timestamp,
     created_at: Timestamp,
+}
+
+/// Who is working on an entry: the user, their role, and the language they use the admin in.
+pub(super) struct Worker {
+    pub user: User,
+    pub role: Role,
+    pub locale: &'static str,
+}
+
+impl Worker {
+    pub async fn of(auth: &Auth<User>, locale: &'static str) -> laravel::Result<Self> {
+        let user = auth.user().await?.or_abort(403)?;
+        let role = Role::of(&user).await?;
+
+        Ok(Self { user, role, locale })
+    }
+
+    pub fn acting(&self) -> Acting<'_> {
+        Acting {
+            user: &self.user,
+            role: &self.role,
+            locale: self.locale,
+        }
+    }
+}
+
+/// An entry of a collection that keeps versions, for someone who works on the entry's website.
+pub(super) async fn versioned(
+    (collection, entry): (String, i64),
+    auth: &Auth<User>,
+    session: &Session,
+) -> laravel::Result<(Collection, Entry)> {
+    let collection = find_collection(&collection).await?;
+
+    laravel::abort_unless(collection.revisions, 404)?;
+
+    let entry = find_entry(&collection, entry).await?;
+
+    Workspace::with(auth, session).await?.check(&entry.site)?;
+
+    Ok((collection, entry))
 }
 
 pub async fn index(
@@ -127,6 +187,8 @@ pub async fn index(
         .await?
         .appends(&filters)
         .map(|entry| EntrySummary {
+            changed: entry.working.is_some(),
+            in_review: entry.review.is_some(),
             id: entry.id,
             title: entry.title,
             slug: entry.slug,
@@ -179,13 +241,22 @@ async fn missing(collection: &Collection, website: &Website) -> laravel::Result<
         .collect())
 }
 
-pub async fn create(Params(collection): Params<String>, request: Request) -> laravel::Result<Page> {
+pub async fn create(
+    Params(collection): Params<String>,
+    Authenticated(user): Authenticated<User>,
+    request: Request,
+) -> laravel::Result<Page> {
     let collection = find_collection(&collection).await?;
+    let role = Role::of(&user).await?;
+    let needs_approval = Workflow::of(&collection)
+        .await?
+        .is_some_and(|workflow| workflow.next_step(0, &user, &role).is_some());
 
     Ok(inertia::render(
         "Admin/Entries/Create",
         props! {
             collection => collection.for_admin(locale::resolve(&request)),
+            needs_approval => needs_approval,
             templates => site::templates().await?,
         },
     ))
@@ -195,12 +266,43 @@ pub async fn store(
     Params(collection): Params<String>,
     auth: Auth<User>,
     session: Session,
-    form: Valid<SaveEntry>,
+    form: ValidRequest<SaveEntry>,
 ) -> laravel::Result<Redirect> {
     let collection = find_collection(&collection).await?;
     let workspace = Workspace::with(&auth, &session).await?;
     let website = workspace.current()?;
     let checked = check(&collection, &form, &website.handle, None).await?;
+
+    if collection.revisions {
+        let worker = Worker::of(&auth, locale::resolve(form.request())).await?;
+        let content = checked.content();
+        let mut entry = Entry::create()
+            .collection(&collection.handle)
+            .site(&website.handle)
+            .slug(&content.slug)
+            .title(&content.title)
+            .template(content.template.clone())
+            .data(content.data.clone())
+            .await?;
+
+        let wanted = form.published.unwrap_or(false);
+        let saved = publishing::save(
+            &collection,
+            &mut entry,
+            content,
+            wanted,
+            form.publish_at,
+            &worker.acting(),
+        )
+        .await?;
+        let status = if saved == publishing::Saved::Draft {
+            "entries.created"
+        } else {
+            saved.status()
+        };
+
+        return Ok(redirect!(edit, (collection.handle, entry.id)).with("status", status));
+    }
 
     let entry = Entry::create()
         .collection(&collection.handle)
@@ -218,11 +320,18 @@ pub async fn store(
     Ok(redirect!(edit, (collection.handle, entry.id)).with("status", "entries.created"))
 }
 
-pub async fn edit(Params((collection, entry)): Params<(String, i64)>, request: Request) -> laravel::Result<Page> {
+pub async fn edit(
+    Params((collection, entry)): Params<(String, i64)>,
+    Authenticated(user): Authenticated<User>,
+    request: Request,
+) -> laravel::Result<Page> {
     let collection = find_collection(&collection).await?;
     let entry = find_entry(&collection, entry).await?;
     let origin = origin_of(&entry).await?;
     let workspace = Workspace::of(&request).await?;
+    let versions = versions(&collection, &entry, &user, locale::resolve(&request)).await?;
+    // The form shows what the entry is to hold, which may not be live yet.
+    let entry = entry.with_candidate();
 
     workspace.check(&entry.site)?;
 
@@ -240,9 +349,61 @@ pub async fn edit(Params((collection, entry)): Params<(String, i64)>, request: R
             // The values the entry takes over wherever it has none of its own.
             origin => origin.map(|origin| json!({ "id": origin.id, "title": origin.title, "data": origin.data })),
             entry => entry,
+            versions => versions,
             templates => site::templates().await?,
         },
     ))
+}
+
+/// What the admin shows of an entry's versions: whether it has changes that aren't live, the
+/// approval it waits for, and its history. Nothing for a collection that keeps no versions.
+async fn versions(collection: &Collection, entry: &Entry, user: &User, locale: &str) -> laravel::Result<Value> {
+    if !collection.revisions {
+        return Ok(Value::Null);
+    }
+
+    let role = Role::of(user).await?;
+    let workflow = Workflow::of(collection).await?;
+    let review = publishing::review_of(collection, entry).await?;
+    let history: Vec<Value> = publishing::history(entry)
+        .await?
+        .into_iter()
+        .map(|revision| {
+            json!({
+                "id": revision.id,
+                "event": revision.event,
+                "note": revision.note,
+                "by": revision.user_name,
+                "at": revision.created_at,
+                "title": revision.title,
+            })
+        })
+        .collect();
+
+    Ok(json!({
+        "changed": entry.working.is_some(),
+        // The form shows the slug the entry is to have, while its page still lives at this one.
+        "live_slug": entry.slug,
+        // Whether publishing asks this person for someone else's approval first.
+        "needs_approval": workflow
+            .as_ref()
+            .is_some_and(|workflow| workflow.next_step(0, user, &role).is_some()),
+        "review": review.map(|(workflow, review)| {
+            let decides = workflow.approves(review.step, user, &role);
+            let steps: Vec<String> = workflow.steps.iter().map(|step| step.title.in_locale(locale)).collect();
+
+            json!({
+                "step": review.step,
+                "steps": steps,
+                "by": review.by_name,
+                "at": review.at,
+                "publish_at": review.publish_at,
+                "may_decide": decides,
+                "may_withdraw": decides || review.by == user.id,
+            })
+        }),
+        "history": history,
+    }))
 }
 
 /// The entry of the default website that an entry was made from.
@@ -288,7 +449,7 @@ pub async fn update(
     Params((collection, entry)): Params<(String, i64)>,
     auth: Auth<User>,
     session: Session,
-    form: Valid<SaveEntry>,
+    form: ValidRequest<SaveEntry>,
 ) -> laravel::Result<Redirect> {
     let collection = find_collection(&collection).await?;
     let mut entry = find_entry(&collection, entry).await?;
@@ -296,6 +457,33 @@ pub async fn update(
     Workspace::with(&auth, &session).await?.check(&entry.site)?;
     let site = entry.site.clone();
     let checked = check(&collection, &form, &site, Some(&entry)).await?;
+
+    if collection.revisions {
+        let worker = Worker::of(&auth, locale::resolve(form.request())).await?;
+
+        // While an entry waits for approval, only those who may give it change the entry.
+        if let Some((workflow, review)) = publishing::review_of(&collection, &entry).await?
+            && !workflow.approves(review.step, &worker.user, &worker.role)
+        {
+            let mut locked = InvalidInput::new();
+            locked.add("review", "entries.review.locked");
+
+            return Err(locked.into());
+        }
+
+        let wanted = form.published.unwrap_or(false);
+        let saved = publishing::save(
+            &collection,
+            &mut entry,
+            checked.content(),
+            wanted,
+            form.publish_at,
+            &worker.acting(),
+        )
+        .await?;
+
+        return Ok(Redirect::back().with("status", saved.status()));
+    }
 
     entry
         .update()
@@ -329,16 +517,17 @@ pub async fn destroy(
         counterpart.update().origin_id(None::<i64>).data(whole.data).await?;
     }
 
+    publishing::forget(vec![entry.id]).await?;
     entry.delete().await?;
 
     Ok(redirect!(index, collection.handle).with("status", "entries.deleted"))
 }
 
-async fn find_collection(handle: &str) -> laravel::Result<Collection> {
+pub(super) async fn find_collection(handle: &str) -> laravel::Result<Collection> {
     Collection::find(handle).await?.or_abort(404)
 }
 
-async fn find_entry(collection: &Collection, id: i64) -> laravel::Result<Entry> {
+pub(super) async fn find_entry(collection: &Collection, id: i64) -> laravel::Result<Entry> {
     Entry::query()
         .filter(Entry::collection.eq(&collection.handle))
         .filter(Entry::id.eq(id))

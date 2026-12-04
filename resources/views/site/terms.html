@@ -1,0 +1,19 @@
+{#
+    The stock page that lists a taxonomy's terms, by name.
+    Give a taxonomy a list of its own by adding `site/{handle}-terms.html`.
+#}
+{% extends "site.layout" %}
+
+{% block content %}
+    <h1>{{ taxonomy.title }}</h1>
+
+    {% if terms %}
+        <ul class="my-8 flex list-none flex-wrap gap-3 pl-0">
+            {% for term in terms %}
+                <li><a class="rounded-full border border-line px-4 py-2 no-underline" href="{{ term.url }}">{{ term.title }}</a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-muted">{{ trans("site.terms.none", site.locale) }}</p>
+    {% endif %}
+{% endblock %}

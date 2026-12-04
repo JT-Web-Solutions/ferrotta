@@ -12,11 +12,13 @@ import {
     type LucideIcon,
     NavigationIcon,
     SettingsIcon,
+    TagsIcon,
     Undo2Icon,
     UsersIcon,
+    WorkflowIcon,
     VenetianMaskIcon,
 } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { Fragment, type ReactNode, useState } from 'react';
 
 import { DocsPanel } from '@/components/docs-panel';
 import { LocaleSwitcher } from '@/components/locale-switcher';
@@ -44,6 +46,7 @@ import {
     SidebarMenuItem,
     SidebarProvider,
     SidebarRail,
+    SidebarSeparator,
     SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -60,6 +63,8 @@ interface NavItem {
     also?: string;
     /** The permissions of which the user's role needs one to see the section. Without any, everyone sees it. */
     needs?: string[];
+    /** Whether a line sets the section apart from the ones before it. */
+    divided?: boolean;
 }
 
 const navigation: { label: TranslationKey; items: NavItem[] }[] = [
@@ -77,10 +82,23 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
                 needs: ['entries', 'collections.manage'],
             },
             {
+                title: 'nav.taxonomies',
+                icon: TagsIcon,
+                href: '/admin/taxonomies',
+                needs: ['taxonomies.edit', 'taxonomies.manage'],
+            },
+            {
                 title: 'nav.navigation',
                 icon: NavigationIcon,
                 href: '/admin/navigation',
                 needs: ['navigation.edit', 'navigation.manage'],
+            },
+            {
+                title: 'nav.assets',
+                icon: ImageIcon,
+                href: '/admin/assets',
+                needs: ['assets.edit', 'assets.manage'],
+                divided: true,
             },
             {
                 title: 'nav.globals',
@@ -88,7 +106,6 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
                 href: '/admin/globals',
                 needs: ['globals.edit', 'globals.manage'],
             },
-            { title: 'nav.assets', icon: ImageIcon, href: '/admin/assets', needs: ['assets.edit', 'assets.manage'] },
             {
                 title: 'nav.forms',
                 icon: ClipboardListIcon,
@@ -100,6 +117,7 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
     {
         label: 'nav.system',
         items: [
+            { title: 'nav.workflows', icon: WorkflowIcon, href: '/admin/workflows', needs: ['collections.manage'] },
             { title: 'nav.users', icon: UsersIcon, href: '/admin/users', also: '/admin/roles', needs: ['users'] },
             { title: 'nav.settings', icon: SettingsIcon, href: '/admin/settings', needs: ['settings'] },
         ],
@@ -133,6 +151,14 @@ function docsPageFor(component: string) {
 
     if (component.startsWith('Admin/Globals/')) {
         return 'globals';
+    }
+
+    if (component.startsWith('Admin/Taxonomies/') || component.startsWith('Admin/Terms/')) {
+        return 'taxonomies';
+    }
+
+    if (component.startsWith('Admin/Workflows/')) {
+        return 'versions';
     }
 
     if (component.startsWith('Admin/Forms/')) {
@@ -228,20 +254,24 @@ export default function AdminLayout({ title, children }: Props) {
                                 <SidebarGroupLabel>{t(group.label)}</SidebarGroupLabel>
                                 <SidebarGroupContent>
                                     <SidebarMenu>
-                                        {group.items.map((item) => (
-                                            <SidebarMenuItem key={item.title}>
-                                                <SidebarMenuButton
-                                                    tooltip={t(item.title)}
-                                                    isActive={
-                                                        isCurrent(url, item.href) ||
-                                                        (item.also !== undefined && isCurrent(url, item.also))
-                                                    }
-                                                    render={<Link href={item.href} />}
-                                                >
-                                                    <item.icon />
-                                                    <span>{t(item.title)}</span>
-                                                </SidebarMenuButton>
-                                            </SidebarMenuItem>
+                                        {group.items.map((item, index) => (
+                                            <Fragment key={item.title}>
+                                                {/* No line above a section that the user's role leaves standing first. */}
+                                                {item.divided && index > 0 && <SidebarSeparator className="my-1" />}
+                                                <SidebarMenuItem>
+                                                    <SidebarMenuButton
+                                                        tooltip={t(item.title)}
+                                                        isActive={
+                                                            isCurrent(url, item.href) ||
+                                                            (item.also !== undefined && isCurrent(url, item.also))
+                                                        }
+                                                        render={<Link href={item.href} />}
+                                                    >
+                                                        <item.icon />
+                                                        <span>{t(item.title)}</span>
+                                                    </SidebarMenuButton>
+                                                </SidebarMenuItem>
+                                            </Fragment>
                                         ))}
                                     </SidebarMenu>
                                 </SidebarGroupContent>

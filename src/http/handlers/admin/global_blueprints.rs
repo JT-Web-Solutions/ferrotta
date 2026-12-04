@@ -2,7 +2,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::validation::InvalidInput;
 
-use super::collections::{TabInput, Texts, build_tabs, filled, single_page_as_fields, targets};
+use super::collections::{TabInput, Texts, build_tabs, filled, single_page_as_fields, targets, taxonomy_targets};
 use crate::content::{Label, Purpose};
 use crate::globals::GlobalSet;
 use crate::locale;
@@ -25,6 +25,7 @@ pub async fn edit(Params(set): Params<String>, request: Request) -> laravel::Res
             set => set.for_editing(),
             // The collections an `entries` field can link to.
             collections => targets(locale::resolve(&request)).await?,
+            taxonomies => taxonomy_targets(locale::resolve(&request)).await?,
         },
     ))
 }

@@ -2,6 +2,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import { ExternalLinkIcon, EyeIcon, PlusIcon, Trash2Icon } from 'lucide-react';
 
 import { EntryForm } from '@/components/entry-form';
+import { EntryVersions } from '@/components/entry-versions';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -19,7 +20,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import AdminLayout from '@/layouts/admin-layout';
 import { useTranslation } from '@/lib/i18n';
 import { pageUrl, useWebsite } from '@/lib/site';
-import type { Collection, Entry, FieldValue } from '@/types';
+import type { Collection, Entry, EntryVersions as Versions, FieldValue } from '@/types';
 
 interface Props {
     collection: Collection;
@@ -30,13 +31,15 @@ interface Props {
     origin: { id: number; title: string; data: Record<string, FieldValue> } | null;
     /** Where the same entry stands on each website. Empty for an entry that exists on one website only. */
     counterparts: { website: string; name: string; entry: number | null; origin: number }[];
+    /** The entry's versions, in a collection that keeps them. */
+    versions: Versions | null;
 }
 
-export default function Edit({ collection, entry, templates, origin, counterparts }: Props) {
+export default function Edit({ collection, entry, templates, origin, counterparts, versions }: Props) {
     const { t, locale } = useTranslation();
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
     const website = useWebsite();
-    const url = pageUrl(collection, entry, website.url);
+    const url = pageUrl(collection, { ...entry, slug: versions?.live_slug ?? entry.slug }, website.url);
     const entriesUrl = `/admin/collections/${collection.handle}/entries`;
     const entryUrl = `/admin/collections/${collection.handle}/entries/${entry.id}`;
 
@@ -51,53 +54,59 @@ export default function Edit({ collection, entry, templates, origin, counterpart
                 entry={entry}
                 templates={templates}
                 origin={origin ?? undefined}
+                versions={versions}
                 aside={
-                    counterparts.length > 1 && (
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>{t('websites.title')}</CardTitle>
-                                <CardDescription>
-                                    {t(origin ? 'entries.websites.inherits' : 'entries.websites.description')}
-                                </CardDescription>
-                            </CardHeader>
-                            <CardContent className="flex flex-col gap-2">
-                                {counterparts.map((counterpart) => (
-                                    <div key={counterpart.website} className="flex min-h-10 items-center gap-3">
-                                        <span className="truncate text-sm font-medium">{counterpart.name}</span>
-                                        <span className="ml-auto">
-                                            {counterpart.entry === entry.id ? (
-                                                <Badge variant="secondary">{t('entries.websites.current')}</Badge>
-                                            ) : counterpart.entry !== null ? (
-                                                <Button
-                                                    variant="outline"
-                                                    size="sm"
-                                                    nativeButton={false}
-                                                    render={<Link href={`${entriesUrl}/${counterpart.entry}/edit`} />}
-                                                >
-                                                    {t('entries.websites.open')}
-                                                </Button>
-                                            ) : (
-                                                <Button
-                                                    type="button"
-                                                    variant="outline"
-                                                    size="sm"
-                                                    onClick={() =>
-                                                        router.post(
-                                                            `${entriesUrl}/${counterpart.origin}/localizations`,
-                                                            { website: counterpart.website },
-                                                        )
-                                                    }
-                                                >
-                                                    <PlusIcon />
-                                                    {t('entries.websites.create')}
-                                                </Button>
-                                            )}
-                                        </span>
-                                    </div>
-                                ))}
-                            </CardContent>
-                        </Card>
-                    )
+                    <>
+                        {versions && <EntryVersions entryUrl={entryUrl} entry={entry} versions={versions} />}
+                        {counterparts.length > 1 && (
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>{t('websites.title')}</CardTitle>
+                                    <CardDescription>
+                                        {t(origin ? 'entries.websites.inherits' : 'entries.websites.description')}
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent className="flex flex-col gap-2">
+                                    {counterparts.map((counterpart) => (
+                                        <div key={counterpart.website} className="flex min-h-10 items-center gap-3">
+                                            <span className="truncate text-sm font-medium">{counterpart.name}</span>
+                                            <span className="ml-auto">
+                                                {counterpart.entry === entry.id ? (
+                                                    <Badge variant="secondary">{t('entries.websites.current')}</Badge>
+                                                ) : counterpart.entry !== null ? (
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        nativeButton={false}
+                                                        render={
+                                                            <Link href={`${entriesUrl}/${counterpart.entry}/edit`} />
+                                                        }
+                                                    >
+                                                        {t('entries.websites.open')}
+                                                    </Button>
+                                                ) : (
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() =>
+                                                            router.post(
+                                                                `${entriesUrl}/${counterpart.origin}/localizations`,
+                                                                { website: counterpart.website },
+                                                            )
+                                                        }
+                                                    >
+                                                        <PlusIcon />
+                                                        {t('entries.websites.create')}
+                                                    </Button>
+                                                )}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </CardContent>
+                            </Card>
+                        )}
+                    </>
                 }
                 heading={
                     <>
@@ -110,6 +119,11 @@ export default function Edit({ collection, entry, templates, origin, counterpart
                             </Badge>
                         ) : (
                             <Badge variant="secondary">{t('entries.draft')}</Badge>
+                        )}
+                        {versions?.review ? (
+                            <Badge variant="outline">{t('entries.in_review')}</Badge>
+                        ) : (
+                            versions?.changed && <Badge variant="outline">{t('entries.changed')}</Badge>
                         )}
                     </>
                 }
@@ -124,17 +138,17 @@ export default function Edit({ collection, entry, templates, origin, counterpart
                                 <ExternalLinkIcon />
                                 {t('entries.view')}
                             </Button>
-                        ) : (
-                            collection.route && (
-                                <Button
-                                    variant="outline"
-                                    nativeButton={false}
-                                    render={<a href={`${entryUrl}/preview`} target="_blank" rel="noreferrer" />}
-                                >
-                                    <EyeIcon />
-                                    {t('entries.preview')}
-                                </Button>
-                            )
+                        ) : null}
+                        {/* Changes that aren't live are only seen in the preview. */}
+                        {collection.route && (!url || versions?.changed) && (
+                            <Button
+                                variant="outline"
+                                nativeButton={false}
+                                render={<a href={`${entryUrl}/preview`} target="_blank" rel="noreferrer" />}
+                            >
+                                <EyeIcon />
+                                {t('entries.preview')}
+                            </Button>
                         )}
                     </>
                 }

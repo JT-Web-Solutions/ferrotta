@@ -10,11 +10,13 @@ Nach dem [Anmelden](signing-in.md) arbeitest du im Admin. Diese Seite erklärt, 
 | --- | --- | --- | --- |
 | **Übersicht** | **Dashboard** | Deine Startseite | Verfügbar |
 | **Inhalte** | **Sammlungen** | [Einträge](entries.md) wie Seiten oder Artikel | Verfügbar |
+| | **Taxonomien** | [Themen, Schlagwörter und andere Begriffe](taxonomies.md), die Einträge sortieren | Verfügbar |
 | | **Navigation** | [Die Menüs deiner Website](navigation.md) | Verfügbar |
-| | **Globals** | [Werte, die die ganze Website teilt](globals.md), etwa die Einstellungen für Suchmaschinen | Verfügbar |
 | | **Assets** | Bilder und Dateien | Verfügbar |
+| | **Globals** | [Werte, die die ganze Website teilt](globals.md), etwa die Einstellungen für Suchmaschinen | Verfügbar |
 | | **Formulare** | [Formulare für deine Besucher](forms.md) und was sie gesendet haben | Verfügbar |
-| **System** | **Benutzer** | [Personen, die sich anmelden können](users.md), und ihre Rollen | Verfügbar |
+| **System** | **Freigaben** | [Workflows](versions.md#einen-freigabe-workflow-einrichten), mit denen Einträge vor dem Veröffentlichen freigegeben werden | Verfügbar |
+| | **Benutzer** | [Personen, die sich anmelden können](users.md), und ihre Rollen | Verfügbar |
 | | **Einstellungen** | [Der Seiten-Cache, E-Mail und das System](settings.md) | Verfügbar |
 
 Die Seitenleiste zeigt die Bereiche, die deine Rolle erlaubt. Ein Administrator sieht alle; die mitgelieferte Rolle Redakteur sieht die unter **Übersicht** und **Inhalte**; siehe [Rollen](users.md#rollen).
@@ -77,7 +79,7 @@ Die Dokumentation folgt der Sprache des Admins: Sie ist auf Deutsch, wenn der Ad
 
 ## Das Dashboard
 
-Das Dashboard ist die erste Seite, die du siehst. Es zeigt für jeden Hauptbereich eine Karte: Wähle **Öffnen** auf der Karte **Sammlungen**, um zu deinen Inhalten zu gelangen. Eine Übersicht über deine Inhalte folgt noch.
+Das Dashboard ist die erste Seite, die du siehst. Es zeigt für jeden Hauptbereich eine Karte: Wähle **Öffnen** auf der Karte **Sammlungen**, um zu deinen Inhalten zu gelangen. Warten Einträge auf eine [Freigabe](versions.md#einen-eintrag-freigeben-oder-ablehnen), die du erteilen darfst, listet das Dashboard sie unter **Wartet auf deine Freigabe** auf. Eine Übersicht über deine Inhalte folgt noch.
 
 ## Die Sprache ändern
 

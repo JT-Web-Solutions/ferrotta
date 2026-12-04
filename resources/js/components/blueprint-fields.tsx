@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import {
     closestCenter,
     DndContext,
@@ -112,6 +113,7 @@ function newField(type: FieldType): EditorField {
         options: [],
         width: 100,
         collection: null,
+        taxonomy: null,
         max: null,
         fields: [],
         sets: [],
@@ -290,6 +292,8 @@ function FieldRow({
     onReorder,
 }: RowProps) {
     const { t, locale, message } = useTranslation();
+    // The taxonomies a `terms` field can take its terms from, which the page was given.
+    const taxonomies = (usePage().props.taxonomies ?? []) as { handle: string; title: string }[];
     const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
         id: field.key,
     });
@@ -454,6 +458,46 @@ function FieldRow({
                             <MaxField
                                 id={id('max')}
                                 label={t('blueprint.max_entries')}
+                                value={field.max}
+                                error={errors.max}
+                                onChange={setMax}
+                            />
+                        </div>
+                    )}
+
+                    {field.type === 'terms' && (
+                        <div className="grid gap-4 sm:grid-cols-2">
+                            <div className="flex flex-col gap-2">
+                                <Label htmlFor={id('taxonomy')}>{t('blueprint.taxonomy')}</Label>
+                                <NativeSelect
+                                    id={id('taxonomy')}
+                                    className="w-full"
+                                    value={field.taxonomy ?? ''}
+                                    aria-invalid={errors.taxonomy !== undefined}
+                                    onChange={(event) => onChange({ ...field, taxonomy: event.target.value || null })}
+                                >
+                                    <NativeSelectOption value="">{t('blueprint.taxonomy.choose')}</NativeSelectOption>
+                                    {taxonomies.map((taxonomy) => (
+                                        <NativeSelectOption key={taxonomy.handle} value={taxonomy.handle}>
+                                            {taxonomy.title}
+                                        </NativeSelectOption>
+                                    ))}
+                                </NativeSelect>
+                                {errors.taxonomy ? (
+                                    <p className="text-sm text-destructive">{message(errors.taxonomy)}</p>
+                                ) : (
+                                    <p className="text-sm text-muted-foreground">
+                                        {t(
+                                            taxonomies.length === 0
+                                                ? 'blueprint.taxonomy.none'
+                                                : 'blueprint.taxonomy.description',
+                                        )}
+                                    </p>
+                                )}
+                            </div>
+                            <MaxField
+                                id={id('max')}
+                                label={t('blueprint.max_terms')}
                                 value={field.max}
                                 error={errors.max}
                                 onChange={setMax}

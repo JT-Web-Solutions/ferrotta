@@ -40,6 +40,13 @@ pub struct Collection {
     /// Whether the site lists the collection's entries at the route's folder, such as `/blog`.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub list: bool,
+    /// Whether the collection keeps the versions of its entries, and lets a published entry be
+    /// changed without the changes going live.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub revisions: bool,
+    /// The handle of the workflow that entries pass before they're published. It needs `revisions`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workflow: Option<String>,
     /// The fields of a collection whose form has a single page.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fields: Vec<Field>,
@@ -89,7 +96,10 @@ pub struct Field {
     /// The collection an `entries` field picks its entries from.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub collection: Option<String>,
-    /// The most entries an `entries` field may link, files an `images` or `files` field may
+    /// The taxonomy a `terms` field picks its terms from.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub taxonomy: Option<String>,
+    /// The most entries an `entries` field may link, terms a `terms` field may hold, files an `images` or `files` field may
     /// hold, rows a `group` field may have, or blocks a `blocks` field may have.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub max: Option<u32>,
@@ -183,6 +193,8 @@ pub enum FieldType {
     Select,
     /// Links to entries of a collection.
     Entries,
+    /// Terms of a taxonomy, such as the topics of an article.
+    Terms,
     /// An uploaded image.
     Image,
     /// Several pictures from the asset library, in an order of their own: a gallery.
@@ -501,6 +513,10 @@ impl Collection {
             ));
         }
 
+        if self.workflow.is_some() && !self.revisions {
+            return Err("`workflow` needs `revisions: true`, which keeps what waits for approval".to_owned());
+        }
+
         let fields: Vec<&Field> = self.all_fields().collect();
 
         check_fields(&fields, true, &RESERVED_HANDLES, Purpose::Entries)
@@ -524,6 +540,8 @@ impl Collection {
             "title": self.title.texts(),
             "route": self.route,
             "list": self.list,
+            "revisions": self.revisions,
+            "workflow": self.workflow,
             "tabs": tabs_for_editing(&self.fields, &self.tabs),
         })
     }
@@ -534,6 +552,7 @@ impl Collection {
             "handle": self.handle,
             "route": self.route,
             "list_url": self.list_path(),
+            "revisions": self.revisions,
             "title": self.title.in_locale(locale),
             "tabs": tabs_for_admin(&self.fields, &self.tabs, locale),
         })
@@ -652,6 +671,14 @@ pub(crate) fn check_fields(
             }
             FieldType::Entries if !field.collection.as_deref().is_some_and(Collection::is_handle) => {
                 return Err(format!("the entries field `{handle}` needs a `collection`"));
+            }
+            FieldType::Terms
+                if !field
+                    .taxonomy
+                    .as_deref()
+                    .is_some_and(crate::taxonomies::Taxonomy::is_handle) =>
+            {
+                return Err(format!("the terms field `{handle}` needs a `taxonomy`"));
             }
             FieldType::Group => {
                 if field.fields.is_empty() {
@@ -833,7 +860,7 @@ impl Field {
             .chain(self.sets.iter().flat_map(|set| set.fields.iter()))
     }
 
-    /// Cleans the ids of the entries or assets a field links, keeping their order and dropping repeats.
+    /// Cleans the ids of the entries, terms, or assets a field links, keeping their order and dropping repeats.
     fn clean_ids(&self, value: Option<&Value>) -> Result<Value, &'static str> {
         let id = |value: &Value| match value {
             Value::Number(number) => number.as_i64(),
@@ -869,7 +896,7 @@ impl Field {
     }
 
     pub(crate) fn clean(&self, value: Option<&Value>) -> Result<Value, &'static str> {
-        if self.kind == FieldType::Entries || self.kind.lists_assets() {
+        if matches!(self.kind, FieldType::Entries | FieldType::Terms) || self.kind.lists_assets() {
             return self.clean_ids(value);
         }
 
@@ -1065,6 +1092,7 @@ impl Field {
             "options": options,
             "width": self.width,
             "collection": self.collection,
+            "taxonomy": self.taxonomy,
             "max": self.max,
             "fields": fields,
             "sets": sets,
@@ -1099,6 +1127,7 @@ impl Field {
             "options": options,
             "width": self.width,
             "collection": self.collection,
+            "taxonomy": self.taxonomy,
             "max": self.max,
             "fields": fields,
             "sets": sets,

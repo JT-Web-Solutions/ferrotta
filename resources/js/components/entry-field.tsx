@@ -23,6 +23,7 @@ import { EntriesPicker } from '@/components/entries-picker';
 import { ImageField } from '@/components/image-field';
 import { MarkdownEditor } from '@/components/markdown-editor';
 import { RichtextEditor } from '@/components/richtext-editor';
+import { TermsPicker } from '@/components/terms-picker';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -251,6 +252,16 @@ export function EntryField({ field, path, value, errors, onChange }: Props) {
                 <EntriesPicker
                     id={id}
                     collection={field.collection}
+                    max={field.max}
+                    value={Array.isArray(value) ? (value as number[]) : []}
+                    invalid={error !== undefined}
+                    onChange={onChange}
+                />
+            )}
+            {field.type === 'terms' && field.taxonomy && (
+                <TermsPicker
+                    id={id}
+                    taxonomy={field.taxonomy}
                     max={field.max}
                     value={Array.isArray(value) ? (value as number[]) : []}
                     invalid={error !== undefined}

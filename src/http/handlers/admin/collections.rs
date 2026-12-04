@@ -11,7 +11,10 @@ use crate::content::{
 };
 use crate::locale;
 use crate::models::{Entry, User};
+use crate::publishing;
 use crate::roles::Role;
+use crate::taxonomies::Taxonomy;
+use crate::workflows::Workflow;
 
 /// One text per locale. A text left empty arrives as nothing.
 pub(super) type Texts = BTreeMap<String, Option<String>>;
@@ -27,6 +30,10 @@ pub struct SaveCollection {
     route: Option<String>,
     /// Whether the site lists the entries at the address's folder.
     list: Option<bool>,
+    /// Whether the collection keeps the versions of its entries.
+    revisions: Option<bool>,
+    /// The handle of the workflow entries pass before they're published. Empty for none.
+    workflow: Option<String>,
     tabs: Option<Vec<TabInput>>,
 }
 
@@ -47,6 +54,7 @@ pub struct FieldInput {
     options: Option<Vec<OptionInput>>,
     width: Option<u8>,
     collection: Option<String>,
+    taxonomy: Option<String>,
     max: Option<u32>,
     /// The fields of a group's rows.
     fields: Option<Vec<RowFieldInput>>,
@@ -82,6 +90,7 @@ pub struct RowFieldInput {
     options: Option<Vec<OptionInput>>,
     width: Option<u8>,
     collection: Option<String>,
+    taxonomy: Option<String>,
     max: Option<u32>,
 }
 
@@ -101,6 +110,7 @@ struct Described<'a> {
     options: &'a Option<Vec<OptionInput>>,
     width: Option<u8>,
     collection: &'a Option<String>,
+    taxonomy: &'a Option<String>,
     max: Option<u32>,
     rows: &'a [RowFieldInput],
     sets: &'a [SetInput],
@@ -118,6 +128,7 @@ impl FieldInput {
             options: &self.options,
             width: self.width,
             collection: &self.collection,
+            taxonomy: &self.taxonomy,
             max: self.max,
             rows: self.fields.as_deref().unwrap_or_default(),
             sets: self.sets.as_deref().unwrap_or_default(),
@@ -137,6 +148,7 @@ impl RowFieldInput {
             options: &self.options,
             width: self.width,
             collection: &self.collection,
+            taxonomy: &self.taxonomy,
             max: self.max,
             rows: &[],
             sets: &[],
@@ -196,6 +208,7 @@ pub async fn store(form: Valid<SaveCollection>) -> laravel::Result<Redirect> {
     }
 
     check_route(&handle, &form, &mut errors).await?;
+    check_versions(None, &form, &mut errors).await?;
 
     let collection = blueprint(handle, &form, errors)?;
 
@@ -214,6 +227,8 @@ pub async fn edit(Params(collection): Params<String>, request: Request) -> larav
             entries => count_entries(&collection.handle).await?,
             // The collections an `entries` field can link to.
             collections => targets(locale::resolve(&request)).await?,
+            taxonomies => taxonomy_targets(locale::resolve(&request)).await?,
+            workflows => workflow_targets(locale::resolve(&request)).await?,
         },
     ))
 }
@@ -224,6 +239,7 @@ pub async fn update(Params(collection): Params<String>, form: Valid<SaveCollecti
     let mut errors = InvalidInput::new();
 
     check_route(&collection.handle, &form, &mut errors).await?;
+    check_versions(Some(&collection), &form, &mut errors).await?;
 
     blueprint(collection.handle, &form, errors)?.save().await?;
 
@@ -234,10 +250,11 @@ pub async fn update(Params(collection): Params<String>, form: Valid<SaveCollecti
 pub async fn destroy(Params(collection): Params<String>) -> laravel::Result<Redirect> {
     let collection = Collection::find(&collection).await?.or_abort(404)?;
 
-    Entry::query()
-        .filter(Entry::collection.eq(&collection.handle))
-        .delete()
-        .await?;
+    let entries = Entry::query().filter(Entry::collection.eq(&collection.handle));
+    let ids: Vec<i64> = entries.clone().get().await?.iter().map(|entry| entry.id).collect();
+
+    publishing::forget(ids).await?;
+    entries.delete().await?;
 
     collection.delete().await?;
 
@@ -266,6 +283,72 @@ pub(super) async fn targets(locale: &str) -> laravel::Result<Vec<Target>> {
         .collect())
 }
 
+/// The taxonomies a `terms` field can take its terms from.
+pub(super) async fn taxonomy_targets(locale: &str) -> laravel::Result<Vec<Target>> {
+    let taxonomies = Taxonomy::all().await?;
+
+    Ok(taxonomies
+        .into_iter()
+        .map(|taxonomy| Target {
+            title: taxonomy.title.in_locale(locale),
+            handle: taxonomy.handle,
+        })
+        .collect())
+}
+
+/// The workflows a collection's entries can pass.
+async fn workflow_targets(locale: &str) -> laravel::Result<Vec<Target>> {
+    let workflows = Workflow::all().await?;
+
+    Ok(workflows
+        .into_iter()
+        .map(|workflow| Target {
+            title: workflow.title.in_locale(locale),
+            handle: workflow.handle,
+        })
+        .collect())
+}
+
+/// The workflow a form asks for, by its handle. An empty choice is none.
+fn wanted_workflow(form: &SaveCollection) -> Option<&str> {
+    form.workflow
+        .as_deref()
+        .map(str::trim)
+        .filter(|handle| !handle.is_empty())
+}
+
+/// Reports a workflow that doesn't exist, and versions that are switched off while entries
+/// still have changes that only the versions hold.
+async fn check_versions(
+    existing: Option<&Collection>,
+    form: &SaveCollection,
+    errors: &mut InvalidInput,
+) -> laravel::Result<()> {
+    let workflow = wanted_workflow(form);
+
+    if let Some(handle) = workflow
+        && Workflow::find(handle).await?.is_none()
+    {
+        errors.add("workflow", "validation.invalid");
+    }
+
+    let keeps = form.revisions.unwrap_or(false) || workflow.is_some();
+
+    if let Some(collection) = existing.filter(|collection| collection.revisions && !keeps) {
+        let unfinished = Entry::query()
+            .filter(Entry::collection.eq(&collection.handle))
+            .filter(Entry::working.is_not_null() | Entry::review.is_not_null())
+            .exists()
+            .await?;
+
+        if unfinished {
+            errors.add("revisions", "validation.revisions_in_use");
+        }
+    }
+
+    Ok(())
+}
+
 /// Reports a route that isn't one, or that would hide or be hidden by another collection's pages.
 async fn check_route(handle: &str, form: &SaveCollection, errors: &mut InvalidInput) -> laravel::Result<()> {
     let Some(route) = form.route.as_deref().map(str::trim) else {
@@ -288,6 +371,10 @@ async fn check_route(handle: &str, form: &SaveCollection, errors: &mut InvalidIn
         .await?
         .iter()
         .any(|other| other.handle != handle && other.route.as_deref() == Some(route))
+        || Taxonomy::all()
+            .await?
+            .iter()
+            .any(|taxonomy| taxonomy.route.as_deref() == Some(route))
     {
         errors.add("route", "validation.route_taken");
     }
@@ -320,6 +407,9 @@ fn blueprint(handle: String, form: &SaveCollection, mut errors: InvalidInput) ->
         title: title.unwrap_or_else(|| Label::Plain(String::new())),
         route: form.route.as_deref().map(|route| route.trim().to_owned()),
         list: form.list.unwrap_or_default(),
+        // A workflow keeps what waits for approval in the versions, so it switches them on.
+        revisions: form.revisions.unwrap_or(false) || wanted_workflow(form).is_some(),
+        workflow: wanted_workflow(form).map(str::to_owned),
         fields,
         tabs,
     })
@@ -463,6 +553,17 @@ fn build_field(
         errors.add(at("collection"), "validation.required");
     }
 
+    let taxonomy = input
+        .taxonomy
+        .as_deref()
+        .map(str::trim)
+        .filter(|_| kind == FieldType::Terms)
+        .map(str::to_owned);
+
+    if kind == FieldType::Terms && !taxonomy.as_deref().is_some_and(Taxonomy::is_handle) {
+        errors.add(at("taxonomy"), "validation.required");
+    }
+
     let mut rows = Vec::new();
 
     if kind == FieldType::Group {
@@ -528,7 +629,10 @@ fn build_field(
         }
     }
 
-    let counts = matches!(kind, FieldType::Entries | FieldType::Group | FieldType::Blocks) || kind.lists_assets();
+    let counts = matches!(
+        kind,
+        FieldType::Entries | FieldType::Terms | FieldType::Group | FieldType::Blocks
+    ) || kind.lists_assets();
 
     if counts && input.max == Some(0) {
         errors.add(at("max"), "validation.invalid");
@@ -547,6 +651,7 @@ fn build_field(
         options,
         width,
         collection,
+        taxonomy,
         max: input.max.filter(|_| counts),
         fields: rows,
         sets,

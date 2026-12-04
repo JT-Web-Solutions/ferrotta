@@ -54,6 +54,7 @@ function toSaved(field: EditorField): object {
         options: field.options.map((option) => ({ value: option.value, label: option.label })),
         width: field.width,
         collection: field.collection,
+        taxonomy: field.taxonomy,
         max: field.max,
         fields: field.fields.map(toSaved),
         sets: field.sets.map((set) => ({ handle: set.handle, label: set.label, fields: set.fields.map(toSaved) })),
@@ -73,6 +74,9 @@ export function BlueprintEditor({ collection, collections, actions, kind = 'coll
     const [title, setTitle] = useState(collection.title);
     const [route, setRoute] = useState(collection.route ?? '');
     const [list, setList] = useState(collection.list ?? false);
+    const [revisions, setRevisions] = useState(collection.revisions ?? false);
+    const [workflow, setWorkflow] = useState(collection.workflow ?? '');
+    const workflows = usePage<SharedProps & { workflows?: { handle: string; title: string }[] }>().props.workflows;
     // A list lives at the address's folder, which `/{slug}` doesn't have.
     const listUrl = /^\/.+\/\{slug\}$/.test(route.trim()) ? route.trim().replace(/\/\{slug\}$/, '') : null;
     const [tabs, setTabs] = useState<EditorTab[]>(() =>
@@ -156,7 +160,9 @@ export function BlueprintEditor({ collection, collections, actions, kind = 'coll
 
         const saved = { title, tabs: tabs.map((tab) => ({ title: tab.title, fields: tab.fields.map(toSaved) })) };
         const blueprint =
-            kind === 'collection' ? { ...saved, route, list: list && listUrl !== null } : { ...saved, ...payload };
+            kind === 'collection'
+                ? { ...saved, route, list: list && listUrl !== null, revisions: revisions || workflow !== '', workflow }
+                : { ...saved, ...payload };
         const url = globalSet ? `/admin/globals/${collection.handle}/blueprint` : `/admin/${home}/${collection.handle}`;
 
         router.put(url, blueprint as Parameters<typeof router.put>[1], {
@@ -235,6 +241,53 @@ export function BlueprintEditor({ collection, collections, actions, kind = 'coll
                                         : t('collections.list.description', { url: listUrl })}
                                 </p>
                                 {errors.list && <p className="text-sm text-destructive">{message(errors.list)}</p>}
+                            </div>
+                            <div className="flex flex-col gap-2 sm:col-span-3">
+                                <div className="flex h-10 items-center gap-3">
+                                    <Switch
+                                        id="revisions"
+                                        // A workflow keeps what waits for approval in the versions.
+                                        checked={revisions || workflow !== ''}
+                                        disabled={workflow !== ''}
+                                        onCheckedChange={setRevisions}
+                                        aria-describedby="revisions-description"
+                                    />
+                                    <Label htmlFor="revisions">{t('collections.revisions')}</Label>
+                                </div>
+                                <p id="revisions-description" className="text-sm text-muted-foreground">
+                                    {t('collections.revisions.description')}
+                                </p>
+                                {errors.revisions && (
+                                    <p className="text-sm text-destructive">{message(errors.revisions)}</p>
+                                )}
+                            </div>
+                            <div className="flex flex-col gap-2 sm:col-span-3">
+                                <Label htmlFor="workflow">{t('collections.workflow')}</Label>
+                                <NativeSelect
+                                    id="workflow"
+                                    name="workflow"
+                                    className="w-full sm:max-w-sm"
+                                    value={workflow}
+                                    onChange={(event) => setWorkflow(event.target.value)}
+                                    aria-invalid={errors.workflow !== undefined}
+                                    aria-describedby="workflow-description"
+                                >
+                                    <NativeSelectOption value="">{t('collections.workflow.none')}</NativeSelectOption>
+                                    {(workflows ?? []).map((option) => (
+                                        <NativeSelectOption key={option.handle} value={option.handle}>
+                                            {option.title}
+                                        </NativeSelectOption>
+                                    ))}
+                                </NativeSelect>
+                                <p id="workflow-description" className="text-sm text-muted-foreground">
+                                    {t('collections.workflow.description')}{' '}
+                                    <Link href="/admin/workflows" className="underline underline-offset-4">
+                                        {t('collections.workflow.manage')}
+                                    </Link>
+                                </p>
+                                {errors.workflow && (
+                                    <p className="text-sm text-destructive">{message(errors.workflow)}</p>
+                                )}
                             </div>
                         </>
                     )}

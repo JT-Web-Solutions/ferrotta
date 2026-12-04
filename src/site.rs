@@ -9,9 +9,10 @@ use serde_json::{Map, Value, json};
 use crate::assets::Container;
 use crate::content::{BLOCK_TYPE, Collection, Field, FieldType, UPLOADS};
 use crate::globals::GlobalSet;
-use crate::models::{Asset, Entry};
+use crate::models::{Asset, Entry, Term};
 use crate::navigation::{Item, Navigation};
 use crate::richtext;
+use crate::taxonomies::Taxonomy;
 use crate::websites::Website;
 
 /// The template that frames every page, which is no page of its own.
@@ -19,6 +20,12 @@ const LAYOUT: &str = "layout";
 /// The stock template that lists a collection's entries; a collection's own one ends in the suffix.
 const LIST: &str = "list";
 const LIST_SUFFIX: &str = "-list";
+/// The stock templates of a taxonomy: the page of one term, and the list of all terms. A
+/// taxonomy's own ones end in the suffixes.
+const TERM: &str = "term";
+const TERMS: &str = "terms";
+const TERM_SUFFIX: &str = "-term";
+const TERMS_SUFFIX: &str = "-terms";
 
 /// The view of an entry's page: the template the entry chose, else `site/{handle}.html` if the
 /// site has one for its collection, else the stock page.
@@ -41,6 +48,24 @@ pub fn list_template(collection: &Collection) -> String {
         own
     } else {
         format!("site.{LIST}")
+    }
+}
+
+/// The view of a term's page: `site/{handle}-term.html` if the site has one, or the stock page.
+pub fn term_template(taxonomy: &Taxonomy) -> String {
+    own_or_stock(&format!("site.{}{TERM_SUFFIX}", taxonomy.handle), TERM)
+}
+
+/// The view that lists a taxonomy's terms: `site/{handle}-terms.html` if the site has one.
+pub fn terms_template(taxonomy: &Taxonomy) -> String {
+    own_or_stock(&format!("site.{}{TERMS_SUFFIX}", taxonomy.handle), TERMS)
+}
+
+fn own_or_stock(own: &str, stock: &str) -> String {
+    if laravel::view::exists(own) {
+        own.to_owned()
+    } else {
+        format!("site.{stock}")
     }
 }
 
@@ -72,8 +97,10 @@ pub async fn templates() -> laravel::Result<Vec<String>> {
 /// Whether a name can be a page's template. Names come from forms, so they must stay inside the folder.
 fn is_template(name: &str) -> bool {
     name != LAYOUT
-        && name != LIST
-        && !name.ends_with(LIST_SUFFIX)
+        && ![LIST, TERM, TERMS].contains(&name)
+        && ![LIST_SUFFIX, TERM_SUFFIX, TERMS_SUFFIX]
+            .iter()
+            .any(|suffix| name.ends_with(suffix))
         && !name.starts_with('_')
         && !name.is_empty()
         && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
@@ -106,6 +133,7 @@ pub async fn page(
         "site": described_site(website),
         "nav": nav,
         "globals": globals,
+        "taxonomies": taxonomies(website).await?,
     }))
 }
 
@@ -163,7 +191,108 @@ pub async fn plain(collections: &[Collection], website: &Website, title: &str, p
         "site": described_site(website),
         "nav": nav,
         "globals": globals,
+        "taxonomies": taxonomies(website).await?,
     }))
+}
+
+/// Every term of every taxonomy as templates see it, by the taxonomy's handle and ordered by name.
+async fn taxonomies(website: &Website) -> laravel::Result<Map<String, Value>> {
+    let known = Taxonomy::all().await?;
+
+    if known.is_empty() {
+        return Ok(Map::new());
+    }
+
+    let terms = Term::query().order_by(Term::title.asc()).get().await?;
+
+    Ok(known
+        .iter()
+        .map(|taxonomy| {
+            let mut terms: Vec<&Term> = terms.iter().filter(|term| term.taxonomy == taxonomy.handle).collect();
+
+            terms.sort_by_key(|term| term.title_on(website).to_lowercase());
+
+            let shown: Vec<Value> = terms.iter().map(|term| taxonomy.shown(term, website)).collect();
+
+            (taxonomy.handle.clone(), Value::Array(shown))
+        })
+        .collect())
+}
+
+/// Everything a template is given to show a term's page: the term and the published entries that
+/// hold it. `pagination` says which part of them `entries` are.
+pub async fn term_page(
+    collections: &[Collection],
+    taxonomy: &Taxonomy,
+    term: &Term,
+    entries: &[Entry],
+    pagination: Value,
+    website: &Website,
+) -> laravel::Result<Value> {
+    let path = taxonomy.url_for(&term.slug).unwrap_or_default();
+    let mut title = term.title_on(website).to_owned();
+
+    if pagination["page"].as_u64().is_some_and(|page| page > 1) {
+        title = format!("{title} ({}/{})", pagination["page"], pagination["pages"]);
+    }
+
+    let mut data = plain(collections, website, &title, &path).await?;
+
+    data["translations"] = same_path_everywhere(&path, website).await?;
+    data["taxonomy"] = taxonomy.described(website);
+    data["term"] = taxonomy.shown(term, website);
+    data["entries"] = json!(mixed(collections, entries, website).await?);
+    data["pagination"] = pagination;
+
+    Ok(data)
+}
+
+/// Everything a template is given to list a taxonomy's terms.
+pub async fn terms_page(collections: &[Collection], taxonomy: &Taxonomy, website: &Website) -> laravel::Result<Value> {
+    let path = taxonomy.list_path().unwrap_or_default();
+    let title = taxonomy.title.in_locale(website.locale());
+    let mut data = plain(collections, website, &title, path).await?;
+
+    data["translations"] = same_path_everywhere(path, website).await?;
+    data["terms"] = data["taxonomies"][&taxonomy.handle].clone();
+    data["taxonomy"] = taxonomy.described(website);
+
+    Ok(data)
+}
+
+/// A page that every website has at the same path, as the language switcher lists it.
+async fn same_path_everywhere(path: &str, website: &Website) -> laravel::Result<Value> {
+    let websites = Website::all().await?;
+
+    Ok(websites
+        .iter()
+        .map(|other| translation(other, path, other.handle == website.handle))
+        .collect())
+}
+
+/// Entries of several collections as templates see them, in the order they were given.
+async fn mixed(
+    collections: &[Collection],
+    entries: &[Entry],
+    website: &Website,
+) -> laravel::Result<Vec<Map<String, Value>>> {
+    let mut shown: HashMap<i64, Map<String, Value>> = HashMap::new();
+
+    for collection in collections {
+        let own: Vec<Entry> = entries
+            .iter()
+            .filter(|entry| entry.collection == collection.handle)
+            .cloned()
+            .collect();
+
+        if !own.is_empty() {
+            let drawn = self::entries(collections, collection, &own, website).await?;
+
+            shown.extend(own.iter().map(|entry| entry.id).zip(drawn));
+        }
+    }
+
+    Ok(entries.iter().filter_map(|entry| shown.remove(&entry.id)).collect())
 }
 
 /// What templates know about the website a page belongs to.
@@ -219,6 +348,7 @@ pub async fn listing(
         "site": described_site(website),
         "nav": nav,
         "globals": globals,
+        "taxonomies": taxonomies(website).await?,
     }))
 }
 
@@ -438,6 +568,8 @@ struct Site<'a> {
     uploads: String,
     /// The files in image, images, and files fields as templates see them, by the asset's id.
     pictures: HashMap<i64, Value>,
+    /// The terms that fields hold, as templates see them, by the term's id.
+    terms: HashMap<i64, Value>,
 }
 
 impl<'a> Site<'a> {
@@ -450,10 +582,25 @@ impl<'a> Site<'a> {
     ) -> laravel::Result<Self> {
         let mut ids = Vec::new();
         let mut images = Vec::new();
+        let mut held = Vec::new();
 
         for data in stored {
-            linked_ids(fields, data, &mut ids);
+            linked_ids(fields, data, FieldType::Entries, &mut ids);
+            linked_ids(fields, data, FieldType::Terms, &mut held);
             image_ids(fields, data, &mut images);
+        }
+
+        let mut terms = HashMap::new();
+
+        if !held.is_empty() {
+            let taxonomies = Taxonomy::all().await?;
+
+            for term in Term::query().filter(Term::id.is_in(held)).get().await? {
+                // A term whose taxonomy is gone is left out.
+                if let Some(taxonomy) = taxonomies.iter().find(|taxonomy| taxonomy.handle == term.taxonomy) {
+                    terms.insert(term.id, taxonomy.shown(&term, website));
+                }
+            }
         }
 
         let mut pictures = HashMap::new();
@@ -490,6 +637,7 @@ impl<'a> Site<'a> {
 
         Ok(Self {
             pictures,
+            terms,
             website,
             linked: linked_entries(collections, ids, website).await?,
             uploads: storage::disk("public")?.url(UPLOADS).await?,
@@ -536,6 +684,12 @@ impl<'a> Site<'a> {
                 .cloned()
                 .unwrap_or_default(),
             FieldType::Entries => ids_in(stored).filter_map(|id| self.linked.get(&id)).cloned().collect(),
+            // A term that was deleted, or that belongs to another taxonomy by now, is left out.
+            FieldType::Terms => ids_in(stored)
+                .filter_map(|id| self.terms.get(&id))
+                .filter(|term| term["taxonomy"].as_str() == field.taxonomy.as_deref())
+                .cloned()
+                .collect(),
             // A file that was deleted, or whose container is gone, is left out of the list.
             FieldType::Files => ids_in(stored)
                 .filter_map(|id| self.pictures.get(&id))
@@ -598,15 +752,16 @@ fn ids_in(stored: Option<&Value>) -> impl Iterator<Item = i64> {
         .filter_map(Value::as_i64)
 }
 
-fn linked_ids(fields: &[&Field], data: &Map<String, Value>, ids: &mut Vec<i64>) {
+/// The ids that fields of one kind hold, `entries` or `terms`, also inside rows and blocks.
+fn linked_ids(fields: &[&Field], data: &Map<String, Value>, kind: FieldType, ids: &mut Vec<i64>) {
     for field in fields {
         let stored = data.get(&field.handle);
 
         match field.kind {
-            FieldType::Entries => ids.extend(ids_in(stored)),
+            held if held == kind => ids.extend(ids_in(stored)),
             FieldType::Group | FieldType::Blocks => {
                 for (fields, row) in field.rows(stored) {
-                    linked_ids(&fields, row, ids);
+                    linked_ids(&fields, row, kind, ids);
                 }
             }
             _ => {}

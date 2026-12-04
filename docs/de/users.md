@@ -25,11 +25,13 @@ Der Admin blendet die Schaltflächen und Einträge der Seitenleiste aus, die ein
 | Einträge | **Einträge von „…“** | Dasselbe für eine Sammlung. Es gibt ein Kästchen je Sammlung |
 | Weitere Inhalte | **Menüs bearbeiten** | Die Punkte eines Menüs hinzufügen, ändern und anordnen |
 | Weitere Inhalte | **Globals ausfüllen** | Die Werte der Global-Sets ändern |
+| Weitere Inhalte | **Begriffe bearbeiten** | Begriffe von [Taxonomien](taxonomies.md) hinzufügen, umbenennen und löschen |
 | Weitere Inhalte | **Assets verwalten** | Dateien und Ordner durchsehen, bearbeiten, verschieben und löschen |
 | Weitere Inhalte | **Einsendungen lesen** | Lesen, exportieren und löschen, was Besucher über [Formulare](forms.md) gesendet haben |
-| Struktur | **Sammlungen verwalten** | Sammlungen anlegen und löschen und ihre Felder und Einstellungen ändern |
+| Struktur | **Sammlungen verwalten** | Sammlungen anlegen und löschen, ihre Felder und Einstellungen ändern und [Freigabe-Workflows](versions.md) festlegen |
 | Struktur | **Menüs anlegen und löschen** | Ganze Menüs hinzufügen und entfernen |
 | Struktur | **Global-Sets verwalten** | Sets anlegen und löschen und ihre Felder ändern |
+| Struktur | **Taxonomien verwalten** | Taxonomien anlegen, löschen und ihre Einstellungen ändern |
 | Struktur | **Asset-Container verwalten** | Die Orte anlegen, ändern und löschen, an denen Dateien gespeichert werden |
 | Struktur | **Formulare verwalten** | Formulare anlegen und löschen und ihre Fragen und Einstellungen ändern |
 | System | **Einstellungen** | Der Seiten-Cache, E-Mail, Systeminformationen und die Lizenz |

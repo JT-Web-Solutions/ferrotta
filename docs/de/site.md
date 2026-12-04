@@ -76,7 +76,7 @@ Um die Seite eines Eintrags aus dem Admin zu öffnen, wähle **Im Frontend anzei
 
 CRUST teilt Suchmaschinen mit, welche Seiten deine Website hat. Dafür ist nichts einzurichten.
 
-- `/sitemap.xml` führt die Seite jedes veröffentlichten Eintrags und jede [Übersichtsseite](#die-einträge-einer-sammlung-auflisten) auf, jeweils mit dem Tag der letzten Änderung. Entwürfe, geplante Einträge und Einträge von Sammlungen ohne Adresse fehlen darin.
+- `/sitemap.xml` führt die Seite jedes veröffentlichten Eintrags, jede [Übersichtsseite](#die-einträge-einer-sammlung-auflisten) und die [Seiten von Begriffen](taxonomies.md#seiten-für-begriffe) auf, jeweils mit dem Tag der letzten Änderung. Entwürfe, geplante Einträge und Einträge von Sammlungen ohne Adresse fehlen darin.
 - `/robots.txt` bittet Suchmaschinen, den Admin nicht zu besuchen, und nennt ihnen die Sitemap.
 
 Beide verwenden `APP_URL` aus `.env` für die Adressen, die sie schreiben. Trage dort die Adresse ein, die Besucher verwenden, etwa `https://example.com`.
@@ -178,6 +178,7 @@ Wird ein gewähltes Template gelöscht oder umbenannt, fällt die Seite des Eint
 | `collection.url` | Die Adresse der [Übersichtsseite](#die-einträge-einer-sammlung-auflisten) der Sammlung, oder nichts, wenn sie keine hat |
 | `nav.` + das Handle eines Menüs | Die Menüpunkte dieses [Menüs](navigation.md#ein-menü-auf-deiner-website-anzeigen) |
 | `globals.` + das Handle eines Sets | Die Werte dieses [Global-Sets](globals.md#globals-in-templates-verwenden), etwa `globals.company.phone` |
+| `taxonomies.` + das Handle einer Taxonomie | Jeder Begriff dieser [Taxonomie](#taxonomien-in-templates), nach Namen |
 | `seo.title`, `seo.description`, … | Was die Seite Suchmaschinen mitteilt; siehe [Suchmaschinen-Einstellungen in Templates](globals.md#suchmaschinen-einstellungen-in-templates) |
 | `preview` | `true`, solange die Seite als [Vorschau](entries.md#einen-eintrag-vor-dem-veröffentlichen-ansehen) im Admin gezeigt wird. Ein Template kann sie so kennzeichnen oder Tracking-Skripte weglassen |
 | `site.name` | Der Name deiner Website, aus `APP_NAME` in `.env` |
@@ -201,6 +202,7 @@ Was der Wert eines Feldes ist, hängt von seinem Typ ab:
 | **Bilder** | Eine Liste von Bildern, jedes mit allem, was ein Feld vom Typ **Bild** liefert; siehe [Galerien und Downloads](#galerien-und-downloads) | `{% for item in entry.gallery %}{{ picture(item, width=600) }}{% endfor %}` |
 | **Dateien** | Eine Liste von Dateien, jede mit `url`, `name`, `type`, `size` und mehr | `{% for file in entry.downloads %}<a href="{{ file.url }}">{{ file.name }}</a>{% endfor %}` |
 | **Einträge** | Eine Liste der verknüpften Einträge, jeweils mit `title`, `slug` und `url` | `{% for item in entry.related %}…{% endfor %}` |
+| **Begriffe** | Eine Liste der [Begriffe](taxonomies.md), die der Eintrag trägt, jeweils mit `title`, `slug` und `url` | `{% for topic in entry.topics %}<a href="{{ topic.url }}">{{ topic.title }}</a>{% endfor %}` |
 | **Wiederholbare Gruppe** | Eine Liste von Zeilen; jede Zeile enthält ihre Felder nach Handle | `{% for step in entry.steps %}{{ step.name }}{% endfor %}` |
 | **Formular** | Das Handle des gewählten [Formulars](forms.md#ein-formular-auf-deine-website-setzen), oder nichts | `{{ form(entry.contact) }}` |
 | **Inhaltsblöcke** | Eine Liste von Blöcken; jeder Block enthält seinen Typ als `type` und seine Felder nach Handle, siehe [Inhaltsblöcke in Templates](#inhaltsblöcke-in-templates) | `{% for block in entry.content %}…{% endfor %}` |
@@ -266,6 +268,7 @@ Ohne weitere Angaben liefert `entries("news")` alle veröffentlichten Einträge 
 | `offset` | Wie viele Einträge am Anfang übersprungen werden | `entries("news", limit=3, offset=1)` |
 | `sort` | Wonach die Einträge geordnet sind: `title`, `slug`, `published_at` oder das Handle eines Felds. Ein `-` davor kehrt die Reihenfolge um | `entries("team", sort="title")`, `entries("events", sort="-starts_on")` |
 | das Handle eines Felds | Nur Einträge, deren Feld diesen Wert hat | `entries("news", featured=true)`, `entries("products", category="shoes")` |
+| das Handle eines Felds vom Typ **Begriffe** | Nur Einträge, die den Begriff mit diesem Slug tragen | `entries("blog", topics="rust")` |
 
 Ein paar Details, die du kennen solltest:
 
@@ -302,6 +305,47 @@ Ein häufiger Fall: Die [Startseite](#die-startseite) ist ein Eintrag der Sammlu
     ```
 
 2. Öffne den Eintrag der Startseite, wähle unter **Template** den Punkt **home** und speichere; siehe [Ein Template für einen einzelnen Eintrag](#ein-template-für-einen-einzelnen-eintrag).
+
+## Taxonomien in Templates
+
+Ein Feld vom Typ **Begriffe** gibt einem Template die [Begriffe](taxonomies.md), die ein Eintrag trägt. Jeder Begriff hat einen `title`, einen `slug`, die `taxonomy`, zu der er gehört, und eine `url`, die leer ist, wenn die Taxonomie keine Adresse hat:
+
+```html
+{% for topic in entry.topics %}
+    <a href="{{ topic.url }}">{{ topic.title }}</a>
+{% endfor %}
+```
+
+Jede Seite kennt außerdem alle Begriffe jeder Taxonomie, nach Namen, als `taxonomies.` plus das Handle der Taxonomie. Eine Liste aller Themen in einer Seitenleiste:
+
+```html
+<ul>
+    {% for topic in taxonomies.topics %}
+        <li><a href="{{ topic.url }}">{{ topic.title }}</a></li>
+    {% endfor %}
+</ul>
+```
+
+Um irgendwo die Einträge mit einem Begriff aufzulisten, übergib [`entries()`](#listen-von-einträgen-in-templates) den Slug des Begriffs oder den Begriff selbst unter dem Handle des Feldes. Weitere Beiträge zum ersten Thema des gezeigten:
+
+```html
+{% for item in entries("blog", topics=entry.topics[0], limit=3) %}
+    <a href="{{ item.url }}">{{ item.title }}</a>
+{% endfor %}
+```
+
+### Templates für die Seiten einer Taxonomie
+
+Die [Seiten von Begriffen](taxonomies.md#seiten-für-begriffe) zeichnen zwei mitgelieferte Templates in `resources/views/site`. Um einer Taxonomie eigene Seiten zu geben, füge eine Datei hinzu, die nach ihrem Handle benannt ist:
+
+| Seite | Mitgeliefertes Template | Das eigene einer Taxonomie, für `topics` | Was es verwenden kann |
+| --- | --- | --- | --- |
+| Ein Begriff, etwa `/topics/rust` | `term.html` | `topics-term.html` | `term`, `entries` mit allem, was [`entries()`](#listen-von-einträgen-in-templates) liefert, und `pagination` wie auf einer [Übersichtsseite](#ein-template-für-die-übersichtsseite-einer-sammlung) |
+| Alle Begriffe, unter `/topics` | `terms.html` | `topics-terms.html` | `terms`, die Liste aller Begriffe |
+
+Beide haben außerdem `taxonomy.title`, `taxonomy.handle` und `taxonomy.url`, die Adresse der Liste aller Begriffe, dazu `site`, `nav`, `globals`, `taxonomies` und `seo`. Kopiere das mitgelieferte Template, um davon auszugehen.
+
+Dateien mit dem Namen `term.html` oder `terms.html` oder mit der Endung `-term.html` oder `-terms.html` werden nicht als Templates für Einträge angeboten.
 
 ## Bilder in Templates
 

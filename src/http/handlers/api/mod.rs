@@ -1,6 +1,7 @@
 //! The API other applications read the site's content through, under `/api/v1`. It gives out
 //! what visitors of the site could see: published entries, menus, global values, and terms.
 
+pub mod addresses;
 pub mod collections;
 pub mod entries;
 pub mod globals;

@@ -10,6 +10,7 @@ mod redirection;
 mod search_document;
 mod term;
 mod user;
+mod webhook;
 
 pub use activity::Activity;
 pub use admin_search_document::AdminSearchDocument;
@@ -23,3 +24,4 @@ pub use redirection::Redirection;
 pub use search_document::SearchDocument;
 pub use term::{Term, TermFactory};
 pub use user::{User, UserFactory};
+pub use webhook::Webhook;

@@ -1,6 +1,6 @@
 [package]
 name = "crust-cms"
-version = "0.1.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
@@ -31,6 +31,7 @@ tracing = "0.1"
 quick-xml = "0.42.0"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp", "bmp"] }
 hmac = "0.13"
+form_urlencoded = "1"
 sha2 = "0.11"
 base64 = "0.23.1"
 webp = { version = "0.3.1", default-features = false }

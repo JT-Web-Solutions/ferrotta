@@ -1288,13 +1288,14 @@ dependencies = [
 
 [[package]]
 name = "crust-cms"
-version = "0.1.0"
+version = "0.2.1"
 dependencies = [
  "ammonia",
  "base64 0.23.1",
  "constant_time_eq 0.6.2",
  "csv",
  "flate2",
+ "form_urlencoded",
  "hmac",
  "image",
  "indexmap",

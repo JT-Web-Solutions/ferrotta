@@ -27,6 +27,10 @@ pub struct Settings {
 pub struct Api {
     /// Whether everyone may read what's published, without a token.
     pub public: bool,
+    /// Where an entry's preview opens when the site is built elsewhere. `{collection}`, `{id}`,
+    /// `{slug}`, `{site}`, and `{token}` stand for the entry and what lets it be read.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preview_url: Option<String>,
 }
 
 fn is_default(api: &Api) -> bool {

@@ -15,6 +15,7 @@ use crate::locale;
 use crate::models::{Content, Entry, User};
 use crate::publishing::{self, Acting};
 use crate::roles::Role;
+use crate::settings::Settings;
 use crate::site;
 use crate::websites::{self, Website, Workspace};
 use crate::workflows::Workflow;
@@ -408,6 +409,7 @@ pub async fn edit(
         "Admin/Entries/Edit",
         props! {
             collection => collection.for_admin(locale::resolve(&request)),
+            previews_elsewhere => Settings::load().await?.api.preview_url.is_some(),
             counterparts => counterparts(&entry, &workspace).await?,
             // The values the entry takes over wherever it has none of its own.
             origin => origin.map(|origin| json!({ "id": origin.id, "title": origin.title, "data": origin.data })),

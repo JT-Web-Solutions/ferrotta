@@ -4,7 +4,7 @@ use laravel::model::{Created, Deleted, Updated};
 use crate::activity::Subject;
 use crate::events::ExampleEvent;
 use crate::models::{Asset, Entry, Redirection, Term, User};
-use crate::{activity, admin_search, redirects, search};
+use crate::{activity, admin_search, redirects, search, webhooks};
 
 #[listener]
 pub async fn handle_example(event: Event<ExampleEvent>) {
@@ -202,4 +202,53 @@ async fn log_updated_redirect(event: Event<Updated<Redirection>>) -> laravel::Re
 #[listener]
 async fn log_deleted_redirect(event: Event<Deleted<Redirection>>) -> laravel::Result<()> {
     activity::record("deleted", redirect_subject(&event.model)).await
+}
+
+/// Webhooks follow what visitors can see: an entry that's live, or was until now, and the terms.
+#[listener]
+async fn announce_created_entry(event: Event<Created<Entry>>) -> laravel::Result<()> {
+    match event.model.published {
+        true => webhooks::announce_entry("published", &event.model).await,
+        false => Ok(()),
+    }
+}
+
+#[listener]
+async fn announce_updated_entry(event: Event<Updated<Entry>>) -> laravel::Result<()> {
+    let (entry, changes) = (&event.model, &event.changes);
+    let shown = changes.has(Entry::title)
+        || changes.has(Entry::slug)
+        || changes.has(Entry::data)
+        || changes.has(Entry::template)
+        || changes.has(Entry::publish_at);
+
+    match changes.has(Entry::published) {
+        true if entry.published => webhooks::announce_entry("published", entry).await,
+        true => webhooks::announce_entry("unpublished", entry).await,
+        false if entry.published && shown => webhooks::announce_entry("updated", entry).await,
+        false => Ok(()),
+    }
+}
+
+#[listener]
+async fn announce_deleted_entry(event: Event<Deleted<Entry>>) -> laravel::Result<()> {
+    match event.model.published {
+        true => webhooks::announce_entry("deleted", &event.model).await,
+        false => Ok(()),
+    }
+}
+
+#[listener]
+async fn announce_created_term(event: Event<Created<Term>>) -> laravel::Result<()> {
+    webhooks::announce_term("created", &event.model).await
+}
+
+#[listener]
+async fn announce_updated_term(event: Event<Updated<Term>>) -> laravel::Result<()> {
+    webhooks::announce_term("updated", &event.model).await
+}
+
+#[listener]
+async fn announce_deleted_term(event: Event<Deleted<Term>>) -> laravel::Result<()> {
+    webhooks::announce_term("deleted", &event.model).await
 }

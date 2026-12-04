@@ -39,6 +39,7 @@ pub mod svg;
 pub mod taxonomies;
 pub mod testing;
 pub mod two_factor;
+pub mod webhooks;
 pub mod websites;
 pub mod workflows;
 

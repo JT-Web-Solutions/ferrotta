@@ -11,6 +11,7 @@ use crate::http::handlers::admin::{entry_previews, user_impersonations};
 use crate::models::User;
 use crate::pages;
 use crate::roles::Role;
+use crate::webhooks;
 
 pub use handle_inertia_requests::HandleInertiaRequests;
 
@@ -81,7 +82,10 @@ pub async fn record_activity(
     let before = activity::content_files();
     let response = next.run(request).await;
 
-    activity::record_content_changes(&before).await?;
+    let after = activity::content_files();
+
+    activity::record_content_changes(&before, &after).await?;
+    webhooks::announce_content_changes(&before, &after).await?;
 
     Ok(response)
 }

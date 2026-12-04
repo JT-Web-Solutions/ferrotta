@@ -2,10 +2,27 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
 use app::api;
-use app::models::{ApiToken, Entry, Term, User};
+use app::models::{ApiToken, Entry, Redirection, Term, User, Webhook};
+use app::webhooks;
+use laravel::http::client;
 use laravel::testing::prelude::*;
 use laravel::time::Timestamp;
 use serde_json::{Value, json};
+
+const ARTICLES: &str = "
+title: Articles
+route: /articles/{slug}
+fields:
+  - handle: body
+    type: textarea
+  - handle: topics
+    type: terms
+    taxonomy: topics
+  - handle: featured
+    type: toggle
+  - handle: rating
+    type: number
+";
 
 const WEBSITES: &str = "
 - handle: default
@@ -30,11 +47,9 @@ fn content() -> laravel::foundation::ApplicationBuilder {
     let _ = std::fs::remove_dir_all(&folder);
 
     for (file, yaml) in [
-        (
-            "collections/articles.yaml",
-            "title: Articles\nroute: /articles/{slug}\nfields:\n  - handle: body\n    type: textarea\n",
-        ),
-        ("taxonomies/topics.yaml", "title: Topics\n"),
+        ("collections/articles.yaml", ARTICLES),
+        ("taxonomies/topics.yaml", "title: Topics\nroute: /topics/{slug}\n"),
+        ("collections/notes.yaml", "title: Notes\n"),
         ("roles/writer.yaml", "title: Writer\npermissions:\n  - entries\n"),
         ("websites.yaml", WEBSITES),
     ] {
@@ -379,6 +394,355 @@ async fn the_limit_can_be_lifted(app: Application) -> laravel::Result<()> {
             .assert_ok()
             .assert_header_missing("x-ratelimit-limit");
     }
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_content)]
+async fn what_an_address_holds_is_found(app: Application) -> laravel::Result<()> {
+    open_to_everyone(&app).await?;
+
+    let bread = article("Baking bread", "2026-01-01", "default").await?;
+    article("Brot backen", "2026-01-02", "de").await?;
+
+    Entry::factory()
+        .state(|entry, _| entry.collection("articles").title("In the works").slug("draft"))
+        .create()
+        .await?;
+    Term::factory()
+        .state(|term, _| term.taxonomy("topics").title("Rust").slug("rust"))
+        .create()
+        .await?;
+    Redirection::create()
+        .site("default")
+        .source("/old")
+        .target("/articles/baking-bread")
+        .status(301)
+        .await?;
+
+    app.get("/api/v1/addresses?url=/articles/baking-bread")
+        .await
+        .assert_ok()
+        .assert_json_path("data.type", "entry")
+        .assert_json_path("data.site", "default")
+        .assert_json_path("data.collection", "articles")
+        .assert_json_path("data.entry.id", bread.id)
+        .assert_json_path("data.entry.body", "About Baking bread");
+
+    // The address picks the website, and may be a whole one.
+    app.get("/api/v1/addresses?url=https://example.com/de/articles/brot-backen/")
+        .await
+        .assert_ok()
+        .assert_json_path("data.site", "de")
+        .assert_json_path("data.entry.title", "Brot backen");
+
+    app.get("/api/v1/addresses?url=/topics/rust")
+        .await
+        .assert_ok()
+        .assert_json_path("data.type", "term")
+        .assert_json_path("data.taxonomy", "topics")
+        .assert_json_path("data.term.title", "Rust");
+
+    app.get("/api/v1/addresses?url=/old")
+        .await
+        .assert_ok()
+        .assert_json_path("data.type", "redirect")
+        .assert_json_path("data.to", "/articles/baking-bread")
+        .assert_json_path("data.status", 301);
+
+    app.get("/api/v1/addresses?url=/articles/draft")
+        .await
+        .assert_not_found();
+    app.get("/api/v1/addresses?url=/nowhere").await.assert_not_found();
+    app.get("/api/v1/addresses").await.assert_not_found();
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_content)]
+async fn entries_are_filtered_by_their_fields(app: Application) -> laravel::Result<()> {
+    open_to_everyone(&app).await?;
+
+    let rust = Term::factory()
+        .state(|term, _| term.taxonomy("topics").title("Rust").slug("rust"))
+        .create()
+        .await?;
+    let mut bread = article("Baking bread", "2026-01-01", "default").await?;
+    let mut crust = article("A crust to remember", "2026-01-02", "default").await?;
+    article("Plain rolls", "2026-01-03", "default").await?;
+
+    bread
+        .update()
+        .data(json!({ "body": "Flour and water", "topics": [rust.id], "rating": 4 }))
+        .await?;
+    crust
+        .update()
+        .data(json!({ "body": "Salt", "featured": true, "rating": 12 }))
+        .await?;
+
+    let titles = async |query: &str| -> Vec<String> {
+        let found: Value = app
+            .get(format!("/api/v1/collections/articles/entries?sort=title&{query}"))
+            .await
+            .assert_ok()
+            .json();
+
+        found["data"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|entry| entry["title"].as_str().unwrap().to_owned())
+            .collect()
+    };
+
+    assert_eq!(titles("filter[topics]=rust").await, ["Baking bread"]);
+    assert_eq!(titles("filter[featured]=true").await, ["A crust to remember"]);
+    assert_eq!(titles("filter[rating:gt]=5").await, ["A crust to remember"]);
+    assert_eq!(titles("filter[rating:lte]=4").await, ["Baking bread"]);
+    assert_eq!(titles("filter[body:contains]=FLOUR").await, ["Baking bread"]);
+    assert_eq!(
+        titles("filter[title:not]=Plain%20rolls").await,
+        ["A crust to remember", "Baking bread"]
+    );
+    assert_eq!(
+        titles("filter[published_at:gte]=2026-01-02").await,
+        ["A crust to remember", "Plain rolls"]
+    );
+    assert_eq!(
+        titles("filter[rating:gt]=1&filter[featured]=true").await,
+        ["A crust to remember"]
+    );
+    assert!(titles("filter[unknown]=1").await.is_empty());
+
+    app.get("/api/v1/collections/articles/entries?filter[rating:gt]=1&per_page=1&page=2&sort=title")
+        .await
+        .assert_ok()
+        .assert_json_count_at("data", 1)
+        .assert_json_path("data.0.title", "Baking bread")
+        .assert_json_path("meta.total", 2)
+        .assert_json_path("meta.pages", 2);
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_content)]
+async fn only_the_fields_asked_for_are_given(app: Application) -> laravel::Result<()> {
+    open_to_everyone(&app).await?;
+
+    let bread = article("Baking bread", "2026-01-01", "default").await?;
+
+    app.get("/api/v1/collections/articles/entries?fields=title,%20url")
+        .await
+        .assert_ok()
+        .assert_json_path(
+            "data.0",
+            json!({ "id": bread.id, "title": "Baking bread", "url": "/articles/baking-bread" }),
+        );
+
+    app.get(format!("/api/v1/collections/articles/entries/{}?fields=body", bread.id))
+        .await
+        .assert_ok()
+        .assert_json_path("data", json!({ "id": bread.id, "body": "About Baking bread" }));
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_content)]
+async fn webhooks_are_told_what_visitors_see_changing(app: Application) -> laravel::Result<()> {
+    let http = client::fake();
+    let user = User::factory().create().await?;
+
+    // Without a webhook, nobody is told.
+    article("Nobody listens", "2026-01-01", "default").await?;
+    http.assert_sent_count(0);
+
+    let (webhook, secret) = webhooks::create("https://hooks.example.com/crust").await?;
+
+    assert!(secret.starts_with("whsec_"));
+
+    let mut bread = article("Baking bread", "2026-01-02", "default").await?;
+
+    http.assert_sent(|request| {
+        let body = String::from_utf8_lossy(request.body()).into_owned();
+        let signature = webhooks::signature(&secret, &body).unwrap();
+
+        request.url() == "https://hooks.example.com/crust"
+            && request.has_header("x-crust-event", "entry.published")
+            && request.has_header("x-crust-signature", &signature)
+            && request.data()["event"] == "entry.published"
+            && request.data()["data"]["id"] == bread.id
+            && request.data()["data"]["url"] == "/articles/baking-bread"
+    });
+
+    let told = webhook.fresh().await?.unwrap();
+
+    assert_eq!(told.last_status, Some(200));
+    assert!(told.last_sent_at.is_some());
+
+    bread.update().title("Baking good bread").await?;
+    http.assert_sent(|request| {
+        request.data()["event"] == "entry.updated" && request.data()["data"]["title"] == "Baking good bread"
+    });
+
+    bread.update().published(false).await?;
+    http.assert_sent(|request| request.data()["event"] == "entry.unpublished");
+
+    // What visitors never saw changes without a word.
+    let sent = 3;
+
+    http.assert_sent_count(sent);
+    bread.update().title("Still baking").await?;
+    Entry::factory()
+        .state(|entry, _| entry.collection("articles").title("In the works").slug("draft"))
+        .create()
+        .await?
+        .delete()
+        .await?;
+    http.assert_sent_count(sent);
+
+    app.post("/admin/globals")
+        .acting_as(&user)
+        .json(json!({ "handle": "company", "title": { "en": "Company" } }))
+        .header("x-inertia", "true")
+        .await;
+    http.assert_sent(|request| {
+        request.data()["event"] == "global.updated" && request.data()["data"]["handle"] == "company"
+    });
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_content)]
+async fn webhooks_are_set_up_in_the_settings(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    for url in [
+        "",
+        "hooks.example.com",
+        "ftp://hooks.example.com",
+        "https://hooks.example.com/a b",
+    ] {
+        app.post("/admin/settings/api/webhooks")
+            .acting_as(&user)
+            .json(json!({ "url": url }))
+            .header("x-inertia", "true")
+            .await
+            .assert_invalid(&["url"]);
+    }
+
+    let made = app
+        .post("/admin/settings/api/webhooks")
+        .acting_as(&user)
+        .json(json!({ "url": "https://hooks.example.com/crust" }))
+        .header("x-inertia", "true")
+        .await;
+    let page: Value = made.assert_ok().json();
+
+    assert!(
+        page.pointer("/props/webhook_secret")
+            .and_then(Value::as_str)
+            .is_some_and(|secret| secret.starts_with("whsec_"))
+    );
+    assert_eq!(
+        page.pointer("/props/webhooks/0/url"),
+        Some(&json!("https://hooks.example.com/crust"))
+    );
+    assert!(page.pointer("/props/webhooks/0/secret").is_none());
+
+    app.post("/admin/settings/api/webhooks")
+        .acting_as(&user)
+        .json(json!({ "url": "https://hooks.example.com/crust" }))
+        .header("x-inertia", "true")
+        .await
+        .assert_invalid(&["url"]);
+
+    app.get("/admin/settings/api")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("webhook_secret", Value::Null);
+
+    let webhook = Webhook::query().first().await?.unwrap();
+
+    app.delete(format!("/admin/settings/api/webhooks/{}", webhook.id))
+        .acting_as(&user)
+        .header("x-inertia", "true")
+        .await
+        .assert_session_has("status", "settings.api.webhooks.deleted");
+
+    assert_eq!(Webhook::query().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_content)]
+async fn a_site_built_elsewhere_previews_drafts(app: Application) -> laravel::Result<()> {
+    open_to_everyone(&app).await?;
+
+    let user = User::factory().create().await?;
+    let draft = Entry::factory()
+        .state(|entry, _| entry.collection("notes").title("In the works").slug("draft"))
+        .create()
+        .await?;
+    let other = Entry::factory()
+        .state(|entry, _| entry.collection("notes").title("Also hidden").slug("hidden"))
+        .create()
+        .await?;
+    let preview = format!("/admin/collections/notes/entries/{}/preview", draft.id);
+
+    // Notes have no pages, so this installation has nothing to preview them with.
+    app.get(&preview).acting_as(&user).await.assert_not_found();
+
+    app.put("/admin/settings/api")
+        .acting_as(&user)
+        .json(json!({ "preview_url": "not an address" }))
+        .header("x-inertia", "true")
+        .await
+        .assert_invalid(&["preview_url"]);
+    app.put("/admin/settings/api")
+        .acting_as(&user)
+        .json(json!({ "preview_url": "https://site.example.com/preview?c={collection}&id={id}&s={slug}&t={token}" }))
+        .header("x-inertia", "true")
+        .await
+        .assert_session_has("status", "settings.api.updated");
+
+    // Saving one of the page's forms leaves what the other one set.
+    app.get("/api/v1/websites").await.assert_ok();
+
+    let sent = app.get(&preview).acting_as(&user).await;
+
+    sent.assert_redirect_contains(&format!(
+        "https://site.example.com/preview?c=notes&id={}&s=draft&t=",
+        draft.id
+    ));
+
+    let token = sent
+        .header("location")
+        .unwrap()
+        .rsplit_once("&t=")
+        .unwrap()
+        .1
+        .to_owned();
+    let entry = format!("/api/v1/collections/notes/entries/{}", draft.id);
+
+    app.get(&entry).await.assert_not_found();
+    app.get(format!("{entry}?preview=made-up")).await.assert_not_found();
+    app.get(format!(
+        "/api/v1/collections/notes/entries/{}?preview={token}",
+        other.id
+    ))
+    .await
+    .assert_not_found();
+
+    app.get(format!("{entry}?preview={token}"))
+        .await
+        .assert_ok()
+        .assert_header("cache-control", "no-store")
+        .assert_json_path("data.title", "In the works");
+
+    app.travel(2.hours());
+
+    app.get(format!("{entry}?preview={token}")).await.assert_not_found();
 
     Ok(())
 }

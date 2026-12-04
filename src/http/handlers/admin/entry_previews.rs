@@ -1,17 +1,33 @@
 use laravel::auth::Auth;
 use laravel::prelude::*;
 
+use crate::api;
 use crate::content::Collection;
 use crate::http::handlers::admin::entries::{self, SaveEntry};
 use crate::models::{Content, Entry, User};
 use crate::pages;
+use crate::settings::Settings;
 use crate::websites::Workspace;
 
-/// Shows an entry's page as it is saved, whether it's published or not.
+/// Shows an entry's page as it is saved, whether it's published or not. A site that's built
+/// elsewhere shows it itself: the preview leads there, with what lets the entry be read.
 pub async fn show(Params((collection, entry)): Params<(String, i64)>, request: Request) -> laravel::Result<Response> {
-    let (collections, collection, entry) = find(&collection, entry).await?;
+    let elsewhere = Settings::load().await?.api.preview_url;
+    let (collections, collection, entry) = find(&collection, entry, elsewhere.is_some()).await?;
 
     Workspace::of(&request).await?.check(&entry.site)?;
+
+    if let Some(address) = elsewhere {
+        let slug = entry.candidate().slug;
+        let address = address
+            .replace("{collection}", &collection.handle)
+            .replace("{id}", &entry.id.to_string())
+            .replace("{slug}", &slug)
+            .replace("{site}", &entry.site)
+            .replace("{token}", &api::preview_token(entry.id)?);
+
+        return Ok(Redirect::to(address).into_response());
+    }
 
     // A preview shows what the entry is to hold, which may not be live yet.
     draw(&collections, &collection, &entry.with_candidate()).await
@@ -24,7 +40,7 @@ pub async fn store(
     session: Session,
     form: Valid<SaveEntry>,
 ) -> laravel::Result<Response> {
-    let (collections, collection, mut entry) = find(&collection, entry).await?;
+    let (collections, collection, mut entry) = find(&collection, entry, false).await?;
 
     Workspace::with(&auth, &session).await?.check(&entry.site)?;
 
@@ -44,13 +60,14 @@ pub async fn store(
     draw(&collections, &collection, &entry).await
 }
 
-/// The entry of a collection that has pages, with every collection to draw its page with.
-async fn find(collection: &str, entry: i64) -> laravel::Result<(Vec<Collection>, Collection, Entry)> {
+/// The entry of a collection that has pages, with every collection to draw its page with. A site
+/// built elsewhere may show entries of any collection.
+async fn find(collection: &str, entry: i64, anywhere: bool) -> laravel::Result<(Vec<Collection>, Collection, Entry)> {
     let collections = Collection::all().await?;
     let collection = collections
         .iter()
         .find(|known| known.handle == collection)
-        .filter(|collection| collection.route.is_some())
+        .filter(|collection| anywhere || collection.route.is_some())
         .cloned()
         .or_abort(404)?;
 

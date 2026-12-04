@@ -116,7 +116,7 @@ Solange der Mailer `log` ist, sagt die Seite das, und der Test wird ins Log gesc
 
 ## API
 
-Der Bereich **API** legt fest, wer deine veröffentlichten Inhalte aus anderen Anwendungen lesen darf: jeder, oder nur, wer ein hier erzeugtes Token hat. [API](api.md) erklärt, wie sie funktioniert.
+Der Bereich **API** legt fest, wer deine veröffentlichten Inhalte aus anderen Anwendungen lesen darf: jeder, oder nur, wer ein hier erzeugtes Token hat. Hier richtest du auch Webhooks ein und legst fest, wo sich Vorschauen öffnen. [API](api.md) erklärt, wie sie funktioniert.
 
 ## System
 

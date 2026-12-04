@@ -33,9 +33,19 @@ interface Props {
     counterparts: { website: string; name: string; entry: number | null; origin: number }[];
     /** The entry's versions, in a collection that keeps them. */
     versions: Versions | null;
+    /** Whether previews open on a site that's built elsewhere, which shows entries of every collection. */
+    previews_elsewhere: boolean;
 }
 
-export default function Edit({ collection, entry, templates, origin, counterparts, versions }: Props) {
+export default function Edit({
+    collection,
+    entry,
+    templates,
+    origin,
+    counterparts,
+    versions,
+    previews_elsewhere: previewsElsewhere,
+}: Props) {
     const { t, locale } = useTranslation();
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
     const website = useWebsite();
@@ -55,7 +65,8 @@ export default function Edit({ collection, entry, templates, origin, counterpart
                 templates={templates}
                 origin={origin ?? undefined}
                 versions={versions}
-                previewUrl={collection.route ? `${entryUrl}/preview` : undefined}
+                // The live preview draws the site's own templates, which a site built elsewhere doesn't use.
+                previewUrl={collection.route && !previewsElsewhere ? `${entryUrl}/preview` : undefined}
                 aside={
                     <>
                         {versions && <EntryVersions entryUrl={entryUrl} entry={entry} versions={versions} />}
@@ -141,7 +152,7 @@ export default function Edit({ collection, entry, templates, origin, counterpart
                             </Button>
                         ) : null}
                         {/* Changes that aren't live are only seen in the preview. */}
-                        {collection.route && (!url || versions?.changed) && (
+                        {(previewsElsewhere || (collection.route && (!url || versions?.changed))) && (
                             <Button
                                 variant="outline"
                                 nativeButton={false}

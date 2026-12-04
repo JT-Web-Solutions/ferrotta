@@ -221,6 +221,9 @@ pub fn routes(route: &mut Router) {
                     route.get("/settings/api/tokens", admin::api_tokens::index);
                     route.post("/settings/api/tokens", admin::api_tokens::store);
                     route.delete("/settings/api/tokens/{token}", admin::api_tokens::destroy);
+                    route.get("/settings/api/webhooks", admin::api_webhooks::index);
+                    route.post("/settings/api/webhooks", admin::api_webhooks::store);
+                    route.delete("/settings/api/webhooks/{webhook}", admin::api_webhooks::destroy);
                     route.get("/settings/system", admin::system::show);
                     route.get("/settings/license", admin::license::show);
                 });

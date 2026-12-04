@@ -2,7 +2,7 @@ use laravel::prelude::*;
 use laravel::validation::invalid;
 
 use crate::api;
-use crate::http::handlers::admin::api_settings;
+use crate::http::handlers::admin::api_settings::{self, Fresh};
 use crate::models::ApiToken;
 
 const NAME_LENGTH: usize = 100;
@@ -31,7 +31,12 @@ pub async fn store(form: Valid<CreateToken>) -> laravel::Result<Response> {
 
     let (_, token) = api::create_token(name).await?;
 
-    Ok(api_settings::page(Some(token)).await?.into_response())
+    let fresh = Fresh {
+        token: Some(token),
+        ..Fresh::default()
+    };
+
+    Ok(api_settings::page(fresh).await?.into_response())
 }
 
 pub async fn destroy(Params(token): Params<i64>) -> laravel::Result<Redirect> {

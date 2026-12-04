@@ -9,6 +9,7 @@ pub fn routes(route: &mut Router) {
 
     route.prefix("/v1").middleware((api_access, api_rate)).group(|route| {
         route.get("/websites", api::websites::index);
+        route.get("/addresses", api::addresses::show);
         route.get("/collections", api::collections::index);
         route.get("/collections/{collection}/entries", api::entries::index);
         route.get("/collections/{collection}/entries/{entry}", api::entries::show);

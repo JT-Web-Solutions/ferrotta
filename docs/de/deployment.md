@@ -59,7 +59,7 @@ CRUST besteht aus drei Dingen, die laufen müssen:
 | Was | Befehl | Wozu |
 | --- | --- | --- |
 | Der Server | `./crust-cms` | Antwortet deinen Besuchern und dem Admin |
-| Der Queue-Worker | `./crust-cms queue:work` | Versendet E-Mails und veröffentlicht geplante Einträge |
+| Der Queue-Worker | `./crust-cms queue:work` | Versendet E-Mails und Webhooks und veröffentlicht geplante Einträge |
 | Der Scheduler | `./crust-cms schedule:run`, einmal pro Minute | Räumt auf, löscht etwa Uploads abgebrochener Formulare |
 
 Starte alle aus dem Ordner, der `public/`, `resources/` und `storage/` enthält.

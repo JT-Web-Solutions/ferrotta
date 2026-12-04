@@ -141,7 +141,7 @@ Nur veröffentlichte Einträge erscheinen auf [deiner Website](site.md), und auc
 
 Ein Entwurf oder ein geplanter Eintrag hat oben rechts **Vorschau** statt **Im Frontend anzeigen**. Die Schaltfläche öffnet die Seite des Eintrags in einem neuen Tab, mit seinem Template gezeichnet, genau so, wie Besucher sie sehen werden. Nur wer im Admin angemeldet ist, kann eine Vorschau öffnen.
 
-Die Vorschau zeigt den Eintrag so, wie er zuletzt gespeichert wurde. Um Änderungen zu sehen, die du noch nicht gespeichert hast, nutze die [Live-Vorschau](#die-seite-beim-bearbeiten-sehen). Die Schaltfläche ist da, wenn die Sammlung des Eintrags eine Adresse auf der Website hat.
+Die Vorschau zeigt den Eintrag so, wie er zuletzt gespeichert wurde. Um Änderungen zu sehen, die du noch nicht gespeichert hast, nutze die [Live-Vorschau](#die-seite-beim-bearbeiten-sehen). Die Schaltfläche ist da, wenn die Sammlung des Eintrags eine Adresse auf der Website hat. Wenn deine Website woanders gebaut wird, kann sich die Vorschau stattdessen dort öffnen; siehe [Entwürfe in der Vorschau zeigen](api.md#entwürfe-in-der-vorschau-zeigen).
 
 ### Die Seite beim Bearbeiten sehen
 

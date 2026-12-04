@@ -150,11 +150,9 @@ fn collect(folder: &Path, prefix: &str, files: &mut Files) {
     }
 }
 
-/// Records every file of the content folder that was added, changed, or deleted since `before`.
-pub async fn record_content_changes(before: &Files) -> laravel::Result<()> {
-    let after = content_files();
-
-    for (file, state) in &after {
+/// Records every file of the content folder that was added, changed, or deleted between two looks at it.
+pub async fn record_content_changes(before: &Files, after: &Files) -> laravel::Result<()> {
+    for (file, state) in after {
         match before.get(file) {
             None => record("created", file_subject(file)).await?,
             Some(earlier) if earlier != state => record("updated", file_subject(file)).await?,

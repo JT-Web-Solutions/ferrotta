@@ -116,7 +116,7 @@ While the mailer is `log`, the page says so, and the test is written to the log 
 
 ## API
 
-The **API** section decides who may read your published content from other applications: everyone, or only those with a token you made here. [API](api.md) explains how it works.
+The **API** section decides who may read your published content from other applications: everyone, or only those with a token you made here. It's also where you set up webhooks and where previews open. [API](api.md) explains how it works.
 
 ## System
 

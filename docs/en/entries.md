@@ -141,7 +141,7 @@ Only published entries appear on [your website](site.md), and only when their co
 
 A draft or a scheduled entry has **Preview** at the top right instead of **Show in frontend**. It opens the entry's page in a new tab, drawn with its template exactly as visitors will see it. Only people who are signed in to the admin can open a preview.
 
-The preview shows the entry as it was last saved. To see changes you haven't saved, use the [live preview](#see-the-page-while-you-edit). The button is there when the entry's collection has an address on the site.
+The preview shows the entry as it was last saved. To see changes you haven't saved, use the [live preview](#see-the-page-while-you-edit). The button is there when the entry's collection has an address on the site. When your site is built elsewhere, the preview can open there instead; see [Previewing drafts](api.md#previewing-drafts).
 
 ### See the page while you edit
 

@@ -121,6 +121,7 @@ pub async fn draw(
     // Every page links the feeds of its website, and knows where its search is.
     data["feeds"] = json!(feeds::of(collections, website));
     data["search_url"] = json!(website.address(pages::SEARCH));
+    data["search_suggestions_url"] = json!(website.address(&format!("{}{}", pages::SEARCH, pages::SUGGESTIONS)));
 
     loop {
         data[LISTS] = Value::Object(lists.clone());

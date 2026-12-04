@@ -35,6 +35,10 @@ pub async fn show(Query(wanted): Query<Wanted>, request: Request) -> laravel::Re
 
     let terms = wanted.q.unwrap_or_default();
 
+    if let Some(suggestions) = pages::suggestions(request.header("host"), path, &terms).await? {
+        return Ok(Json(suggestions).into_response());
+    }
+
     if let Some(found) = pages::search(request.header("host"), path, &terms, page).await? {
         return Ok(found.into_response());
     }

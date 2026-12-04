@@ -46,6 +46,8 @@ pub fn routes(route: &mut Router) {
                 route.get("/password", admin::password::edit);
                 route.put("/password", admin::password::update);
 
+                route.get("/search", admin::search::index);
+
                 route.get("/docs", admin::docs::index);
                 route.get("/docs/{page}", admin::docs::show);
 

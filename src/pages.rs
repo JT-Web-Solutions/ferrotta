@@ -3,7 +3,7 @@
 
 use laravel::cache;
 use laravel::prelude::*;
-use serde_json::json;
+use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::content::Collection;
@@ -25,6 +25,12 @@ const GENERATION: &str = "site-pages:generation";
 
 /// Where a website's search lives, unless a page of its own is at that address.
 pub const SEARCH: &str = "/search";
+
+/// Where a search's field asks what to offer while a visitor types, below the search's address.
+pub const SUGGESTIONS: &str = "/suggestions";
+
+/// How many entries a search's field offers while a visitor types.
+const SUGGESTED: u64 = 6;
 
 /// How many entries one page of a search's results shows.
 const RESULTS: u64 = 10;
@@ -80,27 +86,7 @@ pub async fn search(host: Option<&str>, path: &str, terms: &str, page: u64) -> l
     let page = page.max(1);
     let found = search::find(website, terms, page, RESULTS).await?;
     let pages = found.total.div_ceil(RESULTS).max(1);
-    let mut results = Vec::new();
-
-    for hit in &found.hits {
-        let Some(collection) = collections
-            .iter()
-            .find(|collection| collection.handle == hit.entry.collection)
-        else {
-            continue;
-        };
-
-        let shown = site::entries(&collections, collection, std::slice::from_ref(&hit.entry), website).await?;
-
-        for mut entry in shown {
-            entry.insert("excerpt".to_owned(), json!(hit.excerpt));
-            entry.insert(
-                "collection".to_owned(),
-                json!(collection.title.in_locale(website.locale())),
-            );
-            results.push(entry);
-        }
-    }
+    let results = results(&collections, website, &found.hits).await?;
 
     let address = website.address(SEARCH);
     let url = |page: u64| {
@@ -132,6 +118,59 @@ pub async fn search(host: Option<&str>, path: &str, terms: &str, page: u64) -> l
     let template = format!("site.{}", site::SEARCH);
 
     Ok(Some(lists::draw(&collections, &template, data, website).await?))
+}
+
+/// What a search's field offers while a visitor types, when the path asks for it: the best
+/// matches of the website with their titles and addresses.
+pub async fn suggestions(host: Option<&str>, path: &str, terms: &str) -> laravel::Result<Option<Vec<Value>>> {
+    let websites = Website::all().await?;
+    let (website, path) = Website::answering(&websites, host, path);
+
+    if normalized(&path) != format!("{SEARCH}{SUGGESTIONS}") {
+        return Ok(None);
+    }
+
+    let collections = Collection::all().await?;
+    let found = search::find(website, terms.trim(), 1, SUGGESTED).await?;
+    let suggestions = results(&collections, website, &found.hits)
+        .await?
+        .into_iter()
+        .map(|entry| json!({ "title": entry["title"], "url": entry["url"], "collection": entry["collection"] }))
+        .collect();
+
+    Ok(Some(suggestions))
+}
+
+/// What a search found as the site's templates take entries, each with an `excerpt` and the
+/// name of its `collection`.
+async fn results(
+    collections: &[Collection],
+    website: &Website,
+    hits: &[search::Hit],
+) -> laravel::Result<Vec<Map<String, Value>>> {
+    let mut results = Vec::new();
+
+    for hit in hits {
+        let Some(collection) = collections
+            .iter()
+            .find(|collection| collection.handle == hit.entry.collection)
+        else {
+            continue;
+        };
+
+        let shown = site::entries(collections, collection, std::slice::from_ref(&hit.entry), website).await?;
+
+        for mut entry in shown {
+            entry.insert("excerpt".to_owned(), json!(hit.excerpt));
+            entry.insert(
+                "collection".to_owned(),
+                json!(collection.title.in_locale(website.locale())),
+            );
+            results.push(entry);
+        }
+    }
+
+    Ok(results)
 }
 
 /// Forgets every page the cache holds.

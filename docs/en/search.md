@@ -12,6 +12,7 @@ The search finds every published entry whose collection has an [address on the s
 - Entries with the words in their title come first, then those that use the words most often, then the newest.
 - Each result shows the entry's title, the part of its text around the first word, and the name of its collection. Ten results fit on one page.
 - Each website searches its own entries only.
+- While a visitor types into the search field at the top of a page, a list below it offers the six best matches with their titles and collections. It appears from the second letter on. Selecting a match opens its page; the arrow keys and <kbd>Enter</kbd> work too, and <kbd>Enter</kbd> without a chosen match shows all results.
 
 Drafts, scheduled entries, and entries of collections without an address are never found. Neither are entries that turn on a `noindex` field; see [Sitemap and robots.txt](site.md#sitemap-and-robotstxt).
 
@@ -24,6 +25,7 @@ The page of results is drawn by the template `resources/views/site/search.html`,
 | Name | What it holds |
 | --- | --- |
 | `search_url` | The address of the website's search. Every page has it, so a form can send its `q` field there |
+| `search_suggestions_url` | The address that answers what to offer while a visitor types. Every page has it |
 | `search.query` | What the visitor searched for |
 | `search.total` | How many entries were found |
 | `search.results` | The entries on this page of results. Each is an entry as [lists](site.md#lists-of-entries-in-templates) show it, with its `title`, `url`, and fields, plus `excerpt` and the name of its `collection` |
@@ -36,6 +38,10 @@ A search form of your own, anywhere in a template:
     <input type="search" name="q" placeholder="Search">
 </form>
 ```
+
+The list of matches below the stock search field is made of three things: the attribute `data-search-suggestions="{{ search_suggestions_url }}"` on the form, a list with `role="listbox"` inside it, and a `<template>` in that list that holds one match. The script `resources/js/site.ts` copies the template for every match and fills the elements marked `data-suggestion-title` and `data-suggestion-collection`. Change the template's markup and classes in `layout.html` to change how matches look, or remove the attribute to do without the list.
+
+The address answers with JSON, so a script of your own can use it too: `/search/suggestions?q=bak` gives a list of up to six matches, each with `title`, `url`, and `collection`.
 
 ### Keep the search up to date
 
@@ -61,17 +67,15 @@ A search service such as [Meilisearch](https://www.meilisearch.com) adds what a 
    MEILISEARCH_KEY=your-key
    ```
 
-2. Restart CRUST, then create the index:
-
-   ```shell
-   laravel search:index
-   ```
-
-3. Give the service every page:
+2. Restart CRUST, then set up the service and give it every page: under **Settings**, select **Search**, then **Rebuild the search**. Or from the terminal:
 
    ```shell
    laravel search:rebuild
    ```
+
+Rebuilding creates the service's indexes, tells it how CRUST searches them, and sends it every page. Until you've done that, and whenever the service can't be reached, CRUST answers searches from its own database, so the search keeps working.
+
+CRUST keeps two indexes in the service: `search_documents` for your site's search and `admin_search_documents` for the [search in the admin](admin.md#search-the-admin). If other applications use the same service, set `SEARCH_PREFIX` in `.env`, such as `SEARCH_PREFIX=crust_`, before you rebuild; the indexes are then called `crust_search_documents` and `crust_admin_search_documents`.
 
 From then on, CRUST sends the service every change to an entry. **Settings**, **Search** shows which service answers the searches. With a service, a search matches whole words and the beginnings of words, not parts in the middle of a word.
 
@@ -111,6 +115,6 @@ The stock layout names every feed of the website in the head of each page, so br
 
 - Searching terms, forms, or the content of files such as PDFs. The search knows entries only.
 - Leaving single collections or fields out of the search, other than by the `noindex` field of an entry.
-- Suggestions while typing, and marking the words that were searched for in the results.
+- Marking the words that were searched for in the results.
 - Feeds in RSS or JSON format, feeds with the whole content of an entry, and one feed for several collections or for a term.
 - Changing how many entries a feed or a page of results holds.

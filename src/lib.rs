@@ -1,3 +1,4 @@
+pub mod admin_search;
 mod app;
 pub mod assets;
 pub mod captcha;

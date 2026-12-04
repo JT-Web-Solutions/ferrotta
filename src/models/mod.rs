@@ -1,3 +1,4 @@
+mod admin_search_document;
 mod asset;
 mod asset_folder;
 mod entry;
@@ -7,6 +8,7 @@ mod search_document;
 mod term;
 mod user;
 
+pub use admin_search_document::AdminSearchDocument;
 pub use asset::{Accepted, Asset, AssetFactory};
 pub use asset_folder::AssetFolder;
 pub use entry::{Content, Entry, EntryFactory, Review};

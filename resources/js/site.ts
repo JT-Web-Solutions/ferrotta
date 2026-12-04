@@ -1,5 +1,6 @@
 // The script of your site's pages, loaded by `resources/views/site/layout.html`.
-// It makes forms work without leaving the page. Add your own below.
+// It makes forms work without leaving the page and offers matches while a visitor types into the
+// search. Add your own below.
 
 /** Where a browser tab remembers that a form is under way, so a reload shows where it stands. */
 const underWay = (handle: string) => `form:${handle}`;
@@ -184,6 +185,126 @@ for (const holder of document.querySelectorAll<HTMLElement>('[data-form]')) {
             .then((html) => replace(holder, html))
             .catch(() => {});
     }
+}
+
+type Suggestion = { title: string; url: string; collection: string };
+
+/** Offers the best matches below a search's field while a visitor types. */
+function suggest(form: HTMLFormElement) {
+    const field = form.querySelector<HTMLInputElement>('input[type=search]');
+    const list = form.querySelector<HTMLElement>('[role=listbox]');
+    const pattern = list?.querySelector('template');
+    const address = form.dataset.searchSuggestions;
+
+    if (!field || !list || !pattern || !address) {
+        return;
+    }
+
+    let waiting: number | undefined;
+    let latest = 0;
+    let chosen = -1;
+
+    const options = () => [...list.querySelectorAll<HTMLElement>('[role=option]')];
+    const close = () => {
+        list.hidden = true;
+        chosen = -1;
+        field.setAttribute('aria-expanded', 'false');
+        field.removeAttribute('aria-activedescendant');
+    };
+    const choose = (index: number) => {
+        const all = options();
+
+        chosen = all.length === 0 ? -1 : (index + all.length) % all.length;
+
+        for (const [position, option] of all.entries()) {
+            option.setAttribute('aria-selected', String(position === chosen));
+        }
+
+        if (chosen >= 0) {
+            field.setAttribute('aria-activedescendant', all[chosen].id);
+        }
+    };
+    const show = (suggestions: Suggestion[]) => {
+        for (const option of options()) {
+            option.remove();
+        }
+
+        for (const [position, suggestion] of suggestions.entries()) {
+            const option = pattern.content.cloneNode(true) as DocumentFragment;
+            const item = option.querySelector<HTMLElement>('[role=option]');
+            const link = option.querySelector('a');
+            const title = option.querySelector('[data-suggestion-title]');
+            const collection = option.querySelector('[data-suggestion-collection]');
+
+            if (item) {
+                item.id = `${list.id}-${position}`;
+            }
+
+            link?.setAttribute('href', suggestion.url);
+
+            if (title) {
+                title.textContent = suggestion.title;
+            }
+
+            if (collection) {
+                collection.textContent = suggestion.collection;
+            }
+
+            list.append(option);
+        }
+
+        chosen = -1;
+        list.hidden = suggestions.length === 0;
+        field.setAttribute('aria-expanded', String(suggestions.length > 0));
+        field.removeAttribute('aria-activedescendant');
+    };
+
+    field.addEventListener('input', () => {
+        const terms = field.value.trim();
+        const asked = ++latest;
+
+        window.clearTimeout(waiting);
+
+        if (terms.length < 2) {
+            close();
+
+            return;
+        }
+
+        waiting = window.setTimeout(() => {
+            fetch(`${address}?q=${encodeURIComponent(terms)}`, { headers: { Accept: 'application/json' } })
+                .then((response) => (response.ok ? response.json() : []))
+                // An answer that arrives after a newer question is out of date.
+                .then((suggestions: Suggestion[]) => asked === latest && show(suggestions))
+                .catch(() => {});
+        }, 200);
+    });
+
+    field.addEventListener('keydown', (event) => {
+        if (list.hidden) {
+            return;
+        }
+
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            choose(event.key === 'ArrowDown' ? chosen + 1 : Math.max(chosen, 0) - 1);
+        } else if (event.key === 'Escape') {
+            close();
+        } else if (event.key === 'Enter' && chosen >= 0) {
+            event.preventDefault();
+            options()[chosen].querySelector('a')?.click();
+        }
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Node) || !form.contains(event.target)) {
+            close();
+        }
+    });
+}
+
+for (const form of document.querySelectorAll<HTMLFormElement>('form[data-search-suggestions]')) {
+    suggest(form);
 }
 
 export {};

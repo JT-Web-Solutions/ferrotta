@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { Fragment, type ReactNode, useState } from 'react';
 
+import { AdminSearch } from '@/components/admin-search';
 import { DocsPanel } from '@/components/docs-panel';
 import { LocaleSwitcher } from '@/components/locale-switcher';
 import { WebsiteSwitcher } from '@/components/website-switcher';
@@ -199,22 +200,13 @@ export default function AdminLayout({ title, children }: Props) {
         }))
         .filter((group) => group.items.length > 0);
 
-    // Saving and searching only take the shortcut on pages that have something to save or search.
+    // Saving only takes the shortcut on pages that have something to save.
     useShortcut('s', () => {
         const form = document.querySelector<HTMLFormElement>('form[data-save]');
 
         form?.requestSubmit();
 
         return form !== null;
-    });
-
-    useShortcut('f', () => {
-        const search = document.querySelector<HTMLInputElement>('input[data-search]');
-
-        search?.focus();
-        search?.select();
-
-        return search !== null;
     });
 
     useShortcut('k', () => {
@@ -333,15 +325,19 @@ export default function AdminLayout({ title, children }: Props) {
                             </Button>
                         </div>
                     )}
-                    <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
-                        <SidebarTrigger className="-ml-1" />
-                        <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
-                        <h1 className="text-sm font-medium">{title}</h1>
-                        <div className="ml-auto flex items-center gap-2">
+                    {/* The search sits in the middle, whatever the title and the buttons beside it take. */}
+                    <header className="grid h-14 shrink-0 grid-cols-[minmax(0,1fr)_minmax(8rem,28rem)_minmax(0,1fr)] items-center gap-4 border-b px-4">
+                        <div className="flex min-w-0 items-center gap-2">
+                            <SidebarTrigger className="-ml-1" />
+                            <Separator orientation="vertical" className="mr-2 data-[orientation=vertical]:h-4" />
+                            <h1 className="truncate text-sm font-medium">{title}</h1>
+                        </div>
+                        <AdminSearch />
+                        <div className="flex items-center justify-end gap-2">
                             <Button variant="ghost" onClick={() => setDocsOpen(true)}>
                                 <CircleHelpIcon />
-                                <span className="hidden sm:inline">{t('docs.title')}</span>
-                                <ShortcutHint shortcut="k" className="hidden sm:inline" />
+                                <span className="hidden lg:inline">{t('docs.title')}</span>
+                                <ShortcutHint shortcut="k" className="hidden lg:inline" />
                             </Button>
                             <WebsiteSwitcher />
                             <LocaleSwitcher />

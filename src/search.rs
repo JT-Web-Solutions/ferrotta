@@ -4,10 +4,12 @@
 use std::collections::HashMap;
 
 use laravel::config::search::Search;
+use laravel::process;
 use serde_json::{Map, Value};
 
+use crate::admin_search;
 use crate::content::{BLOCK_TYPE, Collection, Field, FieldType};
-use crate::models::{Entry, SearchDocument};
+use crate::models::{AdminSearchDocument, Entry, SearchDocument};
 use crate::site;
 use crate::websites::Website;
 
@@ -44,7 +46,7 @@ pub fn engine() -> String {
 }
 
 /// The words of a search in lowercase, as the search in the database compares them.
-fn words_of(terms: &str) -> Vec<String> {
+pub fn words_of(terms: &str) -> Vec<String> {
     let mut words: Vec<String> = terms.to_lowercase().split_whitespace().map(str::to_owned).collect();
 
     words.dedup();
@@ -68,21 +70,15 @@ pub async fn find(website: &Website, terms: &str, page: u64, per_page: u64) -> l
     let documents = if in_database() {
         matching(website, &words).await?
     } else {
-        let ids = SearchDocument::search(terms.trim())
-            .filter(SearchDocument::site.eq(&website.handle))
-            .limit(CANDIDATES)
-            .keys()
-            .await?;
-        let mut found: HashMap<i64, SearchDocument> = SearchDocument::query()
-            .filter(SearchDocument::id.is_in(ids.clone()))
-            .get()
-            .await?
-            .into_iter()
-            .map(|document| (document.id, document))
-            .collect();
+        match ranked_by_service(website, terms).await {
+            Ok(documents) => documents,
+            // A service that's down or not set up yet shouldn't take the site's search with it.
+            Err(error) => {
+                laravel::report(error);
 
-        // The service ranks the documents, so they stay in the order it named them.
-        ids.iter().filter_map(|id| found.remove(id)).collect()
+                matching(website, &words).await?
+            }
+        }
     };
 
     let total = documents.len() as u64;
@@ -115,6 +111,24 @@ pub async fn find(website: &Website, terms: &str, page: u64, per_page: u64) -> l
     Ok(Found { hits, total })
 }
 
+/// The documents of a website the search service finds, in the order it ranks them.
+async fn ranked_by_service(website: &Website, terms: &str) -> laravel::Result<Vec<SearchDocument>> {
+    let ids = SearchDocument::search(terms.trim())
+        .filter(SearchDocument::site.eq(&website.handle))
+        .limit(CANDIDATES)
+        .keys()
+        .await?;
+    let mut found: HashMap<i64, SearchDocument> = SearchDocument::query()
+        .filter(SearchDocument::id.is_in(ids.clone()))
+        .get()
+        .await?
+        .into_iter()
+        .map(|document| (document.id, document))
+        .collect();
+
+    Ok(ids.iter().filter_map(|id| found.remove(id)).collect())
+}
+
 /// The documents of a website that hold every word, ordered by how well they fit: words in the
 /// title count most, then how often the words appear, then how new the entry is.
 async fn matching(website: &Website, words: &[String]) -> laravel::Result<Vec<SearchDocument>> {
@@ -125,25 +139,32 @@ async fn matching(website: &Website, words: &[String]) -> laravel::Result<Vec<Se
     }
 
     let mut documents = query.limit(CANDIDATES).get().await?;
-    let phrase = words.join(" ");
-    let score = |document: &SearchDocument| {
-        let title = document.title.to_lowercase();
-        let mut score = if title.contains(&phrase) { 20 } else { 0 };
 
-        for word in words {
-            if title.contains(word.as_str()) {
-                score += 10;
-            }
-
-            score += document.words.matches(word.as_str()).take(5).count();
-        }
-
-        score
-    };
-
-    documents.sort_by_key(|document| std::cmp::Reverse((score(document), document.publish_at, document.id)));
+    documents.sort_by_key(|document| {
+        std::cmp::Reverse((
+            weight(&document.title, &document.words, words),
+            document.publish_at,
+            document.id,
+        ))
+    });
 
     Ok(documents)
+}
+
+/// How well a document fits the words of a search. `text` is its title and body in lowercase.
+pub fn weight(title: &str, text: &str, words: &[String]) -> usize {
+    let title = title.to_lowercase();
+    let mut weight = if title.contains(&words.join(" ")) { 20 } else { 0 };
+
+    for word in words {
+        if title.contains(word.as_str()) {
+            weight += 10;
+        }
+
+        weight += text.matches(word.as_str()).take(5).count();
+    }
+
+    weight
 }
 
 /// The part of a text around the first word that was searched for, or its beginning.
@@ -196,8 +217,8 @@ pub async fn refresh(entry: i64) -> laravel::Result<()> {
     Ok(())
 }
 
-/// Writes every entry's document anew and drops those of entries that are gone, and says how
-/// many documents there are.
+/// Writes every entry's document anew and drops those of entries that are gone, does the same
+/// for the admin's search, and says how many documents the site's search has.
 pub async fn rebuild() -> laravel::Result<u64> {
     let collections = Collection::all().await?;
     let ids: Vec<i64> = Entry::query().get().await?.into_iter().map(|entry| entry.id).collect();
@@ -215,12 +236,29 @@ pub async fn rebuild() -> laravel::Result<u64> {
         orphan.delete().await?;
     }
 
-    // A search service only hears of documents that change, so it's given all of them once more.
+    admin_search::rebuild().await?;
+
     if !in_database() {
+        set_up_indexes().await?;
+        // A search service only hears of documents that change, so it's given all of them once more.
         laravel::search::sync(SearchDocument::query()).await?;
+        laravel::search::sync(AdminSearchDocument::query()).await?;
     }
 
     SearchDocument::query().count().await
+}
+
+/// Creates the service's indexes and tells it which values searches filter by. A service such as
+/// Meilisearch turns filtered searches down until it knows. Only the framework's command does
+/// this, so it runs as the application itself would from a terminal.
+async fn set_up_indexes() -> laravel::Result<()> {
+    let application = std::env::current_exe()?.into_os_string();
+
+    process::run([application, "search:index".into()])
+        .await?
+        .ensure_successful()?;
+
+    Ok(())
 }
 
 async fn refresh_one(collections: &[Collection], id: i64) -> laravel::Result<()> {

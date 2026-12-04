@@ -294,3 +294,103 @@ async fn a_feed_needs_an_address_of_its_own(app: Application) -> laravel::Result
 
     Ok(())
 }
+
+#[laravel::test(app = app_with_search)]
+async fn the_search_field_offers_matches_while_a_visitor_types(app: Application) -> laravel::Result<()> {
+    article("Baking bread", "2026-01-01", json!({ "body": "<p>Flour</p>" })).await?;
+    Entry::factory()
+        .state(|entry, _| {
+            entry
+                .collection("articles")
+                .site("de")
+                .title("Brot backen")
+                .slug("brot")
+                .published(true)
+        })
+        .create()
+        .await?;
+
+    app.get("/search/suggestions?q=bak")
+        .await
+        .assert_ok()
+        .assert_json(json!([{ "title": "Baking bread", "url": "/articles/baking-bread", "collection": "Articles" }]));
+    app.get("/de/search/suggestions?q=bro")
+        .await
+        .assert_ok()
+        .assert_json_count(1)
+        .assert_json_path("0.url", "/de/articles/brot");
+    app.get("/search/suggestions?q=pizza")
+        .await
+        .assert_ok()
+        .assert_json(json!([]));
+
+    app.get("/articles/baking-bread")
+        .await
+        .assert_see("data-search-suggestions=\"/search/suggestions\"");
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_search)]
+async fn the_admin_finds_what_a_role_may_open(app: Application) -> laravel::Result<()> {
+    let admin = User::factory()
+        .state(|user, _| user.name("Rye Baker").email("rye@example.com"))
+        .create()
+        .await?;
+    let writer = User::factory().state(|user, _| user.role("writer")).create().await?;
+    let draft = Entry::factory()
+        .state(|entry, _| {
+            entry
+                .collection("notes")
+                .title("Rye starter")
+                .slug("starter")
+                .data(json!({ "body": "Feed it daily" }))
+        })
+        .create()
+        .await?;
+
+    // Drafts and entries without a page are found, by their text too.
+    app.get("/admin/search?q=daily")
+        .acting_as(&writer)
+        .await
+        .assert_ok()
+        .assert_json(json!([{
+            "kind": "entry",
+            "title": "Rye starter",
+            "context": "Notes · English",
+            "url": format!("/admin/collections/notes/entries/{}/edit", draft.id),
+        }]));
+
+    // A user is only found by whoever manages users.
+    app.get("/admin/search?q=rye")
+        .acting_as(&writer)
+        .await
+        .assert_json_count(1)
+        .assert_json_path("0.kind", "entry");
+    app.get("/admin/search?q=rye")
+        .acting_as(&admin)
+        .await
+        .assert_json_count(2)
+        .assert_json_path("0.url", format!("/admin/users/{}/edit", admin.id));
+
+    // The parts of the admin are found by their names.
+    app.get("/admin/search?q=artic")
+        .acting_as(&writer)
+        .await
+        .assert_json(json!([{
+            "kind": "collection",
+            "title": "Articles",
+            "context": "",
+            "url": "/admin/collections/articles/entries",
+        }]));
+
+    draft.delete().await?;
+    app.get("/admin/search?q=daily")
+        .acting_as(&writer)
+        .await
+        .assert_json(json!([]));
+
+    app.get("/admin/search?q=rye").await.assert_redirect();
+
+    Ok(())
+}

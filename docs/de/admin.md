@@ -59,13 +59,29 @@ Solange `APP_DEBUG` auf `true` steht, wie während der Entwicklung, zeigt ein Se
 | Kürzel unter Windows und Linux | Kürzel auf einem Mac | Was es bewirkt |
 | --- | --- | --- |
 | <kbd>Strg</kbd> + <kbd>S</kbd> | <kbd>⌘</kbd> + <kbd>S</kbd> | Speichert die Seite, die du bearbeitest, wie deren Schaltfläche **Speichern** |
-| <kbd>Strg</kbd> + <kbd>F</kbd> | <kbd>⌘</kbd> + <kbd>F</kbd> | Springt in das Feld **Suchen** der Seite |
+| <kbd>Strg</kbd> + <kbd>F</kbd> | <kbd>⌘</kbd> + <kbd>F</kbd> | Springt in die [Suche des Admins](#den-admin-durchsuchen) in der Kopfzeile |
 | <kbd>Strg</kbd> + <kbd>K</kbd> | <kbd>⌘</kbd> + <kbd>K</kbd> | Öffnet oder schließt die [Dokumentation](#hilfe-erhalten) |
 | <kbd>Strg</kbd> + <kbd>B</kbd> | <kbd>⌘</kbd> + <kbd>B</kbd> | Klappt die Seitenleiste ein oder aus |
 
 Die Schaltflächen und das Suchfeld zeigen ihr Kürzel an, du musst es dir also nicht merken.
 
-Speichern funktioniert auf jeder Seite mit einem Formular: bei Einträgen, Blueprints, einer neuen Sammlung und deinem Passwort. Suchen funktioniert in den Listen der Sammlungen und Einträge. Auf Seiten ohne Formular oder Suchfeld tun diese beiden Kürzel das, was dein Browser sonst mit ihnen macht, zum Beispiel den Text der Seite durchsuchen.
+Speichern funktioniert auf jeder Seite mit einem Formular: bei Einträgen, Blueprints, einer neuen Sammlung und deinem Passwort. Auf Seiten ohne Formular tut das Kürzel das, was dein Browser sonst damit macht. Suchen funktioniert auf jeder Seite des Admins, das Kürzel durchsucht also nicht mehr den Text der Seite; nutze dafür das Menü deines Browsers.
+
+## Den Admin durchsuchen
+
+Das Suchfeld in der Mitte der Kopfzeile findet Dinge überall im Admin. Tippe mindestens zwei Buchstaben, und eine Liste unter dem Feld zeigt, was passt:
+
+- **Einträge** jeder Sammlung, nach ihrem Titel, ihrer Adresse und dem Text ihrer Felder. Auch Entwürfe, unveröffentlichte Änderungen und Einträge ohne Seite auf der Website werden gefunden.
+- **Begriffe** deiner Taxonomien, **Dateien** nach Name, Alternativtext, Schlagwörtern und Ordner sowie **Benutzer** nach Name und E-Mail-Adresse.
+- **Sammlungen**, **Taxonomien**, **Globals** und **Formulare** nach ihren Namen. Sie stehen zuerst und führen zu ihren Einträgen, Begriffen, Werten oder Einsendungen.
+
+Wähle ein Ergebnis, um es zu öffnen, oder bewege dich mit den Pfeiltasten und drücke <kbd>Enter</kbd>. <kbd>Esc</kbd> schließt die Liste.
+
+Jedes Wort, das du tippst, muss vorkommen, in beliebiger Reihenfolge; Groß- und Kleinschreibung spielen keine Rolle. Du findest nur, was deine [Rolle](users.md) dich öffnen lässt, und Einträge nur von den Websites, an denen du arbeitest. Die Liste zeigt bis zu zehn Einträge, Begriffe, Dateien und Benutzer, die besten Treffer zuerst.
+
+Die Suche folgt jeder Änderung im Admin. Nach Änderungen von Hand in der Datenbank baust du sie zusammen mit der Suche der Website neu auf; siehe [Die Suche aktuell halten](search.md#die-suche-aktuell-halten). Mit einem [Suchdienst](search.md#einen-suchdienst-verwenden) nutzt ihn auch die Suche des Admins, mit einem eigenen Index.
+
+Noch nicht möglich: eine Seite mit allen Ergebnissen sowie das Durchsuchen von Formular-Einsendungen, Menüs und dem Text in Dateien wie PDFs.
 
 ## Hilfe erhalten
 

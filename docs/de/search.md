@@ -12,6 +12,7 @@ Die Suche findet jeden veröffentlichten Eintrag, dessen Sammlung eine [Adresse 
 - Einträge mit den Wörtern im Titel stehen zuerst, dann die, in denen die Wörter am häufigsten vorkommen, dann die neuesten.
 - Jedes Ergebnis zeigt den Titel des Eintrags, den Teil seines Texts um das erste Wort und den Namen seiner Sammlung. Auf eine Seite passen zehn Ergebnisse.
 - Jede Website durchsucht nur ihre eigenen Einträge.
+- Während ein Besucher in das Suchfeld oben auf einer Seite tippt, bietet eine Liste darunter die sechs besten Treffer mit Titel und Sammlung an. Sie erscheint ab dem zweiten Buchstaben. Ein gewählter Treffer öffnet seine Seite; die Pfeiltasten und <kbd>Enter</kbd> funktionieren ebenfalls, und <kbd>Enter</kbd> ohne gewählten Treffer zeigt alle Ergebnisse.
 
 Entwürfe, geplante Einträge und Einträge von Sammlungen ohne Adresse werden nie gefunden. Ebenso wenig Einträge, die ein Feld `noindex` einschalten; siehe [Sitemap und robots.txt](site.md#sitemap-und-robotstxt).
 
@@ -24,6 +25,7 @@ Die Ergebnisseite wird vom Template `resources/views/site/search.html` gezeichne
 | Name | Was es enthält |
 | --- | --- |
 | `search_url` | Die Adresse der Suche der Website. Jede Seite hat sie, sodass ein Formular sein Feld `q` dorthin senden kann |
+| `search_suggestions_url` | Die Adresse, die beantwortet, was beim Tippen angeboten wird. Jede Seite hat sie |
 | `search.query` | Wonach der Besucher gesucht hat |
 | `search.total` | Wie viele Einträge gefunden wurden |
 | `search.results` | Die Einträge auf dieser Ergebnisseite. Jeder ist ein Eintrag, wie [Listen](site.md#listen-von-einträgen-in-templates) ihn zeigen, mit `title`, `url` und Feldern, dazu `excerpt` und der Name seiner Sammlung in `collection` |
@@ -36,6 +38,10 @@ Ein eigenes Suchformular, irgendwo in einem Template:
     <input type="search" name="q" placeholder="Suchen">
 </form>
 ```
+
+Die Liste der Treffer unter dem mitgelieferten Suchfeld besteht aus drei Dingen: dem Attribut `data-search-suggestions="{{ search_suggestions_url }}"` am Formular, einer Liste mit `role="listbox"` darin und einem `<template>` in dieser Liste, das einen Treffer enthält. Das Skript `resources/js/site.ts` kopiert die Vorlage für jeden Treffer und füllt die Elemente, die mit `data-suggestion-title` und `data-suggestion-collection` markiert sind. Ändere Markup und Klassen der Vorlage in `layout.html`, um das Aussehen der Treffer zu ändern, oder entferne das Attribut, um auf die Liste zu verzichten.
+
+Die Adresse antwortet mit JSON, sodass auch ein eigenes Skript sie nutzen kann: `/search/suggestions?q=bak` liefert eine Liste mit bis zu sechs Treffern, jeweils mit `title`, `url` und `collection`.
 
 ### Die Suche aktuell halten
 
@@ -61,17 +67,15 @@ Ein Suchdienst wie [Meilisearch](https://www.meilisearch.com) bringt, was eine D
    MEILISEARCH_KEY=your-key
    ```
 
-2. Starte CRUST neu und lege den Index an:
-
-   ```shell
-   laravel search:index
-   ```
-
-3. Gib dem Dienst alle Seiten:
+2. Starte CRUST neu, richte dann den Dienst ein und gib ihm alle Seiten: Wähle unter **Einstellungen** den Bereich **Suche** und dann **Suche neu aufbauen**. Oder im Terminal:
 
    ```shell
    laravel search:rebuild
    ```
+
+Der Neuaufbau legt die Indizes des Dienstes an, teilt ihm mit, wie CRUST sie durchsucht, und schickt ihm alle Seiten. Bis du das getan hast und immer dann, wenn der Dienst nicht erreichbar ist, beantwortet CRUST Suchen aus der eigenen Datenbank, die Suche funktioniert also weiter.
+
+CRUST führt im Dienst zwei Indizes: `search_documents` für die Suche deiner Website und `admin_search_documents` für die [Suche im Admin](admin.md#den-admin-durchsuchen). Nutzen andere Anwendungen denselben Dienst, setze vor dem Neuaufbau `SEARCH_PREFIX` in `.env`, zum Beispiel `SEARCH_PREFIX=crust_`; die Indizes heißen dann `crust_search_documents` und `crust_admin_search_documents`.
 
 Von da an schickt CRUST dem Dienst jede Änderung an einem Eintrag. **Einstellungen**, **Suche** zeigt, welcher Dienst die Suchen beantwortet. Mit einem Dienst trifft eine Suche ganze Wörter und Wortanfänge, nicht Teile mitten in einem Wort.
 
@@ -111,6 +115,6 @@ Das mitgelieferte Layout nennt jeden Feed der Website im Kopf jeder Seite, sodas
 
 - Begriffe, Formulare oder den Inhalt von Dateien wie PDFs durchsuchen. Die Suche kennt nur Einträge.
 - Einzelne Sammlungen oder Felder von der Suche ausnehmen, außer über das Feld `noindex` eines Eintrags.
-- Vorschläge während der Eingabe und das Hervorheben der gesuchten Wörter in den Ergebnissen.
+- Das Hervorheben der gesuchten Wörter in den Ergebnissen.
 - Feeds im RSS- oder JSON-Format, Feeds mit dem ganzen Inhalt eines Eintrags und ein Feed für mehrere Sammlungen oder für einen Begriff.
 - Ändern, wie viele Einträge ein Feed oder eine Ergebnisseite fasst.

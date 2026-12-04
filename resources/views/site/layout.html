@@ -66,9 +66,21 @@
 
                 {# The search of the website. Its results are drawn by `site/search.html`. #}
                 {% if search_url is defined %}
-                    <form action="{{ search_url }}" method="get" role="search">
+                    {# While a visitor types, `resources/js/site.ts` fills the list with the best matches. #}
+                    <form class="relative" action="{{ search_url }}" method="get" role="search" data-search-suggestions="{{ search_suggestions_url }}">
                         <label class="sr-only" for="site-search">{{ trans("site.search", site.locale) }}</label>
-                        <input class="w-44 rounded-lg border border-line bg-page px-3 py-1.5 text-sm placeholder:text-muted" id="site-search" type="search" name="q" value="{{ search.query if search is defined else '' }}" placeholder="{{ trans("site.search.placeholder", site.locale) }}">
+                        <input class="w-44 rounded-lg border border-line bg-page px-3 py-1.5 text-sm placeholder:text-muted" id="site-search" type="search" name="q" value="{{ search.query if search is defined else '' }}" placeholder="{{ trans("site.search.placeholder", site.locale) }}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="site-search-suggestions" aria-autocomplete="list">
+                        <ul class="absolute top-full right-0 z-20 mt-1 w-72 max-w-[calc(100vw-3rem)] list-none overflow-hidden rounded-lg border border-line bg-page py-1 pl-0 text-sm shadow-lg" id="site-search-suggestions" role="listbox" aria-label="{{ trans("site.search.suggestions", site.locale) }}" hidden>
+                            {# One suggestion, which the script copies for every match. #}
+                            <template>
+                                <li role="option" aria-selected="false" class="aria-selected:bg-line">
+                                    <a class="flex flex-col px-3 py-2 no-underline hover:bg-line" href="" tabindex="-1">
+                                        <span class="font-semibold" data-suggestion-title></span>
+                                        <span class="text-xs text-muted" data-suggestion-collection></span>
+                                    </a>
+                                </li>
+                            </template>
+                        </ul>
                     </form>
                 {% endif %}
             </div>

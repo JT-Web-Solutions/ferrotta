@@ -59,13 +59,29 @@ While `APP_DEBUG` is `true`, as it is during development, a server error shows a
 | Shortcut on Windows and Linux | Shortcut on a Mac | What it does |
 | --- | --- | --- |
 | <kbd>Ctrl</kbd> + <kbd>S</kbd> | <kbd>⌘</kbd> + <kbd>S</kbd> | Saves the page you're editing, like its **Save** button |
-| <kbd>Ctrl</kbd> + <kbd>F</kbd> | <kbd>⌘</kbd> + <kbd>F</kbd> | Moves to the page's **Search** box |
+| <kbd>Ctrl</kbd> + <kbd>F</kbd> | <kbd>⌘</kbd> + <kbd>F</kbd> | Moves to the [search of the admin](#search-the-admin) in the header |
 | <kbd>Ctrl</kbd> + <kbd>K</kbd> | <kbd>⌘</kbd> + <kbd>K</kbd> | Opens or closes the [documentation](#get-help) |
 | <kbd>Ctrl</kbd> + <kbd>B</kbd> | <kbd>⌘</kbd> + <kbd>B</kbd> | Collapses or expands the sidebar |
 
 The buttons and the search box show their shortcut, so you don't have to remember them.
 
-Saving works on every page with a form: entries, blueprints, a new collection, and your password. Searching works on the lists of collections and entries. On pages without a form or a search box, these two shortcuts do what your browser normally does with them, such as searching the page's text.
+Saving works on every page with a form: entries, blueprints, a new collection, and your password. On pages without a form, its shortcut does what your browser normally does with it. Searching works on every page of the admin, so the shortcut no longer searches the page's text; use your browser's menu for that.
+
+## Search the admin
+
+The search field in the middle of the header finds things anywhere in the admin. Type at least two letters, and a list below the field shows what fits:
+
+- **Entries** of every collection, by their title, their address, and the text of their fields. Drafts, unpublished changes, and entries without a page on the site are found too.
+- **Terms** of your taxonomies, **files** by their name, alternative text, tags, and folder, and **users** by their name and email address.
+- **Collections**, **taxonomies**, **global sets**, and **forms** by their names. These come first and take you to their entries, terms, values, or submissions.
+
+Select a result to open it, or move with the arrow keys and press <kbd>Enter</kbd>. <kbd>Esc</kbd> closes the list.
+
+Every word you type has to appear, in any order; upper and lower case make no difference. You only find what your [role](users.md) lets you open, and entries only of the websites you work on. The list shows up to ten entries, terms, files, and users, the best matches first.
+
+The search follows every change made in the admin. After changes made by hand in the database, rebuild it together with the site's search; see [Keep the search up to date](search.md#keep-the-search-up-to-date). With a [search service](search.md#use-a-search-service), the admin's search uses it too, with an index of its own.
+
+Not possible yet: a page with all results, searching what visitors sent through forms, menus, and the text inside files such as PDFs.
 
 ## Get help
 

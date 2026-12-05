@@ -14,7 +14,7 @@ Du brauchst die Berechtigung **Taxonomien verwalten**; siehe [Benutzer](users.md
 4. Damit die Begriffe Seiten auf deiner Website bekommen, gib eine **Adresse auf der Website** ein, etwa `/topics/{slug}`; siehe [Seiten für Begriffe](#seiten-für-begriffe). Lass sie leer, wenn die Begriffe Einträge nur kennzeichnen.
 5. Wähle **Taxonomie anlegen**.
 
-CRUST zeigt dann die Begriffe der Taxonomie, wo du die ersten hinzufügst.
+ferrotta zeigt dann die Begriffe der Taxonomie, wo du die ersten hinzufügst.
 
 Um Namen oder Adresse später zu ändern, öffne **Taxonomien** und wähle neben der Taxonomie **Einstellungen**.
 
@@ -25,7 +25,7 @@ Du brauchst die Berechtigung **Begriffe bearbeiten**.
 1. Öffne **Taxonomien** und wähle eine Taxonomie.
 2. Tippe den Namen eines neuen Begriffs in das Feld oben und wähle **Begriff hinzufügen**.
 
-Ein Begriff hat einen Namen und einen Slug. Der Slug ist der Name des Begriffs in Adressen und Templates; CRUST bildet ihn aus dem Namen, aus „Web Design“ wird also `web-design`. Zwei Begriffe einer Taxonomie können nicht denselben Slug haben.
+Ein Begriff hat einen Namen und einen Slug. Der Slug ist der Name des Begriffs in Adressen und Templates; ferrotta bildet ihn aus dem Namen, aus „Web Design“ wird also `web-design`. Zwei Begriffe einer Taxonomie können nicht denselben Slug haben.
 
 Um einen Begriff umzubenennen oder seinen Slug zu ändern, wähle seinen Namen, ändere ihn und wähle **Speichern**. Einträge behalten den Begriff dabei. Wer den Slug ändert, ändert die Adresse der Seite des Begriffs; Links anderer Websites auf die alte Adresse funktionieren dann nicht mehr.
 
@@ -65,7 +65,7 @@ Gut zu wissen:
 - Für die Seite eines Begriffs zählen nur Felder, die direkt in einer Sammlung stehen. Ein Feld vom Typ **Begriffe** in einer wiederholbaren Gruppe oder einem Inhaltsblock zeigt seine Begriffe, bringt den Eintrag aber nicht auf deren Seiten.
 - Auf einer anderen Website als der Standard-Website liegen die Seiten unter der Adresse dieser Website, etwa `/de/topics/rust`, und listen die Einträge dieser Website.
 - Die [Sitemap](site.md#sitemap-und-robotstxt) nennt die Liste der Begriffe und die Seite jedes Begriffs, den mindestens ein veröffentlichter Eintrag trägt.
-- Die Seiten, die CRUST mitbringt, zeigen die Begriffe eines Eintrags als Links zu ihren Seiten.
+- Die Seiten, die ferrotta mitbringt, zeigen die Begriffe eines Eintrags als Links zu ihren Seiten.
 
 Wie du das Aussehen dieser Seiten änderst oder Begriffe an anderer Stelle zeigst, steht unter [Taxonomien in Templates](site.md#taxonomien-in-templates).
 

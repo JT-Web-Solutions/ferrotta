@@ -32,7 +32,7 @@ Saving a draft of an entry that was scheduled takes the schedule back. Set the d
 
 ## The history of an entry
 
-The **Versions** card next to the form lists what happened to the entry, the newest first: who saved, published, approved, or rejected it, and when. CRUST keeps the last 50 steps of each entry.
+The **Versions** card next to the form lists what happened to the entry, the newest first: who saved, published, approved, or rejected it, and when. ferrotta keeps the last 50 steps of each entry.
 
 To go back to an earlier version, select the arrow next to it and confirm with **Restore this version**. The entry's fields take the values of that version as a draft; nothing goes live until you publish. The slug stays as it is now.
 
@@ -40,7 +40,7 @@ To go back to an earlier version, select the arrow next to it and confirm with *
 
 Select the compare symbol next to a version. A panel opens with that version on the right and the one before it on the left, so you see what the step changed. Choose other versions above each side to compare any two.
 
-Only the fields that differ are listed. Words that were removed are marked in red and struck through on the left; words that were added are marked in green on the right. Rich text is compared by what it says, without its formatting. Fields that hold more than text, such as a gallery or content blocks, are shown as the values CRUST stores for them.
+Only the fields that differ are listed. Words that were removed are marked in red and struck through on the left; words that were added are marked in green on the right. Rich text is compared by what it says, without its formatting. Fields that hold more than text, such as a gallery or content blocks, are shown as the values ferrotta stores for them.
 
 ## Set up an approval workflow
 

@@ -3,13 +3,13 @@
 Assets are the pictures, videos, and files of your website. Under **Assets** in the sidebar you upload them, sort them into folders, tag them, describe your pictures, and delete what you no longer need. Every picture you upload in an entry appears here too.
 
 > [!NOTE]
-> What you can do here depends on your role. Sorting and editing files needs the right **Manage assets**, creating, changing, and deleting containers the right **Manage asset containers**. The editor role that comes with CRUST has the first; see [Roles](users.md#roles).
+> What you can do here depends on your role. Sorting and editing files needs the right **Manage assets**, creating, changing, and deleting containers the right **Manage asset containers**. The editor role that comes with ferrotta has the first; see [Roles](users.md#roles).
 
 ## See your assets
 
 Select **Assets** in the sidebar. You see the folders and files of one container, the newest files first, each with a preview, its name, and its size. More than 24 files are split into pages; use **Previous** and **Next** below the list.
 
-A *container* is a place files are kept in, such as a folder on your server or an S3 bucket. CRUST starts with one container, **Assets**. With several containers, the row below the heading switches between them. See [Containers](#containers).
+A *container* is a place files are kept in, such as a folder on your server or an S3 bucket. ferrotta starts with one container, **Assets**. With several containers, the row below the heading switches between them. See [Containers](#containers).
 
 To find a file, type part of its name into **Search**. The search looks through the whole container, not just the folder you are in, and shows each file's folder next to its size.
 
@@ -21,7 +21,7 @@ To find a file, type part of its name into **Search**. The search looks through 
 
 You can also drag files from your computer onto the list. The new files appear at the top once the upload is done.
 
-CRUST accepts these file types:
+ferrotta accepts these file types:
 
 | Kind | Types |
 | --- | --- |
@@ -29,11 +29,11 @@ CRUST accepts these file types:
 | Videos | MP4, WebM, MOV |
 | Documents | PDF |
 
-A file may be up to 20 MB, unless whoever installed CRUST [changed the limit](#change-the-largest-upload).
+A file may be up to 20 MB, unless whoever installed ferrotta [changed the limit](#change-the-largest-upload).
 
 ### SVG pictures
 
-An SVG file can carry scripts, which would run in your visitors' browsers. CRUST therefore cleans every SVG while it's uploaded: scripts, event handlers such as `onclick`, embedded foreign content, and links to other websites are removed, and the drawing itself is kept. An SVG that relies on such parts may look different afterwards, so check its preview.
+An SVG file can carry scripts, which would run in your visitors' browsers. ferrotta therefore cleans every SVG while it's uploaded: scripts, event handlers such as `onclick`, embedded foreign content, and links to other websites are removed, and the drawing itself is kept. An SVG that relies on such parts may look different afterwards, so check its preview.
 
 ### When an upload fails
 
@@ -41,7 +41,7 @@ The file's name appears above the list with the reason:
 
 | Message | What to do |
 | --- | --- |
-| **Upload a picture (JPEG, PNG, GIF, BMP, WebP, SVG), a video (MP4, WebM, MOV), or a PDF.** | Use one of these file types. CRUST looks at the file's content, so renaming a file doesn't help |
+| **Upload a picture (JPEG, PNG, GIF, BMP, WebP, SVG), a video (MP4, WebM, MOV), or a PDF.** | Use one of these file types. ferrotta looks at the file's content, so renaming a file doesn't help |
 | **The file may be at most 20 MB.** | Make the file smaller, or have the [limit](#change-the-largest-upload) raised |
 | **The file couldn't be uploaded.** | Check your connection and try again |
 
@@ -104,7 +104,7 @@ If an AI service is set up, **Suggest a description** appears below the descript
 2. Read the suggestion in **Description of the picture** and correct it where it's wrong or vague. The service sees the picture, but it doesn't know who or what matters in it.
 3. Select **Save**. Until then nothing is kept.
 
-The suggestion is written in your site's language (`SITE_LOCALE`) and replaces what was in the field. If no suggestion can be made, a message below the field says why: the service didn't accept the key, is busy, turned the request down, or didn't answer in time. CRUST's log holds the service's own answer; with `LOG_CHANNEL=stderr` that's the window in which CRUST runs.
+The suggestion is written in your site's language (`SITE_LOCALE`) and replaces what was in the field. If no suggestion can be made, a message below the field says why: the service didn't accept the key, is busy, turned the request down, or didn't answer in time. ferrotta's log holds the service's own answer; with `LOG_CHANNEL=stderr` that's the window in which ferrotta runs.
 
 The button is missing until a service is set up; see [Set up the AI service](#set-up-the-ai-service).
 
@@ -186,7 +186,7 @@ The file is removed from its storage for good. If entries still show it, the con
 
 ## Containers
 
-Each container keeps its files in a folder on a *disk*, a storage location CRUST knows:
+Each container keeps its files in a folder on a *disk*, a storage location ferrotta knows:
 
 | Disk | Where the files are |
 | --- | --- |
@@ -221,14 +221,14 @@ Private files are part of your [backups](deployment.md#back-up-your-site). A pri
 Open the container and select **Container settings**.
 
 - The name can always be changed.
-- **Disk** and **Folder on the disk** can only be changed while the container holds no files, because CRUST doesn't move files between storage locations.
+- **Disk** and **Folder on the disk** can only be changed while the container holds no files, because ferrotta doesn't move files between storage locations.
 - **Delete container** is available for a container without files. The **Assets** container can't be deleted.
 
 Deleting a container doesn't delete anything from the disk.
 
 ### Keep files in an S3 bucket
 
-Add your bucket to the `.env` file of your installation and restart CRUST:
+Add your bucket to the `.env` file of your installation and restart ferrotta:
 
 ```ini
 AWS_ACCESS_KEY_ID=your-key
@@ -252,7 +252,7 @@ AWS_URL=https://cdn.example.com
 
 After the restart, `s3` can be chosen as a container's **Disk**.
 
-- The bucket must allow public reading. Your website links to the files directly, and CRUST doesn't change the bucket's access rules.
+- The bucket must allow public reading. Your website links to the files directly, and ferrotta doesn't change the bucket's access rules.
 - To move the **Assets** container itself to S3, change its disk in **Container settings** while it's still empty.
 
 ### Where containers are stored
@@ -279,13 +279,13 @@ The limit is set in the `.env` file, in megabytes, and takes effect after a rest
 ASSETS_MAX_UPLOAD_MB=50
 ```
 
-It applies to the **Assets** page and to the **Image**, **Images**, and **Files** fields of entries. A web server in front of CRUST, such as nginx, has a limit of its own that must be at least as high.
+It applies to the **Assets** page and to the **Image**, **Images**, and **Files** fields of entries. A web server in front of ferrotta, such as nginx, has a limit of its own that must be at least as high.
 
 ## Set up the AI service
 
-CRUST can ask an AI service what a picture shows. This is optional, and nothing is sent anywhere until you set it up. Any service that offers OpenAI's chat API works, as long as its model can look at pictures.
+ferrotta can ask an AI service what a picture shows. This is optional, and nothing is sent anywhere until you set it up. Any service that offers OpenAI's chat API works, as long as its model can look at pictures.
 
-Add the service to the `.env` file of your installation and restart CRUST:
+Add the service to the `.env` file of your installation and restart ferrotta:
 
 ```ini
 AI_API_URL=https://api.openai.com/v1
@@ -313,12 +313,12 @@ Good to know:
 
 - Each suggestion sends a copy of the picture, at most 1024 pixels wide, and a short instruction to the service. Nothing else about your site is sent. Check that this fits your privacy rules before you set up a service outside your own computers.
 - The service may charge for each suggestion.
-- A suggestion is only made when someone selects **Suggest a description**; CRUST never describes pictures on its own.
+- A suggestion is only made when someone selects **Suggest a description**; ferrotta never describes pictures on its own.
 - With `AI_API_URL` or `AI_MODEL` empty, the feature is off and the button is hidden.
 
 ## Add files that are already on the disk
 
-Files that were put into a container's folder without CRUST, or uploaded with a version before the asset library existed, are not listed under **Assets**. Add them from the terminal:
+Files that were put into a container's folder without ferrotta, or uploaded with a version before the asset library existed, are not listed under **Assets**. Add them from the terminal:
 
 ```sh
 cargo run -- assets:import

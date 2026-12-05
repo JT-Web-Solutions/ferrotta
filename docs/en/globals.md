@@ -2,10 +2,10 @@
 
 Globals hold values that belong to your whole site rather than to one entry: what search engines are told about it, a company's address, the text in the footer. You fill them in once in the admin, and every page of the site can show them.
 
-Values are grouped into **global sets**. CRUST comes with one set, **Search engines**, and you can create as many more as you need.
+Values are grouped into **global sets**. ferrotta comes with one set, **Search engines**, and you can create as many more as you need.
 
 > [!NOTE]
-> What you can do here depends on your role. Filling in the sets needs the right **Fill in globals**; creating and deleting a set, and changing its fields, needs **Manage global sets**. The editor role that comes with CRUST has the first; see [Roles](users.md#roles).
+> What you can do here depends on your role. Filling in the sets needs the right **Fill in globals**; creating and deleting a set, and changing its fields, needs **Manage global sets**. The editor role that comes with ferrotta has the first; see [Roles](users.md#roles).
 
 ## Set what search engines see
 
@@ -28,11 +28,11 @@ Values are grouped into **global sets**. CRUST comes with one set, **Search engi
 
 3. Select **Save**, or press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> on a Mac).
 
-The fields from **Who runs the website** on are built into CRUST: they don't appear under **Edit fields** and can't be removed or renamed there. A field you add yourself with the same handle takes the built-in one's place.
+The fields from **Who runs the website** on are built into ferrotta: they don't appear under **Edit fields** and can't be removed or renamed there. A field you add yourself with the same handle takes the built-in one's place.
 
 Without **Who runs the website** and a **Logo**, pages name no publisher. Without an **Icon of the website**, browsers show their own.
 
-The layout CRUST comes with writes these values into the head of every page. If you replaced `resources/views/site/layout.html` with your own, see [Search engine settings in templates](#search-engine-settings-in-templates).
+The layout ferrotta comes with writes these values into the head of every page. If you replaced `resources/views/site/layout.html` with your own, see [Search engine settings in templates](#search-engine-settings-in-templates).
 
 ### Give one page its own values
 
@@ -44,7 +44,7 @@ An entry that leaves a field empty keeps the site-wide value. A **Hide the site 
 
 1. Select **Globals**, then **New global set**.
 2. Enter a **Name** in English, and in German if you use the admin in German.
-3. Check the **Handle**. CRUST suggests one from the English name. Templates use it to ask for the set, as in `globals.company`, so it may only hold lowercase letters, digits, and underscores, and starts with a letter. It can't be changed later.
+3. Check the **Handle**. ferrotta suggests one from the English name. Templates use it to ask for the set, as in `globals.company`, so it may only hold lowercase letters, digits, and underscores, and starts with a letter. It can't be changed later.
 4. Select **Create set**. The set opens with its fields, which you add next.
 
 ## Give a set its fields
@@ -130,7 +130,7 @@ A layout of your own shows them like this:
 <script type="application/ld+json">{{ seo.json_ld|safe }}</script>
 ```
 
-`seo.json_ld` needs the `safe` filter, since it's JSON and not text. `resources/views/site/layout.html` in a fresh installation shows every tag CRUST writes.
+`seo.json_ld` needs the `safe` filter, since it's JSON and not text. `resources/views/site/layout.html` in a fresh installation shows every tag ferrotta writes.
 
 A template that fills the `title` block itself, as templates written for earlier versions do, keeps its own title.
 
@@ -148,4 +148,4 @@ The set and its values are gone for good. Templates that still ask for them show
 ## What isn't possible yet
 
 - Renaming a set's handle.
-- Rules of your own in `robots.txt`. See [Sitemap and robots.txt](site.md#sitemap-and-robotstxt) for what CRUST writes.
+- Rules of your own in `robots.txt`. See [Sitemap and robots.txt](site.md#sitemap-and-robotstxt) for what ferrotta writes.

@@ -1,14 +1,14 @@
-# CRUST-Dokumentation
+# ferrotta-Dokumentation
 
-CRUST (Content for Rust) ist ein Content-Management-System. Du installierst es auf einem Server, meldest dich im Browser an seinem Admin an und verwaltest dort die Inhalte deiner Website.
+ferrotta ist ein Content-Management-System. Du installierst es auf einem Server, meldest dich im Browser an seinem Admin an und verwaltest dort die Inhalte deiner Website.
 
 > [!NOTE]
-> CRUST steht noch am Anfang. Heute kannst du es installieren, Benutzer anlegen, dich anmelden, Passwörter verwalten, die Sprache des Admins umstellen, Sammlungen mit eigenen Feldern anlegen, ihre Einträge bearbeiten, veröffentlichen und zeitlich planen, veröffentlichte Einträge als Seiten deiner Website zeigen, die Einträge einer Sammlung auf einer Übersichtsseite auflisten, die Menüs der Website aufbauen, Einträge nach Themen oder Schlagwörtern sortieren, Besucher die Website durchsuchen und Feeds abonnieren lassen, alte Adressen auf neue weiterleiten, Entwürfe und Versionen von Einträgen führen und sie vor dem Veröffentlichen freigeben lassen, Werte festlegen, die die ganze Website teilt, etwa was Suchmaschinen sehen, fertige Seiten in einem Cache behalten ihre Bilder, Videos und Dateien in Ordnern und Containern verwalten, auf deinem Server oder in einem S3-Bucket, Formulare für deine Besucher bauen und lesen, was sie senden, mehrere Websites mit eigenen Inhalten betreiben, etwa eine pro Sprache, und andere Anwendungen deine Inhalte über eine API lesen lassen. Diese Seiten beschreiben nur, was schon funktioniert, und wachsen mit jeder Version.
+> ferrotta steht noch am Anfang. Heute kannst du es installieren, Benutzer anlegen, dich anmelden, Passwörter verwalten, die Sprache des Admins umstellen, Sammlungen mit eigenen Feldern anlegen, ihre Einträge bearbeiten, veröffentlichen und zeitlich planen, veröffentlichte Einträge als Seiten deiner Website zeigen, die Einträge einer Sammlung auf einer Übersichtsseite auflisten, die Menüs der Website aufbauen, Einträge nach Themen oder Schlagwörtern sortieren, Besucher die Website durchsuchen und Feeds abonnieren lassen, alte Adressen auf neue weiterleiten, Entwürfe und Versionen von Einträgen führen und sie vor dem Veröffentlichen freigeben lassen, Werte festlegen, die die ganze Website teilt, etwa was Suchmaschinen sehen, fertige Seiten in einem Cache behalten ihre Bilder, Videos und Dateien in Ordnern und Containern verwalten, auf deinem Server oder in einem S3-Bucket, Formulare für deine Besucher bauen und lesen, was sie senden, mehrere Websites mit eigenen Inhalten betreiben, etwa eine pro Sprache, und andere Anwendungen deine Inhalte über eine API lesen lassen. Diese Seiten beschreiben nur, was schon funktioniert, und wachsen mit jeder Version.
 
 ## Erste Schritte
 
-- [Installation](installation.md): CRUST einrichten, den ersten Benutzer anlegen und den Admin öffnen.
-- [Docker und Downloads](packages.md): CRUST aus seinem Docker-Image oder einem fertigen Download betreiben, ohne es zu bauen.
+- [Installation](installation.md): ferrotta einrichten, den ersten Benutzer anlegen und den Admin öffnen.
+- [Docker und Downloads](packages.md): ferrotta aus seinem Docker-Image oder einem fertigen Download betreiben, ohne es zu bauen.
 
 ## Den Admin nutzen
 
@@ -41,6 +41,6 @@ CRUST (Content for Rust) ist ein Content-Management-System. Du installierst es a
 - [Aktivität](activity.md): sehen, wer im Admin wann was geändert hat.
 - [Einstellungen](settings.md): die Website mit dem Seiten-Cache schneller machen, den E-Mail-Versand prüfen und sehen, worauf die Installation läuft.
 - [API](api.md): andere Anwendungen deine veröffentlichten Inhalte lesen lassen, mit Tokens, die du vergibst.
-- [CRUST auf einem Server betreiben](deployment.md): CRUST für den Betrieb bauen, am Laufen halten, aktualisieren und sichern.
-- [CRUST auf Laravel Cloud betreiben](cloud.md): CRUST ohne eigenen Server betreiben, mit einer MySQL-Datenbank und Buckets.
-- [E-Mail](email.md): CRUST E-Mails über SMTP, Mailgun oder Resend senden lassen.
+- [ferrotta auf einem Server betreiben](deployment.md): ferrotta für den Betrieb bauen, am Laufen halten, aktualisieren und sichern.
+- [ferrotta auf Laravel Cloud betreiben](cloud.md): ferrotta ohne eigenen Server betreiben, mit einer MySQL-Datenbank und Buckets.
+- [E-Mail](email.md): ferrotta E-Mails über SMTP, Mailgun oder Resend senden lassen.

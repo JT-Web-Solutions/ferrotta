@@ -5,13 +5,13 @@ Forms let visitors of your site write to you: a contact form, a signup for an ev
 A form can ask its questions on several pages, show a question only after a certain answer, take files, ask for a CAPTCHA, send emails, and pass every submission on to another service.
 
 > [!NOTE]
-> What you can do here depends on your role. Reading, exporting, and deleting submissions needs the right **Read submissions**; creating, changing, and deleting forms needs **Manage forms**. The editor role that comes with CRUST has the first; see [Roles](users.md#roles).
+> What you can do here depends on your role. Reading, exporting, and deleting submissions needs the right **Read submissions**; creating, changing, and deleting forms needs **Manage forms**. The editor role that comes with ferrotta has the first; see [Roles](users.md#roles).
 
 ## Create a form
 
 1. Select **Forms** in the sidebar, then **New form**.
 2. Enter a **Name** in English, and in German if your site has German pages. Visitors see the name as the heading of the form's own page.
-3. Check the **Handle**. CRUST suggests one from the English name. It's the form's name in templates and in its address, as in `/forms/contact`, so it may only hold lowercase letters, digits, hyphens, and underscores, and starts with a letter. It can't be changed later.
+3. Check the **Handle**. ferrotta suggests one from the English name. It's the form's name in templates and in its address, as in `/forms/contact`, so it may only hold lowercase letters, digits, hyphens, and underscores, and starts with a letter. It can't be changed later.
 4. Select **Create form**. The form opens with its questions, which you add next.
 
 ## Add the questions
@@ -49,7 +49,7 @@ Fields that hold content rather than an answer, such as **Rich text**, **Image**
 | Setting | What it does |
 | --- | --- |
 | **Label** | The question, as visitors read it. Enter it in English, and in German for German pages |
-| **Handle** | The name the answer is kept under. CRUST suggests one from the English label. It can't be changed once the form is saved |
+| **Handle** | The name the answer is kept under. ferrotta suggests one from the English label. It can't be changed once the form is saved |
 | **Instructions** | A hint below the field |
 | **Options** | The choices of a **Select**, **Radio buttons**, or **Checkboxes** field, each with a stored value and a label |
 | **Width** | Fields narrower than the full width sit side by side on screens that are wide enough |
@@ -129,7 +129,7 @@ The cards below the questions set what the form says and where the answers go. S
 | **Notify by email** | Up to ten addresses, separated by commas, that get an email with every submission. If the form has an **Email** field, a reply to that email goes to the visitor |
 | **Webhook** | An address that gets every submission; see [Pass submissions on to another service](#pass-submissions-on-to-another-service) |
 
-A form that neither keeps its submissions nor passes them on would lose them, so CRUST doesn't save it that way.
+A form that neither keeps its submissions nor passes them on would lose them, so ferrotta doesn't save it that way.
 
 Emails are only sent once email is set up; see [Email](email.md).
 
@@ -163,7 +163,7 @@ Editors choose a form in an entry, like they choose a picture:
 1. Open the collection's blueprint and add a field of the type **Form**; see [Collections](collections.md#field-types). To let editors place forms freely among other content, add the field to a [kind of block](collections.md#kinds-of-blocks) instead, such as a block named "Form".
 2. Save the blueprint, open an entry, and choose the form in the new field.
 
-The pages CRUST comes with show the form where the field stands. A template of your own hands the field to `form()`, as in `{{ form(entry.contact) }}`, or `{{ form(block.which) }}` for a block. A field that was left empty shows nothing.
+The pages ferrotta comes with show the form where the field stands. A template of your own hands the field to `form()`, as in `{{ form(entry.contact) }}`, or `{{ form(block.which) }}` for a block. A field that was left empty shows nothing.
 
 ### On a page of its own
 
@@ -210,7 +210,7 @@ A form with a **Webhook** sends every submission to that address as a `POST` req
 }
 ```
 
-`data` holds the answers under their fields' handles. A file is given as its `name` and `size`. If the address doesn't answer with success within ten seconds, CRUST tries again after ten seconds and once more after a minute, and then gives up. The submission itself is kept either way.
+`data` holds the answers under their fields' handles. A file is given as its `name` and `size`. If the address doesn't answer with success within ten seconds, ferrotta tries again after ten seconds and once more after a minute, and then gives up. The submission itself is kept either way.
 
 ## Protection against spam
 
@@ -218,7 +218,7 @@ Every form has a field that people can't see. A program that fills it in is than
 
 ### Ask for a CAPTCHA
 
-A CAPTCHA has visitors pass a short check before the form is sent. CRUST works with three services; each gives you a site key and a secret key once you registered your site there:
+A CAPTCHA has visitors pass a short check before the form is sent. ferrotta works with three services; each gives you a site key and a secret key once you registered your site there:
 
 | `CAPTCHA_PROVIDER` | Service |
 | --- | --- |
@@ -226,7 +226,7 @@ A CAPTCHA has visitors pass a short check before the form is sent. CRUST works w
 | `hcaptcha` | hCaptcha |
 | `recaptcha` | Google reCAPTCHA v2 ("I'm not a robot") |
 
-1. Add the service and its keys to `.env` and restart CRUST:
+1. Add the service and its keys to `.env` and restart ferrotta:
 
     ```ini
     CAPTCHA_PROVIDER=turnstile

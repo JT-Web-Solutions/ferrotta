@@ -1,0 +1,15 @@
+{# The admin's sidebar in a demo; `active` names the item that's selected. #}
+<div class="d-side">
+    <div class="d-brand">
+        <svg viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#b4472f"/><rect x="12" y="11" width="8" height="26" rx="2" fill="#f6f2ed"/><rect x="22" y="11" width="15" height="8" rx="2" fill="#f6f2ed"/><rect x="22" y="21" width="10" height="7" rx="2" fill="#f6f2ed"/><circle cx="33.5" cy="33" r="3.5" fill="#5fc3ae"/></svg>
+        <span>{{ seo.site_name|lower }}</span>
+    </div>
+    <span class="d-nav">Dashboard</span>
+    <span class="d-nav{{ ' is-active' if active == 'collections' else '' }}">{{ "Sammlungen" if de else "Collections" }}</span>
+    <span class="d-nav">{{ "Navigation" }}</span>
+    <span class="d-nav{{ ' is-active' if active == 'assets' else '' }}">Assets</span>
+    <span class="d-nav">Globals</span>
+    <span class="d-nav">{{ "Formulare" if de else "Forms" }}</span>
+    <span class="d-nav">{{ "Benutzer" if de else "Users" }}</span>
+    <span class="d-nav">{{ "Einstellungen" if de else "Settings" }}</span>
+</div>

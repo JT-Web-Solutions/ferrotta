@@ -67,7 +67,7 @@ Die Beschränkung gilt für Inhalte. **Sammlungen verwalten**, **Einstellungen**
 
 1. Wähle **Benutzer** in der Seitenleiste, dann **Rollen** und dann **Rolle anlegen**.
 2. Gib den **Namen** auf Englisch und, wenn du magst, auf Deutsch ein. Der Admin zeigt den Namen, der zur Sprache des Benutzers passt.
-3. Prüfe das **Handle**. CRUST schlägt eines aus dem englischen Namen vor. Es darf Kleinbuchstaben, Ziffern und Unterstriche enthalten und lässt sich später nicht ändern.
+3. Prüfe das **Handle**. ferrotta schlägt eines aus dem englischen Namen vor. Es darf Kleinbuchstaben, Ziffern und Unterstriche enthalten und lässt sich später nicht ändern.
 4. Hake an, was die Rolle darf.
 5. Wähle **Rolle anlegen**.
 
@@ -99,7 +99,7 @@ Wird die Datei einer Rolle von Hand entfernt, während Benutzer die Rolle noch h
 2. Gib **Name** und **E-Mail-Adresse** der Person ein und wähle ihre **Rolle**.
 3. Wähle **Einladung senden**.
 
-CRUST legt den Benutzer an und schickt ihm per E-Mail einen Link, über den er sein Passwort wählt. Niemand sonst erfährt dieses Passwort, auch du nicht. Danach [meldet sich die Person](signing-in.md) mit ihrer E-Mail-Adresse an.
+ferrotta legt den Benutzer an und schickt ihm per E-Mail einen Link, über den er sein Passwort wählt. Niemand sonst erfährt dieses Passwort, auch du nicht. Danach [meldet sich die Person](signing-in.md) mit ihrer E-Mail-Adresse an.
 
 Der Link gilt 60 Minuten. Ist er abgelaufen, wählt die Person auf der Anmeldeseite **Passwort vergessen?** und bekommt einen neuen; siehe [Passwörter](passwords.md#ein-vergessenes-passwort-zurücksetzen).
 
@@ -151,7 +151,7 @@ Solange du als jemand anderes angemeldet bist, kannst du nicht zu einem dritten 
 
 ## Einen Benutzer im Terminal anlegen
 
-Den ersten Benutzer einer Website legst du im Terminal an, weil sich noch niemand anmelden kann. Derselbe Befehl hilft, wenn keine E-Mails eingerichtet sind. Du brauchst Terminalzugriff auf den Server, auf dem CRUST läuft. Führe im Ordner von CRUST aus:
+Den ersten Benutzer einer Website legst du im Terminal an, weil sich noch niemand anmelden kann. Derselbe Befehl hilft, wenn keine E-Mails eingerichtet sind. Du brauchst Terminalzugriff auf den Server, auf dem ferrotta läuft. Führe im Ordner von ferrotta aus:
 
 ```sh
 cargo run -- user:create
@@ -165,9 +165,9 @@ Beantworte die drei Fragen:
 | What is their email address? | Die Adresse, mit der sich der Benutzer anmeldet |
 | Choose a password | Das Passwort des Benutzers. Beim Tippen erscheint nichts auf dem Bildschirm |
 
-Sobald der Befehl ``User `Ada Lovelace` created.`` ausgibt, kann sich die Person sofort [anmelden](signing-in.md). Ein so angelegter Benutzer ist **Administrator**; ändere die Rolle unter **Benutzer**, wenn er eine andere haben soll. CRUST schickt ihm keine E-Mail. Gib E-Mail-Adresse und Passwort also selbst weiter, über einen Kanal, dem du vertraust, und bitte die Person, [das Passwort nach dem Anmelden zu ändern](passwords.md#dein-passwort-ändern).
+Sobald der Befehl ``User `Ada Lovelace` created.`` ausgibt, kann sich die Person sofort [anmelden](signing-in.md). Ein so angelegter Benutzer ist **Administrator**; ändere die Rolle unter **Benutzer**, wenn er eine andere haben soll. ferrotta schickt ihm keine E-Mail. Gib E-Mail-Adresse und Passwort also selbst weiter, über einen Kanal, dem du vertraust, und bitte die Person, [das Passwort nach dem Anmelden zu ändern](passwords.md#dein-passwort-ändern).
 
-Ist die Adresse schon vergeben, meldet der Befehl das und legt nichts an. CRUST speichert Passwörter nur als Hash, niemand kann ein Passwort später nachschlagen.
+Ist die Adresse schon vergeben, meldet der Befehl das und legt nichts an. ferrotta speichert Passwörter nur als Hash, niemand kann ein Passwort später nachschlagen.
 
 ## Was noch nicht geht
 

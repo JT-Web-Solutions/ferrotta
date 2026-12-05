@@ -33,7 +33,7 @@ What happens without a user in the admin isn't recorded: an entry published on s
 
 ## How long the log is kept
 
-CRUST deletes lines that are older than 365 days. The [scheduler](deployment.md#the-scheduler) does this once a day, so the log only shrinks on a server where the scheduler runs.
+ferrotta deletes lines that are older than 365 days. The [scheduler](deployment.md#the-scheduler) does this once a day, so the log only shrinks on a server where the scheduler runs.
 
 To delete older lines yourself, or to keep a shorter time, run this in a terminal on the server:
 

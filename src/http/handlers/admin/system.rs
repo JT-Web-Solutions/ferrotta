@@ -43,7 +43,7 @@ pub async fn show() -> laravel::Result<Page> {
             facts: vec![
                 fact("settings.system.version", env!("CARGO_PKG_VERSION")),
                 fact("settings.system.framework", laravel::VERSION),
-                fact("settings.system.rust", env!("CRUST_RUSTC_VERSION")),
+                fact("settings.system.rust", env!("ferrotta_RUSTC_VERSION")),
                 fact(
                     "settings.system.build",
                     if cfg!(debug_assertions) { "debug" } else { "release" },

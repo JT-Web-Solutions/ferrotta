@@ -3,7 +3,7 @@
 A menu is a list of links that your website shows on its pages, such as the main menu at the top or the links in the footer. Under **Navigation** in the sidebar you create menus, fill them with items, and put the items in order.
 
 > [!NOTE]
-> What you can do here depends on your role. Arranging a menu's items needs the right **Edit menus**, creating and deleting menus the right **Create and delete menus**. The editor role that comes with CRUST has the first; see [Roles](users.md#roles).
+> What you can do here depends on your role. Arranging a menu's items needs the right **Edit menus**, creating and deleting menus the right **Create and delete menus**. The editor role that comes with ferrotta has the first; see [Roles](users.md#roles).
 
 ## See your menus
 
@@ -13,13 +13,13 @@ Select **Navigation** in the sidebar. The list shows each menu's **Name**, its *
 
 1. Select **Navigation** in the sidebar, then **New menu**.
 2. Enter a **Name** in English, and in German if you use the admin in German.
-3. Check the **Handle**. CRUST suggests one from the English name.
+3. Check the **Handle**. ferrotta suggests one from the English name.
 4. Select **Create menu**. The message **The menu was created. Now add its items.** confirms it, and the menu opens.
 
 The handle is the menu's name in [templates](#show-a-menu-on-your-site). It may use lowercase letters, digits, and underscores, starts with a letter, and can't be changed later.
 
 > [!TIP]
-> Name your first menu's handle `main`. The layout CRUST comes with shows the menu called `main` at the top of every page, so it appears on your site without any template work. A menu called `footer` appears the same way, small at the bottom of every page, next to the year and your site's name.
+> Name your first menu's handle `main`. The layout ferrotta comes with shows the menu called `main` at the top of every page, so it appears on your site without any template work. A menu called `footer` appears the same way, small at the bottom of every page, next to the year and your site's name.
 
 ## Add items
 
@@ -79,9 +79,9 @@ A link to an entry only appears on your site while the entry has a page there, a
 | --- | --- | --- |
 | **Not published** | The entry is a draft or scheduled. The item appears by itself once the entry is published | Publish the entry, or wait for its date |
 | **No page** | The entry's collection has no address on the site | [Give the collection an address](site.md#give-a-collection-an-address) |
-| **Entry deleted** | The entry no longer exists | Remove the item. CRUST asks for this when you save |
+| **Entry deleted** | The entry no longer exists | Remove the item. ferrotta asks for this when you save |
 | **No overview page** | The collection's overview page is turned off, or its address has no folder anymore | [Turn on the overview page](site.md#list-a-collections-entries) |
-| **Collection deleted** | The collection no longer exists | Remove the item. CRUST asks for this when you save |
+| **Collection deleted** | The collection no longer exists | Remove the item. ferrotta asks for this when you save |
 
 Items below a hidden item are hidden along with it.
 
@@ -145,7 +145,7 @@ Each item has:
 
 ## Menus as files
 
-Each menu is stored as a YAML file in the `content/navigation` folder of your CRUST installation, named after its handle. The admin writes these files, and you can also edit them by hand or keep them in version control.
+Each menu is stored as a YAML file in the `content/navigation` folder of your ferrotta installation, named after its handle. The admin writes these files, and you can also edit them by hand or keep them in version control.
 
 ```yaml
 title:
@@ -168,7 +168,7 @@ items:
 - `new_tab: true` opens the item in a new tab. Leave it out otherwise.
 - `children` holds the second level. Items there can't have `children` of their own.
 
-When a file has a mistake, the admin and your site's pages show an error page instead of loading, and CRUST's log says which file and what's wrong.
+When a file has a mistake, the admin and your site's pages show an error page instead of loading, and ferrotta's log says which file and what's wrong.
 
 ## What isn't possible yet
 

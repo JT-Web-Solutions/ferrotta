@@ -120,7 +120,7 @@ async fn forget_deleted_user(event: Event<Deleted<User>>) -> laravel::Result<()>
     admin_search::refresh_user(event.model.id).await
 }
 
-/// The activity log follows what users change. Each listener leaves out the updates CRUST makes
+/// The activity log follows what users change. Each listener leaves out the updates ferrotta makes
 /// by itself, such as counting a redirect's visitors.
 fn entry_subject(entry: &Entry) -> Subject<'_> {
     Subject::new("entry", &entry.title)

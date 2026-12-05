@@ -1,0 +1,31 @@
+title:
+  de: Marke und Fußzeile
+  en: Brand and footer
+fields:
+- handle: announcement
+  type: text
+  label: {de: Hinweis über der Seite, en: Note above the page}
+  instructions: {de: Ein kurzer Satz ganz oben auf jeder Seite. Leer lassen und der Balken verschwindet., en: A short sentence at the very top of every page. Leave it empty and the bar is gone.}
+- {handle: announcement_link, type: link, collection: articles, label: {de: Ziel des Hinweises, en: Where the note leads}}
+- {handle: tagline, type: textarea, label: {de: Satz in der Fußzeile, en: Sentence in the footer}}
+- {handle: github_url, type: text, width: 50, label: {de: Adresse bei GitHub, en: Address on GitHub}}
+- {handle: docs_url, type: text, width: 50, label: {de: Adresse der Dokumentation, en: Address of the documentation}}
+- {handle: github_label, type: text, width: 50, label: {de: Text des GitHub-Buttons, en: Text of the GitHub button}}
+- {handle: docs_label, type: text, width: 50, label: {de: Text des Links zur Dokumentation, en: Text of the link to the documentation}}
+- {handle: made_with, type: text, label: {de: Zeile ganz unten, en: Line at the very bottom}}
+data:
+  announcement: 'New: ferrotta now runs on Laravel Cloud, too'
+  tagline: The open-source CMS on Laravel for Rust. One binary, no PHP runtime, everything managed in the browser.
+  github_url: https://github.com/JT-Web-Solutions/ferrotta
+  docs_url: https://github.com/JT-Web-Solutions/ferrotta/blob/main/docs/en/index.md
+  github_label: View on GitHub
+  docs_label: Documentation
+  made_with: This website runs on ferrotta. Of course.
+websites:
+  de:
+    announcement: 'Neu: ferrotta läuft jetzt auch auf Laravel Cloud'
+    tagline: Das Open-Source-CMS auf Laravel for Rust. Ein Binary, keine PHP-Laufzeit, alles im Browser pflegbar.
+    docs_url: https://github.com/JT-Web-Solutions/ferrotta/blob/main/docs/de/index.md
+    github_label: Auf GitHub ansehen
+    docs_label: Dokumentation
+    made_with: Diese Website läuft auf ferrotta. Natürlich.

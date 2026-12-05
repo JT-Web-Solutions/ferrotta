@@ -1,0 +1,9 @@
+{# The top of a page that isn't built from blocks: `eyebrow`, `heading`, and `lede` above a glow. #}
+<section class="relative isolate pt-14 pb-6 sm:pt-20">
+    <div class="aurora"><i></i><i></i><i></i></div>
+    <div class="shell">
+        {% if eyebrow_url %}<p data-reveal><a class="eyebrow no-underline" href="{{ eyebrow_url }}">{{ eyebrow }}</a></p>{% elif eyebrow %}<p class="eyebrow" data-reveal>{{ eyebrow }}</p>{% endif %}
+        <h1 class="display mt-5 max-w-5xl" style="font-size: clamp(2.5rem, 7vw, 5.5rem)" data-reveal>{{ heading }}</h1>
+        {% if lede %}<p class="lede mt-6 max-w-3xl" data-reveal style="--order: 1">{{ lede }}</p>{% endif %}
+    </div>
+</section>

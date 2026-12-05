@@ -7,7 +7,7 @@
 
 ## Page cache
 
-Without a cache, CRUST builds a page every time someone asks for it. With the cache on, it builds each page once and answers every later visitor with the stored copy, which is much faster and spares the server.
+Without a cache, ferrotta builds a page every time someone asks for it. With the cache on, it builds each page once and answers every later visitor with the stored copy, which is much faster and spares the server.
 
 ### Turn the cache on
 
@@ -40,7 +40,7 @@ cargo run -- pages:clear
 
 ### Warm the cache
 
-Right after the cache was emptied, the first visitor to each page waits for it to be built. Warming does that work in advance: select **Warm cache**, and CRUST builds every page of the site now and stores it. That covers each published entry's page and every part of each overview page.
+Right after the cache was emptied, the first visitor to each page waits for it to be built. Warming does that work in advance: select **Warm cache**, and ferrotta builds every page of the site now and stores it. That covers each published entry's page and every part of each overview page.
 
 On a large site this takes a moment; wait until the message appears. The button is available once the cache is turned on and saved.
 
@@ -80,7 +80,7 @@ Without a logo, both places show the name of the installation, from `APP_NAME` i
 
 The logo is shown right away, also to everyone else who uses the admin. A few details worth knowing:
 
-- CRUST takes PNG, JPEG, GIF, BMP, WebP, and SVG pictures of at most 2 MB. Anything else is turned down with **Upload a JPEG, PNG, GIF, BMP, WebP, or SVG image.** or **The logo may be at most 2 MB.**
+- ferrotta takes PNG, JPEG, GIF, BMP, WebP, and SVG pictures of at most 2 MB. Anything else is turned down with **Upload a JPEG, PNG, GIF, BMP, WebP, or SVG image.** or **The logo may be at most 2 MB.**
 - A picture with a transparent background that is wider than tall, or square, works best. On the sign-in page it is shown at most 64 pixels high and 224 pixels wide; in the sidebar at most 32 pixels high and 96 pixels wide.
 - An SVG is cleaned before it's stored, so scripts in it never run.
 - The file is public, because the sign-in page shows it to people who aren't signed in. It is not part of the [asset library](assets.md).
@@ -101,9 +101,9 @@ The **Search** section shows what searches your site, the database or a search s
 
 ## Email
 
-The **Email** section shows how CRUST sends email, exactly as the `.env` file on the server says: the mailer, the sender, and the mailer's own values such as the SMTP server. Passwords and keys are never shown; the page only says **Set (hidden)** or **Not set**.
+The **Email** section shows how ferrotta sends email, exactly as the `.env` file on the server says: the mailer, the sender, and the mailer's own values such as the SMTP server. Passwords and keys are never shown; the page only says **Set (hidden)** or **Not set**.
 
-You can't change these values in the admin. Edit `.env` on the server and restart CRUST; see [Email](email.md).
+You can't change these values in the admin. Edit `.env` on the server and restart ferrotta; see [Email](email.md).
 
 ### Send a test email
 
@@ -120,17 +120,17 @@ The **API** section decides who may read your published content from other appli
 
 ## Backups
 
-The **Backups** section creates, downloads, restores, and deletes backups of your site. [Back up your site](deployment.md#back-up-your-site) explains what a backup holds and how each of these works. With a [MySQL database](deployment.md#use-a-mysql-database), the section only says that CRUST can't back it up.
+The **Backups** section creates, downloads, restores, and deletes backups of your site. [Back up your site](deployment.md#back-up-your-site) explains what a backup holds and how each of these works. With a [MySQL database](deployment.md#use-a-mysql-database), the section only says that ferrotta can't back it up.
 
 ## System
 
-The **System** section lists what the installation runs on: the versions of CRUST, Laravel for Rust, and the Rust compiler, the environment, the server's operating system, which database, cache, queue, and mailer are in use, and how much content there is. Nothing in the list is secret.
+The **System** section lists what the installation runs on: the versions of ferrotta, Laravel for Rust, and the Rust compiler, the environment, the server's operating system, which database, cache, queue, and mailer are in use, and how much content there is. Nothing in the list is secret.
 
 It's the first thing to copy when you ask for help or report a problem.
 
 ## License
 
-The **License** section shows the version you run and the text of the license CRUST is published under. CRUST is open-source software under the MIT license, so there is no license key to enter. Below, **Packages CRUST is built on** lists the open-source packages CRUST contains, each with its own license.
+The **License** section shows the version you run and the text of the license ferrotta is published under. ferrotta is open-source software under the MIT license, so there is no license key to enter. Below, **Packages ferrotta is built on** lists the open-source packages ferrotta contains, each with its own license.
 
 ## What isn't possible yet
 

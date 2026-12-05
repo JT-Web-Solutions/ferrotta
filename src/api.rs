@@ -12,7 +12,7 @@ use crate::models::ApiToken;
 use crate::settings::Settings;
 
 /// How tokens start, so that one found in a file or a log can be told apart from other secrets.
-const PREFIX: &str = "crust_";
+const PREFIX: &str = "ferrotta_";
 
 /// Makes a token, and gives back its record with the token itself, which can't be read again.
 pub async fn create_token(name: &str) -> laravel::Result<(ApiToken, String)> {

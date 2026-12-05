@@ -1,3 +1,4 @@
+import { BrandMark } from '@/components/brand-mark';
 import { Link, router, usePage } from '@inertiajs/react';
 import {
     ChevronsUpDownIcon,
@@ -260,9 +261,7 @@ export default function AdminLayout({ title, children }: Props) {
                                             className="h-8 max-w-24 shrink-0 object-contain object-left"
                                         />
                                     ) : (
-                                        <span className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
-                                            {name.charAt(0).toUpperCase()}
-                                        </span>
+                                        <BrandMark className="size-8!" />
                                     )}
                                     <span className="truncate font-semibold tracking-wide">{name}</span>
                                 </SidebarMenuButton>
@@ -309,7 +308,7 @@ export default function AdminLayout({ title, children }: Props) {
                                         <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
                                             <span className="grid flex-1 text-left leading-tight">
                                                 <span className="truncate font-medium">{auth.user.name}</span>
-                                                <span className="truncate text-xs text-muted-foreground">
+                                                <span className="truncate text-xs text-sidebar-foreground/60">
                                                     {auth.user.email}
                                                 </span>
                                             </span>

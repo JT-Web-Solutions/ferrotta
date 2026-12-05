@@ -525,7 +525,7 @@ export default function Index({
                                             </TableCell>
                                             <TableCell>
                                                 {entry.published ? (
-                                                    <Badge>{t('entries.published')}</Badge>
+                                                    <Badge variant="success">{t('entries.published')}</Badge>
                                                 ) : entry.publish_at ? (
                                                     <Badge variant="outline">
                                                         {t('entries.scheduled_for', {
@@ -533,7 +533,7 @@ export default function Index({
                                                         })}
                                                     </Badge>
                                                 ) : (
-                                                    <Badge variant="secondary">{t('entries.draft')}</Badge>
+                                                    <Badge variant="warning">{t('entries.draft')}</Badge>
                                                 )}
                                                 {entry.in_review ? (
                                                     <Badge variant="outline" className="ml-2">

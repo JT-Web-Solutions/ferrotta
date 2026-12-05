@@ -1,0 +1,87 @@
+{# Demo: a picture is uploaded, gets a focal point and a crop, and fits every shape afterwards. #}
+{% set steps = [
+    ["Hochladen", "Dateien per Drag-and-drop oder Klick in die Bibliothek legen. Bilder, Videos, PDFs."],
+    ["Fokuspunkt setzen", "Ein Klick auf die wichtigste Stelle. Sie bleibt sichtbar, egal wie das Bild beschnitten wird."],
+    ["Zuschneiden", "Format wählen oder Rahmen ziehen. Das Original bleibt unangetastet."],
+    ["Überall passend", "Die Website liefert jedem Bildschirm die passende Größe als WebP – immer um den Fokuspunkt."]
+] if de else [
+    ["Upload", "Put files into the library by drag and drop or with a click. Pictures, videos, PDFs."],
+    ["Set the focal point", "One click on the most important spot. It stays in view however the picture is cropped."],
+    ["Crop", "Choose a format or drag the frame. The original stays untouched."],
+    ["Fits everywhere", "The website hands every screen the right size as WebP – always around the focal point."]
+] %}
+<svg class="absolute size-0" aria-hidden="true">
+    <symbol id="demo-photo" viewBox="0 0 160 100">
+        <linearGradient id="demo-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e07a5a"/><stop offset="1" stop-color="#f0c46e"/></linearGradient>
+        <rect width="160" height="100" fill="url(#demo-sky)"/>
+        <circle cx="112" cy="44" r="15" fill="#f6f2ed"/>
+        <path d="M0 74 34 50l30 22 26-14 34 20 36-18v40H0z" fill="#2f7d6d"/>
+        <path d="M0 86 40 70l44 16 40-12 36 10v16H0z" fill="#1f5b4f"/>
+        <path d="m104 80 8-16 8 16z" fill="#f6f2ed"/><path d="M112 64v-6l5 3z" fill="#b4472f"/>
+    </symbol>
+</svg>
+{% include "site._demo-steps" %}
+<div class="frame">
+    <div class="frame-bar"><i></i><i></i><i></i><span>{{ seo.site_name|lower }} / admin</span></div>
+    <div class="demo-stage" data-demo-stage aria-hidden="true">
+        <div class="demo-screen" data-demo-screen>
+            {% set active = "assets" %}{% include "site._demo-side" %}
+            <div class="d-main">
+                <div class="d-view" data-d="library">
+                    <div class="d-bar">
+                        <span class="d-h">Assets</span><span class="d-grow"></span>
+                        <span class="d-btn is-primary" data-d="upload">{{ "Dateien hochladen" if de else "Upload files" }}</span>
+                    </div>
+                    <div class="d-assets">
+                        <div class="is-hidden" data-d="new" data-pop><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice"><use href="#demo-photo"/></svg><b>{{ "sommerfest.jpg" if de else "summer-party.jpg" }}</b><i class="d-progress"></i></div>
+                        <div><span style="background: #b4472f"></span><b>team.jpg</b></div>
+                        <div><span style="background: #3d4a52"></span><b>{{ "buero.jpg" if de else "office.jpg" }}</b></div>
+                        <div><span style="background: #d99a2b"></span><b>logo.svg</b></div>
+                        <div><span style="background: #2f7d6d"></span><b>{{ "preise.pdf" if de else "prices.pdf" }}</b></div>
+                        <div><span style="background: #8e3622"></span><b>intro.mp4</b></div>
+                    </div>
+                </div>
+                <div class="d-view is-hidden" data-d="edit" data-pop>
+                    <div class="d-bar">
+                        <span class="d-h">{{ "sommerfest.jpg" if de else "summer-party.jpg" }}</span>
+                        <span class="d-seg"><span class="is-active" data-d="tab-focus">{{ "Fokuspunkt" if de else "Focal point" }}</span><span data-d="tab-crop">{{ "Zuschnitt" if de else "Crop" }}</span></span>
+                        <span class="d-grow"></span>
+                        <span class="d-btn is-primary" data-d="save">{{ "Speichern" if de else "Save" }}</span>
+                    </div>
+                    <div class="d-cols is-wide">
+                        <div class="d-photo">
+                            <svg viewBox="0 0 160 100"><use href="#demo-photo"/></svg>
+                            <i class="d-crop is-hidden" data-d="crop"></i>
+                            <i class="d-spot" data-d="spot"></i>
+                            <i class="d-focus is-hidden" data-d="focus" data-pop></i>
+                        </div>
+                        <div class="d-col d-card">
+                            <span class="d-label">{{ "Format" }}</span>
+                            <span class="d-seg is-hidden" data-d="formats" data-pop><span class="is-active" data-d="free">{{ "Frei" if de else "Free" }}</span><span>16:9</span><span>4:3</span><span data-d="square">1:1</span></span>
+                            <span class="d-hint" data-d="format-hint">{{ "Klicke auf die wichtigste Stelle des Bildes." if de else "Click the most important spot of the picture." }}</span>
+                            <span class="d-label d-gap">{{ "Beschreibung des Bildes" if de else "Description of the picture" }}</span>
+                            <div class="d-input is-tall">{{ "Ein Zelt vor Hügeln im Abendlicht" if de else "A tent in front of hills in the evening light" }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-view is-hidden" data-d="result" data-pop>
+                    <div class="d-shapes">
+                        <figure><svg style="aspect-ratio: 16 / 9" viewBox="0 0 160 100" preserveAspectRatio="xMaxYMid slice"><use href="#demo-photo"/></svg><figcaption>{{ "Bühne · 1920 × 1080 · WebP" if de else "Hero · 1920 × 1080 · WebP" }}</figcaption></figure>
+                        <figure><svg style="aspect-ratio: 1" viewBox="0 0 160 100" preserveAspectRatio="xMaxYMid slice"><use href="#demo-photo"/></svg><figcaption>{{ "Karte · 640 × 640 · WebP" if de else "Card · 640 × 640 · WebP" }}</figcaption></figure>
+                        <figure><svg style="aspect-ratio: 9 / 16" viewBox="0 0 160 100" preserveAspectRatio="xMaxYMid slice"><use href="#demo-photo"/></svg><figcaption>{{ "Handy · 480 × 854 · WebP" if de else "Phone · 480 × 854 · WebP" }}</figcaption></figure>
+                    </div>
+                </div>
+                <div class="d-toast is-hidden" data-d="toast" data-pop><i>✓</i>{{ "Die Datei wurde gespeichert." if de else "The file was saved." }}</div>
+            </div>
+        </div>
+        <i class="demo-cursor" data-demo-cursor></i>
+    </div>
+</div>
+<script type="application/json" data-demo-script>
+[
+    [["click", "upload"], ["show", "new"], ["wait", "1500"], ["add", "new", "is-done"]],
+    [["click", "new"], ["hide", "library"], ["show", "edit"], ["wait", "400"], ["click", "spot"], ["show", "focus"]],
+    [["click", "tab-crop"], ["remove", "tab-focus", "is-active"], ["add", "tab-crop", "is-active"], ["hide", "format-hint"], ["show", "formats"], ["show", "crop"], ["click", "square"], ["remove", "free", "is-active"], ["add", "square", "is-active"], ["add", "crop", "is-square"]],
+    [["click", "save"], ["show", "toast"], ["wait", "1200"], ["hide", "toast"], ["hide", "edit"], ["show", "result"]]
+]
+</script>

@@ -1,0 +1,258 @@
+- key: wordpress
+  de:
+      title: ferrotta oder WordPress?
+      data:
+          meta_title: 'ferrotta vs. WordPress: die Alternative in Rust'
+          meta_description: 'WordPress oder ferrotta? Der Vergleich zeigt Technik, Felder, Mehrsprachigkeit, Formulare und Lizenz – und sagt ehrlich, wo WordPress die Nase vorn hat.'
+          competitor: WordPress
+          order: 1
+          summary: WordPress hat für alles ein Plugin. ferrotta geht den umgekehrten Weg – wenige Teile, die von Anfang an zusammenpassen, in einem einzigen Programm.
+          reasons:
+              - 'Kein Plugin-Zoo: Felder, Formulare, SEO und Mehrsprachigkeit sind eingebaut'
+              - Strukturierte Inhalte statt Fließtext mit Shortcodes
+              - 'Ein Binary statt PHP, Webserver und Datenbankserver'
+              - Keine Erweiterungen von Dritten, die du ständig aktuell halten musst
+              - Sammlungen, Menüs und Formulare liegen als YAML-Dateien in deiner Versionsverwaltung
+          strengths:
+              - Ein riesiges Ökosystem aus Themes und Plugins
+              - Läuft bei praktisch jedem Hoster, oft mit einem Klick
+              - Sehr viele Entwickler, Agenturen und Anleitungen
+              - Shops, Communities und Mitgliederbereiche gibt es fertig
+          table:
+              - [Merkmal, ferrotta, WordPress]
+              - [Technik, Rust – ein übersetztes Programm, PHP mit MySQL oder MariaDB]
+              - [Eigene Inhaltstypen und Felder, Im Admin per Klick, Per Code oder Plugin]
+              - [Mehrsprachigkeit, 'Eingebaut: eine Website je Sprache', Über Plugins]
+              - [
+                    Bilder,
+                    'Zuschnitt, Fokuspunkt, WebP und AVIF eingebaut',
+                    'Bildgrößen eingebaut, Fokuspunkt über Plugins',
+                ]
+              - [Formulare für Besucher, Eingebaut, Über Plugins]
+              - [Freigaben vor der Veröffentlichung, Eingebaut, Über Plugins]
+              - [Themes und Plugins, Noch keine, Zehntausende]
+              - [Lizenz, MIT, GPL]
+          verdict: |-
+              <p>Wenn du einen Shop, ein Forum oder ein ganz bestimmtes Plugin brauchst, führt an WordPress kaum ein Weg vorbei. Wenn du eine Website mit klar strukturierten Inhalten baust und keine Lust hast, zwanzig Plugins aufeinander abzustimmen und aktuell zu halten, ist ferrotta der aufgeräumtere Weg.</p>
+  en:
+      title: ferrotta or WordPress?
+      data:
+          meta_title: 'ferrotta vs. WordPress: the alternative in Rust'
+          meta_description: 'WordPress or ferrotta? The comparison covers technology, fields, languages, forms, and license – and says honestly where WordPress is ahead.'
+          summary: WordPress has a plugin for everything. ferrotta goes the other way – few parts that fit together from the start, in a single program.
+          reasons:
+              - 'No plugin zoo: fields, forms, SEO, and several languages are built in'
+              - Structured content instead of running text with shortcodes
+              - 'One binary instead of PHP, a web server, and a database server'
+              - No third-party extensions you have to keep up to date all the time
+              - Collections, menus, and forms are YAML files in your version control
+          strengths:
+              - A huge ecosystem of themes and plugins
+              - Runs at practically every host, often with one click
+              - A great many developers, agencies, and tutorials
+              - Shops, communities, and member areas come ready-made
+          table:
+              - [Criterion, ferrotta, WordPress]
+              - [Technology, Rust – a compiled program, PHP with MySQL or MariaDB]
+              - [Custom content types and fields, By click in the admin, By code or plugin]
+              - [Several languages, 'Built in: one website per language', Through plugins]
+              - [
+                    Pictures,
+                    'Cropping, focal point, WebP and AVIF built in',
+                    'Sizes built in, focal point through plugins',
+                ]
+              - [Forms for visitors, Built in, Through plugins]
+              - [Approvals before publishing, Built in, Through plugins]
+              - [Themes and plugins, None yet, Tens of thousands]
+              - [License, MIT, GPL]
+          verdict: |-
+              <p>If you need a shop, a forum, or one particular plugin, there's hardly a way around WordPress. If you're building a website with clearly structured content and don't feel like tuning twenty plugins to each other and keeping them up to date, ferrotta is the tidier way.</p>
+- key: typo3
+  de:
+      title: ferrotta oder TYPO3?
+      data:
+          meta_title: 'ferrotta vs. TYPO3: schlanke Alternative'
+          meta_description: 'TYPO3 oder ferrotta? Der Vergleich zeigt Einrichtung, Mehrsprachigkeit, Freigaben, Betrieb und Lizenz – und für wen welches System die bessere Wahl ist.'
+          competitor: TYPO3
+          order: 2
+          summary: TYPO3 ist das Schwergewicht für große Organisationen. ferrotta ist das Leichtgewicht, das in fünf Minuten läuft und trotzdem mehrere Websites, Rollen und Freigaben mitbringt.
+          reasons:
+              - 'Schnell startklar: ein Binary oder ein Docker-Container'
+              - Felder und Inhaltstypen im Admin statt in Konfigurationsdateien
+              - Vorlagen in HTML mit Jinja statt Fluid und TypoScript
+              - Ein Admin, den Redakteure ohne Schulung verstehen
+              - 'Überschaubar: eine Dokumentation, die du an einem Nachmittag liest'
+          strengths:
+              - Jahrzehntelang erprobt in sehr großen Installationen
+              - Feine Rechte bis auf einzelne Seiten und Felder
+              - Großes Verzeichnis von Erweiterungen
+              - Viele spezialisierte Agenturen, gerade im deutschsprachigen Raum
+              - Versionen mit langfristiger Unterstützung
+          table:
+              - [Merkmal, ferrotta, TYPO3]
+              - [Technik, Rust – ein übersetztes Programm, PHP mit Datenbank]
+              - [Eigene Inhaltstypen und Felder, Im Admin per Klick, Per Konfiguration oder Erweiterung]
+              - [Vorlagen, HTML mit Jinja, Fluid und TypoScript]
+              - [Mehrere Websites und Sprachen, Eingebaut, Eingebaut]
+              - [Versionen und Freigaben, Eingebaut, Eingebaut]
+              - [Einarbeitung, 'Kurz: wenige Konzepte', 'Länger: viele Konzepte']
+              - [Erweiterungen, Noch keine, Großes Verzeichnis]
+              - [Lizenz, MIT, GPL]
+          verdict: |-
+              <p>Für das Portal einer Hochschule mit hundert Redakteuren und fein abgestuften Rechten ist TYPO3 eine sichere Bank. Für die Unternehmenswebsite, das Magazin oder die Produktseite in zwei Sprachen bist du mit ferrotta schneller am Ziel – und hast weniger zu betreiben.</p>
+  en:
+      title: ferrotta or TYPO3?
+      data:
+          meta_title: 'ferrotta vs. TYPO3: the lean alternative'
+          meta_description: 'TYPO3 or ferrotta? The comparison covers setup, languages, approvals, operations, and license – and which system suits whom.'
+          summary: TYPO3 is the heavyweight for large organizations. ferrotta is the lightweight that runs in five minutes and still brings several websites, roles, and approvals.
+          reasons:
+              - 'Ready quickly: one binary or one Docker container'
+              - Fields and content types in the admin instead of in configuration files
+              - Templates in HTML with Jinja instead of Fluid and TypoScript
+              - An admin editors understand without training
+              - 'Manageable: documentation you read in an afternoon'
+          strengths:
+              - Proven for decades in very large installations
+              - Fine-grained permissions down to single pages and fields
+              - A large directory of extensions
+              - Many specialized agencies, especially in German-speaking countries
+              - Versions with long-term support
+          table:
+              - [Criterion, ferrotta, TYPO3]
+              - [Technology, Rust – a compiled program, PHP with a database]
+              - [Custom content types and fields, By click in the admin, By configuration or extension]
+              - [Templates, HTML with Jinja, Fluid and TypoScript]
+              - [Several websites and languages, Built in, Built in]
+              - [Versions and approvals, Built in, Built in]
+              - [Learning curve, 'Short: few concepts', 'Longer: many concepts']
+              - [Extensions, None yet, A large directory]
+              - [License, MIT, GPL]
+          verdict: |-
+              <p>For a university's portal with a hundred editors and finely graded permissions, TYPO3 is a safe bet. For the company website, the magazine, or the product site in two languages, ferrotta gets you there faster – and leaves you less to operate.</p>
+- key: statamic
+  de:
+      title: ferrotta oder Statamic?
+      data:
+          meta_title: 'ferrotta vs. Statamic: Open Source ohne Pro'
+          meta_description: 'Statamic oder ferrotta? Beide kennen Sammlungen und Blueprints. Der Vergleich zeigt Unterschiede bei Technik, Mehrsprachigkeit, Freigaben und Lizenzkosten.'
+          competitor: Statamic
+          order: 3
+          summary: Statamic und ferrotta denken ähnlich – Sammlungen, Blueprints, Struktur in Dateien. Der Unterschied liegt in der Technik darunter und in der Lizenz.
+          reasons:
+              - 'Alles ist frei: Benutzer, Rollen, mehrere Websites, Versionen und API ohne Pro-Lizenz'
+              - 'Ein Binary statt PHP, Composer und Webserver'
+              - MIT-Lizenz ohne Preis pro Website
+              - Bilder mit Zuschnitt, Fokuspunkt, WebP und AVIF eingebaut
+          strengths:
+              - Ausgereift, mit sehr poliertem Control Panel
+              - Auch die Einträge liegen als Dateien im Repository
+              - Das gesamte Laravel- und PHP-Ökosystem steht offen
+              - Marktplatz mit Addons und Starter-Kits
+              - GraphQL neben der REST-API
+          table:
+              - [Merkmal, ferrotta, Statamic]
+              - [Technik, Rust – ein übersetztes Programm, PHP mit Laravel]
+              - [Inhalte, 'Struktur als YAML-Dateien, Einträge in SQLite oder MySQL', 'Dateien, wahlweise Datenbank']
+              - [Blueprints und Felder im Admin, Eingebaut, Eingebaut]
+              - [Mehrere Benutzer und Rollen, Eingebaut, In der Pro-Version]
+              - [Mehrere Websites und Sprachen, Eingebaut, In der Pro-Version]
+              - [Versionen, Eingebaut, In der Pro-Version]
+              - [API, 'Eingebaut: JSON, lesend', 'In der Pro-Version: REST und GraphQL']
+              - [Addons, Noch keine, Marktplatz]
+              - [Lizenz, 'MIT, alles frei', 'Core kostenlos, Pro kostenpflichtig']
+          verdict: |-
+              <p>Wer in der PHP- und Laravel-Welt zu Hause ist und Addons braucht, ist bei Statamic bestens aufgehoben. Wer dieselbe Art zu arbeiten ohne Lizenzkosten und ohne PHP-Stack möchte, findet sie in ferrotta.</p>
+  en:
+      title: ferrotta or Statamic?
+      data:
+          meta_title: 'ferrotta vs. Statamic: open source, no pro tier'
+          meta_description: 'Statamic or ferrotta? Both know collections and blueprints. The comparison shows the differences in technology, languages, approvals, and license costs.'
+          summary: Statamic and ferrotta think alike – collections, blueprints, structure in files. The difference is the technology underneath and the license.
+          reasons:
+              - 'Everything is free: users, roles, several websites, versions, and the API without a Pro license'
+              - 'One binary instead of PHP, Composer, and a web server'
+              - MIT license without a price per website
+              - Pictures with cropping, focal point, WebP and AVIF built in
+          strengths:
+              - Mature, with a very polished control panel
+              - Entries are files in the repository, too
+              - The whole Laravel and PHP ecosystem is open to you
+              - A marketplace with addons and starter kits
+              - GraphQL besides the REST API
+          table:
+              - [Criterion, ferrotta, Statamic]
+              - [Technology, Rust – a compiled program, PHP with Laravel]
+              - [Content, 'Structure as YAML files, entries in SQLite or MySQL', 'Files, optionally a database']
+              - [Blueprints and fields in the admin, Built in, Built in]
+              - [Several users and roles, Built in, In the Pro edition]
+              - [Several websites and languages, Built in, In the Pro edition]
+              - [Versions, Built in, In the Pro edition]
+              - [API, 'Built in: JSON, read-only', 'In the Pro edition: REST and GraphQL']
+              - [Addons, None yet, Marketplace]
+              - [License, 'MIT, everything free', 'Core free, Pro paid']
+          verdict: |-
+              <p>If you're at home in the PHP and Laravel world and need addons, Statamic takes good care of you. If you want the same way of working without license fees and without a PHP stack, you'll find it in ferrotta.</p>
+- key: strapi
+  de:
+      title: ferrotta oder Strapi?
+      data:
+          meta_title: 'ferrotta vs. Strapi: CMS mit Website-Ausgabe'
+          meta_description: 'Strapi oder ferrotta? Strapi ist rein headless, ferrotta bringt Templates und API mit. Der Vergleich zeigt Technik, Betrieb, Freigaben und Lizenz.'
+          competitor: Strapi
+          order: 4
+          summary: Strapi liefert Inhalte über eine API und überlässt dir die Website. ferrotta liefert beides – die fertige Website und eine API für alles, was du woanders baust.
+          reasons:
+              - 'Website inklusive: Vorlagen, Menüs, Suche, Sitemap, Feeds und Formulare'
+              - 'Ein Programm statt CMS-Server plus Frontend-Server'
+              - Freigaben und Versionen ohne kostenpflichtigen Plan
+              - Bilder in passender Größe je Abruf, mit Zuschnitt und Fokuspunkt
+          strengths:
+              - REST und GraphQL, auch schreibend
+              - Großer Marktplatz mit Plugins
+              - Frei wählbares Frontend – Next.js, Nuxt, App
+              - Große Community und gehostetes Angebot des Herstellers
+          table:
+              - [Merkmal, ferrotta, Strapi]
+              - [Technik, Rust – ein übersetztes Programm, Node.js]
+              - [Website-Ausgabe, 'Eingebaut: Vorlagen, Menüs, Suche, Sitemap', 'Keine: du baust ein eigenes Frontend']
+              - [API, 'JSON, nur lesend', 'REST und GraphQL, lesend und schreibend']
+              - [Inhaltstypen im Admin, Eingebaut, Eingebaut]
+              - [Bilder, 'Zuschnitt, Fokuspunkt, WebP und AVIF je Abruf', Feste Größen beim Hochladen]
+              - [Freigaben vor der Veröffentlichung, Eingebaut, In kostenpflichtigen Plänen]
+              - [Formulare für Besucher, Eingebaut, Über dein eigenes Frontend]
+              - [Lizenz, MIT, 'Community Edition frei, weitere Funktionen kostenpflichtig']
+          verdict: |-
+              <p>Wenn deine Inhalte vor allem in Apps oder in einem eigenen JavaScript-Frontend landen und dort auch geschrieben werden, ist Strapi die bessere Wahl. Wenn am Ende eine Website stehen soll, sparst du dir mit ferrotta das zweite System – und behältst die API für später.</p>
+  en:
+      title: ferrotta or Strapi?
+      data:
+          meta_title: 'ferrotta vs. Strapi: a CMS that renders websites'
+          meta_description: 'Strapi or ferrotta? Strapi is headless only, ferrotta comes with templates and an API. The comparison covers technology, operations, approvals, and license.'
+          summary: Strapi serves content through an API and leaves the website to you. ferrotta delivers both – the finished website and an API for everything you build elsewhere.
+          reasons:
+              - 'Website included: templates, menus, search, sitemap, feeds, and forms'
+              - 'One program instead of a CMS server plus a frontend server'
+              - Approvals and versions without a paid plan
+              - Pictures in the right size per request, with cropping and focal point
+          strengths:
+              - REST and GraphQL, also for writing
+              - A large marketplace of plugins
+              - Any frontend you like – Next.js, Nuxt, an app
+              - A large community and the maker's hosted offering
+          table:
+              - [Criterion, ferrotta, Strapi]
+              - [Technology, Rust – a compiled program, Node.js]
+              - [
+                    Website output,
+                    'Built in: templates, menus, search, sitemap',
+                    'None: you build a frontend of your own',
+                ]
+              - [API, 'JSON, read-only', 'REST and GraphQL, reading and writing']
+              - [Content types in the admin, Built in, Built in]
+              - [Pictures, 'Cropping, focal point, WebP and AVIF per request', Fixed sizes on upload]
+              - [Approvals before publishing, Built in, In paid plans]
+              - [Forms for visitors, Built in, Through your own frontend]
+              - [License, MIT, 'Community Edition free, further features paid']
+          verdict: |-
+              <p>If your content mostly ends up in apps or in a JavaScript frontend of your own, and is written there too, Strapi is the better choice. If there's to be a website in the end, ferrotta saves you the second system – and keeps the API for later.</p>

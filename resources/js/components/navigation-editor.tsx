@@ -708,7 +708,7 @@ function AddItem({ collections, onAddEntry, onAddList, onAddLink }: AddProps) {
                                             >
                                                 <span className="min-w-0 flex-1 truncate">{option.title}</span>
                                                 {!option.published && (
-                                                    <Badge variant="secondary">{t('entries.draft')}</Badge>
+                                                    <Badge variant="warning">{t('entries.draft')}</Badge>
                                                 )}
                                             </button>
                                         </li>

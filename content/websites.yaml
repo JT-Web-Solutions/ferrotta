@@ -1,0 +1,7 @@
+- handle: default
+  name: English
+  lang: en
+- handle: de
+  name: Deutsch
+  lang: de
+  url: /de

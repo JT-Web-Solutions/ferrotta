@@ -1,5 +1,5 @@
 //! Redirects send visitors who ask for an address that has no page on to another one: those an
-//! editor set up, and those CRUST makes itself when an entry's address changes.
+//! editor set up, and those ferrotta makes itself when an entry's address changes.
 
 use laravel::time::Timestamp;
 

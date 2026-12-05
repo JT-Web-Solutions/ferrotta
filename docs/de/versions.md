@@ -32,7 +32,7 @@ Wird ein geplanter Eintrag als Entwurf gespeichert, ist die Planung aufgehoben. 
 
 ## Der Verlauf eines Eintrags
 
-Die Karte **Versionen** neben dem Formular listet auf, was mit dem Eintrag passiert ist, das Neueste zuerst: wer ihn wann gespeichert, veröffentlicht, freigegeben oder abgelehnt hat. CRUST behält die letzten 50 Schritte jedes Eintrags.
+Die Karte **Versionen** neben dem Formular listet auf, was mit dem Eintrag passiert ist, das Neueste zuerst: wer ihn wann gespeichert, veröffentlicht, freigegeben oder abgelehnt hat. ferrotta behält die letzten 50 Schritte jedes Eintrags.
 
 Um zu einer früheren Version zurückzugehen, wähle den Pfeil daneben und bestätige mit **Diese Version wiederherstellen**. Die Felder des Eintrags erhalten die Werte dieser Version als Entwurf; live geht erst etwas, wenn du veröffentlichst. Der Slug bleibt, wie er jetzt ist.
 
@@ -40,7 +40,7 @@ Um zu einer früheren Version zurückzugehen, wähle den Pfeil daneben und best�
 
 Wähle das Vergleichen-Symbol neben einer Version. Es öffnet sich ein Bereich mit dieser Version rechts und der davor links, sodass du siehst, was der Schritt geändert hat. Wähle über jeder Seite eine andere Version, um zwei beliebige zu vergleichen.
 
-Aufgeführt werden nur die Felder, die sich unterscheiden. Entfernte Wörter sind links rot markiert und durchgestrichen, hinzugefügte rechts grün markiert. Formatierter Text wird nach dem verglichen, was er sagt, ohne seine Formatierung. Felder, die mehr als Text enthalten, etwa eine Galerie oder Inhaltsblöcke, werden als die Werte gezeigt, die CRUST für sie speichert.
+Aufgeführt werden nur die Felder, die sich unterscheiden. Entfernte Wörter sind links rot markiert und durchgestrichen, hinzugefügte rechts grün markiert. Formatierter Text wird nach dem verglichen, was er sagt, ohne seine Formatierung. Felder, die mehr als Text enthalten, etwa eine Galerie oder Inhaltsblöcke, werden als die Werte gezeigt, die ferrotta für sie speichert.
 
 ## Einen Freigabe-Workflow einrichten
 

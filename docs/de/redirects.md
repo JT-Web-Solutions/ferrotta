@@ -2,7 +2,7 @@
 
 Eine Weiterleitung schickt Besucher, die eine Adresse aufrufen, an eine andere weiter. Nutze sie, wenn eine Seite umgezogen ist, wenn du eine Seite entfernt hast und ihre Besucher an einem sinnvollen Ort landen sollen, oder um einer langen Adresse eine kurze zu geben. Auch Suchmaschinen folgen Weiterleitungen, eine umgezogene Seite behält also, was sie sich verdient hat.
 
-Öffne **Weiterleitungen** in der Seitenleiste, um die Weiterleitungen der [Website](websites.md) zu sehen, an der du gerade arbeitest. Du brauchst das Recht **Weiterleitungen verwalten**; siehe [Benutzer](users.md#was-eine-rolle-erlauben-kann). Die Rolle Redakteur, die CRUST mitbringt, hat es nicht.
+Öffne **Weiterleitungen** in der Seitenleiste, um die Weiterleitungen der [Website](websites.md) zu sehen, an der du gerade arbeitest. Du brauchst das Recht **Weiterleitungen verwalten**; siehe [Benutzer](users.md#was-eine-rolle-erlauben-kann). Die Rolle Redakteur, die ferrotta mitbringt, hat es nicht.
 
 ## Eine Weiterleitung anlegen
 
@@ -43,9 +43,9 @@ Eine Weiterleitung gilt nur dort, wo deine Website nichts zu zeigen hat. Hat ein
 
 Adressen unter `/admin` lassen sich nicht weiterleiten.
 
-## Weiterleitungen, die CRUST für dich anlegt
+## Weiterleitungen, die ferrotta für dich anlegt
 
-Wenn du den Slug eines veröffentlichten Eintrags änderst, ändert sich seine Adresse mit. CRUST legt dann eine dauerhafte Weiterleitung von der alten zur neuen Adresse an, in der Liste mit **Automatisch** markiert, damit Links und Lesezeichen weiter funktionieren. Das setzt eine Sammlung mit einer [Adresse auf der Website](site.md#einer-sammlung-eine-adresse-geben) voraus.
+Wenn du den Slug eines veröffentlichten Eintrags änderst, ändert sich seine Adresse mit. ferrotta legt dann eine dauerhafte Weiterleitung von der alten zur neuen Adresse an, in der Liste mit **Automatisch** markiert, damit Links und Lesezeichen weiter funktionieren. Das setzt eine Sammlung mit einer [Adresse auf der Website](site.md#einer-sammlung-eine-adresse-geben) voraus.
 
 - Weiterleitungen, die zur alten Adresse führten, führen jetzt direkt zur neuen.
 - Eine Weiterleitung weg von der neuen Adresse wird entfernt, weil dort jetzt die Seite des Eintrags liegt.
@@ -65,7 +65,7 @@ Um eine Weiterleitung zu finden, tippe einen Teil einer der beiden Adressen in *
 
 ## Adressen, die ins Leere führen
 
-CRUST merkt sich jede Adresse, die Besucher aufgerufen haben und für die es weder eine Seite noch eine Weiterleitung gibt. So eine Adresse stammt oft von einem alten Link auf einer anderen Website, einem Lesezeichen oder einer Seite, die du gelöscht hast.
+ferrotta merkt sich jede Adresse, die Besucher aufgerufen haben und für die es weder eine Seite noch eine Weiterleitung gibt. So eine Adresse stammt oft von einem alten Link auf einer anderen Website, einem Lesezeichen oder einer Seite, die du gelöscht hast.
 
 1. Wähle **Weiterleitungen** und dann **Nicht gefundene Seiten**. Die Zahl auf der Schaltfläche sagt, wie viele Adressen es sind.
 2. Die Liste zeigt zu jeder Adresse unter **Aufrufe**, wie oft sie aufgerufen wurde, und unter **Letzter Aufruf**, wann zuletzt. Die am häufigsten aufgerufene Adresse steht oben.

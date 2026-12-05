@@ -162,7 +162,7 @@ export interface SiteRedirect {
     source: string;
     target: string;
     status: 301 | 302;
-    /** Whether CRUST made the redirect itself, when an entry's address changed. */
+    /** Whether ferrotta made the redirect itself, when an entry's address changed. */
     automatic: boolean;
     hits: number;
     last_hit_at: string | null;

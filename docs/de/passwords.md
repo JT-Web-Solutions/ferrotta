@@ -17,13 +17,13 @@ Auf dem Gerät, das du gerade benutzt, bleibst du angemeldet. Jedes andere Gerä
 
 | Meldung | Was sie bedeutet |
 | --- | --- |
-| „Das aktuelle Passwort ist nicht korrekt.“ | **Aktuelles Passwort** stimmt nicht mit deinem Passwort überein. CRUST fragt danach, damit niemand dein Passwort von einem Gerät aus ändern kann, das du ungesperrt zurückgelassen hast. |
+| „Das aktuelle Passwort ist nicht korrekt.“ | **Aktuelles Passwort** stimmt nicht mit deinem Passwort überein. ferrotta fragt danach, damit niemand dein Passwort von einem Gerät aus ändern kann, das du ungesperrt zurückgelassen hast. |
 | „Mindestens 8 Zeichen verwenden.“ | Das neue Passwort ist zu kurz. |
 | „Die beiden Passwörter stimmen nicht überein.“ | **Neues Passwort** und **Neues Passwort bestätigen** unterscheiden sich. Gib beide noch einmal ein. |
 
 ## Ein vergessenes Passwort zurücksetzen
 
-So gehst du vor, wenn du dich nicht anmelden kannst. CRUST schickt dir per E-Mail einen Link, über den du ein neues Passwort wählst.
+So gehst du vor, wenn du dich nicht anmelden kannst. ferrotta schickt dir per E-Mail einen Link, über den du ein neues Passwort wählst.
 
 1. Wähle auf der Anmeldeseite **Passwort vergessen?**
 2. Gib deine E-Mail-Adresse ein und wähle **Link senden**.
@@ -35,10 +35,10 @@ Die E-Mail ist in der Sprache verfasst, die die Anmeldeseite zeigte, als du den 
 
 Ein paar Dinge solltest du wissen:
 
-- **Der Link funktioniert einmal und 60 Minuten lang.** Danach zeigt CRUST „Dieser Link ist ungültig oder abgelaufen.“ Wähle **Neuen Link anfordern**, um von vorn zu beginnen.
+- **Der Link funktioniert einmal und 60 Minuten lang.** Danach zeigt ferrotta „Dieser Link ist ungültig oder abgelaufen.“ Wähle **Neuen Link anfordern**, um von vorn zu beginnen.
 - **Ein neuerer Link ersetzt einen älteren.** Wenn du zweimal einen anforderst, funktioniert nur der Link in der neuesten E-Mail.
 - **Du kannst einmal pro Minute einen Link anfordern.** Forderst du früher erneut einen an, wird nichts versendet.
-- **Die Antwort ist immer dieselbe.** CRUST zeigt „Falls zu dieser E-Mail-Adresse ein Konto existiert, wurde ein Link zum Zurücksetzen gesendet.“, ob die Adresse zu einem Benutzer gehört oder nicht. So lässt sich über das Formular nicht herausfinden, wer ein Konto hat. Kommt keine E-Mail an, prüfe die Adresse auf Tippfehler und sieh in deinem Spam-Ordner nach.
+- **Die Antwort ist immer dieselbe.** ferrotta zeigt „Falls zu dieser E-Mail-Adresse ein Konto existiert, wurde ein Link zum Zurücksetzen gesendet.“, ob die Adresse zu einem Benutzer gehört oder nicht. So lässt sich über das Formular nicht herausfinden, wer ein Konto hat. Kommt keine E-Mail an, prüfe die Adresse auf Tippfehler und sieh in deinem Spam-Ordner nach.
 - **Das Zurücksetzen meldet dich überall ab.** Jedes Gerät, auf dem du angemeldet warst, fragt nach dem neuen Passwort.
 
 ### Es kommt gar keine E-Mail an
@@ -47,7 +47,7 @@ E-Mails zum Zurücksetzen erreichen einen Posteingang erst, wenn die Person, die
 
 ## Ein Passwort im Terminal setzen
 
-Wer Terminalzugriff auf den Server hat, kann für jeden Benutzer ein neues Passwort setzen, ohne das alte zu kennen und ohne E-Mail. Führe im Ordner von CRUST aus:
+Wer Terminalzugriff auf den Server hat, kann für jeden Benutzer ein neues Passwort setzen, ohne das alte zu kennen und ohne E-Mail. Führe im Ordner von ferrotta aus:
 
 ```sh
 cargo run -- user:password

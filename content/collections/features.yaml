@@ -1,0 +1,52 @@
+title:
+  de: Funktionen
+  en: Features
+route: /features/{slug}
+tabs:
+- title: {de: Inhalt, en: Content}
+  fields:
+  - {handle: tagline, type: text, required: true, label: {de: Kurzer Satz, en: Tagline}}
+  - handle: summary
+    type: textarea
+    required: true
+    label: {de: Zusammenfassung, en: Summary}
+    instructions: {de: Zwei bis drei Sätze für Übersichten und Suchmaschinen., en: Two or three sentences for overviews and search engines.}
+  - {handle: highlights, type: list, max: 8, label: {de: Das steckt drin, en: What's inside}}
+  - {handle: body, type: richtext, label: {de: Text, en: Text}}
+- title: {de: Bilder, en: Pictures}
+  fields:
+  - {handle: image, type: image, label: {de: Screenshot, en: Screenshot}}
+  - {handle: gallery, type: images, max: 6, label: {de: Weitere Screenshots, en: More screenshots}}
+  - handle: demo
+    type: select
+    label: {de: Vorführung, en: Demo}
+    instructions: {de: 'Eine animierte Vorführung des Admins, die auf der Seite Schritt für Schritt abläuft.', en: 'An animated demo of the admin that plays step by step on the page.'}
+    options:
+      field: {de: Feld anlegen, en: Add a field}
+      page: {de: Seite aus Blöcken bauen, en: Build a page from blocks}
+      translate: {de: Eintrag übersetzen, en: Translate an entry}
+      picture: {de: Bild zuschneiden, en: Crop a picture}
+- title: {de: Darstellung, en: Appearance}
+  fields:
+  - handle: icon
+    type: select
+    width: 33
+    label: {de: Symbol, en: Icon}
+    options:
+      layers: {de: Ebenen, en: Layers}
+      blocks: {de: Bausteine, en: Blocks}
+      globe: {de: Globus, en: Globe}
+      image: {de: Bild, en: Picture}
+      history: {de: Verlauf, en: History}
+      search: {de: Lupe, en: Magnifier}
+      form: {de: Formular, en: Form}
+      rss: {de: Feed, en: Feed}
+      plug: {de: Stecker, en: Plug}
+      shield: {de: Schild, en: Shield}
+      menu: {de: Menü, en: Menu}
+      rocket: {de: Rakete, en: Rocket}
+  - {handle: accent, type: color, width: 33, label: {de: Farbe, en: Color}}
+  - {handle: order, type: number, width: 33, label: {de: Reihenfolge, en: Order}}
+  - handle: featured
+    type: toggle
+    label: {de: Auf der Startseite zeigen, en: Show on the home page}

@@ -13,6 +13,7 @@ async fn a_published_entry_has_a_page_at_its_collections_route(app: Application)
                 .title("Hello world")
                 .slug("hello-world")
                 .published(true)
+                .template(Some("entry".to_owned()))
                 .data(json!({ "subtitle": "A first post", "body": "Some **bold** text.", "category": "news" }))
         })
         .create()
@@ -114,7 +115,7 @@ async fn the_entry_named_home_answers_at_the_top_of_the_site(app: Application) -
 
     let drawn = app::pages::draw("/", 1).await?.unwrap();
 
-    assert_eq!(drawn.template, "site.entry");
+    assert_eq!(drawn.template, "site.pages");
     assert_eq!(drawn.data.pointer("/entry/url"), Some(&json!("/")));
 
     Ok(())
@@ -207,7 +208,10 @@ async fn an_entry_can_choose_the_template_of_its_page(app: Application) -> larav
         .acting_as(&user)
         .await
         .assert_inertia()
-        .equals("templates", json!(["entry"]));
+        .equals(
+            "templates",
+            json!(["articles", "comparisons", "entry", "features", "pages"]),
+        );
 
     // The layout frames pages and is no page itself; other names must be files in the folder.
     for template in ["layout", "missing", "../app"] {
@@ -250,7 +254,7 @@ async fn a_page_falls_back_when_its_template_is_gone(app: Application) -> larave
 
     let drawn = app::pages::draw("/articles/hello", 1).await?.unwrap();
 
-    assert_eq!(drawn.template, "site.entry");
+    assert_eq!(drawn.template, "site.articles");
 
     Ok(())
 }
@@ -288,7 +292,7 @@ async fn a_collection_lists_its_published_entries_newest_first(app: Application)
 
     let drawn = app::pages::draw("/articles", 1).await?.unwrap();
 
-    assert_eq!(drawn.template, "site.list");
+    assert_eq!(drawn.template, "site.articles-list");
     assert_eq!(drawn.data.pointer("/collection/url"), Some(&json!("/articles")));
     assert_eq!(drawn.data.pointer("/entries/0/title"), Some(&json!("Article 12")));
     assert_eq!(
@@ -331,7 +335,7 @@ async fn a_list_without_entries_is_still_a_page(app: Application) -> laravel::Re
 
     let drawn = app::pages::draw("/articles", 1).await?.unwrap();
 
-    assert_eq!(drawn.template, "site.list");
+    assert_eq!(drawn.template, "site.articles-list");
     assert_eq!(drawn.data.pointer("/pagination/total"), Some(&json!(0)));
 
     Ok(())

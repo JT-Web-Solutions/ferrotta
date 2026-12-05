@@ -1,0 +1,49 @@
+favicon: 'Das Zeichen von ferrotta: ein F aus drei Bausteinen auf Terrakotta'
+og: 'ferrotta – The CMS built in Rust'
+de/dashboard: 'Das Dashboard des Admins mit Seitenleiste und Kacheln zu Sammlungen, Assets und Benutzern'
+en/dashboard: 'The admin dashboard with its sidebar and tiles for collections, assets, and users'
+de/collections: 'Die Liste der Sammlungen mit der Zahl ihrer Felder und Einträge'
+en/collections: 'The list of collections with the number of their fields and entries'
+de/blueprint: 'Der Blueprint einer Sammlung: Felder der Reihe nach und darunter die Auswahl der Feldtypen'
+en/blueprint: "A collection's blueprint: its fields in order, with the choice of field types below"
+de/blueprint-field: 'Die Einstellungen eines Feldes: Bezeichnungen, Hinweis, Breite, Pflichtfeld und Tab'
+en/blueprint-field: "A field's settings: labels, hint, width, required, and tab"
+de/entry: 'Ein Eintrag im Editor mit Tabs für Inhalt, Bilder, Darstellung und SEO'
+en/entry: 'An entry in the editor with tabs for content, pictures, appearance, and SEO'
+de/blocks: 'Die Blöcke der Startseite im Editor, eingeklappt und zum Verschieben bereit'
+en/blocks: "The home page's blocks in the editor, folded and ready to be dragged"
+de/blocks-add: 'Das Menü „Block hinzufügen“ mit allen Blocktypen der Seite'
+en/blocks-add: 'The “Add block” menu with all the kinds of block the page has'
+de/websites: 'Die Websites der Installation: English als Standard und Deutsch unter /de'
+en/websites: "The installation's websites: English as the default and Deutsch under /de"
+de/localize: 'Ein Eintrag der deutschen Website: Felder mit eigenem Wert lassen sich wieder vom Standard übernehmen'
+en/localize: "An entry on the German website: fields with a value of their own can take over the default's again"
+de/versions: 'Zwei Versionen einer Seite im Vergleich, die Unterschiede sind farbig markiert'
+en/versions: 'Two versions of a page compared, with the differences marked in color'
+de/seo: 'Der SEO-Tab eines Eintrags mit der Vorschau des Suchergebnisses'
+en/seo: "An entry's SEO tab with the preview of the search result"
+de/forms: 'Das Kontaktformular im Formular-Editor mit seinen Fragen'
+en/forms: 'The contact form in the form editor with its questions'
+de/submissions: 'Die Einsendungen des Kontaktformulars mit dem Knopf zum CSV-Export'
+en/submissions: "The contact form's submissions with the button for the CSV export"
+de/site-search: 'Die Suche auf der Website mit Treffern aus mehreren Sammlungen'
+en/site-search: "The website's search with results from several collections"
+de/api: 'Die Einstellungen der API mit Tokens und Webhooks'
+en/api: "The API's settings with tokens and webhooks"
+de/users: 'Die Liste der Benutzer mit ihren Rollen'
+en/users: 'The list of users with their roles'
+de/roles: 'Eine Rolle mit ihren Rechten für Einträge und weitere Inhalte'
+en/roles: 'A role with its permissions for entries and other content'
+de/activity: 'Das Aktivitätsprotokoll: wer wann was geändert hat'
+en/activity: 'The activity log: who changed what, and when'
+de/navigation: 'Das Hauptmenü im Menü-Editor mit Einträgen zum Verschieben'
+en/navigation: 'The main menu in the menu editor with items to drag'
+de/settings: 'Die Einstellungen des Seiten-Caches'
+en/settings: "The page cache's settings"
+de/backups: 'Die Backups der Installation mit Knöpfen zum Herunterladen und Wiederherstellen'
+en/backups: "The installation's backups with buttons to download and restore"
+de/assets: 'Die Assets der Installation als Raster von Bildern'
+en/assets: "The installation's assets as a grid of pictures"
+de/asset-edit: 'Ein Bild im Asset-Editor mit Beschreibung, Zuschnitt und Fokuspunkt'
+en/asset-edit: 'A picture in the asset editor with description, crop, and focal point'
+logo: 'Die Bildmarke von ferrotta: ein F aus drei Bausteinen mit grünem Punkt'

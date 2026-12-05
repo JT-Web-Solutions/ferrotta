@@ -44,17 +44,17 @@ If **Collections** says **No collections yet**, [create a collection](collection
 4. Under **Settings**, turn on **Published** when the entry is ready. See [Publish an entry](#publish-an-entry).
 5. Select **Save**.
 
-CRUST opens the saved entry so you can keep working on it. To leave without saving, select **Cancel**.
+ferrotta opens the saved entry so you can keep working on it. To leave without saving, select **Cancel**.
 
 If something is missing or not valid, nothing is saved. Each affected field shows a message in red, and a red dot marks every tab that has such a field; correct those fields and select **Save** again.
 
 ### The slug
 
-The slug is the entry's name in URLs, such as `about-us`. Leave **Slug** empty and CRUST makes it from the title: **About us** becomes `about-us`, and accented letters lose their accents, so **Größer** becomes `grosser`.
+The slug is the entry's name in URLs, such as `about-us`. Leave **Slug** empty and ferrotta makes it from the title: **About us** becomes `about-us`, and accented letters lose their accents, so **Größer** becomes `grosser`.
 
 To choose the slug yourself, enter it under **Settings**. A slug may contain lowercase letters, digits, and hyphens, and each slug can be used once per collection. Two collections may use the same slug.
 
-When you rename an entry later, its slug stays as it is, so addresses that already use it keep working. Change the slug by hand if you want it to follow the new title, or clear the field to have CRUST make a new one. When a published entry's slug changes, CRUST [redirects its old address](redirects.md#redirects-crust-creates-for-you) to the new one.
+When you rename an entry later, its slug stays as it is, so addresses that already use it keep working. Change the slug by hand if you want it to follow the new title, or clear the field to have ferrotta make a new one. When a published entry's slug changes, ferrotta [redirects its old address](redirects.md#redirects-ferrotta-creates-for-you) to the new one.
 
 ### Writing formatted text
 
@@ -142,7 +142,7 @@ Then select **Save**. The date and time you enter are in your own time zone, as 
 
 ### Scheduled entries
 
-An entry with a publication date in the future is **scheduled**: the list and the entry's page show **Scheduled for** with the date, and the entry stays unpublished until then. At that time CRUST publishes it on its own. You don't have to be signed in.
+An entry with a publication date in the future is **scheduled**: the list and the entry's page show **Scheduled for** with the date, and the entry stays unpublished until then. At that time ferrotta publishes it on its own. You don't have to be signed in.
 
 - To move the date, change **Publication date** and save.
 - To publish right away instead, clear **Publication date** and save.
@@ -150,7 +150,7 @@ An entry with a publication date in the future is **scheduled**: the list and th
 - Setting a future date on an entry that's already published unpublishes it until that date.
 
 > [!IMPORTANT]
-> Scheduled entries are published by CRUST's queue worker, the same background process that [sends email](email.md#keep-the-queue-worker-running). If it isn't running at the scheduled time, the entry stays scheduled and is published as soon as the worker starts again.
+> Scheduled entries are published by ferrotta's queue worker, the same background process that [sends email](email.md#keep-the-queue-worker-running). If it isn't running at the scheduled time, the entry stays scheduled and is published as soon as the worker starts again.
 
 Only published entries appear on [your website](site.md), and only when their collection has an address there. Drafts and scheduled entries stay hidden from visitors. Once an entry is published, **Show in frontend** opens its page in a new tab. You find the button next to the entry in the list and at the top right of the entry itself. When the collection has an [overview page](site.md#list-a-collections-entries), **Show overview in frontend** above the list opens it.
 
@@ -170,7 +170,7 @@ The link works for 7 days from the moment you opened the entry, and for this one
 
 Select **Live preview** at the top right of an entry to show its page next to the form. Whenever you pause typing, the page is drawn again with what the form holds, with the entry's template, exactly as visitors would see it. Nothing is saved for this: the website and the saved entry stay as they are until you save.
 
-On a narrow screen the page appears below the form instead of next to it. Select **Live preview** again to hide it. CRUST remembers your choice in this browser for the next entry you open.
+On a narrow screen the page appears below the form instead of next to it. Select **Live preview** again to hide it. ferrotta remembers your choice in this browser for the next entry you open.
 
 The live preview only draws what could be saved. While the form holds something that can't, such as an empty title or a required field without a value, the page keeps its earlier state, and a note below it says so. Save to see what's wrong.
 
@@ -192,7 +192,7 @@ In a collection whose entries have pages on your website, **Template** under **S
 
 **Save** and **Cancel** are at the top right of the page as well as below the form, so you don't have to scroll to the end of a long entry.
 
-Changes aren't saved automatically, and there's no warning when you leave the page with unsaved changes, so save before you move on. CRUST keeps no earlier versions of an entry; saving replaces what was there.
+Changes aren't saved automatically, and there's no warning when you leave the page with unsaved changes, so save before you move on. ferrotta keeps no earlier versions of an entry; saving replaces what was there.
 
 If two people edit the same entry at once, the one who saves last overwrites the other's changes.
 
@@ -209,7 +209,7 @@ If two people edit the same entry at once, the one who saves last overwrites the
 
 - Previewing a new entry before it's saved for the first time. Keeping changes to a published entry without publishing them needs [versions](versions.md) switched on for the collection.
 - Withdrawing a shared preview link before its 7 days are over, or choosing how long it works.
-- Filtering the list by who wrote an entry. CRUST doesn't record an entry's author; a **Users** field of your own isn't offered as a filter either.
+- Filtering the list by who wrote an entry. ferrotta doesn't record an entry's author; a **Users** field of your own isn't offered as a filter either.
 - Choosing entries across several pages of the list at once.
 - Scheduling a date on which an entry is unpublished again. Earlier versions of an entry are kept only in collections with [versions](versions.md) switched on.
 - Videos and other embedded content in rich text. Captions, a size of your choice, and text flowing around a picture aren't possible either.

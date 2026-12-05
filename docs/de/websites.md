@@ -19,7 +19,7 @@ Jede Installation hat eine Website, die **Standard**-Website. Solange sie die ei
 
 1. Wähle **Einstellungen** in der Seitenleiste, dann **Websites**, dann **Website hinzufügen**.
 2. Gib einen **Namen** ein, etwa `English`. Der Admin verwendet ihn überall, wo du zwischen Websites wählst.
-3. Prüfe das **Handle**. CRUST schlägt eines aus dem Namen vor. Es darf Kleinbuchstaben, Ziffern und Unterstriche enthalten und lässt sich später nicht ändern.
+3. Prüfe das **Handle**. ferrotta schlägt eines aus dem Namen vor. Es darf Kleinbuchstaben, Ziffern und Unterstriche enthalten und lässt sich später nicht ändern.
 4. Gib die **Sprache** als Sprachkürzel ein, etwa `en`, `de` oder `en-GB`. Es sagt Browsern und Suchmaschinen, in welcher Sprache die Seiten sind.
 5. Gib die **Adresse** ein; siehe [Adressen](#adressen).
 6. Wähle **Website hinzufügen**.
@@ -36,8 +36,8 @@ Die Adresse einer Website ist das, womit die Adressen all ihrer Seiten beginnen:
 | `https://example.fr` | Eine eigene Domain | `https://example.fr/blog/hello` |
 | `https://example.com/fr` | Ein Ordner nur einer Domain | `https://example.com/fr/blog/hello` |
 
-- Ein Pfad darf Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche enthalten. `/admin`, `/img`, `/storage`, `/build` und `/locale` sind von CRUST selbst belegt.
-- Für eine eigene Domain muss die Domain auf deinen Server zeigen, so wie deine Hauptdomain. Das richtet CRUST nicht ein.
+- Ein Pfad darf Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche enthalten. `/admin`, `/img`, `/storage`, `/build` und `/locale` sind von ferrotta selbst belegt.
+- Für eine eigene Domain muss die Domain auf deinen Server zeigen, so wie deine Hauptdomain. Das richtet ferrotta nicht ein.
 - Die Standard-Website hat keine Adresse zum Eintragen: Sie beantwortet jede Adresse, die keine andere Website beantwortet.
 
 ### Die Standard-Website ändern
@@ -61,7 +61,7 @@ Es gibt zwei Wege, und beide führen zum selben Ergebnis:
 - **Aus der Liste:** Wechsle zur Website und öffne eine Sammlung. Unter ihren Einträgen listet **Noch nicht auf „…“** die Einträge der Standard-Website auf, die die Website nicht hat. Wähle **Anlegen** neben einem davon.
 - **Aus dem Eintrag:** Öffne einen Eintrag der Standard-Website. Der Kasten **Websites** rechts zeigt jede Website; wähle **Anlegen** neben der gewünschten.
 
-CRUST legt einen Entwurf mit Titel und Slug des Originals an und öffnet ihn. Über den Kasten **Websites** springst du mit **Öffnen** zwischen den Fassungen eines Eintrags.
+ferrotta legt einen Entwurf mit Titel und Slug des Originals an und öffnet ihn. Über den Kasten **Websites** springst du mit **Öffnen** zwischen den Fassungen eines Eintrags.
 
 ### Ändern, was abweichen soll
 

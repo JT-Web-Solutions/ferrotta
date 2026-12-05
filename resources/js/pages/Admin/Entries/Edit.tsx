@@ -150,13 +150,13 @@ export default function Edit({
                     <>
                         <h2 className="text-2xl font-semibold tracking-tight">{entry.title}</h2>
                         {entry.published ? (
-                            <Badge>{t('entries.published')}</Badge>
+                            <Badge variant="success">{t('entries.published')}</Badge>
                         ) : entry.publish_at ? (
                             <Badge variant="outline">
                                 {t('entries.scheduled_for', { date: dates.format(new Date(entry.publish_at)) })}
                             </Badge>
                         ) : (
-                            <Badge variant="secondary">{t('entries.draft')}</Badge>
+                            <Badge variant="warning">{t('entries.draft')}</Badge>
                         )}
                         {versions?.review ? (
                             <Badge variant="outline">{t('entries.in_review')}</Badge>

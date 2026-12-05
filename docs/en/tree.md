@@ -31,7 +31,7 @@ The tree can be as deep as you like. With more than one [website](websites.md), 
 
 The [home page](site.md#the-home-page) stays at the top and can't have pages below it, since its address is `/`.
 
-If someone added or deleted a page while you were arranging, CRUST says so and loads the tree again instead of saving.
+If someone added or deleted a page while you were arranging, ferrotta says so and loads the tree again instead of saving.
 
 ## Create a page below another
 
@@ -45,7 +45,7 @@ An entry's form shows the pages above it below the **Slug**. To move the page el
 
 A page's address is made of the slugs of the pages above it and its own: `/services/design/logos`.
 
-- When you move a published page in the tree, or change the slug of a page above it, CRUST creates a permanent redirect from each old address to the new one. See [Redirects CRUST creates for you](redirects.md#redirects-crust-creates-for-you).
+- When you move a published page in the tree, or change the slug of a page above it, ferrotta creates a permanent redirect from each old address to the new one. See [Redirects ferrotta creates for you](redirects.md#redirects-ferrotta-creates-for-you).
 - When you delete a page, the pages below it move up to where it was, and their old addresses redirect.
 - When you turn the tree off, every page goes back to the top, to `/logos`, and the old addresses redirect. The arrangement is kept in case you turn the tree on again.
 
@@ -91,7 +91,7 @@ The pages below the current one, as on an overview of services:
 {% endfor %}
 ```
 
-The structured data CRUST writes for [search engines](seo.md#what-every-page-says-about-itself) names the pages above a page as its breadcrumbs.
+The structured data ferrotta writes for [search engines](seo.md#what-every-page-says-about-itself) names the pages above a page as its breadcrumbs.
 
 ## In the collection's file
 

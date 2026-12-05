@@ -1,6 +1,6 @@
 # Collections
 
-A collection is a group of entries that share the same fields, such as your pages or your articles. This page explains how to create a collection and choose its fields, which CRUST calls the collection's **blueprint**. To write the content itself, see [Entries](entries.md).
+A collection is a group of entries that share the same fields, such as your pages or your articles. This page explains how to create a collection and choose its fields, which ferrotta calls the collection's **blueprint**. To write the content itself, see [Entries](entries.md).
 
 > [!NOTE]
 > Creating, changing, and deleting collections and their fields needs the right **Manage collections**. Without it, you see the collections whose [entries](entries.md) your role may work on; see [Roles](users.md#roles).
@@ -13,16 +13,16 @@ Select **Collections** in the sidebar. The list shows every collection with its 
 - Select a collection's name to open its [entries](entries.md).
 - Select **Edit blueprint** to change its name and fields.
 
-CRUST comes with one collection, **Pages**, that you can change or delete.
+ferrotta comes with one collection, **Pages**, that you can change or delete.
 
 ## Create a collection
 
 1. Select **Collections** in the sidebar, then **New collection**.
 2. Enter a **Name** in English, such as `Articles`. The German name is optional; editors who use the admin in German see it instead.
-3. Check the **Handle**. CRUST suggests one from the English name.
+3. Check the **Handle**. ferrotta suggests one from the English name.
 4. Select **Create collection**.
 
-CRUST opens the new collection's blueprint so you can add its fields.
+ferrotta opens the new collection's blueprint so you can add its fields.
 
 The handle is the collection's short name in URLs and in storage. It may contain lowercase letters, digits, hyphens, and underscores, and two collections can't share one.
 
@@ -76,7 +76,7 @@ Nothing changes for editors until you save. To throw away what you changed, leav
 
 A few details worth knowing:
 
-- CRUST removes spaces and line breaks at the start and end of every text value.
+- ferrotta removes spaces and line breaks at the start and end of every text value.
 - **Rich text** keeps only harmless formatting. Scripts and other active content are removed when an entry is saved, and so are pictures that aren't [assets](assets.md).
 - **Number** accepts a decimal point or a decimal comma, so both `19.90` and `19,90` work.
 - **Entries** links to the entries of one collection, which may be the collection the field belongs to. An editor can also link drafts. When a linked entry is deleted later, the link stays stored and shows as a number until an editor removes it.
@@ -89,8 +89,8 @@ Select a field in the list to open or close its settings.
 
 | Setting | What it does |
 | --- | --- |
-| **Label** | The field's name in the entry form, in English and optionally in German. Without a label, CRUST makes one from the handle, so `published_on` becomes **Published On** |
-| **Handle** | The name the value is stored under: lowercase letters, digits, and underscores, unique within the collection. CRUST fills it in from the English label until you type one yourself |
+| **Label** | The field's name in the entry form, in English and optionally in German. Without a label, ferrotta makes one from the handle, so `published_on` becomes **Published On** |
+| **Handle** | The name the value is stored under: lowercase letters, digits, and underscores, unique within the collection. ferrotta fills it in from the English label until you type one yourself |
 | **Instructions** | A hint shown below the field, in English and optionally in German |
 | **Required** | Turn it on if entries can't be saved while the field is empty. A **Toggle** is always on or off, so it has no such setting |
 | **Width** | How much of the form's width the field takes: 25, 33, 50, 66, 75, or 100 %. See [Put fields side by side](#put-fields-side-by-side) |
@@ -122,7 +122,7 @@ For each choice, select **Add option** and fill in:
 
 | Setting | What it does |
 | --- | --- |
-| **Stored value** | What CRUST saves when the editor picks this option, such as `news`. Each value can be used once per field |
+| **Stored value** | What ferrotta saves when the editor picks this option, such as `news`. Each value can be used once per field |
 | **Text** | What the editor sees, in English and optionally in German. Without a text, the stored value is shown |
 
 The form lists the options in the order of this list. To change the order, drag an option by the handle at its left edge. A **Select** field needs at least one option.
@@ -227,7 +227,7 @@ Open the blueprint, change the **Name** in English or German, and select **Save*
 
 ## Collections as files
 
-Each collection is stored as a YAML file in the `content/collections` folder of your CRUST installation, named after its handle. The admin writes these files, and you can also edit them by hand or keep them in version control. A change to a file applies the next time a page in the admin loads.
+Each collection is stored as a YAML file in the `content/collections` folder of your ferrotta installation, named after its handle. The admin writes these files, and you can also edit them by hand or keep them in version control. A change to a file applies the next time a page in the admin loads.
 
 ```yaml
 title:
@@ -305,10 +305,10 @@ fields:
           max: 3
   ```
 
-- Use only letters, digits, hyphens, and underscores in the file name, and end it with `.yaml`. CRUST ignores every other file in the folder.
-- When you save a blueprint in the admin, CRUST rewrites the file. Comments in it are lost.
+- Use only letters, digits, hyphens, and underscores in the file name, and end it with `.yaml`. ferrotta ignores every other file in the folder.
+- When you save a blueprint in the admin, ferrotta rewrites the file. Comments in it are lost.
 
-To keep your content folder somewhere else, set `CONTENT_PATH` in your `.env` file. A relative path starts at CRUST's folder:
+To keep your content folder somewhere else, set `CONTENT_PATH` in your `.env` file. A relative path starts at ferrotta's folder:
 
 ```ini
 CONTENT_PATH=/var/www/my-site/content
@@ -324,7 +324,7 @@ Removing a picture from an entry, replacing it, or deleting the entry doesn't de
 
 ### When a file has a mistake
 
-If a file you edited by hand isn't valid, for example because of an unknown `type`, a `select` field without `options`, or a handle that's used twice, CRUST shows an error page instead of the collection. The **Collections** list shows the error too, until the file is fixed.
+If a file you edited by hand isn't valid, for example because of an unknown `type`, a `select` field without `options`, or a handle that's used twice, ferrotta shows an error page instead of the collection. The **Collections** list shows the error too, until the file is fixed.
 
 The error names the file and the problem, such as:
 
@@ -332,7 +332,7 @@ The error names the file and the problem, such as:
 `content/collections/articles.yaml` isn't a valid collection: the select field `category` needs `options`
 ```
 
-CRUST writes this message to its log. While `APP_DEBUG=true` is set in `.env`, the error page in the browser shows it too.
+ferrotta writes this message to its log. While `APP_DEBUG=true` is set in `.env`, the error page in the browser shows it too.
 
 ## What isn't possible yet
 

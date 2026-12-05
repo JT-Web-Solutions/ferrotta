@@ -1,10 +1,10 @@
 # Search engines
 
-CRUST tells search engines and social networks what each page of your site is about. Most of it happens without you doing anything. This page shows what your pages say about themselves, and how you change it for a single entry.
+ferrotta tells search engines and social networks what each page of your site is about. Most of it happens without you doing anything. This page shows what your pages say about themselves, and how you change it for a single entry.
 
 ## What every page says about itself
 
-The layout CRUST comes with writes this into the head of every page:
+The layout ferrotta comes with writes this into the head of every page:
 
 | What | What it's for |
 | --- | --- |
@@ -48,7 +48,7 @@ The [API](api.md) returns these values with an entry's other fields, under `meta
 
 Above the fields, **Search result preview** shows roughly how a search engine lists the page: its address, its title with the site's name, and its description. It changes while you type.
 
-Below it, CRUST counts the characters. Search engines show about 60 characters of a title and about 160 of a description, and cut off what's longer. The count turns amber when a text is longer than that. You can still save it.
+Below it, ferrotta counts the characters. Search engines show about 60 characters of a title and about 160 of a description, and cut off what's longer. The count turns amber when a text is longer than that. You can still save it.
 
 Search engines decide for themselves what they show. They may shorten a text or pick another passage from the page.
 
@@ -71,7 +71,7 @@ The list shows the pictures of every folder. Select the filter again to go back 
 
 ## Find addresses that lead nowhere
 
-A link to a page that no longer exists costs you visitors, and search engines stop following it. CRUST notes every address visitors asked for that has neither a page nor a redirect. See [Addresses that lead nowhere](redirects.md#addresses-that-lead-nowhere) for how to send them somewhere useful.
+A link to a page that no longer exists costs you visitors, and search engines stop following it. ferrotta notes every address visitors asked for that has neither a page nor a redirect. See [Addresses that lead nowhere](redirects.md#addresses-that-lead-nowhere) for how to send them somewhere useful.
 
 ## Pictures that load fast
 

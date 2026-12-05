@@ -106,7 +106,7 @@ export function EntriesPicker({ id, collection, max, value, invalid = false, onC
                                 {known[entryId]?.title ?? <span className="text-muted-foreground">#{entryId}</span>}
                             </span>
                             {known[entryId] && !known[entryId].published && (
-                                <Badge variant="secondary">{t('entries.draft')}</Badge>
+                                <Badge variant="warning">{t('entries.draft')}</Badge>
                             )}
                             <button
                                 type="button"
@@ -150,7 +150,7 @@ export function EntriesPicker({ id, collection, max, value, invalid = false, onC
                                         className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left outline-none hover:bg-muted focus-visible:bg-muted"
                                     >
                                         <span className="min-w-0 flex-1 truncate">{option.title}</span>
-                                        {!option.published && <Badge variant="secondary">{t('entries.draft')}</Badge>}
+                                        {!option.published && <Badge variant="warning">{t('entries.draft')}</Badge>}
                                     </button>
                                 </li>
                             ))}

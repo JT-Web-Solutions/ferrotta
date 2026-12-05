@@ -1,17 +1,17 @@
 # Installation
 
-This page takes you from a copy of CRUST's files to a running admin you can sign in to. You run a handful of commands in a terminal, from the folder that contains CRUST.
+This page takes you from a copy of ferrotta's files to a running admin you can sign in to. You run a handful of commands in a terminal, from the folder that contains ferrotta.
 
 ## What you need
 
 - **Rust** 1.99 or later
 - **Node.js** 22.18 or later
 
-You don't need a database server. CRUST keeps all of its data in a single file, `storage/app/database.sqlite`, which it creates for you.
+You don't need a database server. ferrotta keeps all of its data in a single file, `storage/app/database.sqlite`, which it creates for you.
 
-To run CRUST without Rust and Node.js, use its [Docker image or a ready-made download](packages.md) instead of this page.
+To run ferrotta without Rust and Node.js, use its [Docker image or a ready-made download](packages.md) instead of this page.
 
-## Set up CRUST
+## Set up ferrotta
 
 1. Install the packages the admin's interface is built from:
 
@@ -19,7 +19,7 @@ To run CRUST without Rust and Node.js, use its [Docker image or a ready-made dow
     npm install
     ```
 
-2. Create your settings file. CRUST reads its settings from a file named `.env`, and `.env.example` is a ready-made starting point:
+2. Create your settings file. ferrotta reads its settings from a file named `.env`, and `.env.example` is a ready-made starting point:
 
     ```sh
     cp .env.example .env
@@ -28,16 +28,16 @@ To run CRUST without Rust and Node.js, use its [Docker image or a ready-made dow
 3. Set up the installation:
 
     ```sh
-    cargo run -- crust:install
+    cargo run -- ferrotta:install
     ```
 
-    The first `cargo run` compiles CRUST, which takes a few minutes. Later runs start quickly.
+    The first `cargo run` compiles ferrotta, which takes a few minutes. Later runs start quickly.
 
     The command generates the application key, which protects sign-in sessions and cookies and is stored in your `.env` file. It creates the database, and then asks for your first user.
 
 ## Create your first user
 
-CRUST has no sign-up page, so nobody can register themselves. `crust:install` creates the first user, an administrator, and asks three questions:
+ferrotta has no sign-up page, so nobody can register themselves. `ferrotta:install` creates the first user, an administrator, and asks three questions:
 
 | Question | What to enter |
 | --- | --- |
@@ -45,13 +45,13 @@ CRUST has no sign-up page, so nobody can register themselves. `crust:install` cr
 | Email address | The address the user signs in with |
 | Password | The user's password. Nothing appears on screen while you type |
 
-When it prints `CRUST is installed.`, the user can sign in. To add more people later, see [Users](users.md).
+When it prints `ferrotta is installed.`, the user can sign in. To add more people later, see [Users](users.md).
 
 An installation that has no user yet also asks for one in the browser: instead of the sign-in page, `/admin` shows **Create the first user**, with fields for the name, the email address, and the password. Whoever fills it in first becomes the administrator, so don't leave a new installation reachable without a user.
 
-You may run `crust:install` again at any time. It brings the database up to date and leaves everything else as it is: an installation that has users gets no new one. To create another administrator from the terminal, run `cargo run -- user:create`.
+You may run `ferrotta:install` again at any time. It brings the database up to date and leaves everything else as it is: an installation that has users gets no new one. To create another administrator from the terminal, run `cargo run -- user:create`.
 
-## Start CRUST
+## Start ferrotta
 
 1. Build the admin's interface:
 
@@ -72,8 +72,8 @@ The server runs until you stop it with <kbd>Ctrl</kbd> + <kbd>C</kbd>.
 ## Next steps
 
 - **Email.** A fresh installation doesn't send email, so "forgot password" links don't reach anyone yet. See [Email](email.md).
-- **Going live.** `cargo run` is meant for your own computer. To run CRUST on a server, see [Running CRUST on a server](deployment.md).
-- **HTTPS.** If you put CRUST behind a web server that handles HTTPS, such as nginx, run that web server on the same machine. CRUST then recognizes the secure connection on its own.
+- **Going live.** `cargo run` is meant for your own computer. To run ferrotta on a server, see [Running ferrotta on a server](deployment.md).
+- **HTTPS.** If you put ferrotta behind a web server that handles HTTPS, such as nginx, run that web server on the same machine. ferrotta then recognizes the secure connection on its own.
 
 ## Something went wrong?
 
@@ -83,4 +83,4 @@ The server runs until you stop it with <kbd>Ctrl</kbd> + <kbd>C</kbd>.
 
 **`user:create` says "A user with the email address … already exists."** Each email address can belong to only one user. Run the command again with a different address.
 
-**You see an error about a missing table.** The database hasn't been created or is out of date. Run `cargo run -- crust:install`.
+**You see an error about a missing table.** The database hasn't been created or is out of date. Run `cargo run -- ferrotta:install`.

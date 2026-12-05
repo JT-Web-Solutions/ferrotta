@@ -1,14 +1,14 @@
 # Email
 
-This page is for the person who runs the site. It explains how to let CRUST send email, which it needs for [password reset links](passwords.md#reset-a-forgotten-password).
+This page is for the person who runs the site. It explains how to let ferrotta send email, which it needs for [password reset links](passwords.md#reset-a-forgotten-password).
 
-A fresh installation doesn't send email. Instead, CRUST writes each email, including its reset link, to the server's log output. That's enough to try things out on your own machine, but not for real users.
+A fresh installation doesn't send email. Instead, ferrotta writes each email, including its reset link, to the server's log output. That's enough to try things out on your own machine, but not for real users.
 
 Sending real email takes three steps: choose how to send, set the sender, and keep the queue worker running.
 
 ## Choose how to send
 
-CRUST can send in three ways. You choose one with `MAIL_MAILER` in your `.env` file, and restart CRUST after changing it.
+ferrotta can send in three ways. You choose one with `MAIL_MAILER` in your `.env` file, and restart ferrotta after changing it.
 
 | Way | Choose it when | `MAIL_MAILER` |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ MAIL_PASSWORD=your-mailbox-password
 | `MAIL_PASSWORD` | The mailbox's password. Some providers require a separate "app password" here |
 | `MAIL_ENCRYPTION` | Leave empty unless sending fails. See below |
 
-CRUST always encrypts the connection unless you tell it not to. It picks the method from the port: port `465` is encrypted from the start, and every other port starts unencrypted and upgrades with STARTTLS. If your provider uses an unusual combination, set `MAIL_ENCRYPTION` yourself:
+ferrotta always encrypts the connection unless you tell it not to. It picks the method from the port: port `465` is encrypted from the start, and every other port starts unencrypted and upgrades with STARTTLS. If your provider uses an unusual combination, set `MAIL_ENCRYPTION` yourself:
 
 | Value | Meaning |
 | --- | --- |
@@ -75,7 +75,7 @@ RESEND_API_KEY=your-api-key
 
 ## Set the sender
 
-Every email CRUST sends comes from one address:
+Every email ferrotta sends comes from one address:
 
 ```ini
 MAIL_FROM_ADDRESS=hello@example.com
@@ -87,7 +87,7 @@ The sender's name is your site's name, from `APP_NAME`.
 
 ## Keep the queue worker running
 
-CRUST hands emails to a background worker, so pages don't wait for the email provider. Run this alongside the server and keep it running:
+ferrotta hands emails to a background worker, so pages don't wait for the email provider. Run this alongside the server and keep it running:
 
 ```sh
 cargo run -- queue:work
@@ -97,7 +97,7 @@ Without it, emails wait in the queue and are sent as soon as the worker starts.
 
 ## Check that it works
 
-In the admin, select **Settings**, then **Email**, and use **Send test email**; see [Settings](settings.md#send-a-test-email). The page also shows which values CRUST read from `.env`.
+In the admin, select **Settings**, then **Email**, and use **Send test email**; see [Settings](settings.md#send-a-test-email). The page also shows which values ferrotta read from `.env`.
 
 Or send yourself a test email from the terminal:
 
@@ -115,7 +115,7 @@ If the command reports success but the reset emails from the sign-in page don't 
 
 | What you see | What to check |
 | --- | --- |
-| Nothing happens, and the worker shows nothing | The queue worker isn't running, or `MAIL_MAILER` is still `log`. CRUST only reads `.env` when it starts, so restart both the server and the worker after a change. |
+| Nothing happens, and the worker shows nothing | The queue worker isn't running, or `MAIL_MAILER` is still `log`. ferrotta only reads `.env` when it starts, so restart both the server and the worker after a change. |
 | "the SMTP mailer needs a server" | `MAIL_HOST` is empty. |
 | "the Mailgun mailer needs a domain and an API key" | `MAILGUN_DOMAIN` or `MAILGUN_SECRET` is empty. |
 | "`MAIL_ENCRYPTION` must be `tls`, `ssl`, `starttls`, or `none`" | `MAIL_ENCRYPTION` has another value. Empty it, or use one of the four. |

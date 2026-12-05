@@ -163,13 +163,14 @@ pub async fn stamps() -> laravel::Result<Stamps> {
 }
 
 /// Brings the content folder's files into the database, and says how many. What the database
-/// knows already stays as it is, deleted files included: the admin's word counts there.
-pub async fn import() -> laravel::Result<u64> {
-    let known: Vec<String> = ContentFile::query()
+/// knows already stays as it is, deleted files included: the admin's word counts there. Only
+/// when asked to overwrite does the folder win.
+pub async fn import(overwrite: bool) -> laravel::Result<u64> {
+    let known: BTreeMap<String, Option<String>> = ContentFile::query()
         .get()
         .await?
         .into_iter()
-        .map(|file| file.path)
+        .map(|file| (file.path, file.body))
         .collect();
     let mut found = Vec::new();
 
@@ -180,15 +181,22 @@ pub async fn import() -> laravel::Result<u64> {
     let mut imported = 0;
 
     for (path, file) in found {
-        if !known.contains(&path) {
-            let body = tokio::fs::read_to_string(&file).await?;
+        let body = tokio::fs::read_to_string(&file).await?;
 
-            create!(ContentFile {
-                path: &path,
-                body: Some(body)
-            })
-            .await?;
-            imported += 1;
+        match known.get(&path) {
+            None => {
+                create!(ContentFile {
+                    path: &path,
+                    body: Some(body)
+                })
+                .await?;
+                imported += 1;
+            }
+            Some(held) if overwrite && held.as_deref() != Some(body.as_str()) => {
+                keep(&path, Some(&body)).await?;
+                imported += 1;
+            }
+            Some(_) => {}
         }
     }
 

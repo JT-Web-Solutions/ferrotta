@@ -1,35 +1,35 @@
 # Docker and downloads
 
-CRUST comes ready-made in two forms, so you need neither Rust nor Node.js to run it: as a Docker image, and as a download for Linux and macOS. Both hold the same CRUST as a copy you build yourself.
+ferrotta comes ready-made in two forms, so you need neither Rust nor Node.js to run it: as a Docker image, and as a download for Linux and macOS. Both hold the same ferrotta as a copy you build yourself.
 
 ## Which one to choose
 
 | You want to | Use |
 | --- | --- |
-| Try CRUST out, or run it on a server that has Docker | [Docker](#run-crust-with-docker) |
-| Run CRUST on a Linux server without Docker | [The download](#download-crust) |
-| Change the site's stylesheet or CRUST itself | CRUST's source files, as described under [Installation](installation.md) |
+| Try ferrotta out, or run it on a server that has Docker | [Docker](#run-ferrotta-with-docker) |
+| Run ferrotta on a Linux server without Docker | [The download](#download-ferrotta) |
+| Change the site's stylesheet or ferrotta itself | ferrotta's source files, as described under [Installation](installation.md) |
 
-## Run CRUST with Docker
+## Run ferrotta with Docker
 
-### Start CRUST
+### Start ferrotta
 
 1. Create a folder for your installation and, in it, a file named `compose.yaml`:
 
     ```yaml
     services:
-        crust:
-            image: ghcr.io/jt-web-solutions/crust:latest
+        ferrotta:
+            image: ghcr.io/jt-web-solutions/ferrotta:latest
             restart: unless-stopped
             ports:
                 - '8000:8000'
             environment:
                 APP_URL: http://localhost:8000
             volumes:
-                - crust:/data
+                - ferrotta:/data
 
     volumes:
-        crust:
+        ferrotta:
     ```
 
 2. Start it from that folder:
@@ -42,9 +42,9 @@ CRUST comes ready-made in two forms, so you need neither Rust nor Node.js to run
 
 3. Open <http://localhost:8000/admin>. A new installation asks for its first user there: enter a name, an email address, and a password, and you're signed in as the administrator.
 
-The container runs everything CRUST consists of: the server, the queue worker, and the scheduler. There's nothing else to start.
+The container runs everything ferrotta consists of: the server, the queue worker, and the scheduler. There's nothing else to start.
 
-If the browser shows **400 Bad Request**, the address you opened isn't the one in `APP_URL`. CRUST answers only at that address, so set `APP_URL` to what you type into the browser, and run `docker compose up -d` again.
+If the browser shows **400 Bad Request**, the address you opened isn't the one in `APP_URL`. ferrotta answers only at that address, so set `APP_URL` to what you type into the browser, and run `docker compose up -d` again.
 
 ### Where your data lives
 
@@ -73,15 +73,15 @@ A setting in `compose.yaml` wins over the same setting in `/data/.env`. Leave `A
 
 ### Run a command
 
-Commands these pages show as `./crust-cms …` or `cargo run -- …` run inside the container:
+Commands these pages show as `./ferrotta …` or `cargo run -- …` run inside the container:
 
 ```sh
-docker compose exec crust crust-cms backup:create
+docker compose exec ferrotta ferrotta backup:create
 ```
 
 ### Use your own domain and HTTPS
 
-Put a web server in front of CRUST that owns your domain and handles HTTPS, and tell CRUST about both:
+Put a web server in front of ferrotta that owns your domain and handles HTTPS, and tell ferrotta about both:
 
 ```yaml
 environment:
@@ -89,9 +89,9 @@ environment:
     TRUSTED_PROXIES: '*'
 ```
 
-`TRUSTED_PROXIES` names the web server whose word CRUST takes about the visitor's address and the secure connection. `*` trusts whichever one calls CRUST, which is right when only your web server can reach the container: remove the `ports` entry, or change it to `127.0.0.1:8000:8000`, so the container isn't reachable from the internet directly. Instead of `*`, you may list addresses or networks, separated by commas, such as `172.16.0.0/12`.
+`TRUSTED_PROXIES` names the web server whose word ferrotta takes about the visitor's address and the secure connection. `*` trusts whichever one calls ferrotta, which is right when only your web server can reach the container: remove the `ports` entry, or change it to `127.0.0.1:8000:8000`, so the container isn't reachable from the internet directly. Instead of `*`, you may list addresses or networks, separated by commas, such as `172.16.0.0/12`.
 
-With Caddy as a second service in the same `compose.yaml`, without a `ports` entry for `crust`:
+With Caddy as a second service in the same `compose.yaml`, without a `ports` entry for `ferrotta`:
 
 ```yaml
 caddy:
@@ -100,14 +100,14 @@ caddy:
     ports:
         - '80:80'
         - '443:443'
-    command: caddy reverse-proxy --from example.com --to crust:8000
+    command: caddy reverse-proxy --from example.com --to ferrotta:8000
     volumes:
         - caddy:/data
 ```
 
 Add `caddy:` to the `volumes` at the end of the file as well.
 
-### Update CRUST
+### Update ferrotta
 
 1. [Back up](#back-up-a-container) the installation.
 2. Get the new image and start it:
@@ -117,14 +117,14 @@ Add `caddy:` to the `volumes` at the end of the file as well.
     docker compose up -d
     ```
 
-The container brings the database up to date when it starts. `latest` is always the newest release. To decide yourself when to update, name a version instead, such as `ghcr.io/jt-web-solutions/crust:0.2.1`.
+The container brings the database up to date when it starts. `latest` is always the newest release. To decide yourself when to update, name a version instead, such as `ghcr.io/jt-web-solutions/ferrotta:0.2.1`.
 
 ### Back up a container
 
-Backups work as described under [Back up your site](deployment.md#back-up-your-site): create them under **Settings** › **Backups**, or with `docker compose exec crust crust-cms backup:create`. They're kept in the volume, so copy them out of it:
+Backups work as described under [Back up your site](deployment.md#back-up-your-site): create them under **Settings** › **Backups**, or with `docker compose exec ferrotta ferrotta backup:create`. They're kept in the volume, so copy them out of it:
 
 ```sh
-docker compose cp crust:/data/storage/backups ./backups
+docker compose cp ferrotta:/data/storage/backups ./backups
 ```
 
 The container doesn't create backups on its own. Run `backup:create` from the crontab of the machine Docker runs on, or [send backups to an S3 bucket](deployment.md#send-backups-to-an-s3-bucket).
@@ -134,51 +134,51 @@ The container doesn't create backups on its own. Run `backup:create` from the cr
 The [templates](site.md#change-what-a-page-looks-like) of your site belong to the image. To change them, copy them out and put your copy in their place:
 
 ```sh
-docker compose cp crust:/app/resources ./resources
+docker compose cp ferrotta:/app/resources ./resources
 ```
 
-Then add `- ./resources:/data/resources` to the `volumes` of `crust` and run `docker compose up -d`. From then on, an update no longer brings new templates; copy them out again when a release changes them. Templates can use the styles CRUST's own templates use. Other styles need the stylesheet built again, which takes CRUST's source files.
+Then add `- ./resources:/data/resources` to the `volumes` of `ferrotta` and run `docker compose up -d`. From then on, an update no longer brings new templates; copy them out again when a release changes them. Templates can use the styles ferrotta's own templates use. Other styles need the stylesheet built again, which takes ferrotta's source files.
 
 ### Run the parts in separate containers
 
 One container that runs everything is the simplest. To run the parts apart, give each service of the same image and the same volume a `command`: `server`, `queue`, or `scheduler`. Start exactly one of each.
 
-## Download CRUST
+## Download ferrotta
 
 ### Get the download
 
-Open the [releases](https://github.com/JT-Web-Solutions/crust/releases) and download the file for your system from the newest one:
+Open the [releases](https://github.com/JT-Web-Solutions/ferrotta/releases) and download the file for your system from the newest one:
 
 | File | For |
 | --- | --- |
-| `crust-…-linux-x86_64.tar.gz` | Linux on Intel and AMD processors, which most servers have |
-| `crust-…-linux-aarch64.tar.gz` | Linux on ARM processors |
-| `crust-…-macos-aarch64.tar.gz` | A Mac with Apple silicon |
+| `ferrotta-…-linux-x86_64.tar.gz` | Linux on Intel and AMD processors, which most servers have |
+| `ferrotta-…-linux-aarch64.tar.gz` | Linux on ARM processors |
+| `ferrotta-…-macos-aarch64.tar.gz` | A Mac with Apple silicon |
 
-Each file comes with a `.sha256` file. `shasum -a 256 -c crust-…tar.gz.sha256` checks that your download arrived intact.
+Each file comes with a `.sha256` file. `shasum -a 256 -c ferrotta-…tar.gz.sha256` checks that your download arrived intact.
 
-### Set up CRUST
+### Set up ferrotta
 
 1. Unpack the file and go into its folder:
 
     ```sh
-    tar -xzf crust-0.2.1-linux-x86_64.tar.gz
-    cd crust-0.2.1
+    tar -xzf ferrotta-0.2.1-linux-x86_64.tar.gz
+    cd ferrotta-0.2.1
     ```
 
 2. Create your settings file and set up the installation:
 
     ```sh
     cp .env.example .env
-    ./crust-cms crust:install
+    ./ferrotta ferrotta:install
     ```
 
     The command generates the application key, creates the database, and asks for your first user, as described under [Create your first user](installation.md#create-your-first-user).
 
-3. Start CRUST:
+3. Start ferrotta:
 
     ```sh
-    ./crust-cms
+    ./ferrotta
     ```
 
 4. Open <http://localhost:8000/admin> and [sign in](signing-in.md).
@@ -195,17 +195,17 @@ xattr -dr com.apple.quarantine .
 
 1. [Back up](deployment.md#back-up-your-site) the installation.
 2. Download and unpack the new release next to your installation.
-3. Replace `crust-cms`, `public/`, `resources/`, and `docs/` in your installation with the new ones. Leave `content/`, `storage/`, and `.env` as they are. If you changed templates, bring your changes along.
-4. Bring the database up to date and start CRUST again:
+3. Replace `ferrotta`, `public/`, `resources/`, and `docs/` in your installation with the new ones. Leave `content/`, `storage/`, and `.env` as they are. If you changed templates, bring your changes along.
+4. Bring the database up to date and start ferrotta again:
 
     ```sh
-    ./crust-cms crust:install
+    ./ferrotta ferrotta:install
     ```
 
 ## What isn't possible yet
 
 - A download for Windows or for a Mac with an Intel processor. Use Docker there.
 - Running the download on Linux systems older than Ubuntu 22.04 or Debian 12. Use Docker there.
-- Installing CRUST with a package manager, such as Homebrew or apt.
-- Changing the site's stylesheet without CRUST's source files.
+- Installing ferrotta with a package manager, such as Homebrew or apt.
+- Changing the site's stylesheet without ferrotta's source files.
 - Backups on a schedule from within the container.

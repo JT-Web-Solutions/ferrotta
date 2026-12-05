@@ -1,0 +1,830 @@
+- key: collections
+  de:
+      title: Sammlungen & Felder
+      slug: sammlungen
+      data:
+          meta_title: 'Sammlungen & Felder: Inhalte frei modellieren'
+          meta_description: 'Baue Inhaltstypen im Admin aus 29 Feldtypen: Seiten, Artikel, Produkte. ferrotta speichert jede Sammlung als YAML-Datei, die du versionieren kannst.'
+          tagline: 'Dein Inhalt, deine Struktur. In Minuten zusammengeklickt.'
+          summary: 'Eine Sammlung bündelt Einträge mit denselben Feldern, etwa Seiten, Artikel oder Produkte. Du baust ihren Blueprint im Admin aus 29 Feldtypen, ziehst die Felder in Form und legst los. ferrotta schreibt alles als YAML-Datei mit, die du versionieren kannst.'
+          highlights:
+              - '29 Feldtypen, von Text über Galerie bis Tabelle'
+              - 'Felder per Drag-and-drop sortieren, nebeneinander setzen, in Tabs teilen'
+              - 'Jede Sammlung liegt als YAML-Datei in content/collections'
+              - 'Adresse, Übersichtsseite und Feed pro Sammlung mit einem Schalter'
+              - 'Einträge sofort oder zu einem Datum veröffentlichen'
+              - 'CSV-Import mit bis zu 2.000 Zeilen pro Datei'
+              - 'Listen durchsuchen, filtern und mehrere Einträge auf einmal ändern'
+          body: |
+              <h2>Erst die Struktur, dann der Inhalt</h2>
+              <p>Jeder Eintrag bringt Titel, Slug und Veröffentlichungsstatus schon mit. Alles andere bestimmst du: Im Blueprint wählst du unter <strong>Feld hinzufügen</strong> einen Feldtyp, gibst ihm Label und Hinweistext und markierst ihn bei Bedarf als Pflichtfeld. Für Redakteure ändert sich erst etwas, wenn du speicherst.</p>
+              <h2>29 Feldtypen, kein Bastelzwang</h2>
+              <p>Formatierter Text und Markdown, Zahl, Datum, Uhrzeit, Farbe, Auswahl, Bild, Galerie, Dateien, Link, Video, Tabelle, Code und mehr. Dazu Verknüpfungen zu anderen Einträgen, zu Begriffen und zu Benutzern, etwa für Autoren. Wiederholbare Gruppen halten Zeilen mit denselben Feldern, und Inhaltsblöcke machen aus einem Feld einen <a href="/de/features/page-builder">Page-Builder</a>.</p>
+              <h2>Ein Formular, das sich gut anfühlt</h2>
+              <ul>
+                <li>Gib Feldern eine Breite von 25 bis 100 %, und sie teilen sich eine Zeile.</li>
+                <li>Teile lange Formulare in Tabs wie „Inhalt“ und „SEO“.</li>
+                <li>Labels und Hinweise gibt es auf Englisch und optional auf Deutsch.</li>
+              </ul>
+              <h2>Vom Eintrag zur Seite</h2>
+              <p>Trag im Blueprint eine Adresse wie <code>/blog/{slug}</code> ein, und jeder veröffentlichte Eintrag hat eine Seite. Übersichtsseite, Feed und Seitenbaum schaltest du an derselben Stelle ein. Einträge gehen sofort live oder zu einem Datum, das du festlegst.</p>
+              <h2>Struktur als Datei</h2>
+              <p>Der Admin schreibt jede Sammlung als YAML-Datei. Du kannst sie von Hand bearbeiten und in die Versionsverwaltung legen. Bestehende Inhalte holst du per CSV-Import: Jede Zeile wird ein Eintrag, und wenn eine Zeile nicht passt, wird gar nichts importiert. Halbe Importe gibt es nicht.</p>
+          icon: layers
+          accent: '#b4472f'
+          order: 1
+          featured: true
+          demo: field
+          image: '@asset:blueprint'
+          gallery: ['@asset:blueprint-field', '@asset:entry', '@asset:collections']
+  en:
+      title: Collections & fields
+      data:
+          meta_title: 'Collections & fields: model your content freely'
+          meta_description: 'Build content types in the admin from 29 field types: pages, articles, products. ferrotta stores every collection as a YAML file you can version.'
+          tagline: 'Your content, your structure. Clicked together in minutes.'
+          summary: 'A collection groups entries that share the same fields, such as pages, articles, or products. You build its blueprint in the admin from 29 field types, drag the fields into shape, and start writing. ferrotta saves it all as a YAML file you can keep under version control.'
+          highlights:
+              - '29 field types, from text to gallery to table'
+              - 'Drag fields into order, put them side by side, split them into tabs'
+              - 'Every collection is a YAML file in content/collections'
+              - 'Address, overview page, and feed per collection, one switch each'
+              - 'Publish entries right away or on a date'
+              - 'CSV import with up to 2,000 rows per file'
+              - 'Search and filter lists, and change several entries at once'
+          body: |
+              <h2>Structure first, content second</h2>
+              <p>Every entry already has a title, a slug, and a publication status. The rest is up to you: in the blueprint, pick a field type under <strong>Add a field</strong>, give it a label and a hint, and mark it as required if it has to be filled in. Nothing changes for editors until you save.</p>
+              <h2>29 field types, no tinkering</h2>
+              <p>Rich text and Markdown, number, date, time, color, select, image, gallery, files, link, video, table, code, and more. Plus links to other entries, to terms, and to users, for an article's authors. Repeating groups hold rows of the same fields, and content blocks turn a single field into a <a href="/features/page-builder">page builder</a>.</p>
+              <h2>A form that feels right</h2>
+              <ul>
+                <li>Give fields a width from 25 to 100 % and they share a line.</li>
+                <li>Split a long form into tabs such as “Content” and “SEO”.</li>
+                <li>Labels and hints are written in English and, if you like, in German.</li>
+              </ul>
+              <h2>From entry to page</h2>
+              <p>Enter an address such as <code>/blog/{slug}</code> in the blueprint and every published entry gets a page. The overview page, the feed, and the page tree are switched on in the same place. Entries go live right away or on a date you set.</p>
+              <h2>Structure as a file</h2>
+              <p>The admin writes each collection as a YAML file. Edit it by hand or commit it to version control. Existing content arrives through a CSV import: every row becomes an entry, and if a single row doesn't fit, nothing is imported. No half-finished imports.</p>
+
+- key: page-builder
+  de:
+      title: Page-Builder mit Content-Blöcken
+      slug: page-builder
+      data:
+          meta_title: 'Page-Builder: Seiten aus Content-Blöcken bauen'
+          meta_description: 'Redakteure setzen Seiten aus Blöcken zusammen und sortieren sie per Drag-and-drop. Welche Blöcke es gibt und wie sie aussehen, legst du selbst fest.'
+          tagline: 'Seiten bauen wie mit Bausteinen. Nur ohne Chaos.'
+          summary: 'Mit einem Feld vom Typ Inhaltsblöcke setzen Redakteure eine Seite aus Bausteinen zusammen: Text, Galerie, Zitat, Formular. Welche Arten von Blöcken es gibt und welche Felder sie haben, legst du im Blueprint fest. So bleibt die Seite flexibel und trotzdem im Design.'
+          highlights:
+              - 'Eigene Blockarten mit eigenen Feldern, direkt im Admin angelegt'
+              - 'Blöcke hinzufügen, per Drag-and-drop sortieren, einklappen'
+              - 'Fast jeder Feldtyp funktioniert auch im Block'
+              - 'Formulare als Block frei zwischen anderen Inhalten platzieren'
+              - 'Live-Vorschau neben dem Formular, während du tippst'
+              - 'Im Template entscheidet block.type, was gezeichnet wird'
+          body: |
+              <h2>Du definierst die Bausteine</h2>
+              <p>Füge dem Blueprint ein Feld vom Typ <strong>Inhaltsblöcke</strong> hinzu und lege fest, welche Blockarten es gibt. Ein typisches Set: ein Textblock mit Überschrift und formatiertem Text, eine Galerie mit einem Bilder-Feld, ein Zitat mit Text und Autor. Eine Blockart darf auch gar keine Felder haben, zum Beispiel als Trennlinie.</p>
+              <h2>Redakteure bauen die Seite</h2>
+              <ul>
+                <li><strong>Block hinzufügen</strong> wählen und die Art aussuchen.</li>
+                <li>Blöcke am Griff in die gewünschte Reihenfolge ziehen.</li>
+                <li>Blöcke einklappen, damit eine lange Seite übersichtlich bleibt.</li>
+              </ul>
+              <p>Wenn du magst, begrenzt du die Zahl der Blöcke pro Eintrag oder machst mindestens einen Block zur Pflicht.</p>
+              <h2>Sehen, was passiert</h2>
+              <p>Die <strong>Live-Vorschau</strong> zeigt die Seite neben dem Formular. Sobald du beim Tippen pausierst, wird sie mit dem Template des Eintrags neu gezeichnet, genau so, wie Besucher sie sehen würden. Gespeichert wird dabei nichts.</p>
+              <h2>Volle Kontrolle im Template</h2>
+              <p>Ein Blockfeld kommt im Template als Liste an, in der Reihenfolge der Redaktion. Jeder Block nennt seine Art in <code>block.type</code> und bringt die Werte seiner Felder mit. Du entscheidest pro Art, welches HTML daraus wird. Das mitgelieferte Template zeigt die Felder jedes Blocks einfach untereinander, bis du der Sammlung ein eigenes gibst.</p>
+              <h2>Was Blöcke nicht können</h2>
+              <p>Blöcke in Blöcken oder in wiederholbaren Gruppen gibt es noch nicht, und eine Blockart gehört zu genau einem Feld. Die Felder selbst baust du wie in jeder <a href="/de/features/sammlungen">Sammlung</a>.</p>
+          icon: blocks
+          accent: '#8e3622'
+          order: 2
+          featured: true
+          demo: page
+          image: '@asset:blocks'
+          gallery: ['@asset:blocks-add']
+  en:
+      title: Page builder with content blocks
+      data:
+          meta_title: 'Page builder: build pages from content blocks'
+          meta_description: 'Editors assemble pages from blocks and sort them by drag and drop. Which blocks exist and what they look like is up to you.'
+          tagline: 'Build pages like stacking bricks. Minus the mess.'
+          summary: 'With a content blocks field, editors put a page together from pieces: text, gallery, quote, form. You decide in the blueprint which kinds of blocks exist and which fields each one has. Pages stay flexible and still stay on design.'
+          highlights:
+              - 'Your own kinds of blocks with their own fields, set up in the admin'
+              - 'Add blocks, drag them into order, fold them away'
+              - 'Nearly every field type works inside a block'
+              - 'Place forms as a block anywhere among other content'
+              - 'Live preview next to the form while you type'
+              - 'In the template, block.type decides what gets drawn'
+          body: |
+              <h2>You define the bricks</h2>
+              <p>Add a field of the type <strong>Content blocks</strong> to the blueprint and set up its kinds of blocks. A typical set: a text block with a heading and rich text, a gallery with an images field, a quote with a text and an author. A kind may have no fields at all, for a divider line, say.</p>
+              <h2>Editors build the page</h2>
+              <ul>
+                <li>Select <strong>Add block</strong> and choose the kind.</li>
+                <li>Drag blocks by their handle into the order you want.</li>
+                <li>Fold blocks away to keep an overview of a long page.</li>
+              </ul>
+              <p>If you like, limit how many blocks an entry may have, or require at least one.</p>
+              <h2>See what you're doing</h2>
+              <p>The <strong>live preview</strong> shows the page next to the form. Whenever you pause typing, it's drawn again with the entry's template, exactly as visitors would see it. Nothing is saved for this.</p>
+              <h2>Full control in the template</h2>
+              <p>A blocks field arrives in the template as a list, in the editor's order. Each block names its kind in <code>block.type</code> and carries the values of its fields. You decide per kind what HTML comes out. The stock template simply shows each block's fields one below the other until you give the collection a template of its own.</p>
+              <h2>What blocks can't do</h2>
+              <p>Blocks inside blocks or inside repeating groups aren't possible yet, and a kind of block belongs to exactly one field. The fields themselves are built as in any <a href="/features/collections">collection</a>.</p>
+
+- key: websites
+  de:
+      title: Mehrere Websites & Sprachen
+      slug: mehrere-websites
+      data:
+          meta_title: 'Mehrsprachiges CMS: mehrere Websites & Sprachen'
+          meta_description: 'Eine Installation, viele Websites: Englisch unter /, Deutsch unter /de oder eigene Domains. Übersetze Feld für Feld, hreflang und Sprachumschalter inklusive.'
+          tagline: 'Eine Installation, viele Websites. Zum Beispiel eine pro Sprache.'
+          summary: 'ferrotta liefert aus einer Installation mehrere Websites aus, etwa Deutsch und Englisch. Alle teilen sich Sammlungen, Felder und Templates, haben aber eigene Einträge, Menüs und globale Werte. Übersetzt wird Feld für Feld: Was du nicht änderst, folgt der Standard-Website.'
+          highlights:
+              - 'Websites als Ordner wie /de oder auf einer eigenen Domain'
+              - 'Felder übernehmen den Wert der Standard-Website, bis du sie änderst'
+              - 'Neue Sprachversionen starten als Entwurf'
+              - 'Sprachumschalter und hreflang-Links im mitgelieferten Layout'
+              - 'Eigene Menüs und globale Werte pro Website, wenn du sie brauchst'
+              - 'Rollen lassen sich auf einzelne Websites beschränken'
+              - 'Bilder und Dateien werden von allen Websites geteilt'
+          body: |
+              <h2>Website anlegen, fertig</h2>
+              <p>Unter <strong>Einstellungen</strong> › <strong>Websites</strong> gibst du Name, Sprache und Adresse ein. Die Adresse ist ein Ordner wie <code>/de</code> oder eine eigene Domain wie <code>https://example.fr</code>. Sobald es zwei Websites gibt, erscheint oben im Admin ein Menü, mit dem du zwischen ihnen wechselst.</p>
+              <h2>Übersetzen, ohne alles zu kopieren</h2>
+              <p>Du holst einen Eintrag der Standard-Website mit <strong>Anlegen</strong> auf eine andere Website. ferrotta erstellt einen Entwurf, in dem jedes Feld sagt, woher sein Wert kommt:</p>
+              <ul>
+                <li><strong>Übernommen:</strong> Das Feld zeigt den Wert der Standard-Website und folgt ihm, auch wenn er sich später ändert.</li>
+                <li><strong>Eigener Wert:</strong> Du klickst auf „Anpassen“ und trägst zum Beispiel die Übersetzung ein.</li>
+              </ul>
+              <p>Preise, Bilder oder Daten pflegst du so nur einmal. Und weil neue Versionen als Entwurf starten, geht nichts Unübersetztes versehentlich live.</p>
+              <h2>Ein Template für alle</h2>
+              <p>Templates werden geteilt. Adressen von Einträgen, Menüs und verlinkten Einträgen beginnen automatisch mit der Adresse der Website. Das mitgelieferte Layout zeigt einen Sprachumschalter und schreibt <code>hreflang</code>-Links in den Kopf der Seite, damit Suchmaschinen die Versionen zusammenbringen.</p>
+              <h2>Teams sauber trennen</h2>
+              <p>Eine <a href="/de/features/benutzer-und-rollen">Rolle</a> kann auf bestimmte Websites beschränkt sein. Wer nur die französische Website betreut, sieht dann auch nur diese.</p>
+              <h2>Gut zu wissen</h2>
+              <p>Felder, Sammlungen und Templates sind für alle Websites gleich. Einträge bringst du einzeln auf eine andere Website, noch nicht mehrere auf einmal.</p>
+          icon: globe
+          accent: '#3d4a52'
+          order: 3
+          featured: true
+          demo: translate
+          image: '@asset:websites'
+          gallery: ['@asset:localize']
+  en:
+      title: Multiple websites & languages
+      data:
+          meta_title: 'Multilingual CMS: multiple websites & languages'
+          meta_description: 'One installation, many websites: English at /, German at /de, or domains of their own. Translate field by field, with hreflang and a language switcher included.'
+          tagline: 'One installation, many websites. One per language, for example.'
+          summary: 'ferrotta serves several websites from one installation, such as German and English. They share collections, fields, and templates but have their own entries, menus, and global values. You translate field by field: whatever you leave alone follows the default website.'
+          highlights:
+              - 'Websites as a folder such as /de or on a domain of their own'
+              - "Fields take over the default website's value until you change them"
+              - 'New language versions start as drafts'
+              - 'Language switcher and hreflang links in the stock layout'
+              - 'Menus and global values of its own for a website, when you need them'
+              - 'Roles can be limited to single websites'
+              - 'Pictures and files are shared by all websites'
+          body: |
+              <h2>Add a website, done</h2>
+              <p>Under <strong>Settings</strong> › <strong>Websites</strong> you enter a name, a language, and an address. The address is a folder such as <code>/de</code> or a domain of its own such as <code>https://example.fr</code>. As soon as there are two websites, a menu at the top of the admin switches between them.</p>
+              <h2>Translate without copying everything</h2>
+              <p>Bring an entry of the default website to another website with <strong>Create</strong>. ferrotta makes a draft in which every field says where its value comes from:</p>
+              <ul>
+                <li><strong>Taken over:</strong> the field shows the default website's value and follows it, also when it changes later.</li>
+                <li><strong>Its own value:</strong> select “Change” and enter the translation, for example.</li>
+              </ul>
+              <p>Prices, pictures, or dates are maintained once. And because new versions start as drafts, nothing untranslated goes live by accident.</p>
+              <h2>One template for all</h2>
+              <p>Templates are shared. Addresses of entries, menus, and linked entries start with the website's address by themselves. The stock layout shows a language switcher and writes <code>hreflang</code> links into the page's head, so search engines know the versions belong together.</p>
+              <h2>Keep teams apart</h2>
+              <p>A <a href="/features/users-and-roles">role</a> can be limited to certain websites. Whoever looks after the French website sees only that one.</p>
+              <h2>Good to know</h2>
+              <p>Fields, collections, and templates are the same for every website. Entries are brought to another website one by one, not yet several at once.</p>
+
+- key: assets
+  de:
+      title: Bilder & Dateien
+      slug: assets
+      data:
+          meta_title: 'Bilder & Dateien: Zuschnitt, Fokuspunkt, WebP'
+          meta_description: 'Bilder einmal hochladen und überall verwenden: ferrotta schneidet zu, merkt sich den Fokuspunkt und liefert passende Größen als WebP oder AVIF aus.'
+          tagline: 'Einmal hochladen, überall verwenden. In der passenden Größe.'
+          summary: 'Unter Assets verwaltest du Bilder, Videos und PDFs in Ordnern und Containern, auf deinem Server oder in einem S3-Bucket. Bilder schneidest du im Admin zu und setzt einen Fokuspunkt. Deine Website liefert jedem Bildschirm eine passende WebP-Kopie.'
+          highlights:
+              - 'Bilder, Videos (MP4, WebM, MOV) und PDFs per Drag-and-drop hochladen'
+              - 'Ordner und Tags, ohne dass je ein Link bricht'
+              - 'Zuschnitt und Fokuspunkt direkt im Admin'
+              - 'Verkleinerte WebP-Kopien für jeden Bildschirm, auf Wunsch AVIF'
+              - 'Dateien ersetzen, Adresse und Verwendung bleiben'
+              - 'Speicher auf dem Server oder S3-kompatibel'
+              - 'Private Container mit Links zum Weitergeben, 7 Tage gültig'
+          body: |
+              <h2>Ordnung, die nichts kaputt macht</h2>
+              <p>Du lädst Dateien per Klick oder Drag-and-drop hoch, sortierst sie in Ordner und gibst ihnen Tags. Ordner gibt es nur im Admin: Die Adresse einer Datei enthält ihren Ordner nicht, also bricht Verschieben nie einen Link. Ein Eintrag merkt sich das Bild selbst, nicht seine Adresse. Unter <strong>Verwendet in</strong> siehst du, welche Einträge eine Datei zeigen.</p>
+              <h2>Zuschneiden, ohne das Original anzufassen</h2>
+              <p>Im Zuschnitt-Editor ziehst du einen Rahmen auf, frei oder in festen Formaten wie 16:9 und 1:1. Die hochgeladene Datei bleibt, wie sie ist. Mit dem <strong>Fokuspunkt</strong> markierst du die wichtigste Stelle, etwa ein Gesicht. Wo ein Template das Bild in eine andere Form schneidet, bleibt sie im Bild.</p>
+              <h2>Schnelle Bilder, automatisch</h2>
+              <p>Die Template-Funktion <code>picture()</code> schreibt ein Bild so, dass jeder Browser die kleinste Kopie lädt, die auf seinem Bildschirm noch scharf aussieht: als WebP, mit Breite und Höhe, und erst, wenn der Besucher in die Nähe scrollt. Die Beschreibung des Bildes landet als Alternativtext überall, wo es erscheint.</p>
+              <h2>Dein Speicher, deine Wahl</h2>
+              <ul>
+                <li>Ein Container liegt auf dem Server oder in einem S3-Bucket. Auch Anbieter mit S3-Protokoll funktionieren.</li>
+                <li>Private Container halten Dateien von Besuchern fern. Für Menschen ohne Konto kopierst du einen Link, der 7 Tage gilt.</li>
+                <li>SVG-Dateien werden beim Hochladen von Skripten befreit.</li>
+              </ul>
+              <h2>Optional: Bildbeschreibungen vorschlagen lassen</h2>
+              <p>Wenn du einen KI-Dienst mit OpenAI-kompatibler API einrichtest, schlägt ferrotta auf Knopfdruck eine Beschreibung für ein Bild vor. Ohne Einrichtung wird nichts irgendwohin gesendet, und gespeichert wird erst, wenn du es sagst.</p>
+          icon: image
+          accent: '#2f7d6d'
+          order: 4
+          featured: true
+          demo: picture
+          image: '@asset:assets'
+          gallery: ['@asset:asset-edit']
+  en:
+      title: Pictures & files
+      data:
+          meta_title: 'Pictures & files: crop, focal point, WebP'
+          meta_description: 'Upload a picture once and use it everywhere: ferrotta crops it, remembers the focal point, and serves fitting sizes as WebP or AVIF.'
+          tagline: 'Upload once, use everywhere. In the right size.'
+          summary: 'Under Assets you manage pictures, videos, and PDFs in folders and containers, on your server or in an S3 bucket. You crop pictures in the admin and set a focal point. Your website hands every screen a WebP copy that fits.'
+          highlights:
+              - 'Upload pictures, videos (MP4, WebM, MOV), and PDFs by drag and drop'
+              - 'Folders and tags, without ever breaking a link'
+              - 'Crop and focal point right in the admin'
+              - 'Resized WebP copies for every screen, AVIF if you ask for it'
+              - 'Replace a file and keep its address and its place in entries'
+              - 'Storage on your server or anything that speaks S3'
+              - 'Private containers with links to pass on, valid for 7 days'
+          body: |
+              <h2>Tidy, and nothing breaks</h2>
+              <p>Upload files with a click or by dragging them in, sort them into folders, and tag them. Folders exist in the admin only: a file's address doesn't contain its folder, so moving a file never breaks a link. An entry remembers the picture itself, not its address. <strong>Used in</strong> lists the entries that show a file.</p>
+              <h2>Crop without touching the original</h2>
+              <p>In the crop editor you draw a frame, freely or in fixed shapes such as 16:9 and 1:1. The uploaded file stays as it is. The <strong>focal point</strong> marks the most important spot, such as a face. Wherever a template cuts the picture to another shape, that spot stays in view.</p>
+              <h2>Fast pictures, by default</h2>
+              <p>The template function <code>picture()</code> writes a picture so that every browser loads the smallest copy that still looks sharp on its screen: in WebP, with its width and height, and only once the visitor scrolls near it. The picture's description becomes its alternative text wherever it appears.</p>
+              <h2>Your storage, your call</h2>
+              <ul>
+                <li>A container lives on your server or in an S3 bucket. Providers that speak the S3 protocol work too.</li>
+                <li>Private containers keep files away from visitors. For people without an account, copy a link that works for 7 days.</li>
+                <li>SVG files are cleaned of scripts while they're uploaded.</li>
+              </ul>
+              <h2>Optional: let a service suggest descriptions</h2>
+              <p>Set up an AI service with an OpenAI-compatible API and ferrotta suggests a description for a picture at the press of a button. Without that setup nothing is sent anywhere, and nothing is kept until you save.</p>
+
+- key: versions
+  de:
+      title: Versionen, Entwürfe & Freigaben
+      slug: versionen-und-freigaben
+      data:
+          meta_title: 'Versionen, Entwürfe & Freigabe-Workflows'
+          meta_description: 'Erst in Ruhe schreiben, dann freigeben: Entwürfe, vollständiger Verlauf mit Vergleich und Wiederherstellen sowie Freigaben in mehreren Schritten.'
+          tagline: 'Erst in Ruhe schreiben. Dann freigeben. Dann live.'
+          summary: 'Pro Sammlung schaltest du Versionen ein: Änderungen landen als Entwurf und gehen erst mit „Veröffentlichen“ live. Jeder Schritt steht im Verlauf, lässt sich vergleichen und zurückholen. Ein Freigabe-Workflow sorgt dafür, dass die richtigen Leute zustimmen, bevor etwas erscheint.'
+          highlights:
+              - 'Entwürfe für veröffentlichte Einträge, die Website bleibt unverändert'
+              - 'Verlauf mit den letzten 50 Schritten pro Eintrag'
+              - 'Zwei Versionen nebeneinander vergleichen, Wort für Wort markiert'
+              - 'Frühere Versionen als Entwurf wiederherstellen'
+              - 'Freigabe-Workflows mit mehreren Schritten, per Rolle oder Person'
+              - 'E-Mail an alle, die freigeben, und eine Liste im Dashboard'
+              - 'Vorschau-Link zum Teilen, ganz ohne Konto'
+          body: |
+              <h2>Entwurf speichern statt Daumen drücken</h2>
+              <p>Schalte im Blueprint <strong>Versionen und Entwürfe führen</strong> ein. Ab dann hat das Formular zwei Knöpfe: <strong>Entwurf speichern</strong> und <strong>Veröffentlichen</strong>. Du arbeitest an einem veröffentlichten Eintrag weiter, und deine Website zeigt die Live-Version, bis du veröffentlichst. Unveröffentlichte Änderungen sind im Formular und in der Liste markiert.</p>
+              <h2>Ein Verlauf, der wirklich hilft</h2>
+              <p>Die Karte <strong>Versionen</strong> zeigt, wer wann gespeichert, veröffentlicht, freigegeben oder abgelehnt hat. Im Vergleich stehen zwei Versionen nebeneinander: Entferntes ist rot und durchgestrichen, Neues grün. Mit einem Klick holst du eine frühere Version zurück, und zwar als Entwurf. Live geht erst etwas, wenn du es willst.</p>
+              <h2>Freigaben, wie dein Team arbeitet</h2>
+              <ol>
+                <li>Lege unter <strong>Freigaben</strong> einen Workflow an, etwa erst „Redaktion“, dann „Recht“.</li>
+                <li>Wähle pro Schritt Rollen oder einzelne Personen. Eine Freigabe genügt.</li>
+                <li>Weise den Workflow einer oder mehreren Sammlungen zu.</li>
+              </ol>
+              <p>Wer nicht direkt veröffentlichen darf, sieht <strong>Zur Freigabe einreichen</strong>. Die Prüfenden bekommen eine E-Mail und finden den Eintrag im Dashboard. Abgelehnt wird mit einer Notiz, die beim Autor landet.</p>
+              <h2>Vorschau für alle, die mitreden</h2>
+              <p>Die Vorschau zeigt Änderungen, die noch nicht live sind. Mit <strong>Vorschau teilen</strong> kopierst du einen Link, der 7 Tage gilt und kein Konto braucht. Ideal für Kunden, die einen Entwurf lesen sollen.</p>
+              <h2>Gut zu wissen</h2>
+              <p>Jeder Schritt braucht genau eine Freigabe, und Freigaben gibt es bisher nur für Einträge. Wer was im Admin getan hat, steht zusätzlich im <a href="/de/features/benutzer-und-rollen">Aktivitätsprotokoll</a>.</p>
+          icon: history
+          accent: '#9a6a12'
+          order: 5
+          featured: true
+          image: '@asset:versions'
+  en:
+      title: Versions, drafts & approvals
+      data:
+          meta_title: 'Versions, drafts & approval workflows'
+          meta_description: 'Write in peace, then approve: drafts, a complete history with comparison and restore, and approvals in several steps.'
+          tagline: 'Write in peace. Get it approved. Then go live.'
+          summary: 'Switch on versions per collection: changes are saved as a draft and go live only when someone publishes them. Every step lands in the history, where you compare and restore it. An approval workflow makes sure the right people say yes before anything appears.'
+          highlights:
+              - 'Drafts of published entries while the site stays as it is'
+              - 'A history of the last 50 steps of every entry'
+              - 'Compare two versions side by side, marked word by word'
+              - 'Restore an earlier version as a draft'
+              - 'Approval workflows with several steps, by role or by person'
+              - 'An email to everyone who approves, and a list on the dashboard'
+              - 'A preview link to share, no account needed'
+          body: |
+              <h2>Save a draft instead of crossing your fingers</h2>
+              <p>Turn on <strong>Keep versions and drafts</strong> in the blueprint. From then on the form has two buttons: <strong>Save draft</strong> and <strong>Publish</strong>. You keep working on a published entry, and your site shows the live version until you publish. Unpublished changes are marked in the form and in the list.</p>
+              <h2>A history that actually helps</h2>
+              <p>The <strong>Versions</strong> card shows who saved, published, approved, or rejected the entry, and when. The comparison puts two versions next to each other: what was removed is red and struck through, what was added is green. One click brings an earlier version back, as a draft. Nothing goes live until you say so.</p>
+              <h2>Approvals the way your team works</h2>
+              <ol>
+                <li>Create a workflow under <strong>Approvals</strong>, such as “Editorial” first and “Legal” second.</li>
+                <li>Choose roles or single people for each step. One approval is enough.</li>
+                <li>Give the workflow to one or several collections.</li>
+              </ol>
+              <p>People who can't publish directly see <strong>Submit for approval</strong>. The approvers get an email and find the entry on their dashboard. A rejection comes with a note that reaches the author.</p>
+              <h2>A preview for everyone with an opinion</h2>
+              <p>The preview shows changes that aren't live yet. <strong>Share preview</strong> copies a link that works for 7 days and needs no account. Handy for a client who is to read a draft.</p>
+              <h2>Good to know</h2>
+              <p>Each step needs exactly one approval, and approvals exist for entries only so far. Who did what in the admin is also recorded in the <a href="/features/users-and-roles">activity log</a>.</p>
+
+- key: seo
+  de:
+      title: SEO eingebaut
+      slug: seo
+      data:
+          meta_title: 'SEO eingebaut: Meta-Daten, Sitemap, JSON-LD'
+          meta_description: 'Titel, Beschreibung und Vorschaubild je Eintrag, dazu Sitemap, robots.txt, hreflang und strukturierte Daten – in ferrotta ganz ohne Plugin.'
+          tagline: 'Suchmaschinen verstehen deine Seiten. Ganz ohne Plugin.'
+          summary: 'ferrotta schreibt Canonical-Adressen, Open Graph und strukturierte Daten in jede Seite, dazu Sitemap und robots.txt. Jeder Eintrag hat einen SEO-Tab mit einer Vorschau des Suchergebnisses. Zwei Listen zeigen dir, wo es hakt: Bilder ohne Alternativtext und Adressen, die ins Leere führen.'
+          highlights:
+              - 'Canonical, Open Graph und X-Card auf jeder Seite'
+              - 'Strukturierte Daten (JSON-LD) mit Breadcrumbs und Artikeldaten'
+              - 'sitemap.xml und robots.txt ohne Einrichtung'
+              - 'SEO-Tab mit Vorschau des Suchergebnisses und Zeichenzähler'
+              - 'hreflang-Links zwischen deinen Sprachversionen'
+              - 'Liste aller Bilder ohne Alternativtext'
+              - 'Liste der Adressen, die ins Leere führen'
+          body: |
+              <h2>Das meiste passiert von allein</h2>
+              <p>Das mitgelieferte Layout schreibt in den Kopf jeder Seite, was Suchmaschinen und soziale Netzwerke wissen wollen: Titel und Beschreibung, die eine gültige Adresse der Seite, Open-Graph- und X-Card-Angaben und strukturierte Daten als JSON-LD. Einträge von Sammlungen mit Übersichtsseite oder Feed werden als Artikel beschrieben, mit Veröffentlichungs- und Änderungsdatum. <code>/sitemap.xml</code> und <code>/robots.txt</code> sind einfach da.</p>
+              <h2>Feinschliff pro Eintrag</h2>
+              <p>Jeder Eintrag einer Sammlung mit Adresse hat einen Tab <strong>SEO</strong>:</p>
+              <ul>
+                <li>eigener Titel und eigene Beschreibung für Suchmaschinen,</li>
+                <li>ein Bild für geteilte Links,</li>
+                <li>ein Schalter, der die Seite vor Suchmaschinen versteckt.</li>
+              </ul>
+              <p>Darüber zeigt die <strong>Vorschau des Suchergebnisses</strong>, wie die Seite ungefähr gelistet wird. Sie ändert sich beim Tippen, und ein Zähler warnt, wenn ein Text zu lang wird.</p>
+              <h2>Einmal für die ganze Website</h2>
+              <p>Unter <strong>Globals</strong> › <strong>Suchmaschinen</strong> pflegst du Seitenname, Standardbeschreibung, Bild, Icon und die Verifizierungscodes für Google und Bing. Trägst du ein, wer die Website betreibt, nennen die strukturierten Daten die Organisation und ihre Profile.</p>
+              <h2>Aufräumen leicht gemacht</h2>
+              <p>Unter Assets findest du mit einem Klick alle <a href="/de/features/assets">Bilder</a> ohne Alternativtext. Und ferrotta merkt sich jede Adresse, die Besucher aufrufen, obwohl dort nichts ist. Daraus machst du direkt eine <a href="/de/features/navigation-und-seitenbaum">Weiterleitung</a>.</p>
+              <h2>Ehrlich gesagt</h2>
+              <p>Keyword-Ampeln und Text-Scores gibt es nicht. Statistik-Skripte bindest du in deinem Layout selbst ein.</p>
+          icon: search
+          accent: '#1f5b4f'
+          order: 6
+          featured: true
+          image: '@asset:seo'
+  en:
+      title: SEO built in
+      data:
+          meta_title: 'SEO built in: meta data, sitemap, JSON-LD'
+          meta_description: 'Title, description, and preview picture per entry, plus sitemap, robots.txt, hreflang, and structured data – in ferrotta without any plugin.'
+          tagline: 'Search engines get your pages. No plugin required.'
+          summary: 'ferrotta writes canonical addresses, Open Graph, and structured data into every page, plus a sitemap and robots.txt. Every entry has an SEO tab with a search result preview. Two lists show where things are off: pictures without alternative text and addresses that lead nowhere.'
+          highlights:
+              - 'Canonical, Open Graph, and X card details on every page'
+              - 'Structured data (JSON-LD) with breadcrumbs and article dates'
+              - 'sitemap.xml and robots.txt with nothing to set up'
+              - 'SEO tab with a search result preview and character count'
+              - 'hreflang links between your language versions'
+              - 'A list of every picture without alternative text'
+              - 'A list of addresses that lead nowhere'
+          body: |
+              <h2>Most of it just happens</h2>
+              <p>The stock layout writes what search engines and social networks want to know into the head of every page: title and description, the page's one address, Open Graph and X card details, and structured data as JSON-LD. Entries of collections with an overview page or a feed are described as articles, with the dates they were published and last changed. <code>/sitemap.xml</code> and <code>/robots.txt</code> are simply there.</p>
+              <h2>Fine-tuning per entry</h2>
+              <p>Every entry of a collection with an address has an <strong>SEO</strong> tab:</p>
+              <ul>
+                <li>its own title and description for search engines,</li>
+                <li>a picture for shared links,</li>
+                <li>a switch that hides the page from search engines.</li>
+              </ul>
+              <p>Above them, the <strong>search result preview</strong> shows roughly how the page will be listed. It changes while you type, and a counter warns you when a text gets too long.</p>
+              <h2>Once for the whole site</h2>
+              <p>Under <strong>Globals</strong> › <strong>Search engines</strong> you set the site name, the default description, picture, and icon, and the verification codes for Google and Bing. Say who runs the website, and the structured data names the organization and its profiles.</p>
+              <h2>Cleaning up made easy</h2>
+              <p>Under Assets, one click finds every <a href="/features/assets">picture</a> without alternative text. And ferrotta notes every address visitors ask for that has nothing behind it. Turn one into a <a href="/features/navigation">redirect</a> right from the list.</p>
+              <h2>To be honest</h2>
+              <p>There are no keyword traffic lights and no text scores. Scripts for statistics go into your own layout.</p>
+
+- key: forms
+  de:
+      title: Formulare
+      slug: formulare
+      data:
+          meta_title: 'Formulare bauen: mehrseitig, mit Spam-Schutz'
+          meta_description: 'Kontakt- und Anfrageformulare im Admin zusammenklicken: mehrere Seiten, bedingte Fragen, Spam-Schutz, E-Mail-Benachrichtigung und CSV-Export.'
+          tagline: 'Kontakt, Anmeldung, Umfrage. Gebaut im Admin, nicht im Code.'
+          summary: 'Du baust Formulare im Admin aus Fragen, setzt sie auf eine Seite und liest unter Formulare, was Besucher geschickt haben. Mehrere Schritte, bedingte Fragen, Datei-Uploads, Bestätigungs-E-Mails und Webhooks sind dabei. Spam bleibt draußen.'
+          highlights:
+              - '13 Feldtypen, von Text über Bewertung bis Datei-Upload'
+              - 'Mehrseitige Formulare mit Fortschrittsbalken'
+              - 'Fragen, die erst nach einer bestimmten Antwort erscheinen'
+              - 'Benachrichtigung per E-Mail und Bestätigung an den Absender'
+              - 'Webhook für jede Einsendung, CSV-Export für alle'
+              - 'Unsichtbares Spam-Feld, optional Turnstile, hCaptcha oder reCAPTCHA'
+              - 'Als Feld, als Block, im Template oder auf einer eigenen Seite'
+          body: |
+              <h2>Fragen zusammenstellen</h2>
+              <p>Unter <strong>Formulare</strong> legst du ein Formular an und fügst Felder hinzu: Text, E-Mail, Telefon, Zahl, Datum, Auswahl, Optionsfelder, Checkboxen, Schalter für eine Einwilligung, Sternebewertung oder Datei-Upload. Reihenfolge und Breite bestimmst du wie in einem Blueprint. Besucher sehen das geänderte Formular, sobald du speicherst.</p>
+              <h2>Lange Formulare, kurze Wege</h2>
+              <ul>
+                <li>Jeder Tab ist eine Seite des Formulars. „Weiter“ prüft die Antworten, „Zurück“ verliert nichts.</li>
+                <li>Ein Feld kann auf eine frühere Antwort warten, mit Bedingungen wie „ist“, „ist nicht“ oder „ist beantwortet“.</li>
+                <li>Ein Upload-Feld nimmt eine Datei bis 10 MB entgegen, etwa einen Lebenslauf. Das Limit lässt sich ändern.</li>
+              </ul>
+              <h2>Wohin mit den Antworten?</h2>
+              <p>Einsendungen bleiben im Admin, wo du sie liest und als CSV exportierst. Zusätzlich benachrichtigt ferrotta bis zu zehn Adressen per E-Mail, schickt dem Absender eine Bestätigung mit Platzhaltern wie <code>{name}</code> und reicht jede Einsendung als JSON an einen Webhook weiter. Ein Formular schließt auf Wunsch nach einer bestimmten Zahl von Einsendungen oder nach einem letzten Tag.</p>
+              <h2>Auf die Seite damit</h2>
+              <p>Redakteure wählen ein Formular in einem Eintrag aus wie ein Bild, auch als Block im <a href="/de/features/page-builder">Page-Builder</a>. Jedes Formular hat außerdem eine eigene Seite unter <code>/forms/</code>, und im Template genügt <code>form("contact")</code>. Gesendet wird ohne Seitenwechsel, und ohne JavaScript funktioniert es trotzdem.</p>
+              <h2>Spam hat es schwer</h2>
+              <p>Jedes Formular hat ein Feld, das Menschen nicht sehen. Programme, die es ausfüllen, werden freundlich bedankt und verworfen. Reicht das nicht, schaltest du ein CAPTCHA von Cloudflare Turnstile, hCaptcha oder Google reCAPTCHA v2 dazu.</p>
+          icon: form
+          accent: '#b4472f'
+          order: 7
+          featured: false
+          image: '@asset:forms'
+          gallery: ['@asset:submissions']
+  en:
+      title: Forms
+      data:
+          meta_title: 'Build forms: multi-page, with spam protection'
+          meta_description: 'Click contact and inquiry forms together in the admin: several pages, conditional questions, spam protection, email notifications, and CSV export.'
+          tagline: 'Contact, signup, survey. Built in the admin, not in code.'
+          summary: 'You build forms in the admin from questions, put them on a page, and read what visitors sent under Forms. Several steps, conditional questions, file uploads, confirmation emails, and webhooks are included. Spam stays outside.'
+          highlights:
+              - '13 field types, from text to rating to file upload'
+              - 'Multi-page forms with a progress bar'
+              - 'Questions that show only after a certain answer'
+              - 'Email notifications and a confirmation to the sender'
+              - 'A webhook for every submission, a CSV export for all of them'
+              - 'Hidden spam field, plus Turnstile, hCaptcha, or reCAPTCHA if you like'
+              - 'As a field, as a block, in a template, or on a page of its own'
+          body: |
+              <h2>Put the questions together</h2>
+              <p>Create a form under <strong>Forms</strong> and add fields: text, email, phone, number, date, select, radio buttons, checkboxes, a toggle for a consent, a star rating, or a file upload. Order and width work as in a blueprint. Visitors see the changed form as soon as you save.</p>
+              <h2>Long forms, short trips</h2>
+              <ul>
+                <li>Each tab is one page of the form. “Next” checks the answers, “Back” loses nothing.</li>
+                <li>A field can wait for an earlier answer, with conditions such as “is”, “is not”, or “is answered”.</li>
+                <li>An upload field takes one file of up to 10 MB, such as a CV. The limit can be changed.</li>
+              </ul>
+              <h2>Where do the answers go?</h2>
+              <p>Submissions are kept in the admin, where you read them and export them as CSV. On top of that, ferrotta notifies up to ten addresses by email, sends the visitor a confirmation with placeholders such as <code>{name}</code>, and passes every submission on to a webhook as JSON. If you like, a form closes after a number of submissions or after a last day.</p>
+              <h2>Onto the page</h2>
+              <p>Editors choose a form in an entry the way they choose a picture, also as a block in the <a href="/features/page-builder">page builder</a>. Every form also has a page of its own under <code>/forms/</code>, and in a template <code>form("contact")</code> is all it takes. Answers are sent without leaving the page, and it still works without JavaScript.</p>
+              <h2>Spam has a hard time</h2>
+              <p>Every form has a field people can't see. Programs that fill it in are thanked politely and thrown away. If that's not enough, add a CAPTCHA by Cloudflare Turnstile, hCaptcha, or Google reCAPTCHA v2.</p>
+
+- key: search-and-feeds
+  de:
+      title: Suche & Feeds
+      slug: suche-und-feeds
+      data:
+          meta_title: 'Website-Suche & RSS-Feeds ohne Zusatzdienst'
+          meta_description: 'Die Volltextsuche läuft direkt in deiner Datenbank, auf Wunsch mit Meilisearch. Dazu gibt es Feeds je Sammlung und Suchvorschläge beim Tippen.'
+          tagline: 'Eine Suche, die einfach da ist. Und Feeds für treue Leser.'
+          summary: 'Jede Website hat eine Suche unter /search, ganz ohne Einrichtung. Sie macht schon beim Tippen Vorschläge und läuft in ferrottas eigener Datenbank. Wer mehr braucht, hängt Meilisearch oder Typesense an. Pro Sammlung gibt es auf Wunsch einen Atom-Feed.'
+          highlights:
+              - 'Suche unter /search, sofort einsatzbereit'
+              - 'Vorschläge beim Tippen ab dem zweiten Buchstaben'
+              - 'Durchsucht Titel und Texte, auch in Gruppen und Blöcken'
+              - 'Treffer im Titel zuerst, dann nach Häufigkeit und Aktualität'
+              - 'Optional Meilisearch oder Typesense, mit Rückfall auf die Datenbank'
+              - 'Atom-Feed pro Sammlung mit den 30 neuesten Einträgen'
+              - 'Jede Website sucht und abonniert ihre eigenen Inhalte'
+          body: |
+              <h2>Suchen ohne Setup</h2>
+              <p>Das mitgelieferte Layout zeigt oben auf jeder Seite ein Suchfeld. Gefunden wird jeder veröffentlichte Eintrag, dessen Sammlung eine Adresse hat: über seinen Titel und den Inhalt seiner Textfelder, ob einzeilig, mehrzeilig, formatiert oder Markdown, auch in wiederholbaren Gruppen und Inhaltsblöcken. Ein Wortteil genügt: <code>bak</code> findet „baking“. Entwürfe und geplante Einträge bleiben verborgen.</p>
+              <h2>Vorschläge beim Tippen</h2>
+              <p>Ab dem zweiten Buchstaben erscheinen unter dem Suchfeld die sechs besten Treffer mit Titel und Sammlung. Pfeiltasten und Enter funktionieren. Die Vorschläge kommen als JSON, also kann auch dein eigenes Skript sie nutzen.</p>
+              <h2>Immer aktuell</h2>
+              <p>Die Suche folgt jeder Änderung im Admin: veröffentlichen, bearbeiten, zurückziehen, löschen. Nur wenn du Dateien oder die Datenbank von Hand geändert hast, baust du sie unter <strong>Einstellungen</strong> › <strong>Suche</strong> oder mit <code>search:rebuild</code> neu auf.</p>
+              <h2>Wenn es mehr sein darf</h2>
+              <p>Ein Suchdienst wie Meilisearch oder Typesense verzeiht Tippfehler und bleibt auch bei vielen tausend Seiten schnell. Du trägst ihn in <code>.env</code> ein und baust die Suche einmal neu auf. Ist der Dienst nicht erreichbar, antwortet ferrotta aus der eigenen Datenbank. Die Suche fällt also nicht aus.</p>
+              <h2>Feeds für Sammlungen</h2>
+              <p>Schalte im Blueprint <strong>Feed</strong> ein, und die Sammlung bietet ihre 30 neuesten veröffentlichten Einträge als Atom-Feed an, etwa unter <code>/blog/feed.xml</code>. Das mitgelieferte Layout nennt jeden Feed im Kopf der Seite, damit Feedreader ihn finden. Aussehen von Suche und Ergebnisseite bestimmst du in den Templates.</p>
+          icon: rss
+          accent: '#8e3622'
+          order: 8
+          featured: false
+          image: '@asset:site-search'
+  en:
+      title: Search & feeds
+      data:
+          meta_title: 'Site search & RSS feeds without extra services'
+          meta_description: 'Full-text search runs right in your database, or with Meilisearch if you like. Add feeds per collection and suggestions while typing.'
+          tagline: "A search that's simply there. And feeds for loyal readers."
+          summary: "Every website has a search at /search with no setup at all. It suggests matches while visitors type and runs in ferrotta's own database. If you need more, plug in Meilisearch or Typesense. Each collection can offer an Atom feed."
+          highlights:
+              - 'Search at /search, ready from the start'
+              - 'Suggestions while typing, from the second letter on'
+              - 'Searches titles and texts, inside groups and blocks too'
+              - 'Matches in the title first, then by frequency and date'
+              - 'Meilisearch or Typesense if you like, falling back to the database'
+              - 'An Atom feed per collection with the 30 newest entries'
+              - 'Each website searches and feeds its own content'
+          body: |
+              <h2>Search without setup</h2>
+              <p>The stock layout shows a search field at the top of every page. It finds every published entry whose collection has an address: by its title and by the text of its text, textarea, rich text, and Markdown fields, including those inside repeating groups and content blocks. Part of a word is enough: <code>bak</code> finds “baking”. Drafts and scheduled entries stay hidden.</p>
+              <h2>Suggestions while typing</h2>
+              <p>From the second letter on, the six best matches appear below the search field with their titles and collections. Arrow keys and Enter work. The suggestions arrive as JSON, so a script of your own can use them too.</p>
+              <h2>Always up to date</h2>
+              <p>The search follows every change in the admin: publishing, editing, unpublishing, deleting. Only after you changed files or the database by hand do you rebuild it, under <strong>Settings</strong> › <strong>Search</strong> or with <code>search:rebuild</code>.</p>
+              <h2>When you want more</h2>
+              <p>A search service such as Meilisearch or Typesense forgives typing mistakes and stays fast with many thousands of pages. Add it to <code>.env</code> and rebuild the search once. Whenever the service can't be reached, ferrotta answers from its own database, so the search keeps working.</p>
+              <h2>Feeds for collections</h2>
+              <p>Turn on <strong>Feed</strong> in the blueprint and the collection offers its 30 newest published entries as an Atom feed, such as <code>/blog/feed.xml</code>. The stock layout names every feed in the page's head, so feed readers find it. How the search and its results look is up to your templates.</p>
+
+- key: api
+  de:
+      title: API & Webhooks
+      slug: api
+      data:
+          meta_title: 'Headless CMS: REST-API, Tokens & Webhooks'
+          meta_description: 'Nutze ferrotta headless: Die REST-API liefert veröffentlichte Inhalte mit Filtern und Sortierung, Tokens regeln den Zugriff, Webhooks melden Änderungen.'
+          tagline: 'Headless, wenn du willst. JSON rein ins eigene Frontend.'
+          summary: 'Die JSON-API gibt aus, was auch Besucher sehen könnten: veröffentlichte Einträge, Menüs, Globals und Begriffe. Tokens regeln den Zugang, Filter grenzen ein, Webhooks melden Änderungen. Entwürfe zeigst du über Vorschau-Tokens in deinem eigenen Frontend.'
+          highlights:
+              - 'Nur-Lese-API unter /api/v1 mit JSON-Antworten'
+              - 'Ein Token pro Anwendung, jederzeit einzeln löschbar'
+              - 'Filtern, sortieren, blättern und nur bestimmte Felder holen'
+              - 'Adresse rein, Inhalt raus: /addresses löst Pfade auf'
+              - 'Signierte Webhooks für Einträge, Begriffe, Globals und Menüs'
+              - 'Entwurfs-Vorschau im eigenen Frontend'
+              - 'Mehrere Websites per ?site= ansprechen'
+          body: |
+              <h2>Zugang in drei Klicks</h2>
+              <p>Unter <strong>Einstellungen</strong> › <strong>API</strong> erstellst du ein Token pro Anwendung. Es wird genau einmal angezeigt, ferrotta behält nur einen Fingerabdruck. Die Liste zeigt, wann ein Token zuletzt benutzt wurde. Für Seiten, die im Browser gebaut werden, öffnest du die API mit einem Schalter für alle.</p>
+              <h2>Lesen, was du brauchst</h2>
+              <p>Einträge kommen mit Titel, Slug, Adresse, Veröffentlichungsdatum und allen Feldern, aufbereitet wie für Templates: Markdown als HTML, Bilder mit Adresse und Beschreibung. Die Liste lässt sich formen:</p>
+              <ul>
+                <li><code>filter[topics]=rust</code> oder Vergleiche wie <code>filter[rating:gt]=3</code>,</li>
+                <li><code>sort=-updated_at</code>, <code>page</code> und <code>per_page</code> bis 100,</li>
+                <li><code>fields=title,url</code> für schlanke Antworten.</li>
+              </ul>
+              <p>Dein Frontend kennt nur den Pfad? <code>/addresses?url=/about-us</code> sagt, was dort liegt: Eintrag, Übersichtsseite, Begriff oder Weiterleitung.</p>
+              <h2>Bescheid wissen, wenn sich etwas ändert</h2>
+              <p>Ein Webhook bekommt eine Nachricht, sobald sich veröffentlichter Inhalt ändert, etwa <code>entry.published</code> oder <code>menu.updated</code>. Jede Nachricht ist mit HMAC-SHA256 signiert. Antwortet deine Adresse nicht, versucht ferrotta es noch zweimal. Änderungen an Entwürfen senden nichts.</p>
+              <h2>Vorschau im eigenen Frontend</h2>
+              <p>Trag eine Vorschau-Adresse ein, und der Knopf <strong>Vorschau</strong> im Eintrag öffnet deine Seite mit einem Token, das eine Stunde lang genau diesen Eintrag freigibt, veröffentlicht oder nicht.</p>
+              <h2>Die Grenzen</h2>
+              <p>Die API liest nur: Anlegen, Ändern und Löschen geht nicht. GraphQL gibt es nicht, und ein Token liest alles, was die API anbietet. Standardmäßig sind 1000 Anfragen pro Minute und Adresse erlaubt, einstellbar in <code>.env</code>.</p>
+          icon: plug
+          accent: '#3d4a52'
+          order: 9
+          featured: false
+          image: '@asset:api'
+  en:
+      title: API & webhooks
+      data:
+          meta_title: 'Headless CMS: REST API, tokens & webhooks'
+          meta_description: 'Use ferrotta headless: the REST API serves published content with filters and sorting, tokens control access, and webhooks report changes.'
+          tagline: 'Headless if you want it. JSON straight into your own frontend.'
+          summary: 'The JSON API gives out what a visitor could see: published entries, menus, globals, and terms. Tokens control access, filters narrow things down, webhooks report changes. Drafts show up in your own frontend through preview tokens.'
+          highlights:
+              - 'Read-only API at /api/v1 that answers in JSON'
+              - 'One token per application, each deleted on its own at any time'
+              - 'Filter, sort, page, and fetch only the fields you need'
+              - 'Address in, content out: /addresses resolves paths'
+              - 'Signed webhooks for entries, terms, globals, and menus'
+              - 'Draft previews in your own frontend'
+              - 'Pick one of several websites with ?site='
+          body: |
+              <h2>Access in three clicks</h2>
+              <p>Under <strong>Settings</strong> › <strong>API</strong> you create one token per application. It is shown exactly once; ferrotta keeps only a fingerprint. The list shows when each token was last used. For sites built in the visitor's browser, one switch opens the API to everyone.</p>
+              <h2>Read what you need</h2>
+              <p>Entries come with title, slug, address, publication date, and every field, prepared the way templates get them: Markdown as HTML, pictures with their address and description. Shape the list as you like:</p>
+              <ul>
+                <li><code>filter[topics]=rust</code> or comparisons such as <code>filter[rating:gt]=3</code>,</li>
+                <li><code>sort=-updated_at</code>, <code>page</code>, and <code>per_page</code> up to 100,</li>
+                <li><code>fields=title,url</code> for lean answers.</li>
+              </ul>
+              <p>Your frontend only knows the path? <code>/addresses?url=/about-us</code> tells what's there: an entry, an overview page, a term, or a redirect.</p>
+              <h2>Hear about changes</h2>
+              <p>A webhook gets a message whenever published content changes, such as <code>entry.published</code> or <code>menu.updated</code>. Every message is signed with HMAC-SHA256. If your address doesn't answer, ferrotta tries twice more. Changes to drafts send nothing.</p>
+              <h2>Previews in your own frontend</h2>
+              <p>Enter a preview address and the <strong>Preview</strong> button in an entry opens your site with a token that unlocks exactly this entry for one hour, published or not.</p>
+              <h2>The limits</h2>
+              <p>The API only reads: nothing can be created, changed, or deleted through it. There is no GraphQL, and a token reads everything the API offers. By default, one address may send 1000 requests a minute, which you can change in <code>.env</code>.</p>
+
+- key: users-and-roles
+  de:
+      title: Benutzer, Rollen & Sicherheit
+      slug: benutzer-und-rollen
+      data:
+          meta_title: 'Benutzer, Rollen & Zwei-Faktor-Anmeldung'
+          meta_description: 'Rollen mit fein abgestuften Rechten je Sammlung und Website, Zwei-Faktor-Anmeldung und ein Aktivitätsprotokoll, das jede Änderung festhält.'
+          tagline: 'Jeder darf genau das, was er soll. Und du siehst, wer was getan hat.'
+          summary: 'Du lädst Benutzer per E-Mail ein und gibst ihnen eine Rolle. Was eine Rolle darf, klickst du selbst zusammen, bis hinunter zur einzelnen Sammlung und Website. Zwei-Faktor-Anmeldung und ein Aktivitätsprotokoll sind eingebaut.'
+          highlights:
+              - 'Einladung per E-Mail, das Passwort wählt jede Person selbst'
+              - 'Eigene Rollen mit Rechten pro Sammlung und Bereich'
+              - 'Rollen auf einzelne Websites beschränken'
+              - 'Zwei-Faktor-Anmeldung per Authenticator-App (TOTP)'
+              - 'Acht Wiederherstellungscodes für den Notfall'
+              - 'Aktivitätsprotokoll mit Suche, 365 Tage lang'
+              - 'Als anderer Benutzer anmelden, um Probleme nachzuvollziehen'
+          body: |
+              <h2>Einladen statt Passwörter verschicken</h2>
+              <p>ferrotta hat keine öffentliche Registrierung. Unter <strong>Benutzer</strong> gibst du Name, E-Mail-Adresse und Rolle ein, und die Person bekommt einen Link, über den sie ihr Passwort selbst wählt. Niemand sonst kennt es, auch du nicht. Passwörter werden nur gehasht gespeichert.</p>
+              <h2>Rollen nach Maß</h2>
+              <p>Mitgeliefert werden <strong>Administrator</strong> und <strong>Redakteur</strong>. Die Redakteursrolle kannst du ändern und eigene Rollen ergänzen, etwa einen Autor, der nur an den News arbeitet. Rechte gibt es in vier Gruppen:</p>
+              <ul>
+                <li><strong>Einträge:</strong> alle Sammlungen oder einzelne.</li>
+                <li><strong>Weitere Inhalte:</strong> Menüs, Globals, Begriffe, Assets, Einsendungen, Weiterleitungen.</li>
+                <li><strong>Struktur:</strong> Sammlungen, Formulare, Container und mehr verwalten.</li>
+                <li><strong>System:</strong> Einstellungen sowie Benutzer und Rollen.</li>
+              </ul>
+              <p>Der Admin blendet aus, was eine Rolle nicht darf. Mit <a href="/de/features/mehrere-websites">mehreren Websites</a> beschränkst du eine Rolle auf einzelne davon.</p>
+              <h2>Zwei Faktoren, wenig Aufwand</h2>
+              <p>Jeder Benutzer richtet die Zwei-Faktor-Anmeldung selbst ein: QR-Code mit einer Authenticator-App scannen, sechsstelligen Code eingeben, fertig. Acht Wiederherstellungscodes helfen, wenn das Telefon fehlt. Ist jemand ausgesperrt, schaltet eine berechtigte Person die Zwei-Faktor-Anmeldung für ihn ab.</p>
+              <h2>Wer war das?</h2>
+              <p>Das Aktivitätsprotokoll zeigt, wer wann etwas angelegt, geändert, veröffentlicht oder gelöscht hat und wer sich angemeldet hat. Für Supportfälle meldest du dich als anderer Benutzer an und siehst den Admin mit dessen Augen. Ein gelber Balken erinnert dich daran.</p>
+              <h2>Noch nicht dabei</h2>
+              <p>Zwei-Faktor-Anmeldung lässt sich noch nicht für alle erzwingen, Passkeys gibt es nicht, und ein Benutzer hat genau eine Rolle.</p>
+          icon: shield
+          accent: '#2f7d6d'
+          order: 10
+          featured: false
+          image: '@asset:users'
+          gallery: ['@asset:roles', '@asset:activity']
+  en:
+      title: Users, roles & security
+      data:
+          meta_title: 'Users, roles & two-factor sign-in'
+          meta_description: 'Roles with fine-grained permissions per collection and website, two-factor sign-in, and an activity log that records every change.'
+          tagline: 'Everyone may do exactly what they should. And you see who did what.'
+          summary: 'You invite users by email and give each one a role. What a role allows is yours to tick together, down to a single collection and website. Two-factor sign-in and an activity log are built in.'
+          highlights:
+              - 'Invitations by email, and everyone chooses their own password'
+              - 'Roles of your own with rights per collection and area'
+              - 'Limit a role to single websites'
+              - 'Two-factor sign-in with an authenticator app (TOTP)'
+              - 'Eight recovery codes for the day your phone is gone'
+              - 'An activity log with a search, kept for 365 days'
+              - 'Sign in as another user to follow a problem'
+          body: |
+              <h2>Invite people instead of mailing passwords</h2>
+              <p>ferrotta has no public registration. Under <strong>Users</strong> you enter a name, an email address, and a role, and the person gets a link to choose their own password. Nobody else ever knows it, including you. Passwords are stored only in hashed form.</p>
+              <h2>Roles made to measure</h2>
+              <p>ferrotta comes with <strong>Administrator</strong> and <strong>Editor</strong>. Change what the editor may do and add roles of your own, such as an author who only works on the news. Rights come in four groups:</p>
+              <ul>
+                <li><strong>Entries:</strong> every collection, or single ones.</li>
+                <li><strong>Other content:</strong> menus, globals, terms, assets, submissions, redirects.</li>
+                <li><strong>Structure:</strong> managing collections, forms, containers, and more.</li>
+                <li><strong>System:</strong> settings, and users and roles.</li>
+              </ul>
+              <p>The admin hides what a role doesn't allow. With <a href="/features/websites">several websites</a>, limit a role to some of them.</p>
+              <h2>Two factors, little effort</h2>
+              <p>Every user sets up two-factor sign-in for their own account: scan the QR code with an authenticator app, enter the six-digit code, done. Eight recovery codes help when the phone is missing. If someone is locked out, a person with the right to manage users turns it off for them.</p>
+              <h2>Who was that?</h2>
+              <p>The activity log shows who created, changed, published, or deleted something, and when, and who signed in. For support cases, sign in as another user and see the admin through their eyes. A yellow bar keeps reminding you.</p>
+              <h2>Not there yet</h2>
+              <p>Two-factor sign-in can't be required for everyone yet, there are no passkeys, and a user has exactly one role.</p>
+
+- key: navigation
+  de:
+      title: Menüs, Seitenbaum & Weiterleitungen
+      slug: navigation-und-seitenbaum
+      data:
+          meta_title: 'Menüs, Seitenbaum & automatische Weiterleitungen'
+          meta_description: 'Menüs per Drag-and-drop pflegen, Seiten als Baum anordnen – und wenn sich eine Adresse ändert, legt ferrotta die Weiterleitung selbst an.'
+          tagline: 'Struktur für deine Website. Und kein Link geht verloren.'
+          summary: 'Menüs baust du per Drag-and-drop, Seiten ordnest du in einem Baum mit verschachtelten Adressen. Ändert sich eine Adresse, legt ferrotta die Weiterleitung selbst an. Adressen, die ins Leere führen, sammelt ferrotta in einer Liste.'
+          highlights:
+              - 'Menüs mit zwei Ebenen, per Drag-and-drop oder Tastatur sortiert'
+              - 'Links zu Einträgen folgen Titel und Slug von allein'
+              - 'Seitenbaum mit Adressen wie /services/design, beliebig tief'
+              - 'Breadcrumbs im Template und in den strukturierten Daten'
+              - 'Automatische 301-Weiterleitung, wenn sich eine Adresse ändert'
+              - 'Weiterleitungen mit Platzhalter /* und Besuchszähler'
+              - 'Liste „Nicht gefundene Seiten“ mit Weiterleitung per Klick'
+          body: |
+              <h2>Menüs, die sich selbst pflegen</h2>
+              <p>Unter <strong>Navigation</strong> legst du Menüs an und füllst sie mit Einträgen, Übersichtsseiten oder beliebigen Adressen, auch <code>mailto:</code> und <code>tel:</code>. Ein Link zu einem Eintrag zeigt dessen Titel und folgt, wenn du den Eintrag umbenennst oder seinen Slug änderst. Ist der Eintrag noch ein Entwurf, bleibt der Punkt auf der Website unsichtbar und erscheint mit der Veröffentlichung von selbst.</p>
+              <p>Tipp: Nenn dein erstes Menü <code>main</code>. Das mitgelieferte Layout zeigt es oben auf jeder Seite, ein Menü namens <code>footer</code> unten.</p>
+              <h2>Seiten als Baum</h2>
+              <p>Schalte für eine Sammlung den Seitenbaum ein, und eine Seite kann unter einer anderen liegen: „Design“ unter „Services“ lebt unter <code>/services/design</code>. Du ziehst Seiten in die gewünschte Reihenfolge und rückst sie mit Pfeilen ein oder aus. Templates bekommen Breadcrumbs, die Seite darüber und die Seiten darunter.</p>
+              <h2>Umziehen ohne tote Links</h2>
+              <p>Verschiebst du eine veröffentlichte Seite im Baum oder änderst einen Slug, legt ferrotta eine dauerhafte Weiterleitung von der alten zur neuen Adresse an. Links und Lesezeichen funktionieren weiter.</p>
+              <h2>Weiterleitungen von Hand</h2>
+              <ul>
+                <li>Von <code>/blog/*</code> nach <code>/articles/*</code>: Der Stern nimmt den Rest der Adresse mit.</li>
+                <li>Dauerhaft (301) oder vorübergehend (302).</li>
+                <li>Die Liste zeigt, wie oft und wann zuletzt eine Weiterleitung benutzt wurde.</li>
+              </ul>
+              <h2>Fundbüro für Adressen</h2>
+              <p>Unter <strong>Nicht gefundene Seiten</strong> stehen die Adressen, die Besucher vergeblich aufgerufen haben, die gefragtesten zuerst. Mit einem Klick wird daraus eine Weiterleitung. Menüs haben zwei Ebenen und füllen sich noch nicht von selbst aus dem Baum, das löst du bei Bedarf im Template.</p>
+          icon: menu
+          accent: '#9a6a12'
+          order: 11
+          featured: false
+          image: '@asset:navigation'
+  en:
+      title: Menus, page tree & redirects
+      data:
+          meta_title: 'Menus, page tree & automatic redirects'
+          meta_description: 'Maintain menus by drag and drop, arrange pages as a tree – and when an address changes, ferrotta sets up the redirect itself.'
+          tagline: 'Structure for your site. And no link gets lost.'
+          summary: 'You build menus by drag and drop and arrange pages in a tree with nested addresses. When an address changes, ferrotta creates the redirect itself. Addresses that lead nowhere are collected in a list.'
+          highlights:
+              - 'Menus with two levels, ordered by drag and drop or keyboard'
+              - 'Links to entries follow title and slug by themselves'
+              - 'A page tree with addresses like /services/design, as deep as you like'
+              - 'Breadcrumbs in templates and in the structured data'
+              - 'An automatic 301 redirect when an address changes'
+              - 'Redirects with a /* wildcard and a visit counter'
+              - 'A “Pages not found” list with one-click redirects'
+          body: |
+              <h2>Menus that look after themselves</h2>
+              <p>Under <strong>Navigation</strong> you create menus and fill them with entries, overview pages, or any address, including <code>mailto:</code> and <code>tel:</code>. A link to an entry shows the entry's title and follows when you rename the entry or change its slug. While the entry is a draft, the item stays hidden on the site and appears by itself once it's published.</p>
+              <p>Tip: call your first menu <code>main</code>. The stock layout shows it at the top of every page, and a menu called <code>footer</code> at the bottom.</p>
+              <h2>Pages as a tree</h2>
+              <p>Turn on the page tree for a collection and a page can sit below another: “Design” below “Services” lives at <code>/services/design</code>. Drag pages into order and move them in or out with the arrows. Templates get breadcrumbs, the page above, and the pages below.</p>
+              <h2>Move without dead links</h2>
+              <p>When you move a published page in the tree or change a slug, ferrotta creates a permanent redirect from the old address to the new one. Links and bookmarks keep working.</p>
+              <h2>Redirects by hand</h2>
+              <ul>
+                <li>From <code>/blog/*</code> to <code>/articles/*</code>: the star carries the rest of the address along.</li>
+                <li>Permanent (301) or temporary (302).</li>
+                <li>The list shows how often a redirect was followed, and when last.</li>
+              </ul>
+              <h2>A lost-and-found for addresses</h2>
+              <p><strong>Pages not found</strong> lists the addresses visitors asked for in vain, the most wanted first. One click turns an address into a redirect. Menus have two levels and don't fill themselves from the tree yet; build that in a template when you need it.</p>
+
+- key: deployment
+  de:
+      title: Ein Binary. Kein Datenbankserver.
+      slug: betrieb
+      data:
+          meta_title: 'CMS als ein Binary: Hosting ohne PHP & Datenbank'
+          meta_description: 'ferrotta läuft als einzelnes Programm mit SQLite: per Docker, als Download oder auf Laravel Cloud. Backups und Updates gehören dazu.'
+          tagline: 'Starten, sichern, updaten. Ohne Wochenend-Projekt.'
+          summary: 'ferrotta läuft als Docker-Image, als fertiger Download für Linux und macOS oder auf Laravel Cloud. Die Daten liegen in einer einzigen SQLite-Datei, einen Datenbankserver brauchst du nicht. Backups, Seiten-Cache und E-Mail-Versand sind an Bord.'
+          highlights:
+              - 'Docker-Image: ein Container für Server, Queue-Worker und Scheduler'
+              - 'Fertige Downloads für Linux (x86_64, ARM) und Macs mit Apple Silicon'
+              - 'SQLite in einer Datei, MySQL für Hosts ohne dauerhafte Festplatte'
+              - 'Backups im Admin oder Terminal erstellen, laden, wiederherstellen'
+              - 'Backups auf Wunsch zusätzlich in einen S3-Bucket'
+              - 'Seiten-Cache, der sich bei jeder Änderung im Admin leert'
+              - 'E-Mail über SMTP, Mailgun oder Resend, mit Test-E-Mail'
+          body: |
+              <h2>Schnell startklar</h2>
+              <p>Mit Docker reicht eine <code>compose.yaml</code> und <code>docker compose up -d</code>. Der Container erzeugt den Schlüssel, legt die Datenbank an und fragt im Browser nach dem ersten Benutzer. Ohne Docker lädst du das Paket für dein System herunter, entpackst es und startest <code>./ferrotta</code>. Rust und Node.js brauchst du nur, wenn du ferrotta selbst baust.</p>
+              <h2>Wenig, das laufen muss</h2>
+              <p>Der Release-Build ist ein einziges Programm, das ferrotta und alles enthält, was die Datenbank braucht. Daneben laufen der Queue-Worker für E-Mails, Webhooks und geplante Einträge sowie der Scheduler. Für HTTPS setzt du einen Webserver wie Caddy oder nginx davor. Wer keinen eigenen Server will, lässt ferrotta auf Laravel Cloud bauen und betreiben, dort mit MySQL und Buckets.</p>
+              <h2>Backups, die du wirklich machst</h2>
+              <p>Ein Backup ist eine Datei mit Datenbank, <code>content</code>-Ordner und hochgeladenen Dateien. Du erstellst es unter <strong>Einstellungen</strong> › <strong>Backups</strong> oder mit <code>backup:create</code>, lädst es herunter und stellst es mit einem Klick wieder her, während die Website weiterläuft. Für die Nacht genügt eine Zeile in der Crontab, und <code>--keep 14</code> räumt alte Backups weg.</p>
+              <h2>Schnell dank Seiten-Cache</h2>
+              <p>Mit eingeschaltetem Cache baut ferrotta jede Seite einmal und antwortet danach mit der gespeicherten Kopie. Jede Änderung im Admin leert den Cache, veraltete Seiten musst du also selten fürchten. <strong>Cache vorwärmen</strong> baut alle Seiten vorab.</p>
+              <h2>Updates und Kleingedrucktes</h2>
+              <p>Ein Update heißt: Backup, neues Image ziehen oder Dateien tauschen, neu starten. ferrotta ist MIT-lizenziert und noch jung (v0.2). Backups aus dem Admin gibt es nur für SQLite, und Downloads für Windows fehlen noch. Dort hilft Docker.</p>
+          icon: rocket
+          accent: '#1f5b4f'
+          order: 12
+          featured: false
+          image: '@asset:settings'
+          gallery: ['@asset:backups']
+  en:
+      title: One binary. No database server.
+      data:
+          meta_title: 'A CMS as one binary: no PHP, no database server'
+          meta_description: 'ferrotta runs as a single program with SQLite: with Docker, as a download, or on Laravel Cloud. Backups and updates are part of it.'
+          tagline: 'Start it, back it up, update it. No weekend project.'
+          summary: 'ferrotta runs as a Docker image, as a ready-made download for Linux and macOS, or on Laravel Cloud. Its data lives in a single SQLite file, so you need no database server. Backups, a page cache, and email are on board.'
+          highlights:
+              - 'Docker image: one container for server, queue worker, and scheduler'
+              - 'Ready-made downloads for Linux (x86_64, ARM) and Apple silicon Macs'
+              - 'SQLite in one file, MySQL for hosts without a lasting disk'
+              - 'Create, download, and restore backups in the admin or the terminal'
+              - 'Send backups to an S3 bucket as well, if you like'
+              - 'A page cache that empties with every change in the admin'
+              - 'Email through SMTP, Mailgun, or Resend, with a test email'
+          body: |
+              <h2>Up and running fast</h2>
+              <p>With Docker, a <code>compose.yaml</code> and <code>docker compose up -d</code> are all it takes. The container generates the key, creates the database, and asks for the first user in the browser. Without Docker, download the package for your system, unpack it, and start <code>./ferrotta</code>. You need Rust and Node.js only when you build ferrotta yourself.</p>
+              <h2>Not much to keep running</h2>
+              <p>The release build is one program that holds all of ferrotta and everything the database needs. Next to it run the queue worker, for email, webhooks, and scheduled entries, and the scheduler. For HTTPS, put a web server such as Caddy or nginx in front. If you'd rather have no server of your own, let Laravel Cloud build and run ferrotta, with MySQL and buckets there.</p>
+              <h2>Backups you'll actually make</h2>
+              <p>A backup is one file with the database, the <code>content</code> folder, and the uploaded files. Create it under <strong>Settings</strong> › <strong>Backups</strong> or with <code>backup:create</code>, download it, and restore it with a click while the site keeps running. For the night, one line in the crontab does it, and <code>--keep 14</code> clears out old backups.</p>
+              <h2>Fast, thanks to the page cache</h2>
+              <p>With the cache on, ferrotta builds each page once and answers later visitors with the stored copy. Every change in the admin empties the cache, so outdated pages are rarely a worry. <strong>Warm cache</strong> builds every page ahead of the first visitor.</p>
+              <h2>Updates and the small print</h2>
+              <p>An update means: back up, pull the new image or swap the files, restart. ferrotta is MIT-licensed and still young (v0.2). Backups from the admin work with SQLite only, and there's no download for Windows yet. Docker helps there.</p>

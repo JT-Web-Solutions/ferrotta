@@ -20,7 +20,7 @@ The sidebar on the left is how you move between the areas of the admin. It's gro
 | | **Users** | [People who can sign in](users.md), and their roles | Available |
 | | **Settings** | [The page cache, email, and the system](settings.md) | Available |
 
-The sidebar shows the areas your role allows. An administrator sees all of them; the editor role that comes with CRUST sees those under **Overview** and **Content**; see [Roles](users.md#roles).
+The sidebar shows the areas your role allows. An administrator sees all of them; the editor role that comes with ferrotta sees those under **Overview** and **Content**; see [Roles](users.md#roles).
 
 At the top of the sidebar, your site's name takes you back to the dashboard. At the bottom, your name opens a menu where you can [change your password](passwords.md#change-your-password) and [sign out](signing-in.md#sign-out).
 
@@ -40,7 +40,7 @@ When you save, create, or delete something, a short message appears at the botto
 
 ## Error pages
 
-When a page can't be shown, CRUST explains why on a page of its own, with the error's number above the explanation:
+When a page can't be shown, ferrotta explains why on a page of its own, with the error's number above the explanation:
 
 | Number | Page | What it means |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ Select **Documentation** at the top right of any page, or press <kbd>Ctrl</kbd> 
 
 The page behind the panel stays as it is, so you can look something up while editing without losing unsaved changes. Close the panel with the button at its top right, with <kbd>Esc</kbd>, or with the shortcut again.
 
-To find something, type into **Search the documentation** at the top of the panel. The cursor is already there when the panel opens, so you can start typing right away. CRUST lists every section that contains all the words you typed, with the topic it belongs to; select one to open it at that section. Upper and lower case make no difference. Empty the box to return to the topic you were reading.
+To find something, type into **Search the documentation** at the top of the panel. The cursor is already there when the panel opens, so you can start typing right away. ferrotta lists every section that contains all the words you typed, with the topic it belongs to; select one to open it at that section. Upper and lower case make no difference. Empty the box to return to the topic you were reading.
 
 The documentation follows the admin's language: it is in German when the admin is in German, and in English otherwise. The search looks through the language you're reading.
 
@@ -109,7 +109,7 @@ The admin is available in English and German.
 
 The page switches right away, and your choice is kept after you sign out. You can also change the language on the sign-in page, before signing in.
 
-Until you choose a language yourself, CRUST uses your browser's language if it's English or German, and English otherwise.
+Until you choose a language yourself, ferrotta uses your browser's language if it's English or German, and English otherwise.
 
 > [!NOTE]
 > Your choice is remembered by the browser you made it in, not by your account. On another device or browser, choose it once more.

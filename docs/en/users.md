@@ -67,7 +67,7 @@ The limit applies to content. **Manage collections**, **Settings**, and the othe
 
 1. Select **Users** in the sidebar, then **Roles**, then **Create role**.
 2. Enter the **Name** in English and, if you like, in German. The admin shows the name that matches the user's language.
-3. Check the **Handle**. CRUST suggests one from the English name. It may contain lowercase letters, digits, and underscores, and can't be changed later.
+3. Check the **Handle**. ferrotta suggests one from the English name. It may contain lowercase letters, digits, and underscores, and can't be changed later.
 4. Tick what the role may do.
 5. Select **Create role**.
 
@@ -99,7 +99,7 @@ If a role's file is removed by hand while users still have the role, those users
 2. Enter the person's **Name** and **Email address**, and choose their **Role**.
 3. Select **Send invitation**.
 
-CRUST creates the user and emails them a link to choose their password. Nobody else ever knows that password, including you. Once they chose it, they [sign in](signing-in.md) with their email address.
+ferrotta creates the user and emails them a link to choose their password. Nobody else ever knows that password, including you. Once they chose it, they [sign in](signing-in.md) with their email address.
 
 The link works for 60 minutes. If it has expired, the person selects **Forgot your password?** on the sign-in page and gets a new one; see [Passwords](passwords.md#reset-a-forgotten-password).
 
@@ -151,7 +151,7 @@ While you are signed in as someone else, you can't switch to a third user. Go ba
 
 ## Create a user from the terminal
 
-The first user of a site is created from the terminal, because nobody can sign in yet. The same command helps when email isn't set up. You need terminal access to the server CRUST runs on. From CRUST's folder, run:
+The first user of a site is created from the terminal, because nobody can sign in yet. The same command helps when email isn't set up. You need terminal access to the server ferrotta runs on. From ferrotta's folder, run:
 
 ```sh
 cargo run -- user:create
@@ -165,9 +165,9 @@ Answer the three questions:
 | What is their email address? | The address the user signs in with |
 | Choose a password | The user's password. Nothing appears on screen while you type |
 
-When the command prints ``User `Ada Lovelace` created.``, the person can [sign in](signing-in.md) right away. A user created this way is an **Administrator**; change the role under **Users** if they should have another one. CRUST doesn't email them, so pass on the email address and password yourself, over a channel you trust, and ask them to [change the password](passwords.md#change-your-password) after signing in.
+When the command prints ``User `Ada Lovelace` created.``, the person can [sign in](signing-in.md) right away. A user created this way is an **Administrator**; change the role under **Users** if they should have another one. ferrotta doesn't email them, so pass on the email address and password yourself, over a channel you trust, and ask them to [change the password](passwords.md#change-your-password) after signing in.
 
-If the address is already taken, the command says so and creates nothing. CRUST stores passwords only in hashed form, so nobody can look a password up later.
+If the address is already taken, the command says so and creates nothing. ferrotta stores passwords only in hashed form, so nobody can look a password up later.
 
 ## What you can't do yet
 

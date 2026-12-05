@@ -1,0 +1,77 @@
+{# Demo: a page built from blocks, with the live preview next to the form. #}
+{% set steps = [
+    ["Seite anlegen", "Ein Titel genügt. Die Adresse der Seite bildet ferrotta daraus."],
+    ["Block hinzufügen", "Das Menü zeigt alle Blockarten, die du für diese Sammlung festgelegt hast."],
+    ["Ausfüllen", "Jeder Block hat seine eigenen Felder. Die Live-Vorschau daneben folgt jedem Tastendruck."],
+    ["Noch ein Block", "Blöcke lassen sich beliebig kombinieren, sortieren und einklappen."],
+    ["Veröffentlichen", "Ein Klick, und die Seite ist online – sofort oder zu einem Datum."]
+] if de else [
+    ["Create the page", "A title is enough. ferrotta makes the page's address from it."],
+    ["Add a block", "The menu shows every kind of block you set up for this collection."],
+    ["Fill it in", "Every block has fields of its own. The live preview next to it follows every keystroke."],
+    ["One more block", "Blocks can be combined, sorted, and folded as you like."],
+    ["Publish", "One click and the page is online – right away or on a date."]
+] %}
+{% include "site._demo-steps" %}
+<div class="frame">
+    <div class="frame-bar"><i></i><i></i><i></i><span>{{ seo.site_name|lower }} / admin</span></div>
+    <div class="demo-stage" data-demo-stage aria-hidden="true">
+        <div class="demo-screen" data-demo-screen>
+            {% set active = "collections" %}{% include "site._demo-side" %}
+            <div class="d-main">
+                <div class="d-view">
+                    <div class="d-bar">
+                        <span class="d-h">{{ "Neue Seite" if de else "New page" }}</span><span class="d-badge is-warn" data-d="state">{{ "Entwurf" if de else "Draft" }}</span>
+                        <span class="d-grow"></span>
+                        <span class="d-btn">{{ "Entwurf speichern" if de else "Save draft" }}</span>
+                        <span class="d-btn is-primary" data-d="publish">{{ "Veröffentlichen" if de else "Publish" }}</span>
+                    </div>
+                    <div class="d-cols is-split">
+                        <div class="d-col">
+                            <span class="d-label">{{ "Titel" if de else "Title" }}</span>
+                            <div class="d-input" data-d="title"></div>
+                            <span class="d-label d-gap">{{ "Inhalt" if de else "Content" }}</span>
+                            <div class="d-card d-block is-hidden" data-d="hero" data-pop>
+                                <div class="d-line"><i class="d-grip"></i><b>{{ "Bühne" if de else "Hero" }}</b></div>
+                                <span class="d-label">{{ "Überschrift" if de else "Heading" }}</span>
+                                <div class="d-input" data-d="heading"></div>
+                                <span class="d-label">{{ "Hervorgehobener Teil" if de else "Highlighted part" }}</span>
+                                <div class="d-input" data-d="highlight"></div>
+                            </div>
+                            <div class="d-row is-hidden" data-d="faq" data-pop><i class="d-grip"></i><b>{{ "Fragen und Antworten" if de else "Questions and answers" }}</b><span class="d-grow"></span><span class="d-badge">3</span></div>
+                            <div class="d-anchor">
+                                <span class="d-btn" data-d="add">+ {{ "Block hinzufügen" if de else "Add block" }}</span>
+                                <div class="d-menu is-hidden" data-d="menu" data-pop>
+                                    <span data-d="menu-hero">{{ "Bühne" if de else "Hero" }}</span><span>Text</span><span>{{ "Bild mit Text" if de else "Picture with text" }}</span><span data-d="menu-faq">{{ "Fragen und Antworten" if de else "Questions and answers" }}</span><span>{{ "Formular" if de else "Form" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-preview">
+                            <div class="d-url"><i></i><span>example.com/<span data-d="slug"></span></span><span class="d-grow"></span><b>{{ "Live-Vorschau" if de else "Live preview" }}</b></div>
+                            <div class="d-page">
+                                <div class="d-empty" data-d="empty">{{ "Noch keine Blöcke" if de else "No blocks yet" }}</div>
+                                <div class="d-hero is-hidden" data-d="p-hero" data-pop><strong data-d="p-heading"></strong><em data-d="p-highlight"></em></div>
+                                <div class="d-faq is-hidden" data-d="p-faq" data-pop>
+                                    <span>{{ "Wann geht es los?" if de else "When does it start?" }}<i>+</i></span>
+                                    <span>{{ "Darf ich jemanden mitbringen?" if de else "May I bring someone?" }}<i>+</i></span>
+                                    <span>{{ "Wo kann ich parken?" if de else "Where can I park?" }}<i>+</i></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-toast is-hidden" data-d="toast" data-pop><i>✓</i>{{ "Die Seite ist veröffentlicht." if de else "The page is published." }}</div>
+            </div>
+        </div>
+        <i class="demo-cursor" data-demo-cursor></i>
+    </div>
+</div>
+<script type="application/json" data-demo-script>
+[
+    [["click", "title"], ["type", "title", "{{ 'Sommerfest 2027' if de else 'Summer party 2027' }}"], ["text", "slug", "{{ 'sommerfest-2027' if de else 'summer-party-2027' }}"]],
+    [["click", "add"], ["show", "menu"], ["move", "menu-hero"], ["add", "menu-hero", "is-hover"], ["click", "menu-hero"], ["remove", "menu-hero", "is-hover"], ["hide", "menu"], ["show", "hero"], ["hide", "empty"], ["show", "p-hero"]],
+    [["click", "heading"], ["type", "heading", "{{ 'Sommerfest 2027' if de else 'Summer party 2027' }}", "p-heading"], ["click", "highlight"], ["type", "highlight", "{{ 'Am 12. Juni im Hof.' if de else 'June 12 in the yard.' }}", "p-highlight"]],
+    [["click", "add"], ["show", "menu"], ["move", "menu-faq"], ["add", "menu-faq", "is-hover"], ["click", "menu-faq"], ["remove", "menu-faq", "is-hover"], ["hide", "menu"], ["show", "faq"], ["show", "p-faq"]],
+    [["click", "publish"], ["text", "state", "{{ 'Veröffentlicht' if de else 'Published' }}"], ["remove", "state", "is-warn"], ["add", "state", "is-ok"], ["show", "toast"]]
+]
+</script>

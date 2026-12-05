@@ -19,7 +19,7 @@ Every installation has one website, the **default** website. As long as it is th
 
 1. Select **Settings** in the sidebar, then **Websites**, then **Add website**.
 2. Enter a **Name**, such as `English`. The admin uses it wherever you choose between websites.
-3. Check the **Handle**. CRUST suggests one from the name. It may contain lowercase letters, digits, and underscores, and can't be changed later.
+3. Check the **Handle**. ferrotta suggests one from the name. It may contain lowercase letters, digits, and underscores, and can't be changed later.
 4. Enter the **Language** as a language tag, such as `en`, `de`, or `en-GB`. It tells browsers and search engines which language the pages are in.
 5. Enter the **Address**; see [Addresses](#addresses).
 6. Select **Add website**.
@@ -36,8 +36,8 @@ A website's address is what the addresses of all its pages start with:
 | `https://example.fr` | A domain of its own | `https://example.fr/blog/hello` |
 | `https://example.com/fr` | A folder of one domain only | `https://example.com/fr/blog/hello` |
 
-- A path may contain lowercase letters, digits, hyphens, and underscores. `/admin`, `/img`, `/storage`, `/build`, and `/locale` are taken by CRUST itself.
-- For a domain of its own, the domain has to point to your server like your main domain does. CRUST doesn't set that up.
+- A path may contain lowercase letters, digits, hyphens, and underscores. `/admin`, `/img`, `/storage`, `/build`, and `/locale` are taken by ferrotta itself.
+- For a domain of its own, the domain has to point to your server like your main domain does. ferrotta doesn't set that up.
 - The default website has no address to enter: it answers every address that no other website answers.
 
 ### Change the default website
@@ -61,7 +61,7 @@ There are two ways, and both lead to the same result:
 - **From the list:** switch to the website and open a collection. Below its entries, **Not yet on "…"** lists the entries of the default website that the website doesn't have. Select **Create** next to one.
 - **From the entry:** open an entry of the default website. The **Websites** box on the right shows every website; select **Create** next to the one you want.
 
-CRUST creates a draft with the title and slug of the original and opens it. From the **Websites** box you can jump between the versions of an entry with **Open**.
+ferrotta creates a draft with the title and slug of the original and opens it. From the **Websites** box you can jump between the versions of an entry with **Open**.
 
 ### Change what should differ
 

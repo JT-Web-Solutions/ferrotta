@@ -1,3 +1,4 @@
+import { BrandMark } from '@/components/brand-mark';
 import { Head, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
@@ -29,7 +30,10 @@ export default function GuestLayout({ title, description, children }: Props) {
                     {logo ? (
                         <img src={logo} alt={name} className="mx-auto max-h-16 max-w-56 object-contain" />
                     ) : (
-                        <p className="text-center text-lg font-semibold tracking-wide">{name}</p>
+                        <p className="flex items-center justify-center gap-2.5 text-xl font-semibold tracking-tight">
+                            <BrandMark className="size-9" />
+                            {name}
+                        </p>
                     )}
 
                     <Card>

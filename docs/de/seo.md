@@ -1,10 +1,10 @@
 # Suchmaschinen
 
-CRUST sagt Suchmaschinen und sozialen Netzwerken, worum es auf jeder Seite deiner Website geht. Das meiste geschieht, ohne dass du etwas tun musst. Diese Seite zeigt, was deine Seiten über sich sagen und wie du es für einen einzelnen Eintrag änderst.
+ferrotta sagt Suchmaschinen und sozialen Netzwerken, worum es auf jeder Seite deiner Website geht. Das meiste geschieht, ohne dass du etwas tun musst. Diese Seite zeigt, was deine Seiten über sich sagen und wie du es für einen einzelnen Eintrag änderst.
 
 ## Was jede Seite über sich sagt
 
-Das Layout, das CRUST mitbringt, schreibt Folgendes in den Kopf jeder Seite:
+Das Layout, das ferrotta mitbringt, schreibt Folgendes in den Kopf jeder Seite:
 
 | Was | Wofür es da ist |
 | --- | --- |
@@ -48,7 +48,7 @@ Die [API](api.md) liefert diese Werte mit den übrigen Feldern eines Eintrags, u
 
 Über den Feldern zeigt **Vorschau des Suchergebnisses** ungefähr, wie eine Suchmaschine die Seite aufführt: ihre Adresse, ihren Titel mit dem Namen der Website und ihre Beschreibung. Sie ändert sich, während du tippst.
 
-Darunter zählt CRUST die Zeichen. Suchmaschinen zeigen etwa 60 Zeichen eines Titels und etwa 160 einer Beschreibung und schneiden ab, was länger ist. Die Zahl wird bernsteinfarben, wenn ein Text länger ist. Speichern kannst du ihn trotzdem.
+Darunter zählt ferrotta die Zeichen. Suchmaschinen zeigen etwa 60 Zeichen eines Titels und etwa 160 einer Beschreibung und schneiden ab, was länger ist. Die Zahl wird bernsteinfarben, wenn ein Text länger ist. Speichern kannst du ihn trotzdem.
 
 Suchmaschinen entscheiden selbst, was sie zeigen. Sie kürzen einen Text gelegentlich oder wählen eine andere Stelle der Seite aus.
 
@@ -71,7 +71,7 @@ Die Liste zeigt die Bilder aller Ordner. Wähle den Filter erneut, um zu den Ord
 
 ## Adressen finden, die ins Leere führen
 
-Ein Link auf eine Seite, die es nicht mehr gibt, kostet dich Besucher, und Suchmaschinen folgen ihm irgendwann nicht mehr. CRUST merkt sich jede Adresse, die Besucher aufgerufen haben und für die es weder eine Seite noch eine Weiterleitung gibt. Unter [Adressen, die ins Leere führen](redirects.md#adressen-die-ins-leere-führen) steht, wie du sie an eine passende Stelle schickst.
+Ein Link auf eine Seite, die es nicht mehr gibt, kostet dich Besucher, und Suchmaschinen folgen ihm irgendwann nicht mehr. ferrotta merkt sich jede Adresse, die Besucher aufgerufen haben und für die es weder eine Seite noch eine Weiterleitung gibt. Unter [Adressen, die ins Leere führen](redirects.md#adressen-die-ins-leere-führen) steht, wie du sie an eine passende Stelle schickst.
 
 ## Bilder, die schnell laden
 

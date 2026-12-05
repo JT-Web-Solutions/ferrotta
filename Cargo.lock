@@ -1414,37 +1414,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "crust-cms"
-version = "0.2.1"
-dependencies = [
- "ammonia",
- "base64 0.23.1",
- "constant_time_eq 0.6.2",
- "csv",
- "flate2",
- "form_urlencoded",
- "hmac",
- "image",
- "indexmap",
- "laravel-rust",
- "lettre",
- "markdown",
- "mimalloc",
- "qrcode",
- "quick-xml",
- "serde",
- "serde_json",
- "serde_norway",
- "sha2",
- "tar",
- "thiserror",
- "tokio",
- "totp-rs",
- "tracing",
- "webp",
-]
-
-[[package]]
 name = "crypto-bigint"
 version = "0.7.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1789,6 +1758,37 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1e6853b52649d4ac5c0bd02320cddc5ba956bdb407c4b75a2c6b75bf51500f8c"
 dependencies = [
  "simd-adler32",
+]
+
+[[package]]
+name = "ferrotta"
+version = "0.2.9"
+dependencies = [
+ "ammonia",
+ "base64 0.23.1",
+ "constant_time_eq 0.6.2",
+ "csv",
+ "flate2",
+ "form_urlencoded",
+ "hmac",
+ "image",
+ "indexmap",
+ "laravel-rust",
+ "lettre",
+ "markdown",
+ "mimalloc",
+ "qrcode",
+ "quick-xml",
+ "serde",
+ "serde_json",
+ "serde_norway",
+ "sha2",
+ "tar",
+ "thiserror",
+ "tokio",
+ "totp-rs",
+ "tracing",
+ "webp",
 ]
 
 [[package]]

@@ -1,6 +1,6 @@
 # Importing entries
 
-To bring content from another system or a spreadsheet into CRUST, import a CSV file into a [collection](collections.md). Every row of the file becomes one [entry](entries.md).
+To bring content from another system or a spreadsheet into ferrotta, import a CSV file into a [collection](collections.md). Every row of the file becomes one [entry](entries.md).
 
 You need the permission to work on the collection's entries; see [Users](users.md#what-a-role-can-allow).
 
@@ -19,13 +19,13 @@ Sourdough,starter,,Slow and sour,
 | Column | What it holds |
 | --- | --- |
 | `title` | The entry's title. This is the only column a file must have. |
-| `slug` | The entry's slug. Left empty or left out, CRUST makes it from the title. |
+| `slug` | The entry's slug. Left empty or left out, ferrotta makes it from the title. |
 | `published` | `yes`, `true`, `1`, `x`, or `ja` publishes the entry. Anything else, or no such column, makes it a draft. |
 | A field's handle | The field's value. You find the handles on the collection's blueprint page, and the import page lists them. |
 
 The columns can be in any order, and you can leave out those you don't need. A field without a column stays empty.
 
-Save the file as CSV in UTF-8. In Excel, choose **CSV UTF-8** when saving. Values are separated by commas or, as spreadsheets set to German do, by semicolons; CRUST notices which. Put a value that contains the separator, a line break, or quotation marks in double quotes.
+Save the file as CSV in UTF-8. In Excel, choose **CSV UTF-8** when saving. Values are separated by commas or, as spreadsheets set to German do, by semicolons; ferrotta notices which. Put a value that contains the separator, a line break, or quotation marks in double quotes.
 
 ### What a field takes
 
@@ -40,8 +40,8 @@ Save the file as CSV in UTF-8. In Excel, choose **CSV UTF-8** when saving. Value
 | Entries, Terms, Users, Images, Files | The ids of what the field links, separated by `|`, such as `12|15`. |
 | List, Checkboxes | The texts or the options' values, separated by `|`. |
 | Link | An address, or `entry::12` and `asset::7` for an entry and a file. |
-| Color, Time | The value as CRUST stores it, such as `#1a73e8` and `18:30`. |
-| Repeating group, Content blocks, Table | The rows as JSON, as CRUST stores them. |
+| Color, Time | The value as ferrotta stores it, such as `#1a73e8` and `18:30`. |
+| Repeating group, Content blocks, Table | The rows as JSON, as ferrotta stores them. |
 
 ## Import the file
 
@@ -49,13 +49,13 @@ Save the file as CSV in UTF-8. In Excel, choose **CSV UTF-8** when saving. Value
 2. Choose your file under **CSV file**.
 3. Select **Import entries**.
 
-CRUST checks every row by the same rules as the entry form: required fields, the kind of value each field takes, and that each slug is free. Only when every row passes are the entries created, on the [website](websites.md) you're working on. You then see them in the list.
+ferrotta checks every row by the same rules as the entry form: required fields, the kind of value each field takes, and that each slug is free. Only when every row passes are the entries created, on the [website](websites.md) you're working on. You then see them in the list.
 
 A published entry is live right away. In a collection with an [approval workflow](versions.md), an entry whose `published` says yes waits for approval, as it would after **Submit for approval**.
 
 ## When the file has problems
 
-If anything is wrong, nothing is imported, and CRUST lists every problem with its line in the file and its column. Correct the file and upload it again. Because nothing was created, you never end up with half of a file.
+If anything is wrong, nothing is imported, and ferrotta lists every problem with its line in the file and its column. Correct the file and upload it again. Because nothing was created, you never end up with half of a file.
 
 Common problems:
 

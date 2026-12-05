@@ -25,7 +25,9 @@ const CONTENT: &str = "content";
 /// The folder of the uploaded files inside a backup.
 const FILES: &str = "files";
 
-const PREFIX: &str = "crust-";
+const PREFIX: &str = "ferrotta-";
+/// What backups were called before the application was renamed; those stay listed.
+const FORMER_PREFIX: &str = "crust-";
 const SUFFIX: &str = ".tar.gz";
 
 /// The tables a restore in the running admin leaves alone: they belong to the installation as
@@ -33,7 +35,7 @@ const SUFFIX: &str = ".tar.gz";
 const KEPT_TABLES: [&str; 4] = ["migrations", "sessions", "cache", "cache_locks"];
 
 /// The folder backups are kept in.
-/// Whether CRUST can back up its database, which it can for SQLite's single file only. Other
+/// Whether ferrotta can back up its database, which it can for SQLite's single file only. Other
 /// databases are backed up by the service that runs them.
 pub fn are_possible() -> bool {
     db::default_connection_for::<Sqlite>().is_ok()
@@ -64,9 +66,9 @@ pub fn all() -> laravel::Result<Vec<PathBuf>> {
     let mut backups: Vec<PathBuf> = files
         .filter_map(|file| file.ok().map(|file| file.path()))
         .filter(|path| {
-            path.file_name()
-                .and_then(|name| name.to_str())
-                .is_some_and(|name| name.starts_with(PREFIX) && name.ends_with(SUFFIX))
+            path.file_name().and_then(|name| name.to_str()).is_some_and(|name| {
+                (name.starts_with(PREFIX) || name.starts_with(FORMER_PREFIX)) && name.ends_with(SUFFIX)
+            })
         })
         .collect();
 

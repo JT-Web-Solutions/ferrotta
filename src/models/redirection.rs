@@ -15,7 +15,7 @@ pub struct Redirection {
     pub target: String,
     /// `301` for an address that moved for good, `302` for one that's away for now.
     pub status: i32,
-    /// Whether CRUST made the redirect itself, when an entry's address changed.
+    /// Whether ferrotta made the redirect itself, when an entry's address changed.
     #[default]
     pub automatic: bool,
     /// How often visitors were sent on.

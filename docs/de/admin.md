@@ -40,7 +40,7 @@ Wenn du etwas speicherst, anlegst oder löschst, erscheint unten rechts im Fenst
 
 ## Fehlerseiten
 
-Kann eine Seite nicht gezeigt werden, erklärt CRUST auf einer eigenen Seite, warum, mit der Nummer des Fehlers über der Erklärung:
+Kann eine Seite nicht gezeigt werden, erklärt ferrotta auf einer eigenen Seite, warum, mit der Nummer des Fehlers über der Erklärung:
 
 | Nummer | Seite | Was sie bedeutet |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ Wähle oben rechts auf einer beliebigen Seite **Dokumentation** oder drücke <kb
 
 Die Seite dahinter bleibt, wie sie ist. Du kannst also beim Bearbeiten etwas nachschlagen, ohne ungespeicherte Änderungen zu verlieren. Schließe den Bereich mit der Schaltfläche oben rechts darin, mit <kbd>Esc</kbd> oder erneut mit dem Kürzel.
 
-Um etwas zu finden, tippe oben im Bereich in **Dokumentation durchsuchen**. Der Cursor steht beim Öffnen schon dort, du kannst also sofort lostippen. CRUST listet jeden Abschnitt auf, der alle eingegebenen Wörter enthält, zusammen mit dem Thema, zu dem er gehört; wähle einen aus, um das Thema an dieser Stelle zu öffnen. Groß- und Kleinschreibung spielen keine Rolle. Leere das Feld, um zu dem Thema zurückzukehren, das du gerade gelesen hast.
+Um etwas zu finden, tippe oben im Bereich in **Dokumentation durchsuchen**. Der Cursor steht beim Öffnen schon dort, du kannst also sofort lostippen. ferrotta listet jeden Abschnitt auf, der alle eingegebenen Wörter enthält, zusammen mit dem Thema, zu dem er gehört; wähle einen aus, um das Thema an dieser Stelle zu öffnen. Groß- und Kleinschreibung spielen keine Rolle. Leere das Feld, um zu dem Thema zurückzukehren, das du gerade gelesen hast.
 
 Die Dokumentation folgt der Sprache des Admins: Sie ist auf Deutsch, wenn der Admin auf Deutsch ist, und sonst auf Englisch. Die Suche durchsucht die Sprache, in der du liest.
 
@@ -109,7 +109,7 @@ Den Admin gibt es auf Englisch und Deutsch.
 
 Die Seite wechselt sofort, und deine Wahl bleibt auch nach dem Abmelden erhalten. Du kannst die Sprache auch schon auf der Anmeldeseite ändern, bevor du dich anmeldest.
 
-Solange du selbst keine Sprache gewählt hast, verwendet CRUST die Sprache deines Browsers, wenn sie Englisch oder Deutsch ist, und sonst Englisch.
+Solange du selbst keine Sprache gewählt hast, verwendet ferrotta die Sprache deines Browsers, wenn sie Englisch oder Deutsch ist, und sonst Englisch.
 
 > [!NOTE]
 > Deine Wahl merkt sich der Browser, in dem du sie getroffen hast, nicht dein Konto. Auf einem anderen Gerät oder in einem anderen Browser wählst du sie noch einmal.

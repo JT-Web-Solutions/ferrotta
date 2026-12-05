@@ -1,0 +1,65 @@
+{# The page of one comparison: what speaks for either side, the table, and the verdict. #}
+{% extends "site.layout" %}
+
+{% block page %}
+    {% set base = "" if site.url == "/" else site.url %}
+    {% set eyebrow = collection.title %}{% set eyebrow_url = base ~ "/compare" %}{% set heading = entry.title %}{% set lede = entry.summary %}
+    {% include "site._page-head" %}
+
+    <section class="section pt-10 pb-0">
+        <div class="shell grid gap-6 md:grid-cols-2">
+            {% if entry.reasons %}
+                <div class="card" style="border: 2px solid var(--color-ink); box-shadow: 6px 6px 0 var(--color-accent)" data-reveal>
+                    <h2 class="text-2xl font-bold tracking-tight">{{ trans("site.compare.reasons", site.locale) }}</h2>
+                    <ul class="mt-5 flex flex-col gap-3.5">
+                        {% for point in entry.reasons | default([]) %}
+                            <li class="flex items-start gap-3"><span class="mark mark-yes mt-0.5 shrink-0" aria-hidden="true">✓</span><span>{{ point }}</span></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if entry.strengths %}
+                <div class="card" data-reveal style="--order: 1">
+                    <h2 class="text-2xl font-bold tracking-tight">{{ trans("site.compare.strengths", site.locale)|replace(":name", entry.competitor) }}</h2>
+                    <ul class="mt-5 flex flex-col gap-3.5">
+                        {% for point in entry.strengths | default([]) %}
+                            <li class="flex items-start gap-3"><span class="mark mark-partly mt-0.5 shrink-0" aria-hidden="true">★</span><span>{{ point }}</span></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if entry.table %}
+        <section class="section pb-0">
+            <div class="shell">
+                {% set table = entry.table %}
+                <div class="card overflow-x-auto p-2 sm:p-4" data-reveal>{% include "site._compare" %}</div>
+                <p class="mt-5 max-w-3xl text-sm text-muted">{{ trans("site.compare.note", site.locale) }}</p>
+            </div>
+        </section>
+    {% endif %}
+
+    {% if entry.verdict %}
+        <section class="section">
+            <div class="shell max-w-text" data-reveal>
+                <p class="eyebrow">{{ trans("site.compare.verdict", site.locale) }}</p>
+                <div class="prose mt-5 font-heading text-2xl leading-snug font-semibold tracking-tight sm:text-3xl">{{ entry.verdict | default("")|safe }}</div>
+            </div>
+        </section>
+    {% endif %}
+
+    <section class="shell pb-8">
+        <ul class="flex flex-wrap gap-3">
+            {% for item in entries("comparisons", sort="order") %}
+                {% if item.id != entry.id %}<li><a class="chip no-underline hover:border-accent" href="{{ item.url }}">{{ item.title }}</a></li>{% endif %}
+            {% endfor %}
+        </ul>
+    </section>
+
+    {% for shared in entries("blocks") %}
+        {% if shared.slug == "cta-start" %}{% for block in shared.content %}{% include "site._block" %}{% endfor %}{% endif %}
+    {% endfor %}
+{% endblock %}

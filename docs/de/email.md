@@ -1,14 +1,14 @@
 # E-Mail
 
-Diese Seite richtet sich an die Person, die die Website betreibt. Sie erklärt, wie du CRUST E-Mails versenden lässt. Das ist nötig für die [Links zum Zurücksetzen des Passworts](passwords.md#ein-vergessenes-passwort-zurücksetzen).
+Diese Seite richtet sich an die Person, die die Website betreibt. Sie erklärt, wie du ferrotta E-Mails versenden lässt. Das ist nötig für die [Links zum Zurücksetzen des Passworts](passwords.md#ein-vergessenes-passwort-zurücksetzen).
 
-Eine frische Installation versendet keine E-Mails. Stattdessen schreibt CRUST jede E-Mail samt ihrem Link zum Zurücksetzen in die Log-Ausgabe des Servers. Zum Ausprobieren auf dem eigenen Rechner reicht das, für echte Benutzer nicht.
+Eine frische Installation versendet keine E-Mails. Stattdessen schreibt ferrotta jede E-Mail samt ihrem Link zum Zurücksetzen in die Log-Ausgabe des Servers. Zum Ausprobieren auf dem eigenen Rechner reicht das, für echte Benutzer nicht.
 
 Für den echten E-Mail-Versand sind drei Schritte nötig: den Versandweg wählen, den Absender festlegen und den Queue-Worker laufen lassen.
 
 ## Den Versandweg wählen
 
-CRUST kann auf drei Wegen versenden. Welchen du nutzt, legst du mit `MAIL_MAILER` in deiner `.env`-Datei fest. Starte CRUST nach einer Änderung neu.
+ferrotta kann auf drei Wegen versenden. Welchen du nutzt, legst du mit `MAIL_MAILER` in deiner `.env`-Datei fest. Starte ferrotta nach einer Änderung neu.
 
 | Weg | Wähle ihn, wenn | `MAIL_MAILER` |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ MAIL_PASSWORD=your-mailbox-password
 | `MAIL_PASSWORD` | Das Passwort des Postfachs. Manche Anbieter verlangen hier ein eigenes „App-Passwort“ |
 | `MAIL_ENCRYPTION` | Leer lassen, solange der Versand funktioniert. Siehe unten |
 
-CRUST verschlüsselt die Verbindung immer, es sei denn, du schaltest das ausdrücklich ab. Das Verfahren richtet sich nach dem Port: Port `465` ist von Anfang an verschlüsselt, jeder andere Port beginnt unverschlüsselt und wechselt per STARTTLS zur Verschlüsselung. Nutzt dein Anbieter eine ungewöhnliche Kombination, setze `MAIL_ENCRYPTION` selbst:
+ferrotta verschlüsselt die Verbindung immer, es sei denn, du schaltest das ausdrücklich ab. Das Verfahren richtet sich nach dem Port: Port `465` ist von Anfang an verschlüsselt, jeder andere Port beginnt unverschlüsselt und wechselt per STARTTLS zur Verschlüsselung. Nutzt dein Anbieter eine ungewöhnliche Kombination, setze `MAIL_ENCRYPTION` selbst:
 
 | Wert | Bedeutung |
 | --- | --- |
@@ -75,7 +75,7 @@ RESEND_API_KEY=your-api-key
 
 ## Den Absender festlegen
 
-Jede E-Mail, die CRUST versendet, kommt von einer einzigen Adresse:
+Jede E-Mail, die ferrotta versendet, kommt von einer einzigen Adresse:
 
 ```ini
 MAIL_FROM_ADDRESS=hello@example.com
@@ -87,7 +87,7 @@ Der Name des Absenders ist der Name deiner Website aus `APP_NAME`.
 
 ## Den Queue-Worker laufen lassen
 
-CRUST übergibt E-Mails an einen Worker im Hintergrund, damit Seiten nicht auf den E-Mail-Anbieter warten müssen. Starte ihn neben dem Server und lass ihn laufen:
+ferrotta übergibt E-Mails an einen Worker im Hintergrund, damit Seiten nicht auf den E-Mail-Anbieter warten müssen. Starte ihn neben dem Server und lass ihn laufen:
 
 ```sh
 cargo run -- queue:work
@@ -97,7 +97,7 @@ Ohne ihn warten die E-Mails in der Queue und werden versendet, sobald der Worker
 
 ## Prüfen, ob es funktioniert
 
-Wähle im Admin **Einstellungen**, dann **E-Mail**, und nutze **Test-E-Mail senden**; siehe [Einstellungen](settings.md#eine-test-e-mail-senden). Die Seite zeigt auch, welche Werte CRUST aus `.env` gelesen hat.
+Wähle im Admin **Einstellungen**, dann **E-Mail**, und nutze **Test-E-Mail senden**; siehe [Einstellungen](settings.md#eine-test-e-mail-senden). Die Seite zeigt auch, welche Werte ferrotta aus `.env` gelesen hat.
 
 Oder schick dir aus dem Terminal eine Test-E-Mail:
 
@@ -115,7 +115,7 @@ Meldet der Befehl Erfolg, aber die E-Mails zum Zurücksetzen von der Anmeldeseit
 
 | Was du siehst | Was du prüfst |
 | --- | --- |
-| Nichts passiert, und der Worker zeigt nichts an | Der Queue-Worker läuft nicht, oder `MAIL_MAILER` steht noch auf `log`. CRUST liest die `.env`-Datei nur beim Start, starte also nach einer Änderung sowohl den Server als auch den Worker neu. |
+| Nichts passiert, und der Worker zeigt nichts an | Der Queue-Worker läuft nicht, oder `MAIL_MAILER` steht noch auf `log`. ferrotta liest die `.env`-Datei nur beim Start, starte also nach einer Änderung sowohl den Server als auch den Worker neu. |
 | „the SMTP mailer needs a server“ | `MAIL_HOST` ist leer. |
 | „the Mailgun mailer needs a domain and an API key“ | `MAILGUN_DOMAIN` oder `MAILGUN_SECRET` ist leer. |
 | „`MAIL_ENCRYPTION` must be `tls`, `ssl`, `starttls`, or `none`“ | `MAIL_ENCRYPTION` hat einen anderen Wert. Leere die Einstellung oder nimm einen der vier Werte. |

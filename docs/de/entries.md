@@ -44,17 +44,17 @@ Wenn unter **Sammlungen** der Hinweis **Noch keine Sammlungen** steht, [lege zue
 4. Schalte unter **Einstellungen** **Veröffentlicht** ein, sobald der Eintrag fertig ist. Mehr dazu unter [Einen Eintrag veröffentlichen](#einen-eintrag-veröffentlichen).
 5. Wähle **Speichern**.
 
-CRUST öffnet den gespeicherten Eintrag, damit du daran weiterarbeiten kannst. Um die Seite ohne Speichern zu verlassen, wähle **Abbrechen**.
+ferrotta öffnet den gespeicherten Eintrag, damit du daran weiterarbeiten kannst. Um die Seite ohne Speichern zu verlassen, wähle **Abbrechen**.
 
 Fehlt etwas oder ist etwas ungültig, wird nichts gespeichert. Jedes betroffene Feld zeigt eine Meldung in Rot, und ein roter Punkt kennzeichnet jeden Tab, der ein solches Feld enthält. Korrigiere diese Felder und wähle erneut **Speichern**.
 
 ### Der Slug
 
-Der Slug ist der Name des Eintrags in URLs, zum Beispiel `about-us`. Lass **Slug** leer, dann bildet CRUST ihn aus dem Titel: Aus **About us** wird `about-us`, und Buchstaben mit Akzent oder Umlaut verlieren ihre Zeichen, sodass aus **Größer** `grosser` wird.
+Der Slug ist der Name des Eintrags in URLs, zum Beispiel `about-us`. Lass **Slug** leer, dann bildet ferrotta ihn aus dem Titel: Aus **About us** wird `about-us`, und Buchstaben mit Akzent oder Umlaut verlieren ihre Zeichen, sodass aus **Größer** `grosser` wird.
 
 Um den Slug selbst festzulegen, trage ihn unter **Einstellungen** ein. Ein Slug darf Kleinbuchstaben, Ziffern und Bindestriche enthalten, und jeder Slug kann pro Sammlung nur einmal vergeben werden. Zwei Sammlungen dürfen denselben Slug verwenden.
 
-Wenn du einen Eintrag später umbenennst, bleibt sein Slug unverändert, damit Adressen, die ihn schon verwenden, weiter funktionieren. Ändere den Slug von Hand, wenn er zum neuen Titel passen soll, oder leere das Feld, damit CRUST einen neuen bildet. Ändert sich der Slug eines veröffentlichten Eintrags, [leitet CRUST seine alte Adresse](redirects.md#weiterleitungen-die-crust-für-dich-anlegt) auf die neue weiter.
+Wenn du einen Eintrag später umbenennst, bleibt sein Slug unverändert, damit Adressen, die ihn schon verwenden, weiter funktionieren. Ändere den Slug von Hand, wenn er zum neuen Titel passen soll, oder leere das Feld, damit ferrotta einen neuen bildet. Ändert sich der Slug eines veröffentlichten Eintrags, [leitet ferrotta seine alte Adresse](redirects.md#weiterleitungen-die-ferrotta-für-dich-anlegt) auf die neue weiter.
 
 ### Formatierten Text schreiben
 
@@ -142,7 +142,7 @@ Wähle danach **Speichern**. Datum und Uhrzeit gelten in deiner eigenen Zeitzone
 
 ### Geplante Einträge
 
-Ein Eintrag mit einem Veröffentlichungsdatum in der Zukunft ist **geplant**: Die Liste und die Seite des Eintrags zeigen **Geplant für** mit dem Datum, und der Eintrag bleibt bis dahin unveröffentlicht. Zu diesem Zeitpunkt veröffentlicht CRUST ihn von selbst. Du musst dafür nicht angemeldet sein.
+Ein Eintrag mit einem Veröffentlichungsdatum in der Zukunft ist **geplant**: Die Liste und die Seite des Eintrags zeigen **Geplant für** mit dem Datum, und der Eintrag bleibt bis dahin unveröffentlicht. Zu diesem Zeitpunkt veröffentlicht ferrotta ihn von selbst. Du musst dafür nicht angemeldet sein.
 
 - Um den Termin zu verschieben, ändere das **Veröffentlichungsdatum** und speichere.
 - Um stattdessen sofort zu veröffentlichen, leere das **Veröffentlichungsdatum** und speichere.
@@ -150,7 +150,7 @@ Ein Eintrag mit einem Veröffentlichungsdatum in der Zukunft ist **geplant**: Di
 - Trägst du bei einem bereits veröffentlichten Eintrag ein Datum in der Zukunft ein, wird er bis zu diesem Datum wieder unveröffentlicht.
 
 > [!IMPORTANT]
-> Geplante Einträge veröffentlicht der Queue-Worker von CRUST, derselbe Hintergrundprozess, der auch [E-Mails versendet](email.md#den-queue-worker-laufen-lassen). Läuft er zum geplanten Zeitpunkt nicht, bleibt der Eintrag geplant und wird veröffentlicht, sobald der Worker wieder startet.
+> Geplante Einträge veröffentlicht der Queue-Worker von ferrotta, derselbe Hintergrundprozess, der auch [E-Mails versendet](email.md#den-queue-worker-laufen-lassen). Läuft er zum geplanten Zeitpunkt nicht, bleibt der Eintrag geplant und wird veröffentlicht, sobald der Worker wieder startet.
 
 Nur veröffentlichte Einträge erscheinen auf [deiner Website](site.md), und auch nur, wenn ihre Sammlung dort eine Adresse hat. Entwürfe und geplante Einträge bleiben für Besucher verborgen. Sobald ein Eintrag veröffentlicht ist, öffnet **Im Frontend anzeigen** seine Seite in einem neuen Tab. Du findest die Schaltfläche neben dem Eintrag in der Liste und oben rechts im Eintrag selbst. Hat die Sammlung eine [Übersichtsseite](site.md#die-einträge-einer-sammlung-auflisten), öffnet **Übersicht im Frontend anzeigen** über der Liste diese Seite.
 
@@ -170,7 +170,7 @@ Der Link funktioniert 7 Tage lang ab dem Moment, in dem du den Eintrag geöffnet
 
 Wähle oben rechts in einem Eintrag **Live-Vorschau**, um seine Seite neben dem Formular zu zeigen. Sobald du beim Tippen kurz pausierst, wird die Seite mit dem Inhalt des Formulars neu gezeichnet, mit dem Template des Eintrags, genau so, wie Besucher sie sähen. Gespeichert wird dafür nichts: Website und gespeicherter Eintrag bleiben, wie sie sind, bis du speicherst.
 
-Auf einem schmalen Bildschirm erscheint die Seite unter dem Formular statt daneben. Wähle **Live-Vorschau** noch einmal, um sie auszublenden. CRUST merkt sich deine Wahl in diesem Browser für den nächsten Eintrag, den du öffnest.
+Auf einem schmalen Bildschirm erscheint die Seite unter dem Formular statt daneben. Wähle **Live-Vorschau** noch einmal, um sie auszublenden. ferrotta merkt sich deine Wahl in diesem Browser für den nächsten Eintrag, den du öffnest.
 
 Die Live-Vorschau zeichnet nur, was sich speichern ließe. Solange im Formular etwas steht, das sich nicht speichern lässt, etwa ein leerer Titel oder ein Pflichtfeld ohne Wert, behält die Seite ihren früheren Stand, und ein Hinweis darunter sagt das. Speichere, um zu sehen, was fehlt.
 
@@ -192,7 +192,7 @@ In einer Sammlung, deren Einträge Seiten auf deiner Website haben, legt **Templ
 
 **Speichern** und **Abbrechen** stehen sowohl oben rechts auf der Seite als auch unter dem Formular, du musst bei einem langen Eintrag also nicht bis zum Ende scrollen.
 
-Änderungen werden nicht automatisch gespeichert, und es gibt keine Warnung, wenn du die Seite mit ungespeicherten Änderungen verlässt. Speichere also, bevor du weitergehst. CRUST bewahrt keine früheren Versionen eines Eintrags auf; Speichern ersetzt den bisherigen Stand.
+Änderungen werden nicht automatisch gespeichert, und es gibt keine Warnung, wenn du die Seite mit ungespeicherten Änderungen verlässt. Speichere also, bevor du weitergehst. ferrotta bewahrt keine früheren Versionen eines Eintrags auf; Speichern ersetzt den bisherigen Stand.
 
 Bearbeiten zwei Personen denselben Eintrag gleichzeitig, überschreibt die Person, die zuletzt speichert, die Änderungen der anderen.
 
@@ -209,7 +209,7 @@ Bearbeiten zwei Personen denselben Eintrag gleichzeitig, überschreibt die Perso
 
 - Die Vorschau eines neuen Eintrags, bevor er zum ersten Mal gespeichert wurde. Änderungen an einem veröffentlichten Eintrag aufzubewahren, ohne sie zu veröffentlichen, braucht eingeschaltete [Versionen](versions.md) für die Sammlung.
 - Einen geteilten Vorschau-Link zurückziehen, bevor seine 7 Tage um sind, oder wählen, wie lange er funktioniert.
-- Die Liste danach filtern, wer einen Eintrag geschrieben hat. CRUST hält den Autor eines Eintrags nicht fest; auch ein eigenes Feld vom Typ **Benutzer** wird nicht als Filter angeboten.
+- Die Liste danach filtern, wer einen Eintrag geschrieben hat. ferrotta hält den Autor eines Eintrags nicht fest; auch ein eigenes Feld vom Typ **Benutzer** wird nicht als Filter angeboten.
 - Einträge über mehrere Seiten der Liste hinweg auf einmal auswählen.
 - Ein geplantes Datum, an dem ein Eintrag wieder unveröffentlicht wird. Frühere Versionen eines Eintrags gibt es nur in Sammlungen mit eingeschalteten [Versionen](versions.md).
 - Videos und andere eingebettete Inhalte in formatiertem Text. Bildunterschriften, eine selbst gewählte Größe und Text, der ein Bild umfließt, sind ebenfalls nicht möglich.

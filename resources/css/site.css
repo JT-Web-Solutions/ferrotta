@@ -2,8 +2,14 @@
  * The stylesheet of your site's pages, loaded by `resources/views/site/layout.html`.
  *
  * The pages are styled with Tailwind CSS classes in the templates themselves. This file names the
- * colors, fonts, and the width of the page once, and styles the text that is written in the admin.
+ * colors, fonts, and the width of the page once, styles the text that is written in the admin,
+ * and holds the pieces a class alone can't describe: the moving parts of the blocks.
  */
+
+/* The fonts are served from here, so no visitor's address goes to a font service. */
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/jetbrains-mono';
 
 /* Only the site's templates are searched for classes, so nothing of the admin ends up in here. */
 @import 'tailwindcss' source(none);
@@ -15,16 +21,72 @@
  * the second for visitors whose device is set to dark mode.
  */
 @theme {
-    --color-page: light-dark(#ffffff, #0c0a09);
-    --color-ink: light-dark(#1c1917, #f5f5f4);
-    --color-muted: light-dark(#78716c, #a8a29e);
-    --color-line: light-dark(#e7e5e4, #292524);
-    --color-accent: light-dark(#c2410c, #fb923c);
+    --color-page: light-dark(#f6f2ed, #151718);
+    --color-surface: light-dark(#ffffff, #1f2326);
+    --color-raised: light-dark(#efe8df, #262b2f);
+    --color-ink: light-dark(#1f2326, #f6f2ed);
+    --color-muted: light-dark(#6b625c, #a8a29c);
+    --color-line: light-dark(#e4dbd2, #33393d);
+    /* Terracotta, the brand's color. */
+    --color-accent: light-dark(#b4472f, #e07a5a);
+    /* Fired a shade longer: the far end of gradients. */
+    --color-hot: light-dark(#8e3622, #f0a489);
+    /* Where gradients begin; readable as large text, which ochre itself is not. */
+    --color-ember: light-dark(#c2571f, #f0c46e);
+    /* Ochre, for areas only and never for text. */
+    --color-sun: light-dark(#d99a2b, #f0c46e);
+    /* Iron, a shade lighter than the text. */
+    --color-violet: light-dark(#3d4a52, #9db1bc);
+    /* Patina: success, links, and the dot in the logo. */
+    --color-mint: light-dark(#2f7d6d, #5fc3ae);
+    /* What stands on the accent color. */
+    --color-on-accent: light-dark(#ffffff, #151718);
+    /* The terminal and the frames around screenshots stay dark in both modes. */
+    --color-night: #151718;
+    --color-night-line: #33393d;
+    --color-night-ink: #f6f2ed;
+    --color-night-muted: #a8a29c;
 
-    --font-sans: system-ui, sans-serif;
-    --font-heading: var(--font-sans);
+    --font-sans: 'Geist Variable', system-ui, sans-serif;
+    --font-heading: 'Bricolage Grotesque Variable', 'Geist Variable', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
 
-    --container-page: 64rem;
+    --container-page: 76rem;
+    --container-text: 46rem;
+
+    --ease-out-back: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --animate-marquee: marquee 36s linear infinite;
+    --animate-float: float 7s ease-in-out infinite;
+    --animate-spin-slow: spin 22s linear infinite;
+    --animate-blob: blob 18s ease-in-out infinite alternate;
+
+    @keyframes marquee {
+        to {
+            transform: translateX(-50%);
+        }
+    }
+
+    @keyframes float {
+        50% {
+            transform: translateY(-0.6rem) rotate(var(--tilt, 0deg));
+        }
+    }
+
+    @keyframes blob {
+        0% {
+            transform: translate3d(0, 0, 0) scale(1);
+        }
+
+        50% {
+            transform: translate3d(6%, -8%, 0) scale(1.15);
+        }
+
+        100% {
+            transform: translate3d(-5%, 6%, 0) scale(0.95);
+        }
+    }
 }
 
 @layer base {
@@ -32,59 +94,1365 @@
         color-scheme: light dark;
         /* Keeps room for the scrollbar on short pages too, so the page doesn't shift between them. */
         scrollbar-gutter: stable;
+        scroll-behavior: smooth;
+        scroll-padding-top: 6rem;
+    }
+
+    ::selection {
+        background: var(--color-accent);
+        color: var(--color-on-accent);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
+        border-radius: 0.375rem;
+    }
+
+    h1,
+    h2,
+    h3 {
+        @apply font-heading;
+        text-wrap: balance;
+    }
+
+    code,
+    pre,
+    kbd {
+        @apply font-mono;
     }
 
     /*
-     * Markdown and rich text arrive as plain HTML without classes, so what's inside `main` is
+     * Markdown and rich text arrive as plain HTML without classes, so what's inside `.prose` is
      * styled by its tags. `:where` keeps these rules weak: any class in a template wins over them.
      */
-    main :where(h1, h2, h3) {
-        @apply font-heading leading-tight font-semibold;
+    .prose :where(h1, h2, h3) {
+        @apply leading-tight font-bold tracking-tight;
     }
 
-    main :where(h1) {
-        @apply mb-8 text-4xl;
+    .prose :where(h1) {
+        @apply mb-8 text-5xl;
     }
 
-    main :where(h2) {
-        @apply mt-10 mb-3 text-2xl;
+    .prose :where(h2) {
+        @apply mt-12 mb-4 text-3xl;
     }
 
-    main :where(h3) {
-        @apply mt-8 mb-2 text-xl;
+    .prose :where(h3) {
+        @apply mt-8 mb-3 text-xl;
     }
 
-    main :where(p, ul, ol, blockquote, pre, table) {
-        @apply my-4;
+    .prose :where(p, ul, ol, blockquote, pre, table) {
+        @apply my-5;
     }
 
-    main :where(ul) {
-        @apply list-disc pl-6;
+    .prose :where(ul) {
+        @apply list-disc pl-6 marker:text-accent;
     }
 
-    main :where(ol) {
-        @apply list-decimal pl-6;
+    .prose :where(ol) {
+        @apply list-decimal pl-6 marker:font-semibold marker:text-accent;
     }
 
-    main :where(a) {
-        @apply text-accent underline underline-offset-2;
+    .prose :where(li) {
+        @apply my-1.5;
     }
 
-    main :where(img) {
-        @apply h-auto max-w-full rounded-lg;
+    .prose :where(a) {
+        @apply font-medium text-mint underline decoration-mint/40 decoration-2 underline-offset-4 transition-colors hover:decoration-mint;
     }
 
-    main :where(pre) {
-        @apply overflow-x-auto rounded-lg border border-line p-4 text-sm;
+    .prose :where(strong) {
+        @apply font-semibold text-ink;
     }
 
-    main :where(blockquote) {
-        @apply border-l-4 border-line pl-4 text-muted;
+    .prose :where(img) {
+        @apply h-auto max-w-full rounded-xl border border-line;
     }
 
-    main :where(th, td) {
-        @apply border border-line px-3 py-1.5 text-left;
+    .prose :where(code) {
+        @apply rounded-md bg-raised px-1.5 py-0.5 text-[0.9em];
     }
+
+    .prose :where(pre) {
+        @apply overflow-x-auto rounded-xl border border-line bg-raised p-4 text-sm;
+    }
+
+    .prose :where(blockquote) {
+        @apply border-l-4 border-accent pl-5 text-xl text-muted;
+    }
+
+    .prose :where(th, td) {
+        @apply border border-line px-3 py-2 text-left;
+    }
+
+    .prose > :first-child {
+        @apply mt-0;
+    }
+
+    .prose > :last-child {
+        @apply mb-0;
+    }
+}
+
+@layer components {
+    /* The width of the page's content, with room at both sides. */
+    .shell {
+        @apply mx-auto w-full max-w-page px-5 sm:px-8;
+    }
+
+    .section {
+        @apply py-16 sm:py-24;
+    }
+
+    .eyebrow {
+        @apply inline-flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.2em] text-accent uppercase;
+    }
+
+    .eyebrow::before {
+        content: '';
+        @apply h-px w-6 bg-accent;
+    }
+
+    .display {
+        @apply font-heading leading-[0.95] font-extrabold tracking-tighter;
+        font-size: clamp(2.75rem, 8vw, 6.5rem);
+        font-variation-settings: 'wdth' 88;
+    }
+
+    .title {
+        @apply font-heading leading-[1.02] font-extrabold tracking-tight;
+        font-size: clamp(2rem, 4.6vw, 3.75rem);
+        font-variation-settings: 'wdth' 92;
+    }
+
+    .lede {
+        @apply text-lg text-muted sm:text-xl;
+        text-wrap: pretty;
+    }
+
+    /* Text in the colors of something hot from the oven. */
+    .molten {
+        background: linear-gradient(100deg, var(--color-ember), var(--color-accent) 40%, var(--color-hot) 85%);
+        background-clip: text;
+        color: transparent;
+    }
+
+    .button {
+        @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink px-6 py-3 font-semibold no-underline transition-transform duration-200;
+        transition-timing-function: var(--ease-out-back);
+    }
+
+    .button:hover {
+        transform: translate(-2px, -2px);
+    }
+
+    .button:active {
+        transform: translate(1px, 1px);
+    }
+
+    .button-primary {
+        @apply bg-accent text-on-accent;
+        box-shadow: 4px 4px 0 var(--color-ink);
+    }
+
+    .button-primary:hover {
+        box-shadow: 7px 7px 0 var(--color-ink);
+    }
+
+    .button-primary:active {
+        box-shadow: 1px 1px 0 var(--color-ink);
+    }
+
+    .button-ghost {
+        @apply bg-surface text-ink;
+    }
+
+    .arrow-link {
+        @apply inline-flex items-center gap-2 font-semibold text-ink no-underline;
+    }
+
+    .arrow-link::after {
+        content: '→';
+        @apply text-accent transition-transform duration-200;
+    }
+
+    .arrow-link:hover::after {
+        transform: translateX(0.3rem);
+    }
+
+    .chip {
+        @apply inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-medium;
+    }
+
+    .chip::before {
+        content: '';
+        @apply size-1.5 rounded-full bg-accent;
+    }
+
+    .card {
+        @apply relative rounded-3xl border border-line bg-surface p-6 sm:p-8;
+    }
+
+    /* A screenshot in the frame of a browser window, which stays dark in both modes. */
+    .frame {
+        @apply overflow-hidden rounded-2xl border border-night-line bg-night;
+        box-shadow:
+            0 30px 80px -30px color-mix(in oklab, var(--tint, var(--color-accent)) 55%, transparent),
+            0 0 0 1px color-mix(in oklab, var(--color-ink) 8%, transparent);
+    }
+
+    .frame-bar {
+        @apply flex items-center gap-1.5 border-b border-night-line px-4 py-3;
+    }
+
+    .frame-bar i {
+        @apply size-2.5 rounded-full bg-night-line;
+    }
+
+    .frame-bar i:nth-child(1) {
+        background: #ff5f57;
+    }
+
+    .frame-bar i:nth-child(2) {
+        background: #febc2e;
+    }
+
+    .frame-bar i:nth-child(3) {
+        background: #28c840;
+    }
+
+    .frame-bar span {
+        @apply ml-3 truncate font-mono text-xs text-night-muted;
+    }
+
+    .frame img {
+        @apply block h-auto w-full;
+    }
+
+    /* A block of color that peeks out behind a frame. */
+    .backdrop {
+        @apply relative;
+    }
+
+    .backdrop::before {
+        content: '';
+        @apply absolute -inset-3 -z-10 rounded-[2rem] sm:-inset-5;
+        background: linear-gradient(135deg, var(--tint, var(--color-accent)), var(--tint-2, var(--color-hot)));
+        transform: rotate(var(--lean, -2deg));
+        opacity: 0.9;
+    }
+}
+
+/* The header becomes a sheet of glass once the page is scrolled. */
+.site-header {
+    transition:
+        background-color 0.3s,
+        border-color 0.3s,
+        backdrop-filter 0.3s;
+    border-bottom: 1px solid transparent;
+}
+
+.site-header[data-scrolled] {
+    background: color-mix(in oklab, var(--color-page) 82%, transparent);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom-color: var(--color-line);
+}
+
+.nav-link {
+    @apply relative rounded-full px-3 py-1.5 text-[0.95rem] font-medium text-muted no-underline transition-colors hover:text-ink;
+}
+
+.nav-link[aria-current='page'],
+.nav-link[data-open] {
+    @apply text-ink;
+}
+
+.nav-link[aria-current='page']::after,
+.nav-link[data-open]::after {
+    content: '';
+    @apply absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-accent;
+}
+
+/* On small screens the menu opens below the header. */
+@media (width < 64rem) {
+    .site-menu {
+        @apply absolute inset-x-0 top-full hidden flex-col items-stretch gap-5 border-b border-line bg-page px-5 pt-2 pb-6;
+    }
+
+    .site-header[data-menu-open] .site-menu {
+        @apply flex;
+    }
+
+    .site-header[data-menu-open] {
+        background: var(--color-page);
+    }
+}
+
+/* The glow behind the top of a page: slow blobs of color under a fine grid. */
+.aurora {
+    @apply pointer-events-none absolute inset-0 -z-10 overflow-hidden;
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+}
+
+.aurora::before {
+    content: '';
+    @apply absolute inset-0;
+    background-image:
+        linear-gradient(to right, color-mix(in oklab, var(--color-ink) 7%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in oklab, var(--color-ink) 7%, transparent) 1px, transparent 1px);
+    background-size: 3.5rem 3.5rem;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000, transparent);
+}
+
+.aurora i {
+    @apply absolute animate-blob rounded-full;
+    filter: blur(110px);
+    opacity: 0.85;
+}
+
+/* On a phone the blobs cover the whole hero, so they stay fainter behind its text. */
+@media (width < 40rem) {
+    .aurora i {
+        opacity: 0.4;
+    }
+}
+
+.aurora i:nth-child(1) {
+    @apply -top-56 -left-[6%] size-[32rem] bg-accent;
+}
+
+.aurora i:nth-child(2) {
+    @apply -top-40 -right-[4%] size-[28rem] bg-mint;
+    animation-delay: -6s;
+    animation-duration: 22s;
+}
+
+.aurora i:nth-child(3) {
+    @apply top-72 left-[34%] size-[22rem] bg-sun;
+    animation-delay: -11s;
+    animation-duration: 26s;
+    opacity: 0.55;
+}
+
+/* The round stickers that float around the hero's screenshot. */
+.sticker {
+    @apply absolute z-10 grid animate-float place-items-center rounded-full border-2 border-ink text-center font-heading text-sm leading-none font-extrabold text-on-accent uppercase;
+    box-shadow: 4px 4px 0 var(--color-ink);
+    transform: rotate(var(--tilt, 0deg));
+}
+
+.sticker.bg-sun {
+    color: #1f2326;
+}
+
+/* The hero's screenshot leans back and straightens up as the page scrolls. */
+.stage {
+    perspective: 1800px;
+}
+
+.stage > .frame {
+    transform: rotateX(calc(var(--lean-x, 14) * 1deg)) scale(calc(0.94 + (14 - var(--lean-x, 14)) * 0.0043));
+    transform-origin: 50% 0%;
+    will-change: transform;
+}
+
+/* A band of words that never stops moving. */
+.marquee {
+    @apply flex overflow-hidden border-y-2 border-ink bg-accent py-4 text-on-accent select-none;
+    transform: rotate(-1.2deg) scale(1.02);
+}
+
+.marquee-track {
+    @apply flex shrink-0 animate-marquee items-center;
+}
+
+.marquee:hover .marquee-track {
+    animation-play-state: paused;
+}
+
+.marquee-track span {
+    @apply flex items-center px-6 font-heading text-2xl font-extrabold tracking-tight whitespace-nowrap uppercase sm:text-3xl;
+}
+
+.marquee-track span::after {
+    content: '✺';
+    @apply ml-12 text-xl;
+}
+
+/* A card whose edge lights up where the pointer is. */
+.glow {
+    --tint: var(--color-accent);
+    @apply relative isolate overflow-hidden transition-transform duration-300;
+    transition-timing-function: var(--ease-out-soft);
+}
+
+.glow::before {
+    content: '';
+    @apply pointer-events-none absolute inset-0 -z-10 opacity-0 transition-opacity duration-300;
+    background: radial-gradient(
+        22rem circle at var(--mx, 50%) var(--my, 0%),
+        color-mix(in oklab, var(--tint) 26%, transparent),
+        transparent 70%
+    );
+}
+
+.glow:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in oklab, var(--tint) 60%, var(--color-line));
+}
+
+.glow:hover::before {
+    @apply opacity-100;
+}
+
+.icon-tile {
+    @apply grid size-12 place-items-center rounded-2xl border-2 border-ink text-white;
+    background: var(--tint, var(--color-accent));
+    box-shadow: 3px 3px 0 var(--color-ink);
+    transform: rotate(-4deg);
+    transition: transform 0.3s var(--ease-out-back);
+}
+
+.glow:hover .icon-tile {
+    transform: rotate(4deg) scale(1.08);
+}
+
+/* The tour: a list of steps next to the screenshots they belong to. */
+.tour-step {
+    @apply relative w-full cursor-pointer rounded-2xl border border-transparent py-4 pr-4 pl-14 text-left text-muted transition-colors duration-300;
+}
+
+.tour-step b {
+    @apply absolute top-4 left-4 grid size-7 place-items-center rounded-full border border-line font-mono text-xs font-semibold;
+}
+
+.tour-step[aria-selected='true'] {
+    @apply border-line bg-surface text-ink;
+}
+
+.tour-step[aria-selected='true'] b {
+    @apply border-ink bg-accent text-on-accent;
+}
+
+/* The bar below the step that's shown fills up until the next one takes over. */
+.tour-step u {
+    @apply absolute inset-x-4 bottom-1.5 h-0.5 overflow-hidden rounded-full bg-transparent no-underline;
+}
+
+.tour-step[aria-selected='true'] u::after {
+    content: '';
+    @apply block h-full w-full origin-left bg-accent;
+    animation: tour-progress var(--tour-seconds, 5s) linear forwards;
+}
+
+.tour[data-paused] .tour-step u::after {
+    animation-play-state: paused;
+}
+
+@keyframes tour-progress {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+.tour-screens {
+    @apply grid;
+}
+
+.tour-screens > * {
+    grid-area: 1 / 1;
+    @apply opacity-0 transition-all duration-700;
+    transform: translateY(1rem) scale(0.985);
+    transition-timing-function: var(--ease-out-soft);
+}
+
+.tour-screens > [data-current] {
+    @apply opacity-100;
+    transform: none;
+}
+
+/* A demo: a small copy of the admin drawn in HTML, on which the script plays a scene. Everything
+   inside is sized in em, and the stage sets the em from its own width, so the copy scales as a
+   picture would. Its colors are the admin's light ones, whatever the page wears. */
+.demo {
+    @apply grid items-start gap-8 lg:grid-cols-[21rem_1fr];
+}
+
+/* On a phone the stage comes first, so what happens is seen before it's explained. */
+.demo > .frame {
+    @apply max-lg:order-first lg:sticky lg:top-24;
+}
+
+.demo-stage {
+    @apply relative overflow-hidden;
+    container-type: inline-size;
+    aspect-ratio: 16 / 10;
+    background: #f6f2ed;
+    color: #1f2326;
+}
+
+.demo-screen {
+    @apply absolute inset-0 flex text-left leading-snug;
+    font-size: calc(100cqw / 60);
+}
+
+.demo-screen .is-hidden {
+    display: none !important;
+}
+
+.demo-screen [data-pop] {
+    animation: demo-pop 0.45s var(--ease-out-soft) both;
+}
+
+@keyframes demo-pop {
+    from {
+        opacity: 0;
+        transform: translateY(0.6em) scale(0.97);
+    }
+}
+
+.demo-cursor {
+    @apply pointer-events-none absolute z-10;
+    top: 62%;
+    left: 56%;
+    width: clamp(0.9rem, 2.4cqw, 1.5rem);
+    aspect-ratio: 1;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3l14 8-6 2-2 6z' fill='%231f2326' stroke='%23fff' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+    transition:
+        left 0.7s cubic-bezier(0.5, 0, 0.2, 1),
+        top 0.7s cubic-bezier(0.5, 0, 0.2, 1),
+        scale 0.15s;
+    translate: -20% -12%;
+}
+
+.demo-cursor.is-jumping {
+    transition: none;
+}
+
+.demo-cursor.is-down {
+    scale: 0.8;
+}
+
+.demo-cursor.is-down::after {
+    content: '';
+    @apply absolute rounded-full;
+    inset: -60%;
+    border: 2px solid #b4472f;
+    animation: demo-ripple 0.45s ease-out both;
+}
+
+@keyframes demo-ripple {
+    from {
+        opacity: 0.9;
+        transform: scale(0.2);
+    }
+
+    to {
+        opacity: 0;
+        transform: scale(1);
+    }
+}
+
+.d-side {
+    @apply flex shrink-0 flex-col;
+    width: 10.5em;
+    gap: 0.15em;
+    padding: 0.9em 0.6em;
+    background: #1f2326;
+    color: #cfc8c0;
+}
+
+.d-brand {
+    @apply flex items-center font-bold text-white;
+    gap: 0.5em;
+    margin: 0 0 0.9em 0.3em;
+}
+
+.d-brand svg {
+    width: 1.5em;
+    height: 1.5em;
+}
+
+.d-brand span {
+    font-size: 0.8em;
+    letter-spacing: -0.03em;
+}
+
+.d-nav {
+    font-size: 0.66em;
+    padding: 0.55em 0.8em;
+    border-radius: 0.7em;
+}
+
+.d-nav.is-active {
+    background: #2e353a;
+    color: #fff;
+}
+
+.d-main {
+    @apply relative min-w-0 flex-1;
+}
+
+.d-view {
+    @apply absolute flex flex-col;
+    inset: 1.1em;
+    gap: 0.9em;
+}
+
+.d-bar,
+.d-line {
+    @apply flex items-center;
+    gap: 0.6em;
+}
+
+.d-line {
+    font-size: 0.68em;
+    gap: 0.8em;
+}
+
+.d-grow {
+    @apply flex-1;
+}
+
+.d-gap {
+    margin-top: 0.9em;
+}
+
+.d-h {
+    @apply font-heading font-bold;
+    font-size: 1.15em;
+    letter-spacing: -0.02em;
+}
+
+.d-cols {
+    @apply grid min-h-0 flex-1 items-start;
+    grid-template-columns: 1fr 17em;
+    gap: 1em;
+}
+
+.d-cols.is-split {
+    grid-template-columns: 19em 1fr;
+    align-items: stretch;
+}
+
+.d-cols.is-wide {
+    grid-template-columns: 1fr 14em;
+}
+
+.d-col,
+.d-form {
+    @apply flex flex-col;
+    gap: 0.4em;
+}
+
+.d-card {
+    background: #fff;
+    border: 1px solid #e4dbd2;
+    border-radius: 0.8em;
+    padding: 0.9em;
+}
+
+.d-block {
+    padding: 0.7em;
+}
+
+.d-label {
+    @apply font-semibold;
+    font-size: 0.58em;
+    color: #6b625c;
+}
+
+.d-label em {
+    @apply not-italic;
+    color: #b4472f;
+}
+
+.d-hint {
+    font-size: 0.55em;
+    color: #6b625c;
+}
+
+.d-hint.is-own {
+    color: #1f5b4f;
+}
+
+.d-input {
+    @apply flex items-center;
+    font-size: 0.68em;
+    min-height: 2.5em;
+    padding: 0.45em 0.75em;
+    background: #fff;
+    border: 1px solid #e4dbd2;
+    border-radius: 0.6em;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.d-input.is-tall {
+    @apply items-start;
+    min-height: 5em;
+}
+
+.d-input.is-mono {
+    @apply font-mono;
+    background: #f6f2ed;
+    color: #6b625c;
+}
+
+.d-input.is-inherited {
+    color: #a8a29c;
+}
+
+.d-input.is-focus,
+.d-input.is-fresh {
+    border-color: #b4472f;
+    box-shadow: 0 0 0 0.2em rgb(180 71 47 / 0.16);
+}
+
+.d-input.is-focus::after {
+    content: '';
+    width: 1px;
+    height: 1.1em;
+    margin-left: 1px;
+    background: #1f2326;
+    animation: demo-caret 0.9s steps(1) infinite;
+}
+
+@keyframes demo-caret {
+    50% {
+        opacity: 0;
+    }
+}
+
+.d-input svg,
+.d-btn svg {
+    @apply fill-none;
+    width: 1.2em;
+    height: 1.2em;
+    stroke: #6b625c;
+    stroke-width: 2;
+}
+
+.d-btn {
+    @apply inline-flex shrink-0 items-center font-semibold whitespace-nowrap;
+    font-size: 0.64em;
+    padding: 0.55em 0.95em;
+    background: #fff;
+    border: 1px solid #e4dbd2;
+    border-radius: 0.65em;
+    transition: transform 0.15s;
+}
+
+.d-btn.is-primary {
+    background: #b4472f;
+    border-color: #b4472f;
+    color: #fff;
+}
+
+.demo-screen .is-pressed {
+    transform: scale(0.95);
+}
+
+.d-badge {
+    @apply shrink-0 font-semibold whitespace-nowrap;
+    font-size: 0.54em;
+    padding: 0.25em 0.7em;
+    background: #efe8df;
+    border-radius: 99em;
+}
+
+.d-badge.is-ok {
+    background: #ddefea;
+    color: #1f5b4f;
+}
+
+.d-badge.is-warn {
+    background: #f7e6c6;
+    color: #6e4a0b;
+}
+
+.d-row {
+    @apply flex items-center;
+    font-size: 0.68em;
+    gap: 0.7em;
+    padding: 0.6em 0.8em;
+    background: #fff;
+    border: 1px solid #e4dbd2;
+    border-radius: 0.65em;
+}
+
+.d-row .d-badge {
+    font-size: 0.8em;
+}
+
+.d-row.is-new {
+    border-color: #b4472f;
+}
+
+.d-grip {
+    width: 0.5em;
+    height: 0.9em;
+    background: radial-gradient(circle, #a8a29c 1px, transparent 1.5px) 0 0 / 0.25em 0.3em;
+}
+
+.d-tiles {
+    @apply grid grid-cols-3;
+    gap: 0.5em;
+}
+
+.d-tiles span {
+    @apply font-semibold;
+    font-size: 0.62em;
+    padding: 0.75em 0.9em;
+    background: #fff;
+    border: 1px solid #e4dbd2;
+    border-radius: 0.65em;
+    transition:
+        background 0.2s,
+        transform 0.15s;
+}
+
+.d-tiles .is-hover,
+.d-menu .is-hover {
+    background: #efe8df;
+}
+
+.d-switch {
+    @apply relative shrink-0;
+    width: 2.6em;
+    height: 1.45em;
+    background: #d8cfc5;
+    border-radius: 99em;
+    transition: background 0.25s;
+}
+
+.d-switch::after {
+    content: '';
+    @apply absolute rounded-full bg-white;
+    top: 0.18em;
+    left: 0.18em;
+    width: 1.1em;
+    height: 1.1em;
+    transition: translate 0.25s var(--ease-out-soft);
+}
+
+.d-switch.is-on {
+    background: #b4472f;
+}
+
+.d-switch.is-on::after {
+    translate: 1.15em 0;
+}
+
+.d-seg {
+    @apply inline-flex shrink-0;
+    font-size: 0.62em;
+    padding: 0.2em;
+    background: #efe8df;
+    border-radius: 0.7em;
+}
+
+.d-seg span {
+    @apply font-semibold;
+    padding: 0.4em 0.9em;
+    border-radius: 0.55em;
+    color: #6b625c;
+    transition: background 0.2s;
+}
+
+.d-seg .is-active {
+    background: #fff;
+    color: #1f2326;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+
+.d-anchor {
+    @apply relative self-start;
+    margin-top: 0.3em;
+}
+
+.d-menu {
+    @apply absolute z-10 flex flex-col;
+    top: calc(100% + 0.4em);
+    left: 0;
+    width: 15em;
+    font-size: 0.66em;
+    padding: 0.35em;
+    background: #fff;
+    border: 1px solid #e4dbd2;
+    border-radius: 0.8em;
+    box-shadow: 0 1em 2.5em -0.8em rgb(31 35 38 / 0.35);
+}
+
+.d-menu span {
+    padding: 0.5em 0.8em;
+    border-radius: 0.5em;
+}
+
+.d-toast {
+    @apply absolute z-10 flex items-center font-semibold;
+    right: 1.4em;
+    bottom: 1.4em;
+    font-size: 0.66em;
+    gap: 0.6em;
+    padding: 0.8em 1.1em;
+    background: #fff;
+    border: 1px solid #e4dbd2;
+    border-radius: 0.8em;
+    box-shadow: 0 1em 2.5em -0.8em rgb(31 35 38 / 0.35);
+}
+
+.d-toast i {
+    @apply grid place-items-center rounded-full text-white not-italic;
+    width: 1.5em;
+    height: 1.5em;
+    background: #2f7d6d;
+}
+
+/* The website a demo's admin belongs to, drawn as a small browser. */
+.d-preview {
+    @apply flex min-h-0 flex-col overflow-hidden;
+    background: #fff;
+    border: 1px solid #e4dbd2;
+    border-radius: 0.8em;
+}
+
+.d-url {
+    @apply flex items-center font-mono;
+    font-size: 0.52em;
+    gap: 0.8em;
+    padding: 0.7em 1em;
+    background: #efe8df;
+    color: #6b625c;
+}
+
+.d-url i {
+    width: 0.8em;
+    height: 0.8em;
+    background: #2f7d6d;
+    border-radius: 99em;
+}
+
+.d-url b {
+    @apply font-sans font-semibold;
+    color: #b4472f;
+}
+
+.d-page {
+    @apply flex flex-1 flex-col;
+    gap: 0.8em;
+    padding: 1em;
+}
+
+.d-empty {
+    @apply grid flex-1 place-items-center;
+    font-size: 0.62em;
+    color: #a8a29c;
+    border: 1px dashed #d8cfc5;
+    border-radius: 0.8em;
+}
+
+.d-hero {
+    @apply flex flex-col justify-center;
+    min-height: 9.5em;
+    padding: 1.2em;
+    background: linear-gradient(135deg, #f7e6c6, #f0a489 55%, #5fc3ae 130%);
+    border-radius: 0.8em;
+}
+
+.d-hero.is-small {
+    min-height: 6.5em;
+}
+
+.d-hero strong {
+    @apply font-heading font-extrabold;
+    min-height: 1.1em;
+    font-size: 1.5em;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+}
+
+.d-hero.is-small strong {
+    font-size: 1.15em;
+}
+
+.d-hero em {
+    @apply font-heading font-bold not-italic;
+    min-height: 1.3em;
+    font-size: 0.95em;
+    color: #8e3622;
+}
+
+.d-hero.is-small em {
+    font-size: 0.66em;
+}
+
+.d-faq {
+    @apply flex flex-col;
+    gap: 0.4em;
+}
+
+.d-faq span {
+    @apply flex items-center justify-between font-semibold;
+    font-size: 0.66em;
+    padding: 0.65em 0.9em;
+    border: 1px solid #e4dbd2;
+    border-radius: 0.7em;
+}
+
+.d-faq i {
+    @apply not-italic;
+    color: #b4472f;
+}
+
+.d-sites {
+    @apply grid h-full grid-cols-2;
+    gap: 1em;
+}
+
+.d-thumb {
+    @apply shrink-0;
+    width: 7em;
+    border: 1px solid #e4dbd2;
+    border-radius: 0.5em;
+}
+
+.d-shot {
+    @apply w-full;
+    border-radius: 0.6em;
+}
+
+/* The asset library and the picture editor of a demo. */
+.d-assets {
+    @apply grid grid-cols-4;
+    gap: 0.8em;
+}
+
+.d-assets > div {
+    @apply relative flex flex-col overflow-hidden;
+    background: #fff;
+    border: 1px solid #e4dbd2;
+    border-radius: 0.7em;
+}
+
+.d-assets svg,
+.d-assets div > span {
+    @apply block w-full;
+    aspect-ratio: 4 / 3;
+}
+
+.d-assets div > span {
+    opacity: 0.85;
+}
+
+.d-assets b {
+    font-size: 0.58em;
+    padding: 0.6em 0.8em;
+}
+
+.d-progress {
+    @apply absolute inset-x-0 bottom-0;
+    height: 0.3em;
+    background: #e4dbd2;
+}
+
+.d-progress::after {
+    content: '';
+    @apply block h-full origin-left;
+    background: #b4472f;
+    animation: demo-fill 1.4s ease-in-out both;
+}
+
+.is-done .d-progress {
+    display: none;
+}
+
+@keyframes demo-fill {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+.d-photo {
+    @apply relative overflow-hidden;
+    border-radius: 0.8em;
+}
+
+.d-photo svg {
+    @apply block w-full;
+}
+
+.d-spot,
+.d-focus {
+    @apply absolute;
+    top: 44%;
+    left: 70%;
+}
+
+.d-focus {
+    width: 1.8em;
+    height: 1.8em;
+    margin: -0.9em;
+    background: rgb(180 71 47 / 0.55);
+    border: 0.15em solid #fff;
+    border-radius: 99em;
+    box-shadow: 0 0 0 0.12em #b4472f;
+}
+
+.d-crop {
+    @apply absolute;
+    inset: 0;
+    border: 0.15em solid #fff;
+    box-shadow: 0 0 0 100em rgb(31 35 38 / 0.6);
+    transition: inset 0.7s var(--ease-out-soft);
+}
+
+.d-crop.is-square {
+    inset: 6% 9% 6% 36%;
+}
+
+.d-shapes {
+    @apply flex h-full items-center justify-center;
+    gap: 1.2em;
+}
+
+.d-shapes figure {
+    @apply flex flex-col items-center;
+    gap: 0.6em;
+}
+
+.d-shapes figure:nth-child(2) {
+    animation-delay: 0.15s;
+}
+
+.d-shapes svg {
+    height: 11em;
+    border-radius: 0.8em;
+    box-shadow: 0 1em 2.5em -1em rgb(31 35 38 / 0.5);
+}
+
+.d-shapes figure:first-child svg {
+    height: 11em;
+}
+
+.d-shapes figure:last-child svg {
+    height: 17em;
+}
+
+.d-shapes figcaption {
+    @apply font-mono;
+    font-size: 0.52em;
+    color: #6b625c;
+}
+
+/* The terminal. Its lines appear one after the other once it's in view. */
+.terminal {
+    @apply overflow-hidden rounded-2xl border border-night-line bg-night font-mono text-sm text-night-ink;
+    box-shadow: 0 30px 80px -30px color-mix(in oklab, var(--color-hot) 50%, transparent);
+}
+
+.terminal pre {
+    @apply m-0 overflow-x-auto p-5 leading-7 sm:p-6;
+}
+
+.terminal .line {
+    @apply block min-h-7 whitespace-pre;
+}
+
+.terminal .prompt {
+    @apply text-mint;
+    color: #5fc3ae;
+}
+
+.terminal .comment {
+    color: #a8a29c;
+}
+
+.terminal .result {
+    color: #e07a5a;
+}
+
+.terminal .good {
+    color: #5fc3ae;
+}
+
+.terminal .tag {
+    color: #f0a489;
+}
+
+.terminal .string {
+    color: #f0c46e;
+}
+
+.terminal[data-typing] .line[data-waiting] {
+    @apply invisible;
+}
+
+.terminal .caret::after {
+    content: '▍';
+    @apply ml-0.5 text-accent;
+    animation: blink 1s steps(2, start) infinite;
+}
+
+@keyframes blink {
+    to {
+        visibility: hidden;
+    }
+}
+
+/* The comparison table: ferrotta's column stands out, and the first one stays in view. */
+.compare {
+    @apply w-full border-separate border-spacing-0 text-left text-[0.95rem];
+}
+
+.compare th,
+.compare td {
+    @apply border-b border-line px-4 py-3.5 align-middle;
+}
+
+.compare thead th {
+    @apply font-heading text-base font-bold;
+}
+
+.compare tbody th {
+    @apply sticky left-0 z-10 bg-surface font-medium;
+    min-width: 12rem;
+}
+
+.compare .ours {
+    @apply relative font-semibold;
+    background: color-mix(in oklab, var(--color-accent) 12%, var(--color-surface));
+    border-inline: 2px solid var(--color-accent);
+}
+
+.compare thead .ours {
+    @apply rounded-t-2xl text-accent;
+    border-top: 2px solid var(--color-accent);
+}
+
+.compare tbody tr:last-child .ours {
+    @apply rounded-b-2xl;
+    border-bottom: 2px solid var(--color-accent);
+}
+
+.compare tbody tr:last-child :is(th, td) {
+    @apply border-b-0;
+}
+
+.mark {
+    @apply inline-grid size-7 place-items-center rounded-full text-sm font-bold;
+}
+
+.mark-yes {
+    background: color-mix(in oklab, var(--color-mint) 22%, transparent);
+    @apply text-mint;
+}
+
+.mark-no {
+    background: color-mix(in oklab, var(--color-muted) 18%, transparent);
+    @apply text-muted;
+}
+
+.mark-partly {
+    background: color-mix(in oklab, var(--color-sun) 24%, transparent);
+    color: light-dark(#6e4a0b, #f0c46e);
+}
+
+/* Questions that open one at a time, with a plus that turns into a cross. */
+.faq summary {
+    @apply flex cursor-pointer list-none items-center justify-between gap-6 py-5 font-heading text-lg font-bold sm:text-xl;
+}
+
+.faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.faq summary::after {
+    content: '+';
+    @apply grid size-9 shrink-0 place-items-center rounded-full border-2 border-ink font-sans text-xl font-medium transition-transform duration-300;
+    transition-timing-function: var(--ease-out-back);
+}
+
+.faq details[open] summary::after {
+    @apply bg-accent text-on-accent;
+    transform: rotate(135deg);
+}
+
+.faq details {
+    @apply border-b border-line;
+}
+
+.faq details > div {
+    @apply pr-12 pb-6 text-muted;
+}
+
+/* The last block of a page: a slab of color with a grain on it. */
+.cta {
+    @apply relative isolate overflow-hidden rounded-[2.5rem] border-2 border-ink px-6 py-16 text-center text-on-accent sm:px-12 sm:py-24;
+    background: linear-gradient(
+        120deg,
+        color-mix(in oklab, var(--color-accent) 82%, var(--color-sun)),
+        var(--color-accent) 45%,
+        var(--color-hot)
+    );
+    box-shadow: 8px 8px 0 var(--color-ink);
+}
+
+.grain::after {
+    content: '';
+    @apply pointer-events-none absolute inset-0 -z-10 opacity-30 mix-blend-overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.cta .button {
+    @apply border-on-accent;
+}
+
+.cta .button-primary {
+    @apply bg-on-accent text-accent;
+    box-shadow: 4px 4px 0 color-mix(in oklab, var(--color-on-accent) 35%, transparent);
+}
+
+.cta .button-ghost {
+    @apply bg-transparent text-on-accent;
+}
+
+/* What scrolls into view rises into place. The script adds `data-seen`; without it, nothing hides. */
+.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(1.75rem);
+    transition:
+        opacity 0.8s var(--ease-out-soft),
+        transform 0.8s var(--ease-out-soft);
+    transition-delay: calc(var(--order, 0) * 80ms);
+}
+
+.js [data-reveal][data-seen] {
+    opacity: 1;
+    transform: none;
+}
+
+/* Forms, as `site/_form.html` draws them. */
+[data-form] :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+    @apply rounded-xl border-line bg-surface px-4 py-3;
+}
+
+[data-form] button[type='submit'],
+[data-form] button:not([name='back']) {
+    @apply cursor-pointer rounded-full border-2 border-ink bg-accent px-6 py-3 font-semibold text-on-accent;
+    box-shadow: 4px 4px 0 var(--color-ink);
+    transition:
+        transform 0.2s var(--ease-out-back),
+        box-shadow 0.2s;
+}
+
+[data-form] button:not([name='back']):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--color-ink);
 }
 
 /*
@@ -107,4 +1475,28 @@
 
 .form-stars input:focus-visible + label {
     @apply outline-2 outline-offset-2 outline-accent;
+}
+
+/* Visitors who asked their device for less motion get a page that holds still. */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .js [data-reveal] {
+        opacity: 1;
+        transform: none;
+    }
+
+    .stage > .frame {
+        transform: none;
+    }
 }

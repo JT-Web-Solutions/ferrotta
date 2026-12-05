@@ -119,7 +119,7 @@ async fn content_is_read_with_a_token_only(app: Application) -> laravel::Result<
 
     app.get("/api/v1/collections/articles/entries").await.assert_status(401);
     app.get("/api/v1/collections/articles/entries")
-        .header("authorization", "Bearer crust_made-up")
+        .header("authorization", "Bearer ferrotta_made-up")
         .await
         .assert_status(401);
 
@@ -328,7 +328,7 @@ async fn tokens_are_made_and_deleted_in_the_settings(app: Application) -> larave
     let page: Value = made.assert_ok().json();
     let token = page.pointer("/props/token").and_then(Value::as_str).unwrap().to_owned();
 
-    assert!(token.starts_with("crust_"));
+    assert!(token.starts_with("ferrotta_"));
     assert_eq!(page.pointer("/props/tokens/0/name"), Some(&json!("Mobile app")));
     assert!(!page.to_string().contains("token_hash"));
 
@@ -567,8 +567,8 @@ async fn webhooks_are_told_what_visitors_see_changing(app: Application) -> larav
         let signature = webhooks::signature(&secret, &body).unwrap();
 
         request.url() == "https://hooks.example.com/crust"
-            && request.has_header("x-crust-event", "entry.published")
-            && request.has_header("x-crust-signature", &signature)
+            && request.has_header("x-ferrotta-event", "entry.published")
+            && request.has_header("x-ferrotta-signature", &signature)
             && request.data()["event"] == "entry.published"
             && request.data()["data"]["id"] == bread.id
             && request.data()["data"]["url"] == "/articles/baking-bread"

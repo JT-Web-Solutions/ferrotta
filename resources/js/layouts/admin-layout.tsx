@@ -4,6 +4,7 @@ import {
     ChevronsUpDownIcon,
     CircleHelpIcon,
     CornerUpRightIcon,
+    EyeIcon,
     FileTextIcon,
     ClipboardListIcon,
     GlobeIcon,
@@ -55,9 +56,10 @@ import {
     SidebarTrigger,
 } from '@/components/ui/sidebar';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { editsEntries, useCan } from '@/lib/auth';
+import { seesEntries, useCan } from '@/lib/auth';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
 import { useShortcut } from '@/lib/shortcuts';
+import { ViewOnly } from '@/lib/view-only';
 import type { SharedProps } from '@/types';
 
 interface NavItem {
@@ -90,38 +92,38 @@ const navigation: { label: TranslationKey; items: NavItem[] }[] = [
                 title: 'nav.taxonomies',
                 icon: TagsIcon,
                 href: '/admin/taxonomies',
-                needs: ['taxonomies.edit', 'taxonomies.manage'],
+                needs: ['taxonomies.view', 'taxonomies.manage'],
             },
             {
                 title: 'nav.navigation',
                 icon: NavigationIcon,
                 href: '/admin/navigation',
-                needs: ['navigation.edit', 'navigation.manage'],
+                needs: ['navigation.view', 'navigation.manage'],
             },
             {
                 title: 'nav.assets',
                 icon: ImageIcon,
                 href: '/admin/assets',
-                needs: ['assets.edit', 'assets.manage'],
+                needs: ['assets.view', 'assets.manage'],
                 divided: true,
             },
             {
                 title: 'nav.globals',
                 icon: GlobeIcon,
                 href: '/admin/globals',
-                needs: ['globals.edit', 'globals.manage'],
+                needs: ['globals.view', 'globals.manage'],
             },
             {
                 title: 'nav.forms',
                 icon: ClipboardListIcon,
                 href: '/admin/forms',
-                needs: ['forms.submissions', 'forms.manage'],
+                needs: ['forms.view', 'forms.manage'],
             },
             {
                 title: 'nav.redirects',
                 icon: CornerUpRightIcon,
                 href: '/admin/redirects',
-                needs: ['redirects.edit'],
+                needs: ['redirects.view'],
             },
         ],
     },
@@ -210,10 +212,12 @@ function docsPageFor(component: string) {
 
 interface Props {
     title: string;
+    /** Whether the user's role lets them see the page without changing what it shows. */
+    viewOnly?: boolean;
     children: ReactNode;
 }
 
-export default function AdminLayout({ title, children }: Props) {
+export default function AdminLayout({ title, viewOnly = false, children }: Props) {
     const { url, component, props } = usePage<SharedProps>();
     const { name, auth, logo } = props;
     const { t } = useTranslation();
@@ -221,7 +225,7 @@ export default function AdminLayout({ title, children }: Props) {
     const can = useCan();
     // The entries of a single collection are enough to see the collections.
     const allowed = (permission: string) =>
-        permission === 'entries' ? editsEntries(auth.permissions) : can(permission);
+        permission === 'entries' ? seesEntries(auth.permissions) : can(permission);
 
     // A group disappears when the user's role includes none of its sections.
     const sections = navigation
@@ -376,7 +380,22 @@ export default function AdminLayout({ title, children }: Props) {
                             <LocaleSwitcher />
                         </div>
                     </header>
-                    <main className="flex min-w-0 flex-1 flex-col gap-6 p-6">{children}</main>
+                    <main className="flex min-w-0 flex-1 flex-col gap-6 p-6">
+                        {viewOnly ? (
+                            <>
+                                <p className="flex items-center gap-2 rounded-md border bg-muted/50 px-3 py-2 text-sm text-muted-foreground">
+                                    <EyeIcon className="size-4 shrink-0" />
+                                    {t('common.view_only')}
+                                </p>
+                                {/* Disables every field and button of the page at once. */}
+                                <fieldset disabled className="flex min-w-0 flex-col gap-6">
+                                    <ViewOnly value>{children}</ViewOnly>
+                                </fieldset>
+                            </>
+                        ) : (
+                            children
+                        )}
+                    </main>
                     <footer className="flex flex-wrap gap-x-2 border-t px-6 py-3 text-xs text-muted-foreground">
                         <span>© {new Date().getFullYear()} Jens Twesmann (JT Websolutions)</span>
                         <span aria-hidden>·</span>

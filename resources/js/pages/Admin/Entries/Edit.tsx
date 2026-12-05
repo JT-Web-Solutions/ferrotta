@@ -19,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminLayout from '@/layouts/admin-layout';
+import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 import { pageUrl, useWebsite } from '@/lib/site';
 import type { Collection, Entry, EntryVersions as Versions, FieldValue, SearchResult } from '@/types';
@@ -55,6 +56,7 @@ export default function Edit({
 }: Props) {
     const [shared, setShared] = useState(false);
     const { t, locale } = useTranslation();
+    const viewOnly = !useCan()(`entries:${collection.handle}`);
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
     const website = useWebsite();
     const url = pageUrl(collection, { ...entry, slug: versions?.live_slug ?? entry.slug }, website.url);
@@ -72,7 +74,7 @@ export default function Edit({
     }
 
     return (
-        <AdminLayout title={collection.title}>
+        <AdminLayout title={collection.title} viewOnly={viewOnly}>
             <Head title={entry.title} />
 
             <EntryForm

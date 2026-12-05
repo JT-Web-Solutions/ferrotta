@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
+import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 import type { SiteRedirect } from '@/types';
 
@@ -24,9 +25,10 @@ interface Props {
 
 export default function Edit({ redirect }: Props) {
     const { t } = useTranslation();
+    const viewOnly = !useCan()('redirects.edit');
 
     return (
-        <AdminLayout title={t('redirects.title')}>
+        <AdminLayout title={t('redirects.title')} viewOnly={viewOnly}>
             <Head title={redirect.source} />
 
             <div className="flex flex-col gap-1">

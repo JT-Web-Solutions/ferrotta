@@ -4,7 +4,7 @@ import { ClipboardCheckIcon, FileTextIcon, ImageIcon, type LucideIcon, UsersIcon
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminLayout from '@/layouts/admin-layout';
-import { editsEntries, useCan } from '@/lib/auth';
+import { seesEntries, useCan } from '@/lib/auth';
 import { type TranslationKey, useTranslation } from '@/lib/i18n';
 import type { SharedProps } from '@/types';
 
@@ -43,7 +43,7 @@ const sections: {
         description: 'dashboard.assets.description',
         icon: ImageIcon,
         href: '/admin/assets',
-        needs: ['assets.edit', 'assets.manage'],
+        needs: ['assets.view', 'assets.manage'],
     },
     {
         title: 'nav.users',
@@ -59,7 +59,7 @@ export default function Dashboard({ frameworkVersion, reviews }: Props) {
     const can = useCan();
     const shown = sections.filter((section) =>
         section.needs.some((permission) =>
-            permission === 'entries' ? editsEntries(auth.permissions) : can(permission),
+            permission === 'entries' ? seesEntries(auth.permissions) : can(permission),
         ),
     );
     const { t, locale } = useTranslation();

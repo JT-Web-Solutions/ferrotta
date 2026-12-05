@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import AdminLayout from '@/layouts/admin-layout';
 import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { useWebsite } from '@/lib/site';
 import type { Paginator, Taxonomy, Term } from '@/types';
 
@@ -23,7 +24,9 @@ interface Props {
 
 export default function Index({ taxonomy, terms, search }: Props) {
     const { t, message } = useTranslation();
-    const administrator = useCan()('taxonomies.manage');
+    const can = useCan();
+    const administrator = can('taxonomies.manage');
+    const editor = can('taxonomies.edit');
     const website = useWebsite();
     const termsUrl = `/admin/taxonomies/${taxonomy.handle}/terms`;
     const [sought, setSought] = useState(search ?? '');
@@ -74,7 +77,7 @@ export default function Index({ taxonomy, terms, search }: Props) {
                 )}
             </div>
 
-            <form onSubmit={add} className="flex w-full max-w-xl flex-col gap-2">
+            <form onSubmit={add} className={cn('flex w-full max-w-xl flex-col gap-2', !editor && 'hidden')}>
                 <div className="flex gap-3">
                     <Input
                         aria-label={t('terms.add.label')}

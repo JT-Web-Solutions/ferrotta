@@ -35,12 +35,13 @@ interface Props {
 export default function Edit({ menu, collections, own }: Props) {
     const { t, locale } = useTranslation();
     const title = menu.title[locale] || menu.title.en;
-    const administrator = useCan()('navigation.manage');
+    const can = useCan();
+    const administrator = can('navigation.manage');
     const website = useWebsite();
     const { websites } = usePage<SharedProps>().props;
 
     return (
-        <AdminLayout title={t('navigation.title')}>
+        <AdminLayout title={t('navigation.title')} viewOnly={!can('navigation.edit')}>
             <Head title={title} />
 
             <h2 className="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight">

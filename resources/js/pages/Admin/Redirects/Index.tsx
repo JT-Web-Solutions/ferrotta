@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { ArrowRightIcon, PencilIcon, PlusIcon, SearchXIcon } from 'lucide-react';
+import { ArrowRightIcon, EyeIcon, PencilIcon, PlusIcon, SearchXIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Pagination } from '@/components/pagination';
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
+import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 import type { Paginator, SiteRedirect } from '@/types';
 
@@ -22,6 +23,7 @@ interface Props {
 
 export default function Index({ redirects, search, missing }: Props) {
     const { t, locale } = useTranslation();
+    const editor = useCan()('redirects.edit');
     const [sought, setSought] = useState(search ?? '');
     const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -55,10 +57,12 @@ export default function Index({ redirects, search, missing }: Props) {
                         <SearchXIcon />
                         {t('redirects.missing.link', { count: missing })}
                     </Button>
-                    <Button nativeButton={false} render={<Link href="/admin/redirects/create" />}>
-                        <PlusIcon />
-                        {t('redirects.create')}
-                    </Button>
+                    {editor && (
+                        <Button nativeButton={false} render={<Link href="/admin/redirects/create" />}>
+                            <PlusIcon />
+                            {t('redirects.create')}
+                        </Button>
+                    )}
                 </div>
             </div>
 
@@ -122,8 +126,8 @@ export default function Index({ redirects, search, missing }: Props) {
                                                 nativeButton={false}
                                                 render={<Link href={`/admin/redirects/${redirect.id}/edit`} />}
                                             >
-                                                <PencilIcon />
-                                                {t('navigation.edit')}
+                                                {editor ? <PencilIcon /> : <EyeIcon />}
+                                                {t(editor ? 'navigation.edit' : 'common.view')}
                                             </Button>
                                         </TableCell>
                                     </TableRow>

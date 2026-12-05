@@ -36,6 +36,9 @@ const groups: { title: TranslationKey; permissions: string[] }[] = [
     { title: 'roles.group.system', permissions: ['settings', 'users', 'users.impersonate'] },
 ];
 
+/** What a role may see without changing it, besides the entries. */
+const viewable = ['navigation.view', 'globals.view', 'taxonomies.view', 'assets.view', 'forms.view', 'redirects.view'];
+
 export interface RoleValues {
     handle: string;
     title: Texts;
@@ -68,6 +71,7 @@ export function RoleForm({ role, collections, everyWebsite, submitLabel, actions
     const errors = form.errors as Record<string, string | undefined>;
     const allowed = form.data.permissions;
     const everyCollection = allowed.includes('entries');
+    const everyCollectionSeen = allowed.includes('entries.view');
 
     function submit(event: FormEvent) {
         event.preventDefault();
@@ -162,6 +166,31 @@ export function RoleForm({ role, collections, everyWebsite, submitLabel, actions
                     )}
                 </fieldset>
             ))}
+
+            <fieldset className="flex flex-col">
+                <legend className="mb-1 text-sm font-semibold">{t('roles.group.view')}</legend>
+                <p className="mb-1 text-sm text-muted-foreground">{t('roles.group.view.description')}</p>
+                {permission(
+                    'entries.view',
+                    t('roles.permissions.entries.view'),
+                    t('roles.permissions.entries.view.description'),
+                )}
+                {collections.map((collection) =>
+                    permission(
+                        `entries.view:${collection.handle}`,
+                        t('roles.permissions.entries.view_of', { collection: collection.title }),
+                        undefined,
+                        { locked: everyCollectionSeen },
+                    ),
+                )}
+                {viewable.map((name) =>
+                    permission(
+                        name,
+                        t(`roles.permissions.${name}` as TranslationKey),
+                        t(`roles.permissions.${name}.description` as TranslationKey),
+                    ),
+                )}
+            </fieldset>
 
             {errors.permissions && <p className="text-sm text-destructive">{message(errors.permissions)}</p>}
 

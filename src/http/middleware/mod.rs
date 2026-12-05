@@ -130,11 +130,32 @@ pub async fn permitted(
 #[middleware]
 pub async fn permitted_to_edit_entries(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
     let role = role_of(&auth).await?;
-    let collection = request.path().split('/').nth(3).unwrap_or_default();
 
-    laravel::abort_unless(role.edits_entries_of(collection), 403)?;
+    laravel::abort_unless(role.edits_entries_of(collection_in(&request)), 403)?;
 
     Ok(next.run(request).await)
+}
+
+/// Lets a user through whose role may at least see the entries of the collection in the address.
+#[middleware]
+pub async fn permitted_to_view_entries(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
+    let role = role_of(&auth).await?;
+
+    laravel::abort_unless(role.views_entries_of(collection_in(&request)), 403)?;
+
+    Ok(next.run(request).await)
+}
+
+/// Lets a user through whose role may change something, which a role that only looks may not.
+#[middleware]
+pub async fn permitted_to_change(auth: Auth<User>, request: Request, next: Next) -> laravel::Result<Response> {
+    laravel::abort_unless(role_of(&auth).await?.changes_something(), 403)?;
+
+    Ok(next.run(request).await)
+}
+
+fn collection_in(request: &Request) -> &str {
+    request.path().split('/').nth(3).unwrap_or_default()
 }
 
 async fn role_of(auth: &Auth<User>) -> laravel::Result<Role> {

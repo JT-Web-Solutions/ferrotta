@@ -18,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminLayout from '@/layouts/admin-layout';
+import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 import type { Taxonomy, Term } from '@/types';
 
@@ -30,6 +31,7 @@ interface Props {
 
 export default function Edit({ taxonomy, term, websites }: Props) {
     const { t } = useTranslation();
+    const can = useCan();
     const termsUrl = `/admin/taxonomies/${taxonomy.handle}/terms`;
     const form = useForm<{ title: string; slug: string; titles: Record<string, string> }>({
         title: term.title,
@@ -44,7 +46,7 @@ export default function Edit({ taxonomy, term, websites }: Props) {
     }
 
     return (
-        <AdminLayout title={t('taxonomies.title')}>
+        <AdminLayout title={t('taxonomies.title')} viewOnly={!can('taxonomies.edit')}>
             <Head title={term.title} />
 
             <div className="flex flex-col gap-1">

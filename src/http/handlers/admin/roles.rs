@@ -170,6 +170,13 @@ async fn build(handle: String, form: &SaveRole, mut errors: InvalidInput) -> lar
         permissions.retain(|permission| !permission.starts_with("entries:"));
     }
 
+    if permissions
+        .iter()
+        .any(|permission| permission == crate::roles::VIEW_ENTRIES)
+    {
+        permissions.retain(|permission| !permission.starts_with("entries.view:"));
+    }
+
     let known = Website::all().await?;
     let mut websites: Vec<String> = Vec::new();
 

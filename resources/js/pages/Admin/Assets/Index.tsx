@@ -72,7 +72,9 @@ export default function Index({
     undescribed,
 }: Props) {
     const { t, locale, message } = useTranslation();
-    const administrator = useCan()('assets.manage');
+    const can = useCan();
+    const administrator = can('assets.manage');
+    const editor = can('assets.edit');
     const { max_upload_mb: maxUpload } = usePage<SharedProps>().props;
     const input = useRef<HTMLInputElement>(null);
     const [term, setTerm] = useState(search ?? '');
@@ -192,7 +194,7 @@ export default function Index({
                     <h2 className="text-2xl font-semibold tracking-tight">{t('nav.assets')}</h2>
                     <p className="text-sm text-muted-foreground">{t('assets.description')}</p>
                 </div>
-                <div className="flex flex-wrap gap-3">
+                <div className={cn('flex flex-wrap gap-3', !editor && 'hidden')}>
                     <Button variant="outline" onClick={() => openFolderForm('new')}>
                         <FolderPlusIcon />
                         {t('assets.folders.create')}
@@ -275,7 +277,7 @@ export default function Index({
                         </Link>
                     </span>
                 ))}
-                {folder.id !== null && (
+                {editor && folder.id !== null && (
                     <span className="ml-2 flex gap-1">
                         <Button
                             variant="ghost"
@@ -420,10 +422,10 @@ export default function Index({
             <div
                 onDragOver={(event) => {
                     event.preventDefault();
-                    setDropping(true);
+                    setDropping(editor);
                 }}
                 onDragLeave={() => setDropping(false)}
-                onDrop={drop}
+                onDrop={editor ? drop : (event) => event.preventDefault()}
                 className={cn(
                     'flex flex-col gap-6 rounded-lg',
                     dropping && 'outline-2 outline-offset-4 outline-ring outline-dashed',
@@ -456,6 +458,7 @@ export default function Index({
                                 <span
                                     className={cn(
                                         'absolute top-2 left-2 z-10 flex rounded-md bg-background/90 p-1.5 shadow-sm transition-opacity',
+                                        !editor && 'hidden',
                                         !selected.includes(asset.id) &&
                                             selected.length === 0 &&
                                             'opacity-0 group-focus-within/asset:opacity-100 group-hover/asset:opacity-100',

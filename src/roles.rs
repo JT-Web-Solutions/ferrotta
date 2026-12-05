@@ -16,13 +16,24 @@ pub const ADMIN: &str = "admin";
 /// Working on the entries of every collection. `entries:{handle}` covers one collection.
 pub const ENTRIES: &str = "entries";
 
+/// Seeing the entries of every collection without changing them. `entries.view:{handle}` covers
+/// one collection.
+pub const VIEW_ENTRIES: &str = "entries.view";
+
 /// Signing in as another user, to see the admin the way they do.
 pub const IMPERSONATE: &str = "users.impersonate";
 
 /// Everything a role can be allowed besides the entries of single collections, in the order the
 /// admin lists it.
-pub const PERMISSIONS: [&str; 16] = [
+pub const PERMISSIONS: [&str; 23] = [
     ENTRIES,
+    VIEW_ENTRIES,
+    "navigation.view",
+    "globals.view",
+    "taxonomies.view",
+    "assets.view",
+    "forms.view",
+    "redirects.view",
     "navigation.edit",
     "globals.edit",
     "taxonomies.edit",
@@ -94,7 +105,11 @@ impl Role {
 
     /// Whether a role can be allowed this: one of [`PERMISSIONS`], or the entries of one collection.
     pub fn is_permission(permission: &str) -> bool {
-        PERMISSIONS.contains(&permission) || permission.strip_prefix("entries:").is_some_and(Collection::is_handle)
+        PERMISSIONS.contains(&permission)
+            || ["entries:", "entries.view:"]
+                .iter()
+                .filter_map(|prefix| permission.strip_prefix(prefix))
+                .any(Collection::is_handle)
     }
 
     pub async fn find(handle: &str) -> laravel::Result<Option<Self>> {
@@ -133,11 +148,22 @@ impl Role {
     }
 
     /// Whether the role includes a permission. The entries of one collection are also covered by
-    /// the permission for every collection's entries.
+    /// the permission for every collection's entries, and seeing something by working on it.
     pub fn allows(&self, permission: &str) -> bool {
         self.is_admin()
-            || self.permissions.iter().any(|allowed| allowed == permission)
-            || (permission.starts_with("entries:") && self.permissions.iter().any(|allowed| allowed == ENTRIES))
+            || self.has(permission)
+            || (permission.starts_with("entries:") && self.has(ENTRIES))
+            || (permission.starts_with("entries.view:") && self.has(VIEW_ENTRIES))
+            || changing(permission).is_some_and(|changing| self.allows(&changing))
+    }
+
+    fn has(&self, permission: &str) -> bool {
+        self.permissions.iter().any(|allowed| allowed == permission)
+    }
+
+    /// Whether the role may change anything at all, rather than only look.
+    pub fn changes_something(&self) -> bool {
+        self.is_admin() || self.permissions.iter().any(|allowed| changing(allowed).is_none())
     }
 
     /// Whether the role may do everything another role may, so that signing in as one of the
@@ -166,13 +192,9 @@ impl Role {
         self.allows(&format!("entries:{collection}"))
     }
 
-    /// Whether the role may work on the entries of at least one collection.
-    pub fn edits_entries(&self) -> bool {
-        self.is_admin()
-            || self
-                .permissions
-                .iter()
-                .any(|allowed| allowed == ENTRIES || allowed.starts_with("entries:"))
+    /// Whether the role may see the entries of a collection.
+    pub fn views_entries_of(&self, collection: &str) -> bool {
+        self.allows(&format!("entries.view:{collection}"))
     }
 
     /// Writes the role to its YAML file, creating the roles folder if needed.
@@ -216,6 +238,23 @@ impl Role {
             None => Ok(()),
         }
     }
+}
+
+/// The permission to change what a permission lets a role see, which includes seeing it.
+fn changing(view: &str) -> Option<String> {
+    if view == "forms.view" {
+        return Some("forms.submissions".to_owned());
+    }
+
+    if view == VIEW_ENTRIES {
+        return Some(ENTRIES.to_owned());
+    }
+
+    if let Some(collection) = view.strip_prefix("entries.view:") {
+        return Some(format!("entries:{collection}"));
+    }
+
+    view.strip_suffix(".view").map(|area| format!("{area}.edit"))
 }
 
 /// The folder of the content folder these files are kept in.

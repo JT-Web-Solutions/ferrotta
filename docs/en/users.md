@@ -29,6 +29,14 @@ The admin hides the buttons and sidebar entries a role doesn't allow. A user who
 | Other content | **Manage assets** | Browse, edit, move, and delete files and folders |
 | Other content | **Read submissions** | Read, export, and delete what visitors sent through [forms](forms.md) |
 | Other content | **Manage redirects** | Create, change, and delete [redirects](redirects.md) |
+| View only | **See the entries of all collections** | Open entries, their versions, and their preview, including those of collections added later |
+| View only | **See the entries of "…"** | The same, for one collection. There is one checkbox per collection |
+| View only | **See menus** | Open the menus and their items |
+| View only | **See globals** | Open the global sets and their values |
+| View only | **See terms** | Open the taxonomies and their terms |
+| View only | **See assets** | Look through files and folders and open a file's details |
+| View only | **Read submissions only** | Read and export what visitors sent through forms, without deleting any of it |
+| View only | **See redirects** | Open the redirects and the addresses that weren't found |
 | Structure | **Manage collections** | Create and delete collections, change their fields and settings, and set up [approval workflows](versions.md) |
 | Structure | **Create and delete menus** | Add and remove whole menus |
 | Structure | **Manage global sets** | Create and delete sets and change their fields |
@@ -42,12 +50,21 @@ The admin hides the buttons and sidebar entries a role doesn't allow. A user who
 A few details worth knowing:
 
 - Every user can open the dashboard and this documentation, and change their own password.
-- Every user who works on entries can upload files from an entry and pick existing ones, even without **Manage assets**.
-- A role sees only the collections whose entries it may work on. With **Manage collections** it sees all of them.
+- Every user who works on entries can upload files from an entry and pick existing ones, even without **Manage assets**. A role that has only rights under **View only** can't upload.
+- A role sees only the collections whose entries it may work on or see. With **Manage collections** it sees all of them.
+- A right to work on something includes seeing it. **Manage assets** needs no **See assets** beside it.
 - The rights under **Structure** don't include the ones under **Other content**. A role that should create menus and arrange their items needs both.
 
 > [!WARNING]
 > Whoever has **Users and roles** can give themselves every other right. Give it only to people you would make an administrator.
+
+### Set up a guest who only looks
+
+To let someone see content without changing it, create a role that has only rights from the group **View only**, and give it to the user.
+
+Such a user opens the same pages as an editor. On the page of a single entry, file, or menu, a note at the top says **You can look at this, but not change it**, the fields are locked, and the buttons that create, save, publish, or delete are missing or locked. Whatever such a user tries to change anyway is turned down with the page **You don't have access to this page**.
+
+A user who may see entries can also open the page behind **View** and the preview of an entry, so they see drafts that aren't public yet.
 
 ### Limit a role to websites
 
@@ -173,6 +190,7 @@ If the address is already taken, the command says so and creates nothing. ferrot
 
 - **Rights per entry, per global set, per menu, or per asset container.** Entries can be allowed per collection; the other rights cover their whole area.
 - **Let a role edit entries but not publish or delete them.**
+- **Let a role see the structure, the settings, or the users without changing them.** The rights under **Structure** and **System** have no counterpart under **View only**.
 - **Give a user more than one role.**
 - **Change your own name or email address** without the right **Users and roles**. Someone who has it changes them under **Users**.
 - **Send an invitation again.** The person asks for a new link with **Forgot your password?** on the sign-in page.

@@ -6,7 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AdminLayout from '@/layouts/admin-layout';
+import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import type { MissingPage, Paginator } from '@/types';
 
 interface Props {
@@ -15,6 +17,7 @@ interface Props {
 
 export default function Missing({ pages }: Props) {
     const { t, locale } = useTranslation();
+    const editor = useCan()('redirects.edit');
 
     return (
         <AdminLayout title={t('redirects.title')}>
@@ -30,7 +33,7 @@ export default function Missing({ pages }: Props) {
                         <ArrowLeftIcon />
                         {t('redirects.title')}
                     </Button>
-                    {pages.total > 0 && (
+                    {editor && pages.total > 0 && (
                         <Button
                             variant="outline"
                             onClick={() => router.delete('/admin/redirects/missing', { preserveScroll: true })}
@@ -72,7 +75,9 @@ export default function Missing({ pages }: Props) {
                                                 dateStyle: 'medium',
                                             })}
                                         </TableCell>
-                                        <TableCell className="w-px text-right whitespace-nowrap">
+                                        <TableCell
+                                            className={cn('w-px text-right whitespace-nowrap', !editor && 'hidden')}
+                                        >
                                             <Button
                                                 variant="ghost"
                                                 size="sm"

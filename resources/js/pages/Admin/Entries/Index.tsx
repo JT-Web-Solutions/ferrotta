@@ -102,7 +102,9 @@ export default function Index({
     missing,
 }: Props) {
     const { t, locale } = useTranslation();
-    const administrator = useCan()('collections.manage');
+    const can = useCan();
+    const administrator = can('collections.manage');
+    const editor = can(`entries:${collection.handle}`);
     const entriesUrl = `/admin/collections/${collection.handle}/entries`;
     const website = useWebsite();
     const { websites } = usePage<SharedProps>().props;
@@ -271,14 +273,16 @@ export default function Index({
                             {t('collections.edit')}
                         </Button>
                     )}
-                    <Button
-                        variant="outline"
-                        nativeButton={false}
-                        render={<Link href={`/admin/collections/${collection.handle}/import`} />}
-                    >
-                        <FileUpIcon />
-                        {t('imports.title')}
-                    </Button>
+                    {editor && (
+                        <Button
+                            variant="outline"
+                            nativeButton={false}
+                            render={<Link href={`/admin/collections/${collection.handle}/import`} />}
+                        >
+                            <FileUpIcon />
+                            {t('imports.title')}
+                        </Button>
+                    )}
                     {collection.tree && (
                         <Button
                             variant="outline"
@@ -289,10 +293,12 @@ export default function Index({
                             {t('entries.tree.title')}
                         </Button>
                     )}
-                    <Button nativeButton={false} render={<Link href={`${entriesUrl}/create`} />}>
-                        <PlusIcon />
-                        {t('entries.create')}
-                    </Button>
+                    {editor && (
+                        <Button nativeButton={false} render={<Link href={`${entriesUrl}/create`} />}>
+                            <PlusIcon />
+                            {t('entries.create')}
+                        </Button>
+                    )}
                 </div>
             </div>
 
@@ -459,13 +465,15 @@ export default function Index({
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead className="w-px">
-                                        <Checkbox
-                                            aria-label={t('entries.selection.all')}
-                                            checked={allSelected}
-                                            onCheckedChange={(chosen) => setSelected(chosen ? shown : [])}
-                                        />
-                                    </TableHead>
+                                    {editor && (
+                                        <TableHead className="w-px">
+                                            <Checkbox
+                                                aria-label={t('entries.selection.all')}
+                                                checked={allSelected}
+                                                onCheckedChange={(chosen) => setSelected(chosen ? shown : [])}
+                                            />
+                                        </TableHead>
+                                    )}
                                     <TableHead aria-sort={sorted('title')}>
                                         {sortable('title', t('entries.title'))}
                                     </TableHead>
@@ -495,13 +503,15 @@ export default function Index({
 
                                     return (
                                         <TableRow key={entry.id}>
-                                            <TableCell className="w-px">
-                                                <Checkbox
-                                                    aria-label={t('entries.selection.one', { title: entry.title })}
-                                                    checked={selected.includes(entry.id)}
-                                                    onCheckedChange={(chosen) => toggle(entry.id, chosen)}
-                                                />
-                                            </TableCell>
+                                            {editor && (
+                                                <TableCell className="w-px">
+                                                    <Checkbox
+                                                        aria-label={t('entries.selection.one', { title: entry.title })}
+                                                        checked={selected.includes(entry.id)}
+                                                        onCheckedChange={(chosen) => toggle(entry.id, chosen)}
+                                                    />
+                                                </TableCell>
+                                            )}
                                             <TableCell>
                                                 <Link
                                                     href={`${entriesUrl}/${entry.id}/edit`}
@@ -579,7 +589,7 @@ export default function Index({
 
             <Pagination paginator={entries} />
 
-            {missing.length > 0 && (
+            {editor && missing.length > 0 && (
                 <div className="flex flex-col gap-3">
                     <div className="flex flex-col gap-1">
                         <h3 className="text-lg font-semibold tracking-tight">

@@ -33,6 +33,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { imageTypes, uploadAsset } from '@/lib/assets';
+import { useViewOnly } from '@/lib/view-only';
 import { jsonHeaders } from '@/lib/http';
 import { useTranslation } from '@/lib/i18n';
 import type { Asset, SharedProps } from '@/types';
@@ -117,6 +118,7 @@ export function RichtextEditor({ id, value, invalid = false, describedBy, onChan
     const [uploading, setUploading] = useState(false);
     const [problem, setProblem] = useState<string | null>(null);
 
+    const viewOnly = useViewOnly();
     const editor = useEditor({
         extensions: [
             StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false } }),
@@ -124,6 +126,7 @@ export function RichtextEditor({ id, value, invalid = false, describedBy, onChan
             TableKit.configure({ table: { resizable: false } }),
         ],
         content: value,
+        editable: !viewOnly,
         // The page may be rendered on the server first, where there is no editor to draw.
         immediatelyRender: false,
         editorProps: {

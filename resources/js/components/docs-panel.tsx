@@ -13,11 +13,22 @@ const alerts: Record<string, TranslationKey> = {
     IMPORTANT: 'docs.important',
 };
 
+function withoutTags(html: string) {
+    let text = html;
+    let before: string;
+
+    // Removing a tag can join the pieces around it into a new one, so repeat until none is left.
+    do {
+        before = text;
+        text = text.replace(/<[^>]+>/g, '');
+    } while (text !== before);
+
+    return text;
+}
+
 /** The id GitHub gives a heading, so links between the pages find their target here too. */
-function headingId(text: string) {
-    return text
-        .toLowerCase()
-        .replace(/<[^>]+>/g, '')
+function headingId(html: string) {
+    return withoutTags(html.toLowerCase())
         .replace(/&[#\w]+;/g, '')
         .replace(/[^\p{L}\p{N}\s-]/gu, '')
         .trim()

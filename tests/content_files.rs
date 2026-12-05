@@ -76,3 +76,30 @@ async fn what_the_admin_saves_is_kept_in_the_database(app: Application) -> larav
 
     Ok(())
 }
+
+#[laravel::test(app = app_with_structure_in_database)]
+async fn the_content_folder_replaces_the_database_when_asked_to(app: Application) -> laravel::Result<()> {
+    app.command("content:import").await.assert_successful();
+
+    content_files::write("collections/pages.yaml", "title: Changed\nroute: /{slug}\n").await?;
+    app.command("content:import").await.assert_successful();
+
+    assert_eq!(
+        content_files::read("collections/pages.yaml").await?.as_deref(),
+        Some("title: Changed\nroute: /{slug}\n")
+    );
+
+    app.command("content:import --overwrite").await.assert_successful();
+
+    assert_eq!(
+        content_files::read("collections/pages.yaml").await?.as_deref(),
+        Some("title: Pages\nroute: /{slug}\n")
+    );
+
+    content_files::remove("collections/pages.yaml").await?;
+    app.command("content:import --overwrite").await.assert_successful();
+
+    assert!(Collection::find("pages").await?.is_some());
+
+    Ok(())
+}

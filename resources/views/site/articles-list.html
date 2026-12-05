@@ -1,0 +1,33 @@
+{# The blog's overview: the articles of this page of the list as cards, newest first. #}
+{% extends "site.layout" %}
+
+{% block page %}
+    {% set eyebrow = seo.site_name %}{% set heading = trans("site.blog.heading", site.locale) %}{% set lede = trans("site.blog.lede", site.locale) %}
+    {% include "site._page-head" %}
+
+    <section class="section pt-10">
+        <div class="shell">
+            {% if taxonomies.topics %}
+                <ul class="mb-10 flex flex-wrap gap-3" data-reveal>
+                    {% for topic in taxonomies.topics %}
+                        <li><a class="chip no-underline hover:border-accent" href="{{ topic.url }}">{{ topic.title }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {% for item in entries %}
+                    <li data-reveal style="--order: {{ loop.index0 % 3 }}">{% include "site._article-card" %}</li>
+                {% endfor %}
+            </ul>
+
+            {% if pagination.pages > 1 %}
+                <nav class="mt-12 flex items-center justify-between text-muted">
+                    {% if pagination.previous_url %}<a class="button button-ghost" href="{{ pagination.previous_url }}" rel="prev">←</a>{% else %}<span></span>{% endif %}
+                    <span class="font-mono text-sm">{{ pagination.page }} / {{ pagination.pages }}</span>
+                    {% if pagination.next_url %}<a class="button button-ghost" href="{{ pagination.next_url }}" rel="next">→</a>{% else %}<span></span>{% endif %}
+                </nav>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}

@@ -2,7 +2,7 @@
 
 Globals enthalten Werte, die zu deiner ganzen Website gehören statt zu einem einzelnen Eintrag: was Suchmaschinen über sie erfahren, die Adresse einer Firma, der Text im Footer. Du füllst sie einmal im Admin aus, und jede Seite der Website kann sie anzeigen.
 
-Die Werte sind in **Global-Sets** zusammengefasst. CRUST bringt ein Set mit, **Suchmaschinen**, und du kannst beliebig viele weitere anlegen.
+Die Werte sind in **Global-Sets** zusammengefasst. ferrotta bringt ein Set mit, **Suchmaschinen**, und du kannst beliebig viele weitere anlegen.
 
 > [!NOTE]
 > Was du hier tun kannst, hängt von deiner Rolle ab. Die Sets ausfüllen braucht das Recht **Globals ausfüllen**; ein Set anlegen, löschen oder seine Felder ändern braucht **Global-Sets verwalten**. Die mitgelieferte Rolle Redakteur hat das erste; siehe [Rollen](users.md#rollen).
@@ -28,11 +28,11 @@ Die Werte sind in **Global-Sets** zusammengefasst. CRUST bringt ein Set mit, **S
 
 3. Wähle **Speichern** oder drücke <kbd>Strg</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> auf einem Mac).
 
-Die Felder ab **Betreiber der Website** sind in CRUST eingebaut: Sie erscheinen nicht unter **Felder bearbeiten** und lassen sich dort weder entfernen noch umbenennen. Ein Feld mit demselben Handle, das du selbst anlegst, tritt an die Stelle des eingebauten.
+Die Felder ab **Betreiber der Website** sind in ferrotta eingebaut: Sie erscheinen nicht unter **Felder bearbeiten** und lassen sich dort weder entfernen noch umbenennen. Ein Feld mit demselben Handle, das du selbst anlegst, tritt an die Stelle des eingebauten.
 
 Ohne **Betreiber der Website** und **Logo** nennen Seiten keinen Herausgeber. Ohne **Icon der Website** zeigen Browser ihr eigenes.
 
-Das Layout, das CRUST mitbringt, schreibt diese Werte in den Kopf jeder Seite. Wenn du `resources/views/site/layout.html` durch ein eigenes ersetzt hast, lies [Suchmaschinen-Einstellungen in Templates](#suchmaschinen-einstellungen-in-templates).
+Das Layout, das ferrotta mitbringt, schreibt diese Werte in den Kopf jeder Seite. Wenn du `resources/views/site/layout.html` durch ein eigenes ersetzt hast, lies [Suchmaschinen-Einstellungen in Templates](#suchmaschinen-einstellungen-in-templates).
 
 ### Einer Seite eigene Werte geben
 
@@ -44,7 +44,7 @@ Ein Eintrag, der ein Feld leer lässt, behält den Wert der Website. Ist **Websi
 
 1. Wähle **Globals** und dann **Neues Global-Set**.
 2. Gib einen **Namen** auf Englisch ein, und auf Deutsch, wenn du den Admin auf Deutsch nutzt.
-3. Prüfe das **Handle**. CRUST schlägt eines aus dem englischen Namen vor. Templates fragen damit nach dem Set, wie in `globals.company`, deshalb darf es nur Kleinbuchstaben, Ziffern und Unterstriche enthalten und beginnt mit einem Buchstaben. Es lässt sich später nicht ändern.
+3. Prüfe das **Handle**. ferrotta schlägt eines aus dem englischen Namen vor. Templates fragen damit nach dem Set, wie in `globals.company`, deshalb darf es nur Kleinbuchstaben, Ziffern und Unterstriche enthalten und beginnt mit einem Buchstaben. Es lässt sich später nicht ändern.
 4. Wähle **Set anlegen**. Das Set öffnet sich mit seinen Feldern, die du als Nächstes anlegst.
 
 ## Einem Set Felder geben
@@ -130,7 +130,7 @@ Ein eigenes Layout zeigt sie so:
 <script type="application/ld+json">{{ seo.json_ld|safe }}</script>
 ```
 
-`seo.json_ld` braucht den Filter `safe`, denn es ist JSON und kein Text. `resources/views/site/layout.html` einer frischen Installation zeigt jedes Tag, das CRUST schreibt.
+`seo.json_ld` braucht den Filter `safe`, denn es ist JSON und kein Text. `resources/views/site/layout.html` einer frischen Installation zeigt jedes Tag, das ferrotta schreibt.
 
 Ein Template, das den Block `title` selbst füllt, wie es Templates für frühere Versionen tun, behält seinen eigenen Titel.
 
@@ -148,4 +148,4 @@ Das Set und seine Werte sind endgültig weg. Templates, die noch danach fragen, 
 ## Was noch nicht möglich ist
 
 - Das Handle eines Sets umbenennen.
-- Eigene Regeln in der `robots.txt`. Was CRUST schreibt, steht unter [Sitemap und robots.txt](site.md#sitemap-und-robotstxt).
+- Eigene Regeln in der `robots.txt`. Was ferrotta schreibt, steht unter [Sitemap und robots.txt](site.md#sitemap-und-robotstxt).

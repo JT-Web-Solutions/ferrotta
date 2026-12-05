@@ -33,7 +33,7 @@ Was ohne einen Benutzer im Admin geschieht, wird nicht aufgezeichnet: ein Eintra
 
 ## Wie lange das Protokoll aufbewahrt wird
 
-CRUST löscht Zeilen, die älter als 365 Tage sind. Das erledigt der [Scheduler](deployment.md#der-scheduler) einmal am Tag, das Protokoll schrumpft also nur auf einem Server, auf dem der Scheduler läuft.
+ferrotta löscht Zeilen, die älter als 365 Tage sind. Das erledigt der [Scheduler](deployment.md#der-scheduler) einmal am Tag, das Protokoll schrumpft also nur auf einem Server, auf dem der Scheduler läuft.
 
 Um ältere Zeilen selbst zu löschen oder kürzer aufzubewahren, führe das in einem Terminal auf dem Server aus:
 

@@ -1,6 +1,6 @@
 # Einträge importieren
 
-Um Inhalte aus einem anderen System oder einer Tabelle nach CRUST zu bringen, importiere eine CSV-Datei in eine [Sammlung](collections.md). Aus jeder Zeile der Datei wird ein [Eintrag](entries.md).
+Um Inhalte aus einem anderen System oder einer Tabelle nach ferrotta zu bringen, importiere eine CSV-Datei in eine [Sammlung](collections.md). Aus jeder Zeile der Datei wird ein [Eintrag](entries.md).
 
 Du brauchst das Recht, die Einträge der Sammlung zu bearbeiten; siehe [Benutzer](users.md#was-eine-rolle-erlauben-kann).
 
@@ -19,13 +19,13 @@ Sauerteig,starter,,Langsam und sauer,
 | Spalte | Was sie enthält |
 | --- | --- |
 | `title` | Den Titel des Eintrags. Das ist die einzige Spalte, die eine Datei haben muss. |
-| `slug` | Den Slug des Eintrags. Bleibt er leer oder fehlt die Spalte, bildet CRUST ihn aus dem Titel. |
+| `slug` | Den Slug des Eintrags. Bleibt er leer oder fehlt die Spalte, bildet ferrotta ihn aus dem Titel. |
 | `published` | `yes`, `true`, `1`, `x` oder `ja` veröffentlicht den Eintrag. Alles andere, oder keine solche Spalte, macht ihn zum Entwurf. |
 | Das Handle eines Feldes | Den Wert des Feldes. Die Handles findest du auf der Blueprint-Seite der Sammlung, und die Import-Seite listet sie auf. |
 
 Die Spalten können in beliebiger Reihenfolge stehen, und du kannst weglassen, was du nicht brauchst. Ein Feld ohne Spalte bleibt leer.
 
-Speichere die Datei als CSV in UTF-8. Wähle in Excel beim Speichern **CSV UTF-8**. Werte sind durch Kommas getrennt oder, wie bei Tabellenprogrammen auf Deutsch üblich, durch Semikolons; CRUST erkennt, was zutrifft. Setze einen Wert, der das Trennzeichen, einen Zeilenumbruch oder Anführungszeichen enthält, in doppelte Anführungszeichen.
+Speichere die Datei als CSV in UTF-8. Wähle in Excel beim Speichern **CSV UTF-8**. Werte sind durch Kommas getrennt oder, wie bei Tabellenprogrammen auf Deutsch üblich, durch Semikolons; ferrotta erkennt, was zutrifft. Setze einen Wert, der das Trennzeichen, einen Zeilenumbruch oder Anführungszeichen enthält, in doppelte Anführungszeichen.
 
 ### Was ein Feld annimmt
 
@@ -40,8 +40,8 @@ Speichere die Datei als CSV in UTF-8. Wähle in Excel beim Speichern **CSV UTF-8
 | Einträge, Begriffe, Benutzer, Bilder, Dateien | Die IDs dessen, was das Feld verknüpft, getrennt durch `|`, zum Beispiel `12|15`. |
 | Liste, Checkboxen | Die Texte oder die Werte der Optionen, getrennt durch `|`. |
 | Link | Eine Adresse, oder `entry::12` und `asset::7` für einen Eintrag und eine Datei. |
-| Farbe, Uhrzeit | Der Wert, wie CRUST ihn speichert, etwa `#1a73e8` und `18:30`. |
-| Wiederholbare Gruppe, Inhaltsblöcke, Tabelle | Die Zeilen als JSON, so wie CRUST sie speichert. |
+| Farbe, Uhrzeit | Der Wert, wie ferrotta ihn speichert, etwa `#1a73e8` und `18:30`. |
+| Wiederholbare Gruppe, Inhaltsblöcke, Tabelle | Die Zeilen als JSON, so wie ferrotta sie speichert. |
 
 ## Die Datei importieren
 
@@ -49,13 +49,13 @@ Speichere die Datei als CSV in UTF-8. Wähle in Excel beim Speichern **CSV UTF-8
 2. Wähle unter **CSV-Datei** deine Datei.
 3. Wähle **Einträge importieren**.
 
-CRUST prüft jede Zeile nach denselben Regeln wie das Eintragsformular: Pflichtfelder, die Art des Werts, die jedes Feld annimmt, und dass jeder Slug frei ist. Nur wenn jede Zeile besteht, werden die Einträge angelegt, auf der [Website](websites.md), an der du gerade arbeitest. Danach siehst du sie in der Liste.
+ferrotta prüft jede Zeile nach denselben Regeln wie das Eintragsformular: Pflichtfelder, die Art des Werts, die jedes Feld annimmt, und dass jeder Slug frei ist. Nur wenn jede Zeile besteht, werden die Einträge angelegt, auf der [Website](websites.md), an der du gerade arbeitest. Danach siehst du sie in der Liste.
 
 Ein veröffentlichter Eintrag ist sofort live. In einer Sammlung mit einem [Freigabe-Workflow](versions.md) wartet ein Eintrag, dessen `published` Ja sagt, auf die Freigabe, so wie nach **Zur Freigabe einreichen**.
 
 ## Wenn die Datei Probleme hat
 
-Ist irgendetwas falsch, wird nichts importiert, und CRUST listet jedes Problem mit seiner Zeile in der Datei und seiner Spalte auf. Korrigiere die Datei und lade sie noch einmal hoch. Weil nichts angelegt wurde, bleibt nie eine halbe Datei zurück.
+Ist irgendetwas falsch, wird nichts importiert, und ferrotta listet jedes Problem mit seiner Zeile in der Datei und seiner Spalte auf. Korrigiere die Datei und lade sie noch einmal hoch. Weil nichts angelegt wurde, bleibt nie eine halbe Datei zurück.
 
 Häufige Probleme:
 

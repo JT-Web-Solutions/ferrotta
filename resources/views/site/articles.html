@@ -1,0 +1,40 @@
+{# The page of one article: its cover, its text, and the newest other articles. #}
+{% extends "site.layout" %}
+
+{% block page %}
+    <article>
+        <header class="relative isolate pt-14 pb-10 sm:pt-20">
+            <div class="aurora"><i></i><i></i><i></i></div>
+            <div class="shell max-w-4xl">
+                <p data-reveal><a class="eyebrow no-underline" href="{{ collection.url }}">{{ collection.title }}</a></p>
+                <h1 class="display mt-5" style="font-size: clamp(2.25rem, 6vw, 4.5rem)" data-reveal>{{ entry.title }}</h1>
+                <p class="lede mt-6" data-reveal style="--order: 1">{{ entry.excerpt | default("") }}</p>
+                <p class="mt-6 flex flex-wrap items-center gap-3 font-mono text-xs tracking-wide text-muted uppercase" data-reveal style="--order: 2">
+                    {% if entry.published_at %}<time datetime="{{ entry.published_at | default("") }}">{{ entry.published_at|date }}</time>{% endif %}
+                    {% for topic in entry.topics | default([]) %}<a class="chip no-underline hover:border-accent" href="{{ topic.url }}">{{ topic.title }}</a>{% endfor %}
+                </p>
+            </div>
+        </header>
+
+        {% if entry.cover %}
+            <div class="shell max-w-5xl" data-reveal>
+                <div class="backdrop" style="--lean: 1.5deg">
+                    <div class="frame">{{ picture(entry.cover, ratio="16:9", sizes="(min-width: 64rem) 62rem, 100vw", loading="eager") }}</div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="shell prose max-w-text py-16 text-lg sm:py-20" data-reveal>{{ entry.body | default("")|safe }}</div>
+    </article>
+
+    <section class="section border-t border-line">
+        <div class="shell">
+            <h2 class="title" data-reveal>{{ trans("site.blog.more", site.locale) }}</h2>
+            <ul class="mt-10 grid gap-6 lg:grid-cols-3">
+                {% for item in entries("articles", limit=4) %}
+                    {% if item.id != entry.id and loop.index <= 4 %}<li data-reveal>{% include "site._article-card" %}</li>{% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+{% endblock %}

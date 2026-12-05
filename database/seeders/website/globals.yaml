@@ -1,0 +1,4 @@
+seo:
+    favicon: '@asset:favicon'
+    organization_logo: '@asset:logo'
+    og_image: '@asset:og'

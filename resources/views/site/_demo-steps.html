@@ -1,0 +1,12 @@
+{# The steps of a demo, next to its stage. A click plays from that step on. #}
+<ol class="flex flex-col gap-1" role="tablist" aria-orientation="vertical">
+    {% for step in steps %}
+        <li>
+            <button class="tour-step" type="button" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" data-demo-step>
+                <b>{{ loop.index }}</b>
+                <strong class="block font-heading text-lg font-bold">{{ step[0] }}</strong>
+                <span class="mt-1 block text-[0.95rem]">{{ step[1] }}</span>
+            </button>
+        </li>
+    {% endfor %}
+</ol>

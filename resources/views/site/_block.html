@@ -1,0 +1,379 @@
+{#
+    One content block of a page, in `block`. `site/pages.html` includes this file for every block
+    of the page, and for the blocks of a shared block. Each kind is drawn by its own branch.
+#}
+{% set base = "" if site.url == "/" else site.url %}
+
+{% if block.type == "hero" %}
+    <section class="relative isolate pt-14 sm:pt-20 {{ 'pb-10' if block.image else 'pb-4' }}">
+        <div class="aurora"><i></i><i></i><i></i></div>
+
+        <div class="shell text-center">
+            {% if block.eyebrow %}<p class="chip mx-auto" data-reveal>{{ block.eyebrow }}</p>{% endif %}
+
+            <h1 class="display mx-auto mt-7 max-w-5xl" data-reveal style="--order: 1">
+                {{ block.heading }}
+                {% if block.highlight %}<span class="molten block pb-[0.12em]">{{ block.highlight }}</span>{% endif %}
+            </h1>
+
+            {% if block.text %}<p class="lede mx-auto mt-7 max-w-2xl" data-reveal style="--order: 2">{{ block.text }}</p>{% endif %}
+
+            {% if block.primary_link or block.secondary_link %}
+                <div class="mt-9 flex flex-wrap items-center justify-center gap-4" data-reveal style="--order: 3">
+                    {% if block.primary_link and block.primary_label %}<a class="button button-primary" href="{{ block.primary_link.url }}">{{ block.primary_label }} <span aria-hidden="true">→</span></a>{% endif %}
+                    {% if block.secondary_link and block.secondary_label %}<a class="button button-ghost" href="{{ block.secondary_link.url }}">{{ block.secondary_label }}</a>{% endif %}
+                </div>
+            {% endif %}
+
+            {% if block.badges %}
+                <ul class="mt-9 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-xs font-medium tracking-wide text-muted uppercase" data-reveal style="--order: 4">
+                    {% for badge in block.badges %}
+                        <li class="flex items-center gap-2"><span class="text-mint" aria-hidden="true">✓</span>{{ badge }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        {% if block.image %}
+            <div class="shell relative mt-16 sm:mt-20">
+                <span class="sticker -top-8 left-2 size-24 bg-sun sm:left-10 sm:size-28" style="--tilt: -12deg">100&nbsp;%<br>Rust</span>
+                <span class="sticker -top-10 right-3 size-20 bg-mint sm:right-16 sm:size-24" style="--tilt: 10deg; animation-delay: -3s">MIT</span>
+                <span class="sticker right-6 -bottom-8 hidden size-28 bg-hot sm:grid lg:right-24" style="--tilt: 8deg; animation-delay: -1.5s">Open<br>Source</span>
+
+                <div class="stage" data-stage>
+                    <div class="frame">
+                        <div class="frame-bar"><i></i><i></i><i></i><span>{{ seo.site_name|lower }} / admin</span></div>
+                        {{ picture(block.image, sizes="(min-width: 80rem) 72rem, 100vw", loading="eager") }}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </section>
+
+{% elif block.type == "marquee" %}
+    <div class="my-10 sm:my-16" aria-hidden="true">
+        <div class="marquee">
+            {# The words stand twice, so the band has no end. #}
+            {% for half in [1, 2] %}
+                <div class="marquee-track">
+                    {% for word in block.items %}<span>{{ word }}</span>{% endfor %}
+                    {% for word in block.items %}<span>{{ word }}</span>{% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    <ul class="sr-only">{% for word in block.items %}<li>{{ word }}</li>{% endfor %}</ul>
+
+{% elif block.type == "text" %}
+    <section class="section">
+        <div class="shell max-w-text">
+            {% if block.eyebrow %}<p class="eyebrow" data-reveal>{{ block.eyebrow }}</p>{% endif %}
+            {% if block.heading %}<h2 class="title mt-4" data-reveal>{{ block.heading }}</h2>{% endif %}
+            {% if block.body %}<div class="prose mt-8 text-lg" data-reveal>{{ block.body|safe }}</div>{% endif %}
+        </div>
+    </section>
+
+{% elif block.type == "features" %}
+    <section class="section">
+        <div class="shell">
+            <div class="max-w-3xl">
+                {% if block.eyebrow %}<p class="eyebrow" data-reveal>{{ block.eyebrow }}</p>{% endif %}
+                {% if block.heading %}<h2 class="title mt-4" data-reveal>{{ block.heading }}</h2>{% endif %}
+                {% if block.text %}<p class="lede mt-5" data-reveal>{{ block.text }}</p>{% endif %}
+            </div>
+
+            {% if block.featured_only %}
+                {% set features = entries("features", sort="order", featured=true) %}
+            {% else %}
+                {% set features = entries("features", sort="order") %}
+            {% endif %}
+
+            <ul class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {% for item in features %}
+                    <li data-reveal style="--order: {{ loop.index0 % 3 }}">
+                        <a class="card glow flex h-full flex-col no-underline" href="{{ item.url }}" style="--tint: {{ item.accent or 'var(--color-accent)' }}" data-glow>
+                            <span class="icon-tile">{% set icon = item.icon.value %}{% include "site._icon" %}</span>
+                            <h3 class="mt-6 text-2xl leading-tight font-bold tracking-tight">{{ item.title }}</h3>
+                            <p class="mt-2 flex-1 text-muted">{{ item.tagline }}</p>
+                            <span class="arrow-link mt-6 text-sm">{{ trans("site.more", site.locale) }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+
+            {% if block.link_label %}
+                <p class="mt-10" data-reveal><a class="button button-ghost" href="{{ base }}/features">{{ block.link_label }} <span aria-hidden="true">→</span></a></p>
+            {% endif %}
+        </div>
+    </section>
+
+{% elif block.type == "showcase" %}
+    <section class="section overflow-x-clip">
+        <div class="shell grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+            <div class="{{ 'lg:order-2' if block.flip else '' }}" data-reveal>
+                {% if block.eyebrow %}<p class="eyebrow">{{ block.eyebrow }}</p>{% endif %}
+                <h2 class="title mt-4">{{ block.heading }}</h2>
+                {% if block.body %}<div class="prose mt-6 text-lg text-muted">{{ block.body|safe }}</div>{% endif %}
+
+                {% if block.points %}
+                    <ul class="mt-7 flex flex-col gap-3">
+                        {% for point in block.points %}
+                            <li class="flex items-start gap-3"><span class="mark mark-yes mt-0.5 shrink-0" aria-hidden="true">✓</span><span>{{ point }}</span></li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+                {% if block.link and block.link_label %}<p class="mt-8"><a class="arrow-link" href="{{ block.link.url }}">{{ block.link_label }}</a></p>{% endif %}
+            </div>
+
+            {% if block.image %}
+                <div class="backdrop" data-reveal style="--order: 1; --lean: {{ '2deg' if block.flip else '-2deg' }}; --tint: {{ 'var(--color-violet)' if block.flip else 'var(--color-accent)' }}; --tint-2: {{ 'var(--color-mint)' if block.flip else 'var(--color-hot)' }}">
+                    <div class="frame">
+                        <div class="frame-bar"><i></i><i></i><i></i></div>
+                        {{ picture(block.image, sizes="(min-width: 64rem) 36rem, 100vw") }}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+{% elif block.type == "tour" %}
+    <section class="section">
+        <div class="shell">
+            <div class="max-w-3xl">
+                {% if block.eyebrow %}<p class="eyebrow" data-reveal>{{ block.eyebrow }}</p>{% endif %}
+                {% if block.heading %}<h2 class="title mt-4" data-reveal>{{ block.heading }}</h2>{% endif %}
+                {% if block.text %}<p class="lede mt-5" data-reveal>{{ block.text }}</p>{% endif %}
+            </div>
+
+            {# The script shows one step after the other; a click on a step shows that one. #}
+            <div class="tour mt-12 grid items-start gap-8 lg:grid-cols-[22rem_1fr]" data-tour data-reveal>
+                <ol class="flex flex-col gap-1" role="tablist" aria-orientation="vertical">
+                    {% for image in block.images %}
+                        {% set caption = block.captions[loop.index0] if block.captions and loop.index0 < block.captions|length else image.alt %}
+                        {% set parts = caption|split(": ", 1) %}
+                        <li>
+                            <button class="tour-step" type="button" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" data-tour-step>
+                                <b>{{ loop.index }}</b>
+                                {% if parts|length > 1 %}<strong class="block font-heading text-lg font-bold">{{ parts[0] }}</strong><span class="mt-1 block text-[0.95rem]">{{ parts[1] }}</span>{% else %}<span>{{ caption }}</span>{% endif %}
+                                <u></u>
+                            </button>
+                        </li>
+                    {% endfor %}
+                </ol>
+
+                <div class="frame lg:sticky lg:top-24">
+                    <div class="frame-bar"><i></i><i></i><i></i><span>{{ seo.site_name|lower }} / admin</span></div>
+                    <div class="tour-screens">
+                        {% for image in block.images %}
+                            <div{% if loop.first %} data-current{% endif %} data-tour-screen>{{ picture(image, sizes="(min-width: 64rem) 50rem, 100vw", loading="eager" if loop.first else "lazy") }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+{% elif block.type == "demo" %}
+    <section class="section">
+        <div class="shell">
+            <div class="max-w-3xl">
+                {% if block.eyebrow %}<p class="eyebrow" data-reveal>{{ block.eyebrow }}</p>{% endif %}
+                {% if block.heading %}<h2 class="title mt-4" data-reveal>{{ block.heading }}</h2>{% endif %}
+                {% if block.text %}<p class="lede mt-5" data-reveal>{{ block.text }}</p>{% endif %}
+            </div>
+
+            <div class="mt-12">{% set scene = (block.scene | default({})).value %}{% include "site._demo" %}</div>
+        </div>
+    </section>
+
+{% elif block.type == "cards" %}
+    <section class="section">
+        <div class="shell">
+            <div class="max-w-3xl">
+                {% if block.eyebrow %}<p class="eyebrow" data-reveal>{{ block.eyebrow }}</p>{% endif %}
+                {% if block.heading %}<h2 class="title mt-4" data-reveal>{{ block.heading }}</h2>{% endif %}
+                {% if block.text %}<p class="lede mt-5" data-reveal>{{ block.text }}</p>{% endif %}
+            </div>
+
+            <ul class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {% for row in block.items %}
+                    <li class="card glow" data-glow data-reveal style="--order: {{ loop.index0 % 3 }}; --tint: var({{ loop.cycle('--color-accent', '--color-hot', '--color-sun', '--color-mint', '--color-violet') }})">
+                        <span class="icon-tile text-2xl" aria-hidden="true">{{ row[0] }}</span>
+                        <h3 class="mt-6 text-xl leading-tight font-bold tracking-tight">{{ row[1] }}</h3>
+                        <p class="mt-2 text-muted">{{ row[2] }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+
+{% elif block.type == "stats" %}
+    <section class="section">
+        <div class="shell">
+            {% if block.heading %}<h2 class="sr-only">{{ block.heading }}</h2>{% endif %}
+            <dl class="grid overflow-hidden rounded-3xl border-2 border-ink bg-surface sm:grid-cols-2 lg:grid-cols-4" style="box-shadow: 8px 8px 0 var(--color-ink)" data-reveal>
+                {% for row in block.items %}
+                    <div class="flex flex-col-reverse gap-2 border-line p-8 not-last:border-b sm:not-last:border-b-0 sm:odd:border-r lg:not-last:border-r">
+                        <dt class="text-muted">{{ row[1] }}</dt>
+                        <dd class="molten font-heading text-7xl leading-none font-extrabold tracking-tighter" data-count>{{ row[0] }}</dd>
+                    </div>
+                {% endfor %}
+            </dl>
+        </div>
+    </section>
+
+{% elif block.type == "code" %}
+    <section class="section">
+        <div class="shell grid items-center gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
+            <div data-reveal>
+                {% if block.eyebrow %}<p class="eyebrow">{{ block.eyebrow }}</p>{% endif %}
+                {% if block.heading %}<h2 class="title mt-4">{{ block.heading }}</h2>{% endif %}
+                {% if block.body %}<div class="prose mt-6 text-lg text-muted">{{ block.body|safe }}</div>{% endif %}
+            </div>
+
+            {# The script types the commands once the terminal is in view. #}
+            <div class="terminal min-w-0" data-terminal data-reveal style="--order: 1">
+                <div class="frame-bar"><i></i><i></i><i></i><span>{{ block.title or "Terminal" }}</span></div>
+                <pre><code>{% for line in block.code|split("\n") %}{% set start = line|trim %}<span class="line {% if start is startingwith('$') %}command{% elif start is startingwith('#') %}comment{% elif start is startingwith('→') %}result{% elif start is startingwith('✔') %}good{% elif start is startingwith('{%') %}tag{% elif start is startingwith('{{') %}string{% endif %}">{% if start is startingwith('$') %}<span class="prompt">$</span>{{ line[1:] }}{% else %}{{ line }}{% endif %}</span>{% endfor %}</code></pre>
+            </div>
+        </div>
+    </section>
+
+{% elif block.type == "comparison" %}
+    <section class="section">
+        <div class="shell">
+            <div class="max-w-3xl">
+                {% if block.eyebrow %}<p class="eyebrow" data-reveal>{{ block.eyebrow }}</p>{% endif %}
+                {% if block.heading %}<h2 class="title mt-4" data-reveal>{{ block.heading }}</h2>{% endif %}
+                {% if block.text %}<p class="lede mt-5" data-reveal>{{ block.text }}</p>{% endif %}
+            </div>
+
+            {% set table = block.table %}
+            <div class="card mt-12 overflow-x-auto p-2 sm:p-4" data-reveal>{% include "site._compare" %}</div>
+
+            {% if block.note %}<p class="mt-5 max-w-3xl text-sm text-muted">{{ block.note }}</p>{% endif %}
+            {% if block.link_label %}<p class="mt-8" data-reveal><a class="button button-ghost" href="{{ base }}/compare">{{ block.link_label }} <span aria-hidden="true">→</span></a></p>{% endif %}
+        </div>
+    </section>
+
+{% elif block.type == "comparisons" %}
+    <section class="section pt-10">
+        <div class="shell">
+            <ul class="grid gap-6 md:grid-cols-2">
+                {% for item in entries("comparisons", sort="order") %}
+                    <li data-reveal style="--order: {{ loop.index0 % 2 }}">
+                        <a class="card glow flex h-full flex-col no-underline" href="{{ item.url }}" style="--tint: var({{ loop.cycle('--color-accent', '--color-hot', '--color-violet', '--color-mint') }})" data-glow>
+                            <p class="flex items-center gap-3 font-heading text-4xl leading-none font-extrabold tracking-tighter sm:text-5xl">
+                                <span>{{ seo.site_name }}</span>
+                                <span class="grid size-10 place-items-center rounded-full border-2 border-ink font-mono text-xs text-white" style="background: var(--tint)">VS</span>
+                                <span class="text-muted">{{ item.competitor }}</span>
+                            </p>
+                            <p class="mt-6 flex-1 text-lg text-muted">{{ item.summary }}</p>
+                            <span class="arrow-link mt-6">{{ item.title }}</span>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% if block.note %}<p class="mt-10 max-w-3xl text-sm text-muted">{{ block.note }}</p>{% endif %}
+        </div>
+    </section>
+
+{% elif block.type == "articles" %}
+    <section class="section">
+        <div class="shell">
+            <div class="flex flex-wrap items-end justify-between gap-6">
+                <div>
+                    {% if block.eyebrow %}<p class="eyebrow" data-reveal>{{ block.eyebrow }}</p>{% endif %}
+                    {% if block.heading %}<h2 class="title mt-4" data-reveal>{{ block.heading }}</h2>{% endif %}
+                </div>
+                {% if block.link_label %}<a class="arrow-link" href="{{ base }}/blog" data-reveal>{{ block.link_label }}</a>{% endif %}
+            </div>
+
+            <ul class="mt-12 grid gap-6 lg:grid-cols-3">
+                {% for item in entries("articles", limit=3) %}
+                    <li data-reveal style="--order: {{ loop.index0 }}">{% include "site._article-card" %}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+
+{% elif block.type == "faq" %}
+    <section class="section">
+        <div class="shell grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20">
+            <div data-reveal>
+                {% if block.eyebrow %}<p class="eyebrow">{{ block.eyebrow }}</p>{% endif %}
+                {% if block.heading %}<h2 class="title mt-4">{{ block.heading }}</h2>{% endif %}
+                {% if block.text %}<p class="lede mt-5">{{ block.text }}</p>{% endif %}
+            </div>
+
+            <div class="faq border-t border-line" data-reveal style="--order: 1">
+                {% for item in entries("faqs", sort="order") %}
+                    <details name="faq"{% if loop.first %} open{% endif %}>
+                        <summary>{{ item.title }}</summary>
+                        <div class="prose">{{ item.answer|safe }}</div>
+                    </details>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+{% elif block.type == "gallery" %}
+    <section class="section">
+        <div class="shell">
+            {% if block.heading %}<h2 class="title" data-reveal>{{ block.heading }}</h2>{% endif %}
+            <div class="mt-10 grid gap-5 sm:grid-cols-2">
+                {% for image in block.images %}
+                    <a class="frame block" href="{{ image(image, width=2400) }}" data-reveal style="--order: {{ loop.index0 % 2 }}">{{ picture(image, sizes="(min-width: 40rem) 50vw, 100vw") }}</a>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+{% elif block.type == "form" %}
+    <section class="section pt-6">
+        <div class="shell max-w-text">
+            <div class="card" style="box-shadow: 8px 8px 0 var(--color-ink); border: 2px solid var(--color-ink)" data-reveal>
+                {% if block.heading %}<h2 class="text-3xl font-bold tracking-tight">{{ block.heading }}</h2>{% endif %}
+                {% if block.body %}<div class="prose mt-3 text-muted">{{ block.body|safe }}</div>{% endif %}
+                {{ form(block.form) }}
+            </div>
+        </div>
+    </section>
+
+{% elif block.type == "operator" %}
+    {% set company = globals.company | default({}) %}
+    {# Who runs the website, from the global set `company`. #}
+    <section class="py-6">
+        <div class="shell max-w-text">
+            <address class="card leading-loose not-italic" data-reveal>
+                <strong class="font-heading text-2xl font-bold">{{ company.name }}</strong><br>
+                {% if company.owner %}{{ company.owner }}<br>{% endif %}
+                {{ company.street }}<br>
+                {{ company.postal_code }} {{ company.city }}<br>
+                {{ company.country }}
+                {% if company.email or company.phone or company.vat_id %}
+                    <span class="mt-4 block border-t border-line pt-4">
+                        {% if company.email %}{{ trans("site.email", site.locale) }}: <a class="text-accent" href="mailto:{{ company.email }}">{{ company.email }}</a><br>{% endif %}
+                        {% if company.phone %}{{ trans("site.phone", site.locale) }}: <a class="text-accent" href="tel:{{ company.phone }}">{{ company.phone }}</a><br>{% endif %}
+                        {% if company.vat_id %}{{ trans("site.vat_id", site.locale) }}: {{ company.vat_id }}{% endif %}
+                    </span>
+                {% endif %}
+            </address>
+        </div>
+    </section>
+
+{% elif block.type == "cta" %}
+    <section class="section">
+        <div class="shell">
+            <div class="cta grain" data-reveal>
+                <h2 class="display mx-auto max-w-4xl" style="font-size: clamp(2.25rem, 6vw, 4.75rem)">{{ block.heading }}</h2>
+                {% if block.text %}<p class="mx-auto mt-6 max-w-2xl text-lg font-medium sm:text-xl">{{ block.text }}</p>{% endif %}
+                <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
+                    {% if block.primary_link and block.primary_label %}<a class="button button-primary" href="{{ block.primary_link.url }}">{{ block.primary_label }} <span aria-hidden="true">→</span></a>{% endif %}
+                    {% if block.secondary_link and block.secondary_label %}<a class="button button-ghost" href="{{ block.secondary_link.url }}">{{ block.secondary_label }}</a>{% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endif %}

@@ -10,13 +10,13 @@ If you don't have an account yet, an administrator has to [invite you](users.md)
 2. Enter your **Email** and **Password**.
 3. Select **Sign in**.
 
-If you turned on [two-factor sign-in](two-factor.md), CRUST now asks for the code from your authenticator app.
+If you turned on [two-factor sign-in](two-factor.md), ferrotta now asks for the code from your authenticator app.
 
-You arrive on the dashboard. If you had opened a link to another page of the admin before signing in, CRUST takes you to that page instead.
+You arrive on the dashboard. If you had opened a link to another page of the admin before signing in, ferrotta takes you to that page instead.
 
 ## Stay signed in
 
-Without **Remember me**, CRUST signs you out after two hours without activity.
+Without **Remember me**, ferrotta signs you out after two hours without activity.
 
 Tick **Remember me** before you sign in to stay signed in on that browser, even after closing it. Only use it on a device that you alone use.
 
@@ -29,10 +29,10 @@ Signing out also ends **Remember me** on every device where you had ticked it, s
 
 ## When signing in fails
 
-**"These credentials do not match our records."** The email address or the password is wrong. CRUST doesn't say which of the two, so that nobody can test which addresses have an account. Check both and try again.
+**"These credentials do not match our records."** The email address or the password is wrong. ferrotta doesn't say which of the two, so that nobody can test which addresses have an account. Check both and try again.
 
-**"Too many sign-in attempts. Please try again in a minute."** After five failed attempts in a row, CRUST pauses sign-in for that email address from your network for one minute. Wait, then try again. This protects accounts from someone guessing passwords.
+**"Too many sign-in attempts. Please try again in a minute."** After five failed attempts in a row, ferrotta pauses sign-in for that email address from your network for one minute. Wait, then try again. This protects accounts from someone guessing passwords.
 
 ## If you forgot your password
 
-Select **Forgot your password?** on the sign-in page and CRUST emails you a link to choose a new one. [Passwords](passwords.md#reset-a-forgotten-password) walks through it, and explains what to do when no email arrives.
+Select **Forgot your password?** on the sign-in page and ferrotta emails you a link to choose a new one. [Passwords](passwords.md#reset-a-forgotten-password) walks through it, and explains what to do when no email arrives.

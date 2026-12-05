@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes THIRD-PARTY-LICENSES.md: every package a build of CRUST contains, with its license.
+"""Writes THIRD-PARTY-LICENSES.md: every package a build of ferrotta contains, with its license.
 
 Run it from the project's folder after dependencies changed:
 
@@ -41,8 +41,8 @@ modules = sorted(
 lines = [
     "# Third-party licenses",
     "",
-    "CRUST is built on open-source packages. Each of them stays under its own license, which",
-    "applies to that package's part of CRUST. The full license texts are part of each package's",
+    "ferrotta is built on open-source packages. Each of them stays under its own license, which",
+    "applies to that package's part of ferrotta. The full license texts are part of each package's",
     "source, which the links lead to.",
     "",
     "This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand.",

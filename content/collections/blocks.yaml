@@ -1,0 +1,151 @@
+title:
+  de: Blöcke
+  en: Blocks
+fields:
+- handle: content
+  type: blocks
+  required: true
+  label: {de: Inhalt, en: Content}
+  instructions: {de: Seiten zeigen diese Blöcke über den Block „Wiederverwendbarer Block“., en: Pages show these blocks through the “Shared block” block.}
+  sets:
+  - handle: hero
+    label: {de: Bühne, en: Hero}
+    fields:
+    - {handle: eyebrow, type: text, label: {de: Dachzeile, en: Eyebrow}}
+    - {handle: heading, type: text, required: true, label: {de: Überschrift, en: Heading}}
+    - handle: highlight
+      type: text
+      label: {de: Hervorgehobener Teil, en: Highlighted part}
+      instructions: {de: Steht farbig unter der Überschrift., en: Shown in color below the heading.}
+    - {handle: text, type: textarea, label: {de: Text, en: Text}}
+    - {handle: primary_label, type: text, width: 50, label: {de: Erster Button, en: First button}}
+    - {handle: primary_link, type: link, collection: pages, width: 50, label: {de: Ziel des ersten Buttons, en: Where the first button leads}}
+    - {handle: secondary_label, type: text, width: 50, label: {de: Zweiter Button, en: Second button}}
+    - {handle: secondary_link, type: link, collection: pages, width: 50, label: {de: Ziel des zweiten Buttons, en: Where the second button leads}}
+    - {handle: badges, type: list, max: 6, label: {de: Kurze Fakten, en: Short facts}}
+    - {handle: image, type: image, label: {de: Bild, en: Picture}}
+  - handle: marquee
+    label: {de: Laufband, en: Marquee}
+    fields:
+    - {handle: items, type: list, required: true, label: {de: Begriffe, en: Words}}
+  - handle: text
+    label: {de: Text, en: Text}
+    fields:
+    - {handle: eyebrow, type: text, label: {de: Dachzeile, en: Eyebrow}}
+    - {handle: heading, type: text, label: {de: Überschrift, en: Heading}}
+    - {handle: body, type: richtext, label: {de: Text, en: Text}}
+  - handle: features
+    label: {de: Funktionen, en: Features}
+    fields:
+    - {handle: eyebrow, type: text, label: {de: Dachzeile, en: Eyebrow}}
+    - {handle: heading, type: text, label: {de: Überschrift, en: Heading}}
+    - {handle: text, type: textarea, label: {de: Text, en: Text}}
+    - handle: featured_only
+      type: toggle
+      label: {de: Nur hervorgehobene Funktionen, en: Featured features only}
+    - {handle: link_label, type: text, label: {de: Text des Links zu allen Funktionen, en: Text of the link to all features}}
+  - handle: showcase
+    label: {de: Bild mit Text, en: Picture with text}
+    fields:
+    - {handle: eyebrow, type: text, label: {de: Dachzeile, en: Eyebrow}}
+    - {handle: heading, type: text, required: true, label: {de: Überschrift, en: Heading}}
+    - {handle: body, type: richtext, label: {de: Text, en: Text}}
+    - {handle: points, type: list, max: 6, label: {de: Stichpunkte, en: Key points}}
+    - {handle: image, type: image, label: {de: Bild, en: Picture}}
+    - {handle: flip, type: toggle, label: {de: Bild links, en: Picture on the left}}
+    - {handle: link_label, type: text, width: 50, label: {de: Text des Links, en: Text of the link}}
+    - {handle: link, type: link, collection: features, width: 50, label: {de: Ziel des Links, en: Where the link leads}}
+  - handle: tour
+    label: {de: Rundgang, en: Tour}
+    fields:
+    - {handle: eyebrow, type: text, label: {de: Dachzeile, en: Eyebrow}}
+    - {handle: heading, type: text, label: {de: Überschrift, en: Heading}}
+    - {handle: text, type: textarea, label: {de: Text, en: Text}}
+    - handle: images
+      type: images
+      max: 8
+      label: {de: Bilder der Schritte, en: Pictures of the steps}
+    - handle: captions
+      type: list
+      max: 8
+      label: {de: Texte der Schritte, en: Texts of the steps}
+      instructions: {de: 'Ein Text je Bild, in derselben Reihenfolge.', en: 'One text per picture, in the same order.'}
+  - handle: cards
+    label: {de: Karten, en: Cards}
+    fields:
+    - {handle: eyebrow, type: text, label: {de: Dachzeile, en: Eyebrow}}
+    - {handle: heading, type: text, label: {de: Überschrift, en: Heading}}
+    - {handle: text, type: textarea, label: {de: Text, en: Text}}
+    - handle: items
+      type: table
+      required: true
+      label: {de: Karten, en: Cards}
+      instructions: {de: 'Je Zeile eine Karte: Zeichen, Titel, Text.', en: 'One card per row: sign, title, text.'}
+  - handle: stats
+    label: {de: Zahlen, en: Numbers}
+    fields:
+    - {handle: heading, type: text, label: {de: Überschrift, en: Heading}}
+    - handle: items
+      type: table
+      required: true
+      label: {de: Zahlen, en: Numbers}
+      instructions: {de: 'Je Zeile eine Zahl: Wert, Beschriftung.', en: 'One number per row: value, label.'}
+  - handle: code
+    label: {de: Terminal, en: Terminal}
+    fields:
+    - {handle: eyebrow, type: text, label: {de: Dachzeile, en: Eyebrow}}
+    - {handle: heading, type: text, label: {de: Überschrift, en: Heading}}
+    - {handle: body, type: richtext, label: {de: Text, en: Text}}
+    - {handle: title, type: text, label: {de: Titel des Fensters, en: Title of the window}}
+    - {handle: code, type: code, required: true, label: {de: Befehle, en: Commands}}
+  - handle: comparison
+    label: {de: Vergleichstabelle, en: Comparison table}
+    fields:
+    - {handle: eyebrow, type: text, label: {de: Dachzeile, en: Eyebrow}}
+    - {handle: heading, type: text, label: {de: Überschrift, en: Heading}}
+    - {handle: text, type: textarea, label: {de: Text, en: Text}}
+    - handle: table
+      type: table
+      required: true
+      label: {de: Tabelle, en: Table}
+      instructions: {de: 'Die erste Zeile ist die Kopfzeile, die zweite Spalte gehört ferrotta. „ja“, „nein“ und „teils“ werden zu Zeichen.', en: 'The first row is the heading, the second column is ferrotta''s. “yes”, “no”, and “partly” become signs.'}
+    - {handle: note, type: text, label: {de: Hinweis unter der Tabelle, en: Note below the table}}
+    - {handle: link_label, type: text, label: {de: Text des Links zu allen Vergleichen, en: Text of the link to all comparisons}}
+  - handle: comparisons
+    label: {de: Vergleiche, en: Comparisons}
+    fields:
+    - {handle: note, type: text, label: {de: Hinweis unter den Karten, en: Note below the cards}}
+  - handle: articles
+    label: {de: Neueste Artikel, en: Latest articles}
+    fields:
+    - {handle: eyebrow, type: text, label: {de: Dachzeile, en: Eyebrow}}
+    - {handle: heading, type: text, label: {de: Überschrift, en: Heading}}
+    - {handle: link_label, type: text, label: {de: Text des Links zum Blog, en: Text of the link to the blog}}
+  - handle: faq
+    label: {de: Fragen und Antworten, en: Questions and answers}
+    fields:
+    - {handle: eyebrow, type: text, label: {de: Dachzeile, en: Eyebrow}}
+    - {handle: heading, type: text, label: {de: Überschrift, en: Heading}}
+    - {handle: text, type: textarea, label: {de: Text, en: Text}}
+  - handle: gallery
+    label: {de: Galerie, en: Gallery}
+    fields:
+    - {handle: heading, type: text, label: {de: Überschrift, en: Heading}}
+    - {handle: images, type: images, label: {de: Bilder, en: Pictures}}
+  - handle: form
+    label: {de: Formular, en: Form}
+    fields:
+    - {handle: heading, type: text, label: {de: Überschrift, en: Heading}}
+    - {handle: body, type: richtext, label: {de: Text, en: Text}}
+    - {handle: form, type: form, required: true, label: {de: Formular, en: Form}}
+  - handle: operator
+    label: {de: Betreiberangaben, en: Operator's details}
+  - handle: cta
+    label: {de: Aufruf, en: Call to action}
+    fields:
+    - {handle: heading, type: text, required: true, label: {de: Überschrift, en: Heading}}
+    - {handle: text, type: textarea, label: {de: Text, en: Text}}
+    - {handle: primary_label, type: text, width: 50, label: {de: Erster Button, en: First button}}
+    - {handle: primary_link, type: link, collection: pages, width: 50, label: {de: Ziel des ersten Buttons, en: Where the first button leads}}
+    - {handle: secondary_label, type: text, width: 50, label: {de: Zweiter Button, en: Second button}}
+    - {handle: secondary_link, type: link, collection: pages, width: 50, label: {de: Ziel des zweiten Buttons, en: Where the second button leads}}

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts CRUST in a container. /data is the installation's folder and the only place that
+# Starts ferrotta in a container. /data is the installation's folder and the only place that
 # outlives the container: it holds .env, content/, and storage/. Everything else belongs to
 # the image and is linked in, so a newer image brings its own.
 set -euo pipefail
@@ -22,21 +22,21 @@ prepare() {
     fi
 
     if [ -z "${APP_KEY:-}" ] && ! grep -Eq '^APP_KEY=.+' .env; then
-        crust-cms key:generate
+        ferrotta key:generate
     fi
 
-    crust-cms migrate --force
+    ferrotta migrate --force
 }
 
 case "${1:-all}" in
     all)
         prepare
 
-        crust-cms queue:work &
+        ferrotta queue:work &
         parts=$!
-        crust-cms schedule:work &
+        ferrotta schedule:work &
         parts="$parts $!"
-        crust-cms &
+        ferrotta &
         parts="$parts $!"
 
         all_running() {
@@ -62,15 +62,15 @@ case "${1:-all}" in
         ;;
     server)
         prepare
-        exec crust-cms
+        exec ferrotta
         ;;
     queue)
-        exec crust-cms queue:work
+        exec ferrotta queue:work
         ;;
     scheduler)
-        exec crust-cms schedule:work
+        exec ferrotta schedule:work
         ;;
     *)
-        exec crust-cms "$@"
+        exec ferrotta "$@"
         ;;
 esac

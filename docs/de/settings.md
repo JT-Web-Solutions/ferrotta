@@ -7,7 +7,7 @@ Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installatio
 
 ## Seiten-Cache
 
-Ohne Cache baut CRUST eine Seite jedes Mal neu auf, wenn jemand sie aufruft. Mit eingeschaltetem Cache baut es jede Seite einmal auf und beantwortet jeden späteren Besuch mit der gespeicherten Kopie. Das ist deutlich schneller und schont den Server.
+Ohne Cache baut ferrotta eine Seite jedes Mal neu auf, wenn jemand sie aufruft. Mit eingeschaltetem Cache baut es jede Seite einmal auf und beantwortet jeden späteren Besuch mit der gespeicherten Kopie. Das ist deutlich schneller und schont den Server.
 
 ### Den Cache einschalten
 
@@ -40,7 +40,7 @@ cargo run -- pages:clear
 
 ### Den Cache vorwärmen
 
-Direkt nach dem Leeren wartet der erste Besucher jeder Seite, bis sie aufgebaut ist. Vorwärmen erledigt diese Arbeit im Voraus: Wähle **Cache vorwärmen**, und CRUST baut jetzt jede Seite der Website auf und speichert sie. Dazu gehören die Seite jedes veröffentlichten Eintrags und jeder Teil jeder Übersichtsseite.
+Direkt nach dem Leeren wartet der erste Besucher jeder Seite, bis sie aufgebaut ist. Vorwärmen erledigt diese Arbeit im Voraus: Wähle **Cache vorwärmen**, und ferrotta baut jetzt jede Seite der Website auf und speichert sie. Dazu gehören die Seite jedes veröffentlichten Eintrags und jeder Teil jeder Übersichtsseite.
 
 Bei einer großen Website dauert das einen Moment; warte, bis die Meldung erscheint. Die Schaltfläche steht zur Verfügung, sobald der Cache eingeschaltet und gespeichert ist.
 
@@ -80,7 +80,7 @@ Ohne Logo steht an beiden Stellen wie bisher der Name der Installation, aus `APP
 
 Das Logo ist sofort zu sehen, auch für alle anderen, die den Admin verwenden. Ein paar Details, die du kennen solltest:
 
-- CRUST nimmt PNG-, JPEG-, GIF-, BMP-, WebP- und SVG-Bilder bis höchstens 2 MB an. Alles andere wird abgelehnt mit **Lade ein JPEG-, PNG-, GIF-, BMP-, WebP- oder SVG-Bild hoch.** oder **Das Logo darf höchstens 2 MB groß sein.**
+- ferrotta nimmt PNG-, JPEG-, GIF-, BMP-, WebP- und SVG-Bilder bis höchstens 2 MB an. Alles andere wird abgelehnt mit **Lade ein JPEG-, PNG-, GIF-, BMP-, WebP- oder SVG-Bild hoch.** oder **Das Logo darf höchstens 2 MB groß sein.**
 - Am besten eignet sich ein Bild mit transparentem Hintergrund, das breiter als hoch oder quadratisch ist. Auf der Anmeldeseite wird es höchstens 64 Pixel hoch und 224 Pixel breit gezeigt, in der Seitenleiste höchstens 32 Pixel hoch und 96 Pixel breit.
 - Ein SVG wird vor dem Speichern bereinigt, sodass Skripte darin nie ausgeführt werden.
 - Die Datei ist öffentlich, weil die Anmeldeseite sie Personen zeigt, die nicht angemeldet sind. Sie gehört nicht zur [Asset-Bibliothek](assets.md).
@@ -101,9 +101,9 @@ Der Bereich **Suche** zeigt, was deine Website durchsucht, die Datenbank oder ei
 
 ## E-Mail
 
-Der Bereich **E-Mail** zeigt, wie CRUST E-Mails versendet, genau so, wie es in der Datei `.env` auf dem Server steht: den Mailer, den Absender und die eigenen Werte des Mailers, etwa den SMTP-Server. Passwörter und Schlüssel werden nie angezeigt; die Seite sagt nur **Gesetzt (verborgen)** oder **Nicht gesetzt**.
+Der Bereich **E-Mail** zeigt, wie ferrotta E-Mails versendet, genau so, wie es in der Datei `.env` auf dem Server steht: den Mailer, den Absender und die eigenen Werte des Mailers, etwa den SMTP-Server. Passwörter und Schlüssel werden nie angezeigt; die Seite sagt nur **Gesetzt (verborgen)** oder **Nicht gesetzt**.
 
-Diese Werte kannst du im Admin nicht ändern. Bearbeite `.env` auf dem Server und starte CRUST neu; siehe [E-Mail](email.md).
+Diese Werte kannst du im Admin nicht ändern. Bearbeite `.env` auf dem Server und starte ferrotta neu; siehe [E-Mail](email.md).
 
 ### Eine Test-E-Mail senden
 
@@ -120,17 +120,17 @@ Der Bereich **API** legt fest, wer deine veröffentlichten Inhalte aus anderen A
 
 ## Backups
 
-Im Bereich **Backups** legst du Backups deiner Website an, lädst sie herunter, stellst sie wieder her und löschst sie. [Deine Website sichern](deployment.md#deine-website-sichern) erklärt, was ein Backup enthält und wie das jeweils funktioniert. Mit einer [MySQL-Datenbank](deployment.md#eine-mysql-datenbank-verwenden) sagt der Bereich nur, dass CRUST sie nicht sichern kann.
+Im Bereich **Backups** legst du Backups deiner Website an, lädst sie herunter, stellst sie wieder her und löschst sie. [Deine Website sichern](deployment.md#deine-website-sichern) erklärt, was ein Backup enthält und wie das jeweils funktioniert. Mit einer [MySQL-Datenbank](deployment.md#eine-mysql-datenbank-verwenden) sagt der Bereich nur, dass ferrotta sie nicht sichern kann.
 
 ## System
 
-Der Bereich **System** listet auf, worauf die Installation läuft: die Versionen von CRUST, Laravel for Rust und dem Rust-Compiler, die Umgebung, das Betriebssystem des Servers, welche Datenbank, welcher Cache, welche Queue und welcher Mailer verwendet werden und wie viele Inhalte es gibt. Nichts in der Liste ist geheim.
+Der Bereich **System** listet auf, worauf die Installation läuft: die Versionen von ferrotta, Laravel for Rust und dem Rust-Compiler, die Umgebung, das Betriebssystem des Servers, welche Datenbank, welcher Cache, welche Queue und welcher Mailer verwendet werden und wie viele Inhalte es gibt. Nichts in der Liste ist geheim.
 
 Kopiere diese Liste als Erstes, wenn du um Hilfe bittest oder ein Problem meldest.
 
 ## Lizenz
 
-Der Bereich **Lizenz** zeigt die Version, die bei dir läuft, und den Text der Lizenz, unter der CRUST veröffentlicht ist. CRUST ist Open-Source-Software unter der MIT-Lizenz, es gibt also keinen Lizenzschlüssel einzutragen. Darunter listet **Pakete, auf denen CRUST aufbaut** die Open-Source-Pakete auf, die CRUST enthält, jedes mit seiner eigenen Lizenz.
+Der Bereich **Lizenz** zeigt die Version, die bei dir läuft, und den Text der Lizenz, unter der ferrotta veröffentlicht ist. ferrotta ist Open-Source-Software unter der MIT-Lizenz, es gibt also keinen Lizenzschlüssel einzutragen. Darunter listet **Pakete, auf denen ferrotta aufbaut** die Open-Source-Pakete auf, die ferrotta enthält, jedes mit seiner eigenen Lizenz.
 
 ## Was noch nicht möglich ist
 

@@ -1,6 +1,6 @@
 # Your website
 
-CRUST shows published entries as pages of your website. This page explains how an entry gets an address, what visitors can see, and how to change what a page looks like with templates.
+ferrotta shows published entries as pages of your website. This page explains how an entry gets an address, what visitors can see, and how to change what a page looks like with templates.
 
 > [!NOTE]
 > The website is at an early stage. Every entry gets a page of its own, a collection can list its entries on an [overview page](#list-a-collections-entries), and pages share [menus](navigation.md) and [globals](globals.md). See [What isn't possible yet](#what-isnt-possible-yet).
@@ -23,7 +23,7 @@ The address is a pattern that ends in `{slug}`, which stands for the [slug](entr
 
 The part before `{slug}` may use lowercase letters, digits, and hyphens. Leave the field empty to take the pages away again; the entries themselves stay.
 
-CRUST refuses an address with one of these messages:
+ferrotta refuses an address with one of these messages:
 
 | Message | What to do |
 | --- | --- |
@@ -45,7 +45,7 @@ The home page is simply the entry with the slug `home`, so typing `home` into **
 - Turning the switch off gives the entry its earlier slug back, or one made from its title.
 - The switch only appears in collections with the address `/{slug}`.
 
-Until such an entry is published, `/` shows the welcome page CRUST comes with.
+Until such an entry is published, `/` shows the welcome page ferrotta comes with.
 
 ## List a collection's entries
 
@@ -74,7 +74,7 @@ To open an entry's page from the admin, select **Show in frontend** next to the 
 
 ## Sitemap and robots.txt
 
-CRUST tells search engines which pages your site has. There is nothing to set up.
+ferrotta tells search engines which pages your site has. There is nothing to set up.
 
 - `/sitemap.xml` lists the page of every published entry, every [overview page](#list-a-collections-entries), and the [pages of terms](taxonomies.md#pages-for-terms), each with the day it last changed. Drafts, scheduled entries, and entries of collections without an address are left out.
 - `/robots.txt` asks search engines to stay out of the admin and tells them where the sitemap is.
@@ -89,7 +89,7 @@ Every website has a search at `/search`, and a collection can offer its newest e
 
 ## Change what a page looks like
 
-Pages are drawn by templates, which are HTML files in the `resources/views/site` folder of your CRUST installation. CRUST comes with three:
+Pages are drawn by templates, which are HTML files in the `resources/views/site` folder of your ferrotta installation. ferrotta comes with three:
 
 | File | What it is |
 | --- | --- |
@@ -118,7 +118,7 @@ To give one collection its own page, add a file named after the collection's han
 {% endblock %}
 ```
 
-Templates use the Jinja template language: `{{ … }}` prints a value, and `{% … %}` holds logic such as `if` and `for`. While `APP_DEBUG=true` is set in `.env`, a changed template applies the next time the page loads; otherwise restart CRUST.
+Templates use the Jinja template language: `{{ … }}` prints a value, and `{% … %}` holds logic such as `if` and `for`. While `APP_DEBUG=true` is set in `.env`, a changed template applies the next time the page loads; otherwise restart ferrotta.
 
 ### A template for one collection's overview page
 
@@ -167,7 +167,7 @@ An entry can use a different template than the rest of its collection, such as a
 
 **The collection's template**, the first choice in the list, goes back to what the collection uses: `site/{handle}.html` if that file exists, and `entry.html` otherwise. The setting only appears for collections that have an [address on the site](#give-a-collection-an-address).
 
-If a chosen template is deleted or renamed, the entry's page falls back to the collection's template. When you next save the entry, CRUST asks you to pick another one with **This template doesn't exist anymore. Choose another one.**
+If a chosen template is deleted or renamed, the entry's page falls back to the collection's template. When you next save the entry, ferrotta asks you to pick another one with **This template doesn't exist anymore. Choose another one.**
 
 ### What a template can use
 
@@ -226,7 +226,7 @@ What a field's value is depends on its type:
 Linked entries that are drafts or scheduled are left out of the list. A linked entry's `url` is empty when its collection has no address.
 
 > [!WARNING]
-> Use `|safe` only on **Markdown** and **Rich text** fields. CRUST cleans those before they're shown: HTML typed into Markdown appears as text, and rich text keeps only harmless formatting. On any other field, `|safe` would let whatever was typed into it run as HTML on your site.
+> Use `|safe` only on **Markdown** and **Rich text** fields. ferrotta cleans those before they're shown: HTML typed into Markdown appears as text, and rich text keeps only harmless formatting. On any other field, `|safe` would let whatever was typed into it run as HTML on your site.
 
 A picture in a **Rich text** field arrives as a finished `<img>` tag with the asset's description and a choice of sizes up to 1600 pixels wide, like the ones [`picture()`](#the-right-size-for-every-screen) writes. It has no class; style it by its tag.
 
@@ -526,9 +526,9 @@ JavaScript for your pages goes into `resources/js/site.ts`. It comes with the sc
 {{ vite("resources/css/site.css", "resources/js/site.ts") }}
 ```
 
-The files are processed by Vite, the tool that also builds the admin. What you have to do after a change depends on how CRUST runs:
+The files are processed by Vite, the tool that also builds the admin. What you have to do after a change depends on how ferrotta runs:
 
-| How CRUST runs | After changing the stylesheet or script |
+| How ferrotta runs | After changing the stylesheet or script |
 | --- | --- |
 | With `npm run dev` | Nothing. The open page updates by itself |
 | With `cargo run` or on a server | Run the command below, then reload the page |
@@ -547,7 +547,7 @@ Labels of select options and the collection's name can have an English and a Ger
 SITE_LOCALE=de
 ```
 
-The setting also fills the `lang` attribute of the page. Restart CRUST after changing it.
+The setting also fills the `lang` attribute of the page. Restart ferrotta after changing it.
 
 Once you set a language for the default website under **Settings**, then **Websites**, that one counts instead. To run your site in several languages, add a website per language; see [Websites](websites.md).
 

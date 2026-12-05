@@ -33,7 +33,7 @@ pub struct GlobalSet {
     /// has none for a field, the default website's value in `data` counts.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub websites: BTreeMap<String, Map<String, Value>>,
-    /// The fields CRUST adds to the set for search engines, which the layout knows how to write
+    /// The fields ferrotta adds to the set for search engines, which the layout knows how to write
     /// out. They aren't part of the file's `fields`; see [`GlobalSet::fill_built_in`].
     #[serde(skip)]
     pub built_in: Vec<Field>,
@@ -132,7 +132,7 @@ impl GlobalSet {
         Ok(set)
     }
 
-    /// Gives the set for search engines the fields CRUST adds to it. A field the set defines
+    /// Gives the set for search engines the fields ferrotta adds to it. A field the set defines
     /// under one of their handles stays the set's.
     fn fill_built_in(&mut self) {
         self.built_in = if self.handle == SEO {

@@ -5,13 +5,13 @@
 Ein Formular kann seine Fragen auf mehreren Seiten stellen, eine Frage erst nach einer bestimmten Antwort zeigen, Dateien annehmen, ein CAPTCHA verlangen, E-Mails versenden und jede Einsendung an einen anderen Dienst weitergeben.
 
 > [!NOTE]
-> Was du hier tun kannst, hängt von deiner Rolle ab. Einsendungen lesen, exportieren und löschen braucht das Recht **Einsendungen lesen**; Formulare anlegen, ändern und löschen braucht **Formulare verwalten**. Die Rolle Redakteur, die CRUST mitbringt, hat das erste; siehe [Rollen](users.md#rollen).
+> Was du hier tun kannst, hängt von deiner Rolle ab. Einsendungen lesen, exportieren und löschen braucht das Recht **Einsendungen lesen**; Formulare anlegen, ändern und löschen braucht **Formulare verwalten**. Die Rolle Redakteur, die ferrotta mitbringt, hat das erste; siehe [Rollen](users.md#rollen).
 
 ## Ein Formular anlegen
 
 1. Wähle in der Seitenleiste **Formulare**, dann **Neues Formular**.
 2. Gib einen **Namen** auf Englisch ein, und auf Deutsch, wenn deine Website deutsche Seiten hat. Besucher sehen den Namen als Überschrift der eigenen Seite des Formulars.
-3. Prüfe das **Handle**. CRUST schlägt eines aus dem englischen Namen vor. Es ist der Name des Formulars in Templates und in seiner Adresse, wie in `/forms/contact`, und darf deshalb nur Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche enthalten und beginnt mit einem Buchstaben. Es lässt sich später nicht ändern.
+3. Prüfe das **Handle**. ferrotta schlägt eines aus dem englischen Namen vor. Es ist der Name des Formulars in Templates und in seiner Adresse, wie in `/forms/contact`, und darf deshalb nur Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche enthalten und beginnt mit einem Buchstaben. Es lässt sich später nicht ändern.
 4. Wähle **Formular anlegen**. Das Formular öffnet sich mit seinen Fragen, die du als Nächstes anlegst.
 
 ## Die Fragen anlegen
@@ -49,7 +49,7 @@ Felder, die Inhalte statt einer Antwort enthalten, etwa **Formatierter Text**, *
 | Einstellung | Was sie bewirkt |
 | --- | --- |
 | **Bezeichnung** | Die Frage, wie Besucher sie lesen. Gib sie auf Englisch ein, und auf Deutsch für deutsche Seiten |
-| **Handle** | Der Name, unter dem die Antwort gespeichert wird. CRUST schlägt einen aus der englischen Bezeichnung vor. Er lässt sich nicht mehr ändern, sobald das Formular gespeichert ist |
+| **Handle** | Der Name, unter dem die Antwort gespeichert wird. ferrotta schlägt einen aus der englischen Bezeichnung vor. Er lässt sich nicht mehr ändern, sobald das Formular gespeichert ist |
 | **Hinweis** | Ein Hinweis unter dem Feld |
 | **Optionen** | Die Wahlmöglichkeiten eines Feldes vom Typ **Auswahl**, **Optionsfelder** oder **Checkboxen**, jede mit einem gespeicherten Wert und einer Bezeichnung |
 | **Breite** | Felder, die schmaler als die volle Breite sind, stehen auf ausreichend breiten Bildschirmen nebeneinander |
@@ -129,7 +129,7 @@ Die Karten unter den Fragen legen fest, was das Formular sagt und wohin die Antw
 | **Per E-Mail benachrichtigen** | Bis zu zehn Adressen, durch Kommas getrennt, die zu jeder Einsendung eine E-Mail erhalten. Hat das Formular ein Feld vom Typ **E-Mail**, geht eine Antwort auf diese E-Mail an den Besucher |
 | **Webhook** | Eine Adresse, die jede Einsendung erhält; siehe [Einsendungen an einen anderen Dienst weitergeben](#einsendungen-an-einen-anderen-dienst-weitergeben) |
 
-Ein Formular, das seine Einsendungen weder speichert noch weitergibt, würde sie verlieren; deshalb speichert CRUST es so nicht.
+Ein Formular, das seine Einsendungen weder speichert noch weitergibt, würde sie verlieren; deshalb speichert ferrotta es so nicht.
 
 E-Mails werden nur versendet, wenn der E-Mail-Versand eingerichtet ist; siehe [E-Mail](email.md).
 
@@ -163,7 +163,7 @@ Redakteure wählen ein Formular in einem Eintrag aus, so wie sie ein Bild wähle
 1. Öffne den Blueprint der Sammlung und füge ein Feld vom Typ **Formular** hinzu; siehe [Sammlungen](collections.md#feldtypen). Damit Redakteure Formulare frei zwischen anderen Inhalten platzieren können, füge das Feld stattdessen einem [Blocktyp](collections.md#blocktypen) hinzu, etwa einem Block namens „Formular“.
 2. Speichere den Blueprint, öffne einen Eintrag und wähle das Formular im neuen Feld.
 
-Die Seiten, die CRUST mitbringt, zeigen das Formular dort, wo das Feld steht. Ein eigenes Template übergibt das Feld an `form()`, wie in `{{ form(entry.contact) }}`, oder `{{ form(block.which) }}` für einen Block. Ein Feld, das leer geblieben ist, zeigt nichts.
+Die Seiten, die ferrotta mitbringt, zeigen das Formular dort, wo das Feld steht. Ein eigenes Template übergibt das Feld an `form()`, wie in `{{ form(entry.contact) }}`, oder `{{ form(block.which) }}` für einen Block. Ein Feld, das leer geblieben ist, zeigt nichts.
 
 ### Auf einer eigenen Seite
 
@@ -210,7 +210,7 @@ Ein Formular mit einem **Webhook** sendet jede Einsendung als `POST`-Anfrage mit
 }
 ```
 
-`data` enthält die Antworten unter den Handles ihrer Felder. Eine Datei wird mit `name` und `size` angegeben. Antwortet die Adresse nicht innerhalb von zehn Sekunden mit Erfolg, versucht CRUST es nach zehn Sekunden und noch einmal nach einer Minute erneut und gibt dann auf. Die Einsendung selbst bleibt in jedem Fall gespeichert.
+`data` enthält die Antworten unter den Handles ihrer Felder. Eine Datei wird mit `name` und `size` angegeben. Antwortet die Adresse nicht innerhalb von zehn Sekunden mit Erfolg, versucht ferrotta es nach zehn Sekunden und noch einmal nach einer Minute erneut und gibt dann auf. Die Einsendung selbst bleibt in jedem Fall gespeichert.
 
 ## Schutz vor Spam
 
@@ -218,7 +218,7 @@ Jedes Formular hat ein Feld, das Menschen nicht sehen. Einem Programm, das es au
 
 ### Ein CAPTCHA verlangen
 
-Mit einem CAPTCHA bestehen Besucher eine kurze Prüfung, bevor das Formular abgeschickt wird. CRUST arbeitet mit drei Diensten; jeder gibt dir einen Site-Key und einen Secret-Key, sobald du deine Website dort angemeldet hast:
+Mit einem CAPTCHA bestehen Besucher eine kurze Prüfung, bevor das Formular abgeschickt wird. ferrotta arbeitet mit drei Diensten; jeder gibt dir einen Site-Key und einen Secret-Key, sobald du deine Website dort angemeldet hast:
 
 | `CAPTCHA_PROVIDER` | Dienst |
 | --- | --- |
@@ -226,7 +226,7 @@ Mit einem CAPTCHA bestehen Besucher eine kurze Prüfung, bevor das Formular abge
 | `hcaptcha` | hCaptcha |
 | `recaptcha` | Google reCAPTCHA v2 („Ich bin kein Roboter“) |
 
-1. Trage den Dienst und seine Schlüssel in `.env` ein und starte CRUST neu:
+1. Trage den Dienst und seine Schlüssel in `.env` ein und starte ferrotta neu:
 
     ```ini
     CAPTCHA_PROVIDER=turnstile

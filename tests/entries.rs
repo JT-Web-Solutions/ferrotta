@@ -163,7 +163,7 @@ async fn an_entry_can_be_created(app: Application) -> laravel::Result<()> {
     app.post(ENTRIES)
         .acting_as(&user)
         .json(json!({
-            "title": "Größer & besser: CRUST 1.0",
+            "title": "Größer & besser: ferrotta 1.0",
             "slug": "",
             "published": true,
             "data": {
@@ -182,7 +182,7 @@ async fn an_entry_can_be_created(app: Application) -> laravel::Result<()> {
     let entry = Entry::query().first().await?.unwrap();
 
     assert_eq!(entry.collection, "articles");
-    assert_eq!(entry.slug, "grosser-besser-crust-10");
+    assert_eq!(entry.slug, "grosser-besser-ferrotta-10");
     assert!(entry.published);
     assert_eq!(
         entry.data,
@@ -205,7 +205,7 @@ async fn an_entry_can_be_created(app: Application) -> laravel::Result<()> {
         .await
         .assert_inertia()
         .component("Admin/Entries/Edit")
-        .equals("entry.title", "Größer & besser: CRUST 1.0")
+        .equals("entry.title", "Größer & besser: ferrotta 1.0")
         .equals("entry.data.category", "news");
 
     Ok(())

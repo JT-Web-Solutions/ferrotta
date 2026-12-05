@@ -5,7 +5,7 @@
 #   scripts/package.sh <program> <folder>
 set -eu
 
-program=${1:?"the built program, such as target/release/crust-cms"}
+program=${1:?"the built program, such as target/release/ferrotta"}
 folder=${2:?"the folder to fill"}
 root=$(cd "$(dirname "$0")/.." && pwd)
 
@@ -17,8 +17,8 @@ fi
 rm -rf "$folder"
 mkdir -p "$folder/resources" "$folder/storage/app/public" "$folder/storage/app/private" "$folder/storage/logs"
 
-cp "$program" "$folder/crust-cms"
-chmod 755 "$folder/crust-cms"
+cp "$program" "$folder/ferrotta"
+chmod 755 "$folder/ferrotta"
 
 cp -R "$root/public" "$root/docs" "$root/content" "$folder/"
 cp -R "$root/resources/views" "$folder/resources/"

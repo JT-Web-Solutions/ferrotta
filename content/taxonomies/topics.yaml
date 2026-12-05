@@ -1,0 +1,4 @@
+title:
+  de: Themen
+  en: Topics
+route: /topics/{slug}

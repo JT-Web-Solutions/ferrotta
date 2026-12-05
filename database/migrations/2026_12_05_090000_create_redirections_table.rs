@@ -9,7 +9,7 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
             table.string("source");
             table.text("target");
             table.integer("status");
-            // Whether CRUST made the redirect itself, when an entry's address changed.
+            // Whether ferrotta made the redirect itself, when an entry's address changed.
             table.boolean("automatic").default(false);
             table.big_integer("hits").default(0);
             table.timestamp("last_hit_at").nullable();

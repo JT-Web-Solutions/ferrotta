@@ -1,6 +1,6 @@
 # Sammlungen
 
-Eine Sammlung ist eine Gruppe von Einträgen mit denselben Feldern, zum Beispiel deine Seiten oder deine Artikel. Diese Seite erklärt, wie du eine Sammlung anlegst und ihre Felder festlegst. CRUST nennt diese Felder den **Blueprint** der Sammlung. Wie du die Inhalte selbst schreibst, steht unter [Einträge](entries.md).
+Eine Sammlung ist eine Gruppe von Einträgen mit denselben Feldern, zum Beispiel deine Seiten oder deine Artikel. Diese Seite erklärt, wie du eine Sammlung anlegst und ihre Felder festlegst. ferrotta nennt diese Felder den **Blueprint** der Sammlung. Wie du die Inhalte selbst schreibst, steht unter [Einträge](entries.md).
 
 > [!NOTE]
 > Sammlungen und ihre Felder anlegen, ändern und löschen braucht das Recht **Sammlungen verwalten**. Ohne es siehst du die Sammlungen, an deren [Einträgen](entries.md) deine Rolle arbeiten darf; siehe [Rollen](users.md#rollen).
@@ -13,16 +13,16 @@ Wähle in der Seitenleiste **Sammlungen**. Die Liste zeigt jede Sammlung mit **N
 - Wähle den Namen einer Sammlung, um ihre [Einträge](entries.md) zu öffnen.
 - Wähle **Blueprint bearbeiten**, um Name und Felder zu ändern.
 
-CRUST bringt eine Sammlung mit, **Seiten**, die du ändern oder löschen kannst.
+ferrotta bringt eine Sammlung mit, **Seiten**, die du ändern oder löschen kannst.
 
 ## Eine Sammlung anlegen
 
 1. Wähle in der Seitenleiste **Sammlungen** und dann **Neue Sammlung**.
 2. Gib einen **Name** auf Englisch ein, zum Beispiel `Articles`. Der deutsche Name ist optional; wer den Admin auf Deutsch nutzt, sieht ihn anstelle des englischen.
-3. Prüfe das **Handle**. CRUST schlägt eines aus dem englischen Namen vor.
+3. Prüfe das **Handle**. ferrotta schlägt eines aus dem englischen Namen vor.
 4. Wähle **Sammlung anlegen**.
 
-CRUST öffnet den Blueprint der neuen Sammlung, damit du ihre Felder hinzufügen kannst.
+ferrotta öffnet den Blueprint der neuen Sammlung, damit du ihre Felder hinzufügen kannst.
 
 Das Handle ist der Kurzname der Sammlung in URLs und im Speicher. Es darf Kleinbuchstaben, Ziffern, Bindestriche und Unterstriche enthalten, und zwei Sammlungen können nicht dasselbe Handle haben.
 
@@ -76,7 +76,7 @@ Für Redakteure ändert sich nichts, bis du speicherst. Um deine Änderungen zu 
 
 Ein paar Einzelheiten, die du kennen solltest:
 
-- CRUST entfernt Leerzeichen und Zeilenumbrüche am Anfang und Ende jedes Textwerts.
+- ferrotta entfernt Leerzeichen und Zeilenumbrüche am Anfang und Ende jedes Textwerts.
 - **Formatierter Text** behält nur harmlose Formatierungen. Skripte und andere aktive Inhalte werden beim Speichern eines Eintrags entfernt, ebenso Bilder, die keine [Assets](assets.md) sind.
 - **Zahl** akzeptiert einen Dezimalpunkt oder ein Dezimalkomma, es funktionieren also sowohl `19.90` als auch `19,90`.
 - **Einträge** verknüpft mit den Einträgen genau einer Sammlung; das kann auch die Sammlung sein, zu der das Feld gehört. Redakteure können auch Entwürfe verknüpfen. Wird ein verknüpfter Eintrag später gelöscht, bleibt die Verknüpfung gespeichert und erscheint als Nummer, bis ein Redakteur sie entfernt.
@@ -89,8 +89,8 @@ Wähle ein Feld in der Liste, um seine Einstellungen zu öffnen oder zu schließ
 
 | Einstellung | Was sie bewirkt |
 | --- | --- |
-| **Bezeichnung** | Der Name des Feldes im Eintragsformular, auf Englisch und optional auf Deutsch. Ohne Bezeichnung bildet CRUST eine aus dem Handle, aus `published_on` wird also **Published On** |
-| **Handle** | Der Name, unter dem der Wert gespeichert wird: Kleinbuchstaben, Ziffern und Unterstriche, eindeutig innerhalb der Sammlung. CRUST füllt es aus der englischen Bezeichnung aus, bis du selbst eines eingibst |
+| **Bezeichnung** | Der Name des Feldes im Eintragsformular, auf Englisch und optional auf Deutsch. Ohne Bezeichnung bildet ferrotta eine aus dem Handle, aus `published_on` wird also **Published On** |
+| **Handle** | Der Name, unter dem der Wert gespeichert wird: Kleinbuchstaben, Ziffern und Unterstriche, eindeutig innerhalb der Sammlung. ferrotta füllt es aus der englischen Bezeichnung aus, bis du selbst eines eingibst |
 | **Hinweis** | Ein Hinweis, der unter dem Feld steht, auf Englisch und optional auf Deutsch |
 | **Pflichtfeld** | Schalte es ein, wenn sich Einträge nicht speichern lassen sollen, solange das Feld leer ist. Ein **Schalter** ist immer ein oder aus und hat diese Einstellung deshalb nicht |
 | **Breite** | Wie viel von der Breite des Formulars das Feld einnimmt: 25, 33, 50, 66, 75 oder 100 %. Siehe [Felder nebeneinander anordnen](#felder-nebeneinander-anordnen) |
@@ -122,7 +122,7 @@ Wähle für jede Option **Option hinzufügen** und fülle aus:
 
 | Einstellung | Was sie bewirkt |
 | --- | --- |
-| **Gespeicherter Wert** | Was CRUST speichert, wenn der Redakteur diese Option wählt, zum Beispiel `news`. Jeder Wert kann pro Feld nur einmal vorkommen |
+| **Gespeicherter Wert** | Was ferrotta speichert, wenn der Redakteur diese Option wählt, zum Beispiel `news`. Jeder Wert kann pro Feld nur einmal vorkommen |
 | **Text** | Was der Redakteur sieht, auf Englisch und optional auf Deutsch. Ohne Text wird der gespeicherte Wert angezeigt |
 
 Das Formular führt die Optionen in der Reihenfolge dieser Liste auf. Um die Reihenfolge zu ändern, ziehe eine Option am Griff an ihrem linken Rand. Ein Feld vom Typ **Auswahl** braucht mindestens eine Option.
@@ -227,7 +227,7 @@ Im Blueprint speichert **Versionen und Entwürfe führen** Änderungen an Eintr�
 
 ## Sammlungen als Dateien
 
-Jede Sammlung ist als YAML-Datei im Ordner `content/collections` deiner CRUST-Installation gespeichert, benannt nach ihrem Handle. Der Admin schreibt diese Dateien; du kannst sie aber auch von Hand bearbeiten oder in einer Versionsverwaltung führen. Eine Änderung an einer Datei gilt, sobald das nächste Mal eine Seite im Admin lädt.
+Jede Sammlung ist als YAML-Datei im Ordner `content/collections` deiner ferrotta-Installation gespeichert, benannt nach ihrem Handle. Der Admin schreibt diese Dateien; du kannst sie aber auch von Hand bearbeiten oder in einer Versionsverwaltung führen. Eine Änderung an einer Datei gilt, sobald das nächste Mal eine Seite im Admin lädt.
 
 ```yaml
 title:
@@ -305,10 +305,10 @@ fields:
           max: 3
   ```
 
-- Verwende im Dateinamen nur Buchstaben, Ziffern, Bindestriche und Unterstriche und lass ihn auf `.yaml` enden. Jede andere Datei im Ordner ignoriert CRUST.
-- Wenn du einen Blueprint im Admin speicherst, schreibt CRUST die Datei neu. Kommentare darin gehen verloren.
+- Verwende im Dateinamen nur Buchstaben, Ziffern, Bindestriche und Unterstriche und lass ihn auf `.yaml` enden. Jede andere Datei im Ordner ignoriert ferrotta.
+- Wenn du einen Blueprint im Admin speicherst, schreibt ferrotta die Datei neu. Kommentare darin gehen verloren.
 
-Um deinen Inhaltsordner an einem anderen Ort abzulegen, setze `CONTENT_PATH` in deiner `.env`-Datei. Ein relativer Pfad beginnt im Ordner von CRUST:
+Um deinen Inhaltsordner an einem anderen Ort abzulegen, setze `CONTENT_PATH` in deiner `.env`-Datei. Ein relativer Pfad beginnt im Ordner von ferrotta:
 
 ```ini
 CONTENT_PATH=/var/www/my-site/content
@@ -324,7 +324,7 @@ Wenn du ein Bild aus einem Eintrag entfernst, es ersetzt oder den Eintrag lösch
 
 ### Wenn eine Datei einen Fehler enthält
 
-Ist eine Datei, die du von Hand bearbeitet hast, nicht gültig, zum Beispiel wegen eines unbekannten `type`, eines `select`-Feldes ohne `options` oder eines doppelt verwendeten Handles, zeigt CRUST statt der Sammlung eine Fehlerseite. Auch die Liste unter **Sammlungen** zeigt den Fehler, bis die Datei korrigiert ist.
+Ist eine Datei, die du von Hand bearbeitet hast, nicht gültig, zum Beispiel wegen eines unbekannten `type`, eines `select`-Feldes ohne `options` oder eines doppelt verwendeten Handles, zeigt ferrotta statt der Sammlung eine Fehlerseite. Auch die Liste unter **Sammlungen** zeigt den Fehler, bis die Datei korrigiert ist.
 
 Der Fehler nennt die Datei und das Problem, zum Beispiel:
 
@@ -332,7 +332,7 @@ Der Fehler nennt die Datei und das Problem, zum Beispiel:
 `content/collections/articles.yaml` isn't a valid collection: the select field `category` needs `options`
 ```
 
-CRUST schreibt diese Meldung in sein Log. Solange in `.env` `APP_DEBUG=true` gesetzt ist, zeigt sie auch die Fehlerseite im Browser.
+ferrotta schreibt diese Meldung in sein Log. Solange in `.env` `APP_DEBUG=true` gesetzt ist, zeigt sie auch die Fehlerseite im Browser.
 
 ## Was noch nicht möglich ist
 

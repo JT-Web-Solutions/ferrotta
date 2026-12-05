@@ -1,0 +1,24 @@
+title:
+  de: Vergleiche
+  en: Comparisons
+route: /compare/{slug}
+fields:
+- {handle: competitor, type: text, required: true, width: 50, label: {de: Verglichen mit, en: Compared with}}
+- {handle: order, type: number, width: 50, label: {de: Reihenfolge, en: Order}}
+- handle: summary
+  type: textarea
+  required: true
+  label: {de: Zusammenfassung, en: Summary}
+- handle: reasons
+  type: list
+  max: 8
+  label: {de: Das spricht für ferrotta, en: What speaks for ferrotta}
+- handle: strengths
+  type: list
+  max: 8
+  label: {de: Das spricht für das andere System, en: What speaks for the other system}
+- handle: table
+  type: table
+  label: {de: Vergleichstabelle, en: Comparison table}
+  instructions: {de: 'Die erste Zeile ist die Kopfzeile: Merkmal, ferrotta, das andere System.', en: 'The first row is the heading: criterion, ferrotta, the other system.'}
+- {handle: verdict, type: richtext, label: {de: Fazit, en: Verdict}}

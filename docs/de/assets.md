@@ -9,7 +9,7 @@ Assets sind die Bilder, Videos und Dateien deiner Website. Unter **Assets** in d
 
 Wähle **Assets** in der Seitenleiste. Du siehst die Ordner und Dateien eines Containers, die neuesten Dateien zuerst, jeweils mit Vorschau, Name und Größe. Mehr als 24 Dateien werden auf Seiten verteilt; nutze dann **Zurück** und **Weiter** unter der Liste.
 
-Ein *Container* ist ein Ort, an dem Dateien liegen, etwa ein Ordner auf deinem Server oder ein S3-Bucket. CRUST bringt einen Container mit: **Assets**. Gibt es mehrere Container, wechselst du in der Zeile unter der Überschrift zwischen ihnen. Siehe [Container](#container).
+Ein *Container* ist ein Ort, an dem Dateien liegen, etwa ein Ordner auf deinem Server oder ein S3-Bucket. ferrotta bringt einen Container mit: **Assets**. Gibt es mehrere Container, wechselst du in der Zeile unter der Überschrift zwischen ihnen. Siehe [Container](#container).
 
 Um eine Datei zu finden, gib einen Teil ihres Namens in **Suchen** ein. Die Suche durchsucht den ganzen Container, nicht nur den Ordner, in dem du gerade bist, und zeigt neben der Größe jeder Datei ihren Ordner.
 
@@ -21,7 +21,7 @@ Um eine Datei zu finden, gib einen Teil ihres Namens in **Suchen** ein. Die Such
 
 Du kannst Dateien auch von deinem Computer auf die Liste ziehen. Sobald der Upload fertig ist, erscheinen die neuen Dateien ganz oben.
 
-CRUST nimmt diese Dateitypen an:
+ferrotta nimmt diese Dateitypen an:
 
 | Art | Typen |
 | --- | --- |
@@ -29,11 +29,11 @@ CRUST nimmt diese Dateitypen an:
 | Videos | MP4, WebM, MOV |
 | Dokumente | PDF |
 
-Eine Datei darf bis zu 20 MB groß sein, sofern bei der Installation von CRUST nicht [die Grenze geändert](#die-maximale-upload-größe-ändern) wurde.
+Eine Datei darf bis zu 20 MB groß sein, sofern bei der Installation von ferrotta nicht [die Grenze geändert](#die-maximale-upload-größe-ändern) wurde.
 
 ### SVG-Bilder
 
-Eine SVG-Datei kann Skripte enthalten, die in den Browsern deiner Besucher laufen würden. CRUST bereinigt deshalb jede SVG-Datei beim Hochladen: Skripte, Event-Handler wie `onclick`, eingebettete Fremdinhalte und Links zu anderen Websites werden entfernt, die Zeichnung selbst bleibt erhalten. Eine SVG-Datei, die auf solche Teile angewiesen ist, kann danach anders aussehen. Sieh dir also ihre Vorschau an.
+Eine SVG-Datei kann Skripte enthalten, die in den Browsern deiner Besucher laufen würden. ferrotta bereinigt deshalb jede SVG-Datei beim Hochladen: Skripte, Event-Handler wie `onclick`, eingebettete Fremdinhalte und Links zu anderen Websites werden entfernt, die Zeichnung selbst bleibt erhalten. Eine SVG-Datei, die auf solche Teile angewiesen ist, kann danach anders aussehen. Sieh dir also ihre Vorschau an.
 
 ### Wenn ein Upload scheitert
 
@@ -41,7 +41,7 @@ Der Name der Datei erscheint über der Liste, zusammen mit dem Grund:
 
 | Meldung | Was zu tun ist |
 | --- | --- |
-| **Lade ein Bild (JPEG, PNG, GIF, BMP, WebP, SVG), ein Video (MP4, WebM, MOV) oder ein PDF hoch.** | Verwende einen dieser Dateitypen. CRUST prüft den Inhalt der Datei, Umbenennen hilft also nicht |
+| **Lade ein Bild (JPEG, PNG, GIF, BMP, WebP, SVG), ein Video (MP4, WebM, MOV) oder ein PDF hoch.** | Verwende einen dieser Dateitypen. ferrotta prüft den Inhalt der Datei, Umbenennen hilft also nicht |
 | **Die Datei darf höchstens 20 MB groß sein.** | Verkleinere die Datei oder lass die [Grenze](#die-maximale-upload-größe-ändern) anheben |
 | **Die Datei konnte nicht hochgeladen werden.** | Prüfe deine Verbindung und versuche es erneut |
 
@@ -104,7 +104,7 @@ Ist ein KI-Dienst eingerichtet, erscheint bei JPEG-, PNG-, WebP- und BMP-Bildern
 2. Lies den Vorschlag in **Beschreibung des Bildes** und korrigiere ihn, wo er falsch oder ungenau ist. Der Dienst sieht das Bild, weiß aber nicht, wer oder was darin wichtig ist.
 3. Wähle **Speichern**. Bis dahin wird nichts übernommen.
 
-Der Vorschlag ist in der Sprache deiner Website (`SITE_LOCALE`) geschrieben und ersetzt, was im Feld stand. Kommt kein Vorschlag zustande, nennt eine Meldung unter dem Feld den Grund: Der Dienst hat den Schlüssel nicht akzeptiert, ist ausgelastet, hat die Anfrage abgelehnt oder nicht rechtzeitig geantwortet. Die eigentliche Antwort des Dienstes steht im Log von CRUST; mit `LOG_CHANNEL=stderr` ist das das Fenster, in dem CRUST läuft.
+Der Vorschlag ist in der Sprache deiner Website (`SITE_LOCALE`) geschrieben und ersetzt, was im Feld stand. Kommt kein Vorschlag zustande, nennt eine Meldung unter dem Feld den Grund: Der Dienst hat den Schlüssel nicht akzeptiert, ist ausgelastet, hat die Anfrage abgelehnt oder nicht rechtzeitig geantwortet. Die eigentliche Antwort des Dienstes steht im Log von ferrotta; mit `LOG_CHANNEL=stderr` ist das das Fenster, in dem ferrotta läuft.
 
 Die Schaltfläche fehlt, solange kein Dienst eingerichtet ist; siehe [Den KI-Dienst einrichten](#den-ki-dienst-einrichten).
 
@@ -186,7 +186,7 @@ Die Datei wird endgültig aus ihrem Speicher entfernt. Zeigen Einträge sie noch
 
 ## Container
 
-Jeder Container legt seine Dateien in einem Ordner auf einer *Disk* ab, einem Speicherort, den CRUST kennt:
+Jeder Container legt seine Dateien in einem Ordner auf einer *Disk* ab, einem Speicherort, den ferrotta kennt:
 
 | Disk | Wo die Dateien liegen |
 | --- | --- |
@@ -221,14 +221,14 @@ Private Dateien sind Teil deiner [Backups](deployment.md#deine-website-sichern).
 Öffne den Container und wähle **Container-Einstellungen**.
 
 - Der Name lässt sich jederzeit ändern.
-- **Disk** und **Ordner auf der Disk** lassen sich nur ändern, solange der Container keine Dateien enthält, weil CRUST keine Dateien zwischen Speicherorten verschiebt.
+- **Disk** und **Ordner auf der Disk** lassen sich nur ändern, solange der Container keine Dateien enthält, weil ferrotta keine Dateien zwischen Speicherorten verschiebt.
 - **Container löschen** steht für einen Container ohne Dateien zur Verfügung. Der Container **Assets** lässt sich nicht löschen.
 
 Einen Container zu löschen, löscht nichts von der Disk.
 
 ### Dateien in einem S3-Bucket ablegen
 
-Trage deinen Bucket in die Datei `.env` deiner Installation ein und starte CRUST neu:
+Trage deinen Bucket in die Datei `.env` deiner Installation ein und starte ferrotta neu:
 
 ```ini
 AWS_ACCESS_KEY_ID=your-key
@@ -252,7 +252,7 @@ AWS_URL=https://cdn.example.com
 
 Nach dem Neustart lässt sich `s3` als **Disk** eines Containers wählen.
 
-- Der Bucket muss öffentliches Lesen erlauben. Deine Website verlinkt direkt auf die Dateien, und CRUST ändert die Zugriffsregeln des Buckets nicht.
+- Der Bucket muss öffentliches Lesen erlauben. Deine Website verlinkt direkt auf die Dateien, und ferrotta ändert die Zugriffsregeln des Buckets nicht.
 - Um den Container **Assets** selbst nach S3 zu verlegen, ändere seine Disk in den **Container-Einstellungen**, solange er noch leer ist.
 
 ### Wo Container gespeichert werden
@@ -279,13 +279,13 @@ Die Grenze wird in der Datei `.env` in Megabyte festgelegt und gilt nach einem N
 ASSETS_MAX_UPLOAD_MB=50
 ```
 
-Sie gilt für die Seite **Assets** und für die Felder vom Typ **Bild**, **Bilder** und **Dateien** in Einträgen. Ein Webserver vor CRUST, etwa nginx, hat eine eigene Grenze, die mindestens ebenso hoch sein muss.
+Sie gilt für die Seite **Assets** und für die Felder vom Typ **Bild**, **Bilder** und **Dateien** in Einträgen. Ein Webserver vor ferrotta, etwa nginx, hat eine eigene Grenze, die mindestens ebenso hoch sein muss.
 
 ## Den KI-Dienst einrichten
 
-CRUST kann einen KI-Dienst fragen, was ein Bild zeigt. Das ist optional, und nichts wird irgendwohin gesendet, bevor du es einrichtest. Jeder Dienst, der die Chat-API von OpenAI anbietet, funktioniert, sofern sein Modell Bilder ansehen kann.
+ferrotta kann einen KI-Dienst fragen, was ein Bild zeigt. Das ist optional, und nichts wird irgendwohin gesendet, bevor du es einrichtest. Jeder Dienst, der die Chat-API von OpenAI anbietet, funktioniert, sofern sein Modell Bilder ansehen kann.
 
-Trage den Dienst in die Datei `.env` deiner Installation ein und starte CRUST neu:
+Trage den Dienst in die Datei `.env` deiner Installation ein und starte ferrotta neu:
 
 ```ini
 AI_API_URL=https://api.openai.com/v1
@@ -313,12 +313,12 @@ Gut zu wissen:
 
 - Jeder Vorschlag sendet eine Kopie des Bildes, höchstens 1024 Pixel breit, und eine kurze Anweisung an den Dienst. Sonst wird nichts über deine Website gesendet. Prüfe, ob das zu deinen Datenschutzregeln passt, bevor du einen Dienst außerhalb deiner eigenen Computer einrichtest.
 - Der Dienst kann für jeden Vorschlag Kosten berechnen.
-- Ein Vorschlag entsteht nur, wenn jemand **Beschreibung vorschlagen** wählt; CRUST beschreibt Bilder nie von sich aus.
+- Ein Vorschlag entsteht nur, wenn jemand **Beschreibung vorschlagen** wählt; ferrotta beschreibt Bilder nie von sich aus.
 - Ist `AI_API_URL` oder `AI_MODEL` leer, ist die Funktion aus und die Schaltfläche verborgen.
 
 ## Dateien hinzufügen, die schon auf der Disk liegen
 
-Dateien, die ohne CRUST in den Ordner eines Containers gelegt oder mit einer Version hochgeladen wurden, in der es die Asset-Bibliothek noch nicht gab, sind unter **Assets** nicht aufgeführt. Füge sie im Terminal hinzu:
+Dateien, die ohne ferrotta in den Ordner eines Containers gelegt oder mit einer Version hochgeladen wurden, in der es die Asset-Bibliothek noch nicht gab, sind unter **Assets** nicht aufgeführt. Füge sie im Terminal hinzu:
 
 ```sh
 cargo run -- assets:import

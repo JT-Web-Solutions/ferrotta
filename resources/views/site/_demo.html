@@ -1,0 +1,8 @@
+{# An animated demo of the admin: `scene` names which one. The script plays its steps on a small
+   copy of the admin drawn in HTML, with a pointer that moves, clicks, and types. #}
+{%- set de = site.locale == "de" -%}
+{% if scene in ["field", "page", "translate", "picture"] %}
+    <div class="demo" data-demo data-reveal>
+        {% include "site._demo-" ~ scene %}
+    </div>
+{% endif %}

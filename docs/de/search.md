@@ -55,7 +55,7 @@ laravel search:rebuild
 
 ### Einen Suchdienst verwenden
 
-Standardmäßig läuft die Suche in CRUSTs eigener Datenbank. Das braucht keine Einrichtung und ist für die meisten Websites die richtige Wahl.
+Standardmäßig läuft die Suche in ferrottas eigener Datenbank. Das braucht keine Einrichtung und ist für die meisten Websites die richtige Wahl.
 
 Ein Suchdienst wie [Meilisearch](https://www.meilisearch.com) bringt, was eine Datenbank nicht kann: Er verzeiht Tippfehler, gewichtet Ergebnisse feiner und bleibt auch bei vielen Tausend Seiten schnell. Du betreibst den Dienst selbst oder mietest ihn. So wechselst du:
 
@@ -67,19 +67,19 @@ Ein Suchdienst wie [Meilisearch](https://www.meilisearch.com) bringt, was eine D
    MEILISEARCH_KEY=your-key
    ```
 
-2. Starte CRUST neu, richte dann den Dienst ein und gib ihm alle Seiten: Wähle unter **Einstellungen** den Bereich **Suche** und dann **Suche neu aufbauen**. Oder im Terminal:
+2. Starte ferrotta neu, richte dann den Dienst ein und gib ihm alle Seiten: Wähle unter **Einstellungen** den Bereich **Suche** und dann **Suche neu aufbauen**. Oder im Terminal:
 
    ```shell
    laravel search:rebuild
    ```
 
-Der Neuaufbau legt die Indizes des Dienstes an, teilt ihm mit, wie CRUST sie durchsucht, und schickt ihm alle Seiten. Bis du das getan hast und immer dann, wenn der Dienst nicht erreichbar ist, beantwortet CRUST Suchen aus der eigenen Datenbank, die Suche funktioniert also weiter.
+Der Neuaufbau legt die Indizes des Dienstes an, teilt ihm mit, wie ferrotta sie durchsucht, und schickt ihm alle Seiten. Bis du das getan hast und immer dann, wenn der Dienst nicht erreichbar ist, beantwortet ferrotta Suchen aus der eigenen Datenbank, die Suche funktioniert also weiter.
 
-CRUST führt im Dienst zwei Indizes: `search_documents` für die Suche deiner Website und `admin_search_documents` für die [Suche im Admin](admin.md#den-admin-durchsuchen). Nutzen andere Anwendungen denselben Dienst, setze vor dem Neuaufbau `SEARCH_PREFIX` in `.env`, zum Beispiel `SEARCH_PREFIX=crust_`; die Indizes heißen dann `crust_search_documents` und `crust_admin_search_documents`.
+ferrotta führt im Dienst zwei Indizes: `search_documents` für die Suche deiner Website und `admin_search_documents` für die [Suche im Admin](admin.md#den-admin-durchsuchen). Nutzen andere Anwendungen denselben Dienst, setze vor dem Neuaufbau `SEARCH_PREFIX` in `.env`, zum Beispiel `SEARCH_PREFIX=ferrotta_`; die Indizes heißen dann `ferrotta_search_documents` und `ferrotta_admin_search_documents`.
 
-Von da an schickt CRUST dem Dienst jede Änderung an einem Eintrag. **Einstellungen**, **Suche** zeigt, welcher Dienst die Suchen beantwortet. Mit einem Dienst trifft eine Suche ganze Wörter und Wortanfänge, nicht Teile mitten in einem Wort.
+Von da an schickt ferrotta dem Dienst jede Änderung an einem Eintrag. **Einstellungen**, **Suche** zeigt, welcher Dienst die Suchen beantwortet. Mit einem Dienst trifft eine Suche ganze Wörter und Wortanfänge, nicht Teile mitten in einem Wort.
 
-Um zurückzuwechseln, entferne `SEARCH_ENGINE` aus `.env` und starte CRUST neu.
+Um zurückzuwechseln, entferne `SEARCH_ENGINE` aus `.env` und starte ferrotta neu.
 
 `SEARCH_ENGINE=typesense` funktioniert genauso mit `TYPESENSE_HOST`, `TYPESENSE_PORT`, `TYPESENSE_PROTOCOL` und `TYPESENSE_API_KEY`.
 

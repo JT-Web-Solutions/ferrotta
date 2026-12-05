@@ -11,7 +11,7 @@ permissions:
     contents: read
 
 env:
-    IMAGE: ghcr.io/jt-web-solutions/crust
+    IMAGE: ghcr.io/jt-web-solutions/ferrotta
     GH_TOKEN: ${{ github.token }}
 
 jobs:
@@ -61,8 +61,8 @@ jobs:
             CARGO_TERM_COLOR: always
             CARGO_INCREMENTAL: 0
             CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
-            FOLDER: crust-${{ needs.draft.outputs.version }}
-            ARCHIVE: crust-${{ needs.draft.outputs.version }}-${{ matrix.name }}.tar.gz
+            FOLDER: ferrotta-${{ needs.draft.outputs.version }}
+            ARCHIVE: ferrotta-${{ needs.draft.outputs.version }}-${{ matrix.name }}.tar.gz
         steps:
             - uses: actions/checkout@v7
 
@@ -81,7 +81,7 @@ jobs:
 
             - name: Put the package together
               run: |
-                  scripts/package.sh target/release/crust-cms "dist/$FOLDER"
+                  scripts/package.sh target/release/ferrotta "dist/$FOLDER"
                   tar -czf "dist/$ARCHIVE" -C dist "$FOLDER"
                   (cd dist && shasum -a 256 "$ARCHIVE" > "$ARCHIVE.sha256")
 
@@ -89,9 +89,9 @@ jobs:
               run: |
                   mkdir trial && tar -xzf "dist/$ARCHIVE" -C trial && cd "trial/$FOLDER"
                   cp .env.example .env
-                  ./crust-cms key:generate
-                  ./crust-cms migrate --force
-                  ./crust-cms &
+                  ./ferrotta key:generate
+                  ./ferrotta migrate --force
+                  ./ferrotta &
                   server=$!
                   for attempt in $(seq 1 30); do
                       curl -fsS -o /dev/null http://localhost:8000/up && break
@@ -129,15 +129,15 @@ jobs:
 
             - name: Try the image out
               run: |
-                  docker run --detach --name crust --publish 8000:8000 "$IMAGE:$TAG"
+                  docker run --detach --name ferrotta --publish 8000:8000 "$IMAGE:$TAG"
                   for attempt in $(seq 1 30); do
                       curl -fsS -o /dev/null http://localhost:8000/up && break
                       sleep 2
                   done
-                  docker logs crust
+                  docker logs ferrotta
                   curl -fsS -o /dev/null http://localhost:8000/admin/login
-                  docker exec crust crust-cms schedule:list
-                  docker rm --force crust
+                  docker exec ferrotta ferrotta schedule:list
+                  docker rm --force ferrotta
 
             - name: Push the image
               if: github.ref_type == 'tag'

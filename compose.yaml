@@ -1,8 +1,8 @@
-# Runs CRUST from its ready-made image. Start it with: docker compose up -d
+# Runs ferrotta from its ready-made image. Start it with: docker compose up -d
 # Then open http://localhost:8000/admin, which asks for the first user.
 services:
-    crust:
-        image: ghcr.io/jt-web-solutions/crust:latest
+    ferrotta:
+        image: ghcr.io/jt-web-solutions/ferrotta:latest
         # To build the image from these files instead, comment out `image` and use:
         # build: .
         restart: unless-stopped
@@ -11,10 +11,10 @@ services:
         environment:
             # The address people reach your site at.
             APP_URL: http://localhost:8000
-            # The reverse proxy in front of CRUST, when there is one. * trusts whichever one calls.
+            # The reverse proxy in front of ferrotta, when there is one. * trusts whichever one calls.
             # TRUSTED_PROXIES: '*'
         volumes:
-            - crust:/data
+            - ferrotta:/data
 
 volumes:
-    crust:
+    ferrotta:

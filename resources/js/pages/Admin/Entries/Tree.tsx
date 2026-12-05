@@ -223,7 +223,7 @@ function Row({ item, entriesUrl, canIndent, onLevel }: RowProps) {
             <span className="hidden min-w-0 truncate font-mono text-sm text-muted-foreground sm:inline">
                 {item.slug}
             </span>
-            {!item.published && <Badge variant="secondary">{t('entries.draft')}</Badge>}
+            {!item.published && <Badge variant="warning">{t('entries.draft')}</Badge>}
 
             <div className="ml-auto flex shrink-0 items-center gap-1">
                 <Button

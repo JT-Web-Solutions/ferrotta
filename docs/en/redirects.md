@@ -2,7 +2,7 @@
 
 A redirect sends visitors who ask for one address on to another. Use it when a page moved, when you took a page down and want its visitors to land somewhere useful, or to give a long address a short one. Search engines follow redirects too, so a moved page keeps what it earned.
 
-Open **Redirects** in the sidebar to see the redirects of the [website](websites.md) you're working on. You need the permission **Manage redirects**; see [Users](users.md#what-a-role-can-allow). The editor role that comes with CRUST doesn't have it.
+Open **Redirects** in the sidebar to see the redirects of the [website](websites.md) you're working on. You need the permission **Manage redirects**; see [Users](users.md#what-a-role-can-allow). The editor role that comes with ferrotta doesn't have it.
 
 ## Create a redirect
 
@@ -43,9 +43,9 @@ A redirect only works where your site has nothing to show. If an entry, a list, 
 
 Addresses below `/admin` can't be redirected.
 
-## Redirects CRUST creates for you
+## Redirects ferrotta creates for you
 
-When you change the slug of a published entry, its address changes with it. CRUST then creates a permanent redirect from the old address to the new one, marked **Automatic** in the list, so links and bookmarks keep working. This needs a collection with an [address on the site](site.md#give-a-collection-an-address).
+When you change the slug of a published entry, its address changes with it. ferrotta then creates a permanent redirect from the old address to the new one, marked **Automatic** in the list, so links and bookmarks keep working. This needs a collection with an [address on the site](site.md#give-a-collection-an-address).
 
 - Redirects that led to the old address now lead straight to the new one.
 - A redirect away from the new address is removed, since the entry's page is there now.
@@ -65,7 +65,7 @@ To find a redirect, type part of either address into **Search** above the list.
 
 ## Addresses that lead nowhere
 
-CRUST notes every address visitors asked for that has neither a page nor a redirect. Such an address often comes from an old link on another site, a bookmark, or a page you deleted.
+ferrotta notes every address visitors asked for that has neither a page nor a redirect. Such an address often comes from an old link on another site, a bookmark, or a page you deleted.
 
 1. Select **Redirects**, then **Pages not found**. The number on the button says how many addresses there are.
 2. The list shows each address with how often it was asked for under **Visits** and when last under **Last visit**. The most wanted address comes first.

@@ -26,8 +26,11 @@ impl NotifyWebhook {
         };
 
         let answer = client::post(&webhook.url)
-            .header("x-crust-event", &self.event)
-            .header("x-crust-signature", webhooks::signature(&webhook.secret, &self.body)?)
+            .header("x-ferrotta-event", &self.event)
+            .header(
+                "x-ferrotta-signature",
+                webhooks::signature(&webhook.secret, &self.body)?,
+            )
             .body(self.body, "application/json")
             .timeout(10.seconds())
             .await;

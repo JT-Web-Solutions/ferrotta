@@ -1,0 +1,3 @@
+- { taxonomy: topics, slug: releases, de: Releases, en: Releases }
+- { taxonomy: topics, slug: rust, de: Rust, en: Rust }
+- { taxonomy: topics, slug: insights, de: Einblicke, en: Behind the scenes }

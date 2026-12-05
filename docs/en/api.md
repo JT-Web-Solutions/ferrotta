@@ -1,8 +1,8 @@
 # API
 
-The API lets other applications read your published content: an app, a website built with another tool, or a script. They ask CRUST over the web and get the content back as JSON, a format every programming language reads. Using CRUST this way, with the site built elsewhere, is often called headless.
+The API lets other applications read your published content: an app, a website built with another tool, or a script. They ask ferrotta over the web and get the content back as JSON, a format every programming language reads. Using ferrotta this way, with the site built elsewhere, is often called headless.
 
-The API gives out what a visitor of your site could see: published entries, menus, globals, and terms. It only reads; nothing can be changed through it. CRUST can also [tell your application when content changes](#hearing-about-changes) and [show drafts in its preview](#previewing-drafts).
+The API gives out what a visitor of your site could see: published entries, menus, globals, and terms. It only reads; nothing can be changed through it. ferrotta can also [tell your application when content changes](#hearing-about-changes) and [show drafts in its preview](#previewing-drafts).
 
 > [!NOTE]
 > The API's settings are open to administrators and to roles with the right **Settings**; see [Roles](users.md#roles).
@@ -15,7 +15,7 @@ An application needs a token, a long secret word it sends with every request:
 
 1. Under **Tokens**, give the token a **Name** that says who uses it, such as "Mobile app".
 2. Choose **Create token**.
-3. Copy the token that appears. It is shown this once; CRUST keeps only a fingerprint of it and can't show it again.
+3. Copy the token that appears. It is shown this once; ferrotta keeps only a fingerprint of it and can't show it again.
 
 Make one token per application. The list shows when each one was last used, to the minute. **Delete** takes a token's access away at once, without touching the others. A lost token can't be recovered: delete it and make a new one.
 
@@ -28,10 +28,10 @@ Make one token per application. The list shows when each one was last used, to t
 Send the token in the `Authorization` header, after the word `Bearer`:
 
 ```bash
-curl -H "Authorization: Bearer crust_your-token" https://example.com/api/v1/collections/articles/entries
+curl -H "Authorization: Bearer ferrotta_your-token" https://example.com/api/v1/collections/articles/entries
 ```
 
-A request without a valid token is answered with status `401`, something that doesn't exist with `404`, and more than 1000 requests a minute from one address with `429`. To allow more or fewer, set `API_RATE_LIMIT` in `.env` to the number you want and restart CRUST; `0` lifts the limit. Browsers may call the API from any website.
+A request without a valid token is answered with status `401`, something that doesn't exist with `404`, and more than 1000 requests a minute from one address with `429`. To allow more or fewer, set `API_RATE_LIMIT` in `.env` to the number you want and restart ferrotta; `0` lifts the limit. Browsers may call the API from any website.
 
 Every answer holds what you asked for under `data`.
 
@@ -112,7 +112,7 @@ An address with nothing behind it is answered with `404`.
 
 ## Hearing about changes
 
-A site built elsewhere often keeps finished pages and has to learn when to build them anew. A webhook is an address CRUST sends a message to whenever published content changes.
+A site built elsewhere often keeps finished pages and has to learn when to build them anew. A webhook is an address ferrotta sends a message to whenever published content changes.
 
 1. Open **Settings**, switch to **API**, and enter the **Address** under **Webhooks**. It has to start with `https://` or `http://`.
 2. Choose **Add webhook**.
@@ -134,9 +134,9 @@ Each message is sent as JSON with `event`, `sent_at`, and `data`:
 
 Changes to drafts send nothing, since visitors never saw them.
 
-The event's name is also in the header `X-Crust-Event`. The header `X-Crust-Signature` holds `sha256=` followed by the HMAC-SHA256 of the message's body, made with the webhook's secret. Compute the same on your side and compare, so nobody else can send you messages in CRUST's name.
+The event's name is also in the header `X-Ferrotta-Event`. The header `X-Ferrotta-Signature` holds `sha256=` followed by the HMAC-SHA256 of the message's body, made with the webhook's secret. Compute the same on your side and compare, so nobody else can send you messages in ferrotta's name.
 
-A message that isn't answered with success within 10 seconds is sent again after 10 seconds, and once more a minute later. Messages are sent by the queue worker, so it has to run; see [Running CRUST on a server](deployment.md#the-server-and-the-queue-worker).
+A message that isn't answered with success within 10 seconds is sent again after 10 seconds, and once more a minute later. Messages are sent by the queue worker, so it has to run; see [Running ferrotta on a server](deployment.md#the-server-and-the-queue-worker).
 
 ## Previewing drafts
 
@@ -150,7 +150,7 @@ From then on, every saved entry has **Preview** at the top right, in collections
 Your site reads the entry with that token:
 
 ```bash
-curl -H "Authorization: Bearer crust_your-token" "https://example.com/api/v1/collections/articles/entries/12?preview=the-token"
+curl -H "Authorization: Bearer ferrotta_your-token" "https://example.com/api/v1/collections/articles/entries/12?preview=the-token"
 ```
 
 With a valid `preview`, the entry is given out as it was last saved, whether it's published or not, including changes that aren't live yet. The token works for this one entry and for one hour. A link made with [**Share preview**](entries.md#share-a-preview) opens your preview address in the same way, with a token that works for 7 days.

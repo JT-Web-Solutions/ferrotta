@@ -13,5 +13,5 @@ fn main() {
         .and_then(|output| String::from_utf8(output.stdout).ok())
         .map_or_else(|| "unknown".to_owned(), |version| version.trim().to_owned());
 
-    println!("cargo::rustc-env=CRUST_RUSTC_VERSION={version}");
+    println!("cargo::rustc-env=ferrotta_RUSTC_VERSION={version}");
 }

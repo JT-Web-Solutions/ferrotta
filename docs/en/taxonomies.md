@@ -14,7 +14,7 @@ You need the permission **Manage taxonomies**; see [Users](users.md#what-a-role-
 4. To give the terms pages on your site, enter an **Address on the site**, such as `/topics/{slug}`; see [Pages for terms](#pages-for-terms). Leave it empty for terms that only label entries.
 5. Select **Create taxonomy**.
 
-CRUST then shows the taxonomy's terms, where you add the first ones.
+ferrotta then shows the taxonomy's terms, where you add the first ones.
 
 To change the name or the address later, open **Taxonomies** and select **Settings** next to the taxonomy.
 
@@ -25,7 +25,7 @@ You need the permission **Edit terms**.
 1. Open **Taxonomies** and select a taxonomy.
 2. Type the name of a new term into the box at the top and select **Add term**.
 
-A term has a name and a slug. The slug is the term's name in addresses and templates; CRUST makes it from the name, so "Web Design" becomes `web-design`. Two terms of a taxonomy can't share a slug.
+A term has a name and a slug. The slug is the term's name in addresses and templates; ferrotta makes it from the name, so "Web Design" becomes `web-design`. Two terms of a taxonomy can't share a slug.
 
 To rename a term or change its slug, select its name, change it, and select **Save**. Entries hold on to the term through the change. Changing the slug changes the address of the term's page, so links from other sites to the old address stop working.
 
@@ -65,7 +65,7 @@ Things to know:
 - Only fields that stand directly in a collection count for a term's page. A **Terms** field inside a repeating group or a content block shows its terms, but doesn't put the entry on their pages.
 - On another website than the default one, the pages live under that website's address, such as `/de/topics/rust`, and list that website's entries.
 - The [sitemap](site.md#sitemap-and-robotstxt) names the list of terms and the page of every term that at least one published entry holds.
-- The pages CRUST comes with show an entry's terms as links to their pages.
+- The pages ferrotta comes with show an entry's terms as links to their pages.
 
 To change how these pages look, or to show terms elsewhere, see [Taxonomies in templates](site.md#taxonomies-in-templates).
 

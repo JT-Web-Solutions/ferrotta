@@ -186,7 +186,7 @@ async fn a_draft_can_be_previewed_in_the_admin(app: Application) -> laravel::Res
         .unwrap();
     let drawn = app::pages::preview(&collections, pages, &draft).await?;
 
-    assert_eq!(drawn.template, "site.entry");
+    assert_eq!(drawn.template, "site.pages");
     assert_eq!(drawn.data.pointer("/preview"), Some(&json!(true)));
     assert_eq!(drawn.data.pointer("/entry/url"), Some(&json!("/soon")));
 

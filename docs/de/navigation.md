@@ -13,13 +13,13 @@ Wähle in der Seitenleiste **Navigation**. Die Liste zeigt zu jedem Menü **Name
 
 1. Wähle in der Seitenleiste **Navigation** und dann **Neues Menü**.
 2. Trage unter **Name** einen Namen auf Englisch ein, und auf Deutsch, wenn du den Admin auf Deutsch verwendest.
-3. Prüfe das **Handle**. CRUST schlägt eines aus dem englischen Namen vor.
+3. Prüfe das **Handle**. ferrotta schlägt eines aus dem englischen Namen vor.
 4. Wähle **Menü anlegen**. Die Meldung **Das Menü wurde angelegt. Füge jetzt die Menüpunkte hinzu.** bestätigt es, und das Menü öffnet sich.
 
 Das Handle ist der Name des Menüs in [Templates](#ein-menü-auf-deiner-website-anzeigen). Es darf Kleinbuchstaben, Ziffern und Unterstriche enthalten, beginnt mit einem Buchstaben und lässt sich später nicht mehr ändern.
 
 > [!TIP]
-> Gib deinem ersten Menü das Handle `main`. Das mitgelieferte Layout von CRUST zeigt das Menü namens `main` oben auf jeder Seite, sodass es ganz ohne Arbeit an den Templates auf deiner Website erscheint. Ein Menü namens `footer` erscheint genauso, klein am Ende jeder Seite, neben dem Jahr und dem Namen deiner Website.
+> Gib deinem ersten Menü das Handle `main`. Das mitgelieferte Layout von ferrotta zeigt das Menü namens `main` oben auf jeder Seite, sodass es ganz ohne Arbeit an den Templates auf deiner Website erscheint. Ein Menü namens `footer` erscheint genauso, klein am Ende jeder Seite, neben dem Jahr und dem Namen deiner Website.
 
 ## Menüpunkte hinzufügen
 
@@ -79,9 +79,9 @@ Ein Link zu einem Eintrag erscheint nur auf deiner Website, solange der Eintrag 
 | --- | --- | --- |
 | **Nicht veröffentlicht** | Der Eintrag ist ein Entwurf oder geplant. Der Menüpunkt erscheint von selbst, sobald der Eintrag veröffentlicht ist | Veröffentliche den Eintrag oder warte auf sein Datum |
 | **Keine Seite** | Die Sammlung des Eintrags hat keine Adresse auf der Website | [Gib der Sammlung eine Adresse](site.md#einer-sammlung-eine-adresse-geben) |
-| **Eintrag gelöscht** | Den Eintrag gibt es nicht mehr | Entferne den Menüpunkt. CRUST verlangt das beim Speichern |
+| **Eintrag gelöscht** | Den Eintrag gibt es nicht mehr | Entferne den Menüpunkt. ferrotta verlangt das beim Speichern |
 | **Keine Übersichtsseite** | Die Übersichtsseite der Sammlung ist ausgeschaltet, oder ihre Adresse hat keinen Ordner mehr | [Schalte die Übersichtsseite ein](site.md#die-einträge-einer-sammlung-auflisten) |
-| **Sammlung gelöscht** | Die Sammlung gibt es nicht mehr | Entferne den Menüpunkt. CRUST verlangt das beim Speichern |
+| **Sammlung gelöscht** | Die Sammlung gibt es nicht mehr | Entferne den Menüpunkt. ferrotta verlangt das beim Speichern |
 
 Menüpunkte unter einem verborgenen Menüpunkt sind zusammen mit ihm verborgen.
 
@@ -145,7 +145,7 @@ Jeder Menüpunkt hat:
 
 ## Menüs als Dateien
 
-Jedes Menü wird als YAML-Datei im Ordner `content/navigation` deiner CRUST-Installation gespeichert, benannt nach seinem Handle. Der Admin schreibt diese Dateien, du kannst sie aber auch von Hand bearbeiten oder in einer Versionsverwaltung führen.
+Jedes Menü wird als YAML-Datei im Ordner `content/navigation` deiner ferrotta-Installation gespeichert, benannt nach seinem Handle. Der Admin schreibt diese Dateien, du kannst sie aber auch von Hand bearbeiten oder in einer Versionsverwaltung führen.
 
 ```yaml
 title:
@@ -168,7 +168,7 @@ items:
 - `new_tab: true` öffnet den Menüpunkt in einem neuen Tab. Lass es sonst weg.
 - `children` enthält die zweite Ebene. Menüpunkte dort können keine eigenen `children` haben.
 
-Enthält eine Datei einen Fehler, zeigen der Admin und die Seiten deiner Website eine Fehlerseite, statt zu laden, und im Log von CRUST steht, welche Datei betroffen ist und was nicht stimmt.
+Enthält eine Datei einen Fehler, zeigen der Admin und die Seiten deiner Website eine Fehlerseite, statt zu laden, und im Log von ferrotta steht, welche Datei betroffen ist und was nicht stimmt.
 
 ## Was noch nicht möglich ist
 

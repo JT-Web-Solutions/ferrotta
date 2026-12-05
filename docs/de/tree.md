@@ -31,7 +31,7 @@ Der Baum kann so tief sein, wie du willst. Bei mehr als einer [Website](websites
 
 Die [Startseite](site.md#die-startseite) bleibt ganz oben und kann keine Seiten unter sich haben, denn ihre Adresse ist `/`.
 
-Hat jemand eine Seite angelegt oder gelöscht, während du geordnet hast, sagt CRUST das und lädt den Baum neu, statt zu speichern.
+Hat jemand eine Seite angelegt oder gelöscht, während du geordnet hast, sagt ferrotta das und lädt den Baum neu, statt zu speichern.
 
 ## Eine Seite unter einer anderen anlegen
 
@@ -45,7 +45,7 @@ Das Formular eines Eintrags zeigt unter dem **Slug**, unter welchen Seiten er li
 
 Die Adresse einer Seite besteht aus den Slugs der Seiten über ihr und ihrem eigenen: `/leistungen/design/logos`.
 
-- Verschiebst du eine veröffentlichte Seite im Baum oder änderst den Slug einer Seite über ihr, legt CRUST von jeder alten Adresse eine dauerhafte Weiterleitung zur neuen an. Siehe [Weiterleitungen, die CRUST für dich anlegt](redirects.md#weiterleitungen-die-crust-für-dich-anlegt).
+- Verschiebst du eine veröffentlichte Seite im Baum oder änderst den Slug einer Seite über ihr, legt ferrotta von jeder alten Adresse eine dauerhafte Weiterleitung zur neuen an. Siehe [Weiterleitungen, die ferrotta für dich anlegt](redirects.md#weiterleitungen-die-ferrotta-für-dich-anlegt).
 - Löschst du eine Seite, rücken die Seiten unter ihr an ihre Stelle, und ihre alten Adressen leiten weiter.
 - Schaltest du den Baum aus, steht jede Seite wieder ganz oben, unter `/logos`, und die alten Adressen leiten weiter. Die Anordnung bleibt erhalten, falls du den Baum wieder einschaltest.
 
@@ -91,7 +91,7 @@ Die Seiten unter der aktuellen, wie auf einer Übersicht der Leistungen:
 {% endfor %}
 ```
 
-Die strukturierten Daten, die CRUST für [Suchmaschinen](seo.md#was-jede-seite-über-sich-sagt) schreibt, nennen die Seiten über einer Seite als ihren Brotkrumenpfad.
+Die strukturierten Daten, die ferrotta für [Suchmaschinen](seo.md#was-jede-seite-über-sich-sagt) schreibt, nennen die Seiten über einer Seite als ihren Brotkrumenpfad.
 
 ## In der Datei der Sammlung
 

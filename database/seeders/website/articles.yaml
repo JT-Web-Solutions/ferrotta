@@ -1,0 +1,131 @@
+- key: hello-ferrotta
+  published_at: '2026-12-01T08:00:00Z'
+  de:
+      title: Hallo, ferrotta
+      slug: hallo-ferrotta
+      data:
+          meta_title: 'Hallo, ferrotta: warum ein CMS in Rust?'
+          meta_description: 'Warum noch ein Content-Management-System – und warum in Rust? Die Idee hinter ferrotta, was es heute schon kann und wohin die Reise geht.'
+          excerpt: Ein Content-Management-System in Rust – warum eigentlich? Über die Idee hinter ferrotta und was es heute schon kann.
+          cover: '@asset:dashboard'
+          topics: ['@term:topics/releases', '@term:topics/rust']
+          body: |-
+              <p>Content-Management-Systeme gibt es wie Sand am Meer. Die meisten haben eines gemeinsam: Sie bestehen aus vielen beweglichen Teilen – einer Laufzeitumgebung, einem Datenbankserver, einem Webserver und einer Sammlung von Plugins, die alle zueinander passen müssen.</p>
+              <h2>Die Idee</h2>
+              <p>ferrotta dreht das um. Das ganze System ist ein einziges Programm: Admin, Website, API, Warteschlange und Kommandozeile. Die Daten liegen in einer SQLite-Datei, die Struktur der Inhalte in YAML-Dateien, die du versionieren kannst. Gebaut ist ferrotta auf Laravel for Rust, die Oberfläche mit Inertia und React.</p>
+              <h2>Was heute geht</h2>
+              <ul>
+              <li>Sammlungen mit Feldern, die du per Drag-and-drop anordnest – einschließlich Rich Text, Galerien, Wiederholgruppen und Content-Blöcken</li>
+              <li>Seiten für veröffentlichte Einträge, Übersichtsseiten, Menüs, Taxonomien, Suche, Feeds und Formulare</li>
+              <li>Mehrere Websites in einer Installation, etwa eine je Sprache</li>
+              <li>Bilder mit Zuschnitt, Fokuspunkt und passenden Größen als WebP oder AVIF</li>
+              <li>Benutzer, Rollen, Zwei-Faktor-Anmeldung, Aktivitätsprotokoll und Backups</li>
+              </ul>
+              <h2>Ehrlich bleiben</h2>
+              <p>ferrotta ist jung. Die Dokumentation beschreibt nur, was heute funktioniert, und jede Seite endet mit einem Abschnitt darüber, was noch nicht geht. Das halten wir auch hier so.</p>
+  en:
+      title: Hello, ferrotta
+      data:
+          meta_title: 'Hello, ferrotta: why a CMS in Rust?'
+          meta_description: 'Why another content management system – and why in Rust? The idea behind ferrotta, what it can do today, and where it is heading.'
+          excerpt: A content management system in Rust – why, actually? About the idea behind ferrotta and what it can do today.
+          body: |-
+              <p>Content management systems are a dime a dozen. Most of them have one thing in common: they consist of many moving parts – a runtime, a database server, a web server, and a collection of plugins that all have to fit each other.</p>
+              <h2>The idea</h2>
+              <p>ferrotta turns that around. The whole system is a single program: admin, website, API, queue, and command line. The data lives in one SQLite file, the structure of the content in YAML files you can keep under version control. ferrotta is built on Laravel for Rust, its interface with Inertia and React.</p>
+              <h2>What works today</h2>
+              <ul>
+              <li>Collections with fields you arrange by drag and drop – including rich text, galleries, repeating groups, and content blocks</li>
+              <li>Pages for published entries, overview pages, menus, taxonomies, search, feeds, and forms</li>
+              <li>Several websites in one installation, such as one per language</li>
+              <li>Pictures with cropping, focal points, and fitting sizes as WebP or AVIF</li>
+              <li>Users, roles, two-factor sign-in, an activity log, and backups</li>
+              </ul>
+              <h2>Staying honest</h2>
+              <p>ferrotta is young. The documentation describes only what works today, and every page ends with a section on what isn't possible yet. We keep it that way here, too.</p>
+- key: ferrotta-on-laravel-cloud
+  published_at: '2026-12-03T08:00:00Z'
+  de:
+      title: ferrotta läuft jetzt auf Laravel Cloud
+      slug: ferrotta-auf-laravel-cloud
+      data:
+          meta_title: 'ferrotta auf Laravel Cloud betreiben'
+          meta_description: 'ferrotta läuft jetzt auch ohne eigenen Server: mit MySQL und Buckets auf Laravel Cloud. Was dafür neu ist und wie die Einrichtung abläuft.'
+          excerpt: Kein eigener Server nötig – ferrotta läuft mit MySQL und Buckets auf Laravel Cloud. Was dafür neu ist.
+          cover: '@asset:settings'
+          topics: ['@term:topics/releases']
+          body: |-
+              <p>Bisher brauchte ferrotta eine Festplatte, die bleibt: für die SQLite-Datei, für die Struktur der Inhalte und für hochgeladene Dateien. Auf einer Plattform ohne dauerhafte Festplatte geht das nicht. Jetzt schon.</p>
+              <h2>Was sich geändert hat</h2>
+              <ul>
+              <li><strong>MySQL statt SQLite:</strong> Wo es keine dauerhafte Festplatte gibt, legt ferrotta seine Daten in einer MySQL-Datenbank ab.</li>
+              <li><strong>Struktur in der Datenbank:</strong> Sammlungen, Menüs und Formulare sind normalerweise YAML-Dateien. In der Cloud wandern sie in die Datenbank, und ein Befehl bringt die Dateien aus dem Repository dorthin.</li>
+              <li><strong>Erster Benutzer im Browser:</strong> Eine frische Installation fragt beim ersten Aufruf des Admins nach deinem Benutzer – ohne Terminal.</li>
+              <li><strong>Dateien im Bucket:</strong> Bilder und Dateien liegen in einem S3-Bucket.</li>
+              </ul>
+              <h2>Und auf dem eigenen Server?</h2>
+              <p>Bleibt alles beim Alten: ein Binary, eine SQLite-Datei, fertig. Die Anleitung für Laravel Cloud steht in der Dokumentation.</p>
+  en:
+      title: ferrotta now runs on Laravel Cloud
+      data:
+          meta_title: 'Running ferrotta on Laravel Cloud'
+          meta_description: 'ferrotta now runs without a server of your own: with MySQL and buckets on Laravel Cloud. What is new for it and how the setup works.'
+          excerpt: No server of your own needed – ferrotta runs on Laravel Cloud with MySQL and buckets. Here's what's new for that.
+          body: |-
+              <p>Until now ferrotta needed a disk that lasts: for the SQLite file, for the structure of the content, and for uploaded files. On a platform without a lasting disk, that doesn't work. Now it does.</p>
+              <h2>What has changed</h2>
+              <ul>
+              <li><strong>MySQL instead of SQLite:</strong> where there is no lasting disk, ferrotta keeps its data in a MySQL database.</li>
+              <li><strong>Structure in the database:</strong> collections, menus, and forms are normally YAML files. In the cloud they move into the database, and one command brings the repository's files there.</li>
+              <li><strong>The first user from the browser:</strong> a fresh installation asks for your user the first time you open the admin – without a terminal.</li>
+              <li><strong>Files in a bucket:</strong> pictures and files live in an S3 bucket.</li>
+              </ul>
+              <h2>And on your own server?</h2>
+              <p>Everything stays as it is: one binary, one SQLite file, done. The guide for Laravel Cloud is in the documentation.</p>
+- key: this-website-runs-on-ferrotta
+  published_at: '2026-12-05T04:00:00Z'
+  de:
+      title: Diese Website ist unsere beste Demo
+      slug: diese-website-laeuft-auf-ferrotta
+      data:
+          meta_title: 'Diese Website ist mit ferrotta gebaut'
+          meta_description: 'Zwei Sprachen, ein Page-Builder, sechs Sammlungen und ein Formular: ein Blick hinter die Kulissen der ferrotta-Website und ihrer Blöcke.'
+          excerpt: Zwei Sprachen, ein Page-Builder, sechs Sammlungen, ein Formular – wie diese Website mit ferrotta gebaut ist.
+          cover: '@asset:blocks'
+          topics: ['@term:topics/insights']
+          body: |-
+              <p>Ein CMS, dessen eigene Website auf etwas anderem läuft, hat ein Glaubwürdigkeitsproblem. Deshalb ist alles, was du hier siehst, in ferrotta gepflegt – und zeigt nebenbei, wie die Bausteine zusammenspielen.</p>
+              <h2>Zwei Websites, eine Installation</h2>
+              <p>Die englische Website liegt unter <code>/</code>, die deutsche unter <code>/de</code>. Jeder deutsche Eintrag ist aus dem englischen entstanden und überschreibt nur die Felder mit Text. Farben, Symbole und Reihenfolgen kommen weiter vom Original. Der Sprachumschalter oben rechts ist eine Schleife über <code>translations</code>.</p>
+              <h2>Seiten aus Blöcken</h2>
+              <p>Startseite, „Warum Rust?“ und „Loslegen“ sind Einträge der Sammlung „Seiten“ mit einem einzigen Feld: Content-Blöcke. Es gibt Blöcke für die Bühne, Karten, Zahlen, das Terminal, die Vergleichstabelle und den Rundgang durch den Admin. Der Aufruf am Seitenende ist ein wiederverwendbarer Block – einmal gepflegt, überall aktuell.</p>
+              <h2>Sammlungen für alles, was sich wiederholt</h2>
+              <p>Funktionen, Vergleiche, Artikel und häufige Fragen sind eigene Sammlungen. Die Startseite holt sich die hervorgehobenen Funktionen und die neuesten Artikel mit <code>entries()</code>. Artikel haben Themen aus einer Taxonomie und einen Feed.</p>
+              <h2>Der Rest</h2>
+              <ul>
+              <li>Das Kontaktformular ist ein ferrotta-Formular mit einer bedingten Frage.</li>
+              <li>Die Betreiberangaben im Impressum kommen aus einem globalen Set.</li>
+              <li>Die Suche oben, die Sitemap und die Angaben für Suchmaschinen gibt es ohne eine Zeile Code.</li>
+              <li>Alle Screenshots sind Assets und werden in passender Größe als WebP ausgeliefert.</li>
+              </ul>
+  en:
+      title: This website is our best demo
+      data:
+          meta_title: 'This website is built with ferrotta'
+          meta_description: 'Two languages, a page builder, six collections, and a form: a look behind the scenes of the ferrotta website and its blocks.'
+          excerpt: Two languages, a page builder, six collections, a form – how this website is built with ferrotta.
+          body: |-
+              <p>A CMS whose own website runs on something else has a credibility problem. That's why everything you see here is managed in ferrotta – and shows on the side how the pieces work together.</p>
+              <h2>Two websites, one installation</h2>
+              <p>The English website lives at <code>/</code>, the German one at <code>/de</code>. Every German entry was made from the English one and changes only the fields with text. Colors, icons, and orders keep coming from the original. The language switcher at the top right is a loop over <code>translations</code>.</p>
+              <h2>Pages made of blocks</h2>
+              <p>The home page, “Why Rust?”, and “Get started” are entries of the “Pages” collection with a single field: content blocks. There are blocks for the hero, cards, numbers, the terminal, the comparison table, and the tour through the admin. The call to action at the end of a page is a shared block – managed once, current everywhere.</p>
+              <h2>Collections for everything that repeats</h2>
+              <p>Features, comparisons, articles, and frequent questions are collections of their own. The home page fetches the featured features and the latest articles with <code>entries()</code>. Articles have topics from a taxonomy, and a feed.</p>
+              <h2>The rest</h2>
+              <ul>
+              <li>The contact form is a ferrotta form with a conditional question.</li>
+              <li>The operator's details in the imprint come from a global set.</li>
+              <li>The search at the top, the sitemap, and what search engines are told come without a line of code.</li>
+              <li>All screenshots are assets and are served in the right size as WebP.</li>
+              </ul>

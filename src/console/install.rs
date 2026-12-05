@@ -7,7 +7,7 @@ use crate::{roles, search};
 
 /// Set up a fresh installation: the application key, the database, and the first administrator.
 /// Running it again on an installation that's set up changes nothing but the database's tables.
-#[command("crust:install")]
+#[command("ferrotta:install")]
 async fn install(console: &mut Console) -> laravel::Result<u8> {
     // Each step runs as the application itself would from a terminal, so it reads what the
     // step before wrote.
@@ -50,7 +50,7 @@ async fn install(console: &mut Console) -> laravel::Result<u8> {
     }
 
     search::rebuild().await?;
-    console.success("CRUST is installed. Start it, then sign in at /admin.");
+    console.success("ferrotta is installed. Start it, then sign in at /admin.");
 
     Ok(0)
 }

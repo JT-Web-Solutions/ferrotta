@@ -1,9 +1,9 @@
-# CRUST
+# ferrotta
 
-CRUST (Content for Rust) is an open-source CMS built on [Laravel for Rust](https://laravel.com/rust/docs). You define your content in the admin, an Inertia + React app using shadcn/ui, and CRUST serves it as a website rendered from MiniJinja templates, or through an API to a frontend of your own. Content definitions are YAML files you can keep under version control; entries live in a single SQLite file, or in MySQL where a host has no lasting disk, such as Laravel Cloud.
+ferrotta is an open-source CMS built on [Laravel for Rust](https://laravel.com/rust/docs). You define your content in the admin, an Inertia + React app using shadcn/ui, and ferrotta serves it as a website rendered from MiniJinja templates, or through an API to a frontend of your own. Content definitions are YAML files you can keep under version control; entries live in a single SQLite file, or in MySQL where a host has no lasting disk, such as Laravel Cloud.
 
 > [!NOTE]
-> CRUST is at an early stage and grows with each release. The documentation describes only what works today, and every page ends with what isn't possible yet.
+> ferrotta is at an early stage and grows with each release. The documentation describes only what works today, and every page ends with what isn't possible yet.
 
 ## What it does
 
@@ -17,7 +17,7 @@ CRUST (Content for Rust) is an open-source CMS built on [Laravel for Rust](https
 
 ## Docker and downloads
 
-To run CRUST without building it, use the Docker image or the download of a [release](https://github.com/JT-Web-Solutions/crust/releases):
+To run ferrotta without building it, use the Docker image or the download of a [release](https://github.com/JT-Web-Solutions/ferrotta/releases):
 
 ```sh
 docker compose up -d
@@ -25,14 +25,14 @@ docker compose up -d
 
 Then open <http://localhost:8000/admin>, which asks a new installation for its first user.
 
-[`compose.yaml`](compose.yaml) is all Docker needs. [Docker and downloads](docs/en/packages.md) explains both ways, including HTTPS, updates, and backups. The rest of this page is about working with CRUST's source.
+[`compose.yaml`](compose.yaml) is all Docker needs. [Docker and downloads](docs/en/packages.md) explains both ways, including HTTPS, updates, and backups. The rest of this page is about working with ferrotta's source.
 
 ## Requirements
 
 - Rust 1.99 or later
 - Node.js 22.18 or later
 
-No database server is needed. CRUST keeps its data in a single SQLite file at `storage/app/database.sqlite`.
+No database server is needed. ferrotta keeps its data in a single SQLite file at `storage/app/database.sqlite`.
 
 ## Getting started
 
@@ -41,10 +41,10 @@ Install the frontend dependencies, create your environment file, and set up the 
 ```sh
 npm install
 cp .env.example .env
-cargo run -- crust:install
+cargo run -- ferrotta:install
 ```
 
-`crust:install` generates the application key, creates the database, and asks for the name, email address, and password of your first user, an administrator. CRUST has no public registration; everyone else is invited under **Users** in the admin. The command is safe to run again: it brings the database up to date and leaves everything else as it is.
+`ferrotta:install` generates the application key, creates the database, and asks for the name, email address, and password of your first user, an administrator. ferrotta has no public registration; everyone else is invited under **Users** in the admin. The command is safe to run again: it brings the database up to date and leaves everything else as it is.
 
 Build the frontend assets and start the server:
 
@@ -61,7 +61,7 @@ Scheduled entries, email, and webhooks need the queue worker next to the server:
 cargo run -- queue:work
 ```
 
-See [Installation](docs/en/installation.md) for the details, and [Running CRUST on a server](docs/en/deployment.md) for production builds, updates, and backups.
+See [Installation](docs/en/installation.md) for the details, and [Running ferrotta on a server](docs/en/deployment.md) for production builds, updates, and backups.
 
 ## Documentation
 
@@ -72,7 +72,7 @@ The user documentation lives in [`docs/`](docs/README.md), starting at [docs/en/
 | Getting started | [Installation](docs/en/installation.md), [Docker and downloads](docs/en/packages.md), [Signing in](docs/en/signing-in.md), [Passwords](docs/en/passwords.md), [Two-factor sign-in](docs/en/two-factor.md), [The admin](docs/en/admin.md) |
 | Content | [Collections](docs/en/collections.md), [Entries](docs/en/entries.md), [Importing entries](docs/en/import.md), [Versions and approvals](docs/en/versions.md), [Globals](docs/en/globals.md), [Taxonomies](docs/en/taxonomies.md), [Assets](docs/en/assets.md) |
 | Website | [Your website](docs/en/site.md), [Page tree](docs/en/tree.md), [Navigation](docs/en/navigation.md), [Search and feeds](docs/en/search.md), [Search engines](docs/en/seo.md), [Redirects](docs/en/redirects.md), [Forms](docs/en/forms.md), [Websites](docs/en/websites.md) |
-| Running it | [Users](docs/en/users.md), [Activity](docs/en/activity.md), [Settings](docs/en/settings.md), [API](docs/en/api.md), [Email](docs/en/email.md), [Running CRUST on a server](docs/en/deployment.md), [Running CRUST on Laravel Cloud](docs/en/cloud.md) |
+| Running it | [Users](docs/en/users.md), [Activity](docs/en/activity.md), [Settings](docs/en/settings.md), [API](docs/en/api.md), [Email](docs/en/email.md), [Running ferrotta on a server](docs/en/deployment.md), [Running ferrotta on Laravel Cloud](docs/en/cloud.md) |
 
 ## Where things live
 
@@ -93,7 +93,7 @@ Run them with `cargo run -- <command>`, or with the built binary on a server.
 
 | Command | What it does |
 | --- | --- |
-| `crust:install` | Sets up a new installation, or brings the database of an existing one up to date |
+| `ferrotta:install` | Sets up a new installation, or brings the database of an existing one up to date |
 | `user:create`, `user:password`, `user:two-factor-off` | Creates an administrator, sets a user's password, or turns off a user's two-factor sign-in |
 | `queue:work` | Publishes scheduled entries and sends email and webhooks |
 | `backup:create`, `backup:list`, `backup:restore` | Creates, lists, and restores backups of the database, the content files, and the uploads |
@@ -121,8 +121,8 @@ Every text of the admin has a key in `resources/lang/en.json` and `resources/lan
 
 ## Releases
 
-Pushing a tag such as `v0.2.1`, matching the version in `Cargo.toml`, runs [`release.yml`](.github/workflows/release.yml): it builds the downloads for Linux and macOS and the Docker image for both processor types, tries each one out, and publishes them as a GitHub release and to `ghcr.io/jt-web-solutions/crust`. Started by hand under **Actions**, the workflow builds and tries everything without publishing. `scripts/package.sh` decides what a package holds.
+Pushing a tag such as `v0.2.1`, matching the version in `Cargo.toml`, runs [`release.yml`](.github/workflows/release.yml): it builds the downloads for Linux and macOS and the Docker image for both processor types, tries each one out, and publishes them as a GitHub release and to `ghcr.io/jt-web-solutions/ferrotta`. Started by hand under **Actions**, the workflow builds and tries everything without publishing. `scripts/package.sh` decides what a package holds.
 
 ## License
 
-CRUST is released under the [MIT license](LICENSE.md). The licenses of the libraries it builds on are listed in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+ferrotta is released under the [MIT license](LICENSE.md). The licenses of the libraries it builds on are listed in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).

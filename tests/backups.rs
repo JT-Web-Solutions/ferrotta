@@ -71,7 +71,7 @@ async fn old_backups_make_room_for_new_ones(app: Application) -> laravel::Result
         return Ok(());
     }
 
-    for name in ["crust-2026-01-01-030000.tar.gz", "crust-2026-01-02-030000.tar.gz"] {
+    for name in ["ferrotta-2026-01-01-030000.tar.gz", "ferrotta-2026-01-02-030000.tar.gz"] {
         std::fs::create_dir_all(backups::folder())?;
         std::fs::write(backups::folder().join(name), "old")?;
     }
@@ -83,7 +83,7 @@ async fn old_backups_make_room_for_new_ones(app: Application) -> laravel::Result
     let kept = backups::all()?;
 
     assert_eq!(kept.len(), 2);
-    assert!(kept[1].ends_with("crust-2026-01-02-030000.tar.gz"));
+    assert!(kept[1].ends_with("ferrotta-2026-01-02-030000.tar.gz"));
 
     app.command("backup:restore missing.tar.gz --force")
         .await

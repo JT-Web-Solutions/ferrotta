@@ -1,6 +1,6 @@
 # Deine Website
 
-CRUST zeigt veröffentlichte Einträge als Seiten deiner Website. Diese Seite erklärt, wie ein Eintrag eine Adresse bekommt, was Besucher sehen können und wie du mit Templates das Aussehen einer Seite änderst.
+ferrotta zeigt veröffentlichte Einträge als Seiten deiner Website. Diese Seite erklärt, wie ein Eintrag eine Adresse bekommt, was Besucher sehen können und wie du mit Templates das Aussehen einer Seite änderst.
 
 > [!NOTE]
 > Die Website steht noch am Anfang. Jeder Eintrag bekommt eine eigene Seite, eine Sammlung kann ihre Einträge auf einer [Übersichtsseite](#die-einträge-einer-sammlung-auflisten) auflisten, und die Seiten teilen sich [Menüs](navigation.md) und [Globals](globals.md). Siehe [Was noch nicht möglich ist](#was-noch-nicht-möglich-ist).
@@ -23,7 +23,7 @@ Die Adresse ist ein Muster, das auf `{slug}` endet. Dieser Platzhalter steht fü
 
 Der Teil vor `{slug}` darf Kleinbuchstaben, Ziffern und Bindestriche enthalten. Lass das Feld leer, um die Seiten wieder zu entfernen; die Einträge selbst bleiben erhalten.
 
-CRUST lehnt eine Adresse mit einer dieser Meldungen ab:
+ferrotta lehnt eine Adresse mit einer dieser Meldungen ab:
 
 | Meldung | Was zu tun ist |
 | --- | --- |
@@ -45,7 +45,7 @@ Die Startseite ist einfach der Eintrag mit dem Slug `home`. Wenn du `home` in da
 - Wenn du den Schalter ausschaltest, bekommt der Eintrag seinen früheren Slug zurück oder einen, der aus dem Titel gebildet wird.
 - Der Schalter erscheint nur in Sammlungen mit der Adresse `/{slug}`.
 
-Solange kein solcher Eintrag veröffentlicht ist, zeigt `/` die Willkommensseite, die CRUST mitbringt.
+Solange kein solcher Eintrag veröffentlicht ist, zeigt `/` die Willkommensseite, die ferrotta mitbringt.
 
 ## Die Einträge einer Sammlung auflisten
 
@@ -74,7 +74,7 @@ Um die Seite eines Eintrags aus dem Admin zu öffnen, wähle **Im Frontend anzei
 
 ## Sitemap und robots.txt
 
-CRUST teilt Suchmaschinen mit, welche Seiten deine Website hat. Dafür ist nichts einzurichten.
+ferrotta teilt Suchmaschinen mit, welche Seiten deine Website hat. Dafür ist nichts einzurichten.
 
 - `/sitemap.xml` führt die Seite jedes veröffentlichten Eintrags, jede [Übersichtsseite](#die-einträge-einer-sammlung-auflisten) und die [Seiten von Begriffen](taxonomies.md#seiten-für-begriffe) auf, jeweils mit dem Tag der letzten Änderung. Entwürfe, geplante Einträge und Einträge von Sammlungen ohne Adresse fehlen darin.
 - `/robots.txt` bittet Suchmaschinen, den Admin nicht zu besuchen, und nennt ihnen die Sitemap.
@@ -89,7 +89,7 @@ Jede Website hat eine Suche unter `/search`, und eine Sammlung kann ihre neueste
 
 ## Das Aussehen einer Seite ändern
 
-Seiten werden von Templates erzeugt. Das sind HTML-Dateien im Ordner `resources/views/site` deiner CRUST-Installation. CRUST bringt drei mit:
+Seiten werden von Templates erzeugt. Das sind HTML-Dateien im Ordner `resources/views/site` deiner ferrotta-Installation. ferrotta bringt drei mit:
 
 | Datei | Was sie ist |
 | --- | --- |
@@ -118,7 +118,7 @@ Um einer Sammlung eine eigene Seite zu geben, lege eine Datei an, die nach dem H
 {% endblock %}
 ```
 
-Templates verwenden die Template-Sprache Jinja: `{{ … }}` gibt einen Wert aus, und `{% … %}` enthält Logik wie `if` und `for`. Solange in `.env` `APP_DEBUG=true` gesetzt ist, gilt ein geändertes Template beim nächsten Laden der Seite; andernfalls starte CRUST neu.
+Templates verwenden die Template-Sprache Jinja: `{{ … }}` gibt einen Wert aus, und `{% … %}` enthält Logik wie `if` und `for`. Solange in `.env` `APP_DEBUG=true` gesetzt ist, gilt ein geändertes Template beim nächsten Laden der Seite; andernfalls starte ferrotta neu.
 
 ### Ein Template für die Übersichtsseite einer Sammlung
 
@@ -167,7 +167,7 @@ Ein Eintrag kann ein anderes Template verwenden als der Rest seiner Sammlung, et
 
 **Template der Sammlung**, die erste Wahl in der Liste, führt zurück zu dem, was die Sammlung verwendet: `site/{handle}.html`, wenn es diese Datei gibt, und sonst `entry.html`. Die Einstellung erscheint nur bei Sammlungen, die eine [Adresse auf der Website](#einer-sammlung-eine-adresse-geben) haben.
 
-Wird ein gewähltes Template gelöscht oder umbenannt, fällt die Seite des Eintrags auf das Template der Sammlung zurück. Wenn du den Eintrag das nächste Mal speicherst, fordert CRUST dich mit **Dieses Template gibt es nicht mehr. Bitte ein anderes wählen.** auf, ein anderes auszusuchen.
+Wird ein gewähltes Template gelöscht oder umbenannt, fällt die Seite des Eintrags auf das Template der Sammlung zurück. Wenn du den Eintrag das nächste Mal speicherst, fordert ferrotta dich mit **Dieses Template gibt es nicht mehr. Bitte ein anderes wählen.** auf, ein anderes auszusuchen.
 
 ### Was ein Template verwenden kann
 
@@ -226,7 +226,7 @@ Was der Wert eines Feldes ist, hängt von seinem Typ ab:
 Verknüpfte Einträge, die Entwürfe oder geplant sind, fehlen in der Liste. Die `url` eines verknüpften Eintrags ist leer, wenn seine Sammlung keine Adresse hat.
 
 > [!WARNING]
-> Verwende `|safe` nur bei Feldern vom Typ **Markdown** und **Formatierter Text**. CRUST bereinigt diese, bevor sie angezeigt werden: In Markdown eingegebenes HTML erscheint als Text, und formatierter Text behält nur harmlose Formatierungen. Bei jedem anderen Feld würde `|safe` alles, was dort eingegeben wurde, auf deiner Website als HTML ausführen.
+> Verwende `|safe` nur bei Feldern vom Typ **Markdown** und **Formatierter Text**. ferrotta bereinigt diese, bevor sie angezeigt werden: In Markdown eingegebenes HTML erscheint als Text, und formatierter Text behält nur harmlose Formatierungen. Bei jedem anderen Feld würde `|safe` alles, was dort eingegeben wurde, auf deiner Website als HTML ausführen.
 
 Ein Bild in einem Feld vom Typ **Formatierter Text** kommt als fertiges `<img>`-Tag an, mit der Beschreibung des Assets und einer Auswahl an Größen bis 1600 Pixel Breite, wie [`picture()`](#die-richtige-größe-für-jeden-bildschirm) sie schreibt. Es hat keine Klasse; gestalte es über sein Tag.
 
@@ -526,9 +526,9 @@ JavaScript für deine Seiten gehört in `resources/js/site.ts`. Die Datei bringt
 {{ vite("resources/css/site.css", "resources/js/site.ts") }}
 ```
 
-Die Dateien werden von Vite verarbeitet, dem Werkzeug, das auch den Admin baut. Was du nach einer Änderung tun musst, hängt davon ab, wie CRUST läuft:
+Die Dateien werden von Vite verarbeitet, dem Werkzeug, das auch den Admin baut. Was du nach einer Änderung tun musst, hängt davon ab, wie ferrotta läuft:
 
-| Wie CRUST läuft | Nach einer Änderung an Stylesheet oder Skript |
+| Wie ferrotta läuft | Nach einer Änderung an Stylesheet oder Skript |
 | --- | --- |
 | Mit `npm run dev` | Nichts. Die geöffnete Seite aktualisiert sich von selbst |
 | Mit `cargo run` oder auf einem Server | Führe den Befehl unten aus und lade die Seite dann neu |
@@ -547,7 +547,7 @@ Die Bezeichnungen von Auswahloptionen und der Name der Sammlung können einen en
 SITE_LOCALE=de
 ```
 
-Die Einstellung füllt auch das Attribut `lang` der Seite. Starte CRUST nach einer Änderung neu.
+Die Einstellung füllt auch das Attribut `lang` der Seite. Starte ferrotta nach einer Änderung neu.
 
 Sobald du unter **Einstellungen**, dann **Websites** eine Sprache für die Standard-Website festlegst, gilt diese stattdessen. Um deine Website in mehreren Sprachen zu betreiben, füge pro Sprache eine Website hinzu; siehe [Websites](websites.md).
 

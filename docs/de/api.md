@@ -1,8 +1,8 @@
 # API
 
-Über die API lesen andere Anwendungen deine veröffentlichten Inhalte: eine App, eine mit einem anderen Werkzeug gebaute Website oder ein Skript. Sie fragen CRUST über das Web und bekommen die Inhalte als JSON zurück, ein Format, das jede Programmiersprache liest. CRUST so zu nutzen, mit einer Website, die woanders gebaut wird, nennt man oft headless.
+Über die API lesen andere Anwendungen deine veröffentlichten Inhalte: eine App, eine mit einem anderen Werkzeug gebaute Website oder ein Skript. Sie fragen ferrotta über das Web und bekommen die Inhalte als JSON zurück, ein Format, das jede Programmiersprache liest. ferrotta so zu nutzen, mit einer Website, die woanders gebaut wird, nennt man oft headless.
 
-Die API gibt heraus, was ein Besucher deiner Website sehen könnte: veröffentlichte Einträge, Menüs, Globals und Begriffe. Sie liest nur; ändern lässt sich über sie nichts. CRUST kann außerdem [deiner Anwendung sagen, wenn sich Inhalte ändern](#von-änderungen-erfahren), und [Entwürfe in ihrer Vorschau zeigen](#entwürfe-in-der-vorschau-zeigen).
+Die API gibt heraus, was ein Besucher deiner Website sehen könnte: veröffentlichte Einträge, Menüs, Globals und Begriffe. Sie liest nur; ändern lässt sich über sie nichts. ferrotta kann außerdem [deiner Anwendung sagen, wenn sich Inhalte ändern](#von-änderungen-erfahren), und [Entwürfe in ihrer Vorschau zeigen](#entwürfe-in-der-vorschau-zeigen).
 
 > [!NOTE]
 > Die Einstellungen der API stehen Administratoren offen und Rollen mit dem Recht **Einstellungen**; siehe [Rollen](users.md#rollen).
@@ -15,7 +15,7 @@ Eine Anwendung braucht ein Token, ein langes geheimes Wort, das sie mit jeder An
 
 1. Gib dem Token unter **Tokens** einen **Namen**, der sagt, wer es benutzt, etwa „Mobile App“.
 2. Wähle **Token erzeugen**.
-3. Kopiere das Token, das erscheint. Es wird nur dieses eine Mal angezeigt; CRUST bewahrt nur einen Fingerabdruck davon auf und kann es nicht noch einmal zeigen.
+3. Kopiere das Token, das erscheint. Es wird nur dieses eine Mal angezeigt; ferrotta bewahrt nur einen Fingerabdruck davon auf und kann es nicht noch einmal zeigen.
 
 Erzeuge ein Token pro Anwendung. Die Liste zeigt auf die Minute genau, wann jedes zuletzt benutzt wurde. **Löschen** nimmt einem Token sofort den Zugriff, ohne die anderen zu berühren. Ein verlorenes Token lässt sich nicht wiederherstellen: Lösche es und erzeuge ein neues.
 
@@ -28,10 +28,10 @@ Erzeuge ein Token pro Anwendung. Die Liste zeigt auf die Minute genau, wann jede
 Sende das Token im Header `Authorization`, hinter dem Wort `Bearer`:
 
 ```bash
-curl -H "Authorization: Bearer crust_your-token" https://example.com/api/v1/collections/articles/entries
+curl -H "Authorization: Bearer ferrotta_your-token" https://example.com/api/v1/collections/articles/entries
 ```
 
-Eine Anfrage ohne gültiges Token wird mit dem Status `401` beantwortet, etwas, das es nicht gibt, mit `404`, und mehr als 1000 Anfragen pro Minute von einer Adresse mit `429`. Um mehr oder weniger zu erlauben, setzt du `API_RATE_LIMIT` in `.env` auf die gewünschte Zahl und startest CRUST neu; `0` hebt die Grenze auf. Browser dürfen die API von jeder Website aus aufrufen.
+Eine Anfrage ohne gültiges Token wird mit dem Status `401` beantwortet, etwas, das es nicht gibt, mit `404`, und mehr als 1000 Anfragen pro Minute von einer Adresse mit `429`. Um mehr oder weniger zu erlauben, setzt du `API_RATE_LIMIT` in `.env` auf die gewünschte Zahl und startest ferrotta neu; `0` hebt die Grenze auf. Browser dürfen die API von jeder Website aus aufrufen.
 
 Jede Antwort enthält unter `data`, wonach du gefragt hast.
 
@@ -112,7 +112,7 @@ Eine Adresse, hinter der nichts liegt, wird mit `404` beantwortet.
 
 ## Von Änderungen erfahren
 
-Eine woanders gebaute Website bewahrt oft fertige Seiten auf und muss erfahren, wann sie sie neu bauen soll. Ein Webhook ist eine Adresse, an die CRUST eine Nachricht sendet, wann immer sich veröffentlichte Inhalte ändern.
+Eine woanders gebaute Website bewahrt oft fertige Seiten auf und muss erfahren, wann sie sie neu bauen soll. Ein Webhook ist eine Adresse, an die ferrotta eine Nachricht sendet, wann immer sich veröffentlichte Inhalte ändern.
 
 1. Öffne **Einstellungen**, wechsle zu **API** und trage unter **Webhooks** die **Adresse** ein. Sie muss mit `https://` oder `http://` beginnen.
 2. Wähle **Webhook hinzufügen**.
@@ -134,9 +134,9 @@ Jede Nachricht wird als JSON mit `event`, `sent_at` und `data` gesendet:
 
 Änderungen an Entwürfen senden nichts, weil Besucher sie nie gesehen haben.
 
-Der Name des Ereignisses steht auch im Header `X-Crust-Event`. Der Header `X-Crust-Signature` enthält `sha256=`, gefolgt vom HMAC-SHA256 des Inhalts der Nachricht, gebildet mit dem Geheimnis des Webhooks. Berechne auf deiner Seite dasselbe und vergleiche, damit dir niemand sonst Nachrichten in CRUSTs Namen senden kann.
+Der Name des Ereignisses steht auch im Header `X-Ferrotta-Event`. Der Header `X-Ferrotta-Signature` enthält `sha256=`, gefolgt vom HMAC-SHA256 des Inhalts der Nachricht, gebildet mit dem Geheimnis des Webhooks. Berechne auf deiner Seite dasselbe und vergleiche, damit dir niemand sonst Nachrichten in ferrottas Namen senden kann.
 
-Eine Nachricht, die nicht innerhalb von 10 Sekunden mit Erfolg beantwortet wird, wird nach 10 Sekunden erneut gesendet und eine Minute später noch einmal. Die Nachrichten sendet der Queue-Worker, er muss also laufen; siehe [CRUST auf einem Server betreiben](deployment.md#der-server-und-der-queue-worker).
+Eine Nachricht, die nicht innerhalb von 10 Sekunden mit Erfolg beantwortet wird, wird nach 10 Sekunden erneut gesendet und eine Minute später noch einmal. Die Nachrichten sendet der Queue-Worker, er muss also laufen; siehe [ferrotta auf einem Server betreiben](deployment.md#der-server-und-der-queue-worker).
 
 ## Entwürfe in der Vorschau zeigen
 
@@ -150,7 +150,7 @@ Von da an hat jeder gespeicherte Eintrag oben rechts **Vorschau**, auch in Samml
 Deine Website liest den Eintrag mit diesem Token:
 
 ```bash
-curl -H "Authorization: Bearer crust_your-token" "https://example.com/api/v1/collections/articles/entries/12?preview=the-token"
+curl -H "Authorization: Bearer ferrotta_your-token" "https://example.com/api/v1/collections/articles/entries/12?preview=the-token"
 ```
 
 Mit einem gültigen `preview` wird der Eintrag so herausgegeben, wie er zuletzt gespeichert wurde, ob veröffentlicht oder nicht, samt Änderungen, die noch nicht live sind. Das Token gilt für diesen einen Eintrag und für eine Stunde. Ein Link aus [**Vorschau teilen**](entries.md#eine-vorschau-teilen) öffnet deine Vorschau-Adresse auf dieselbe Weise, mit einem Token, das 7 Tage gilt.

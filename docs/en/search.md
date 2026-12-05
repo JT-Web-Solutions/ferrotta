@@ -55,7 +55,7 @@ laravel search:rebuild
 
 ### Use a search service
 
-By default, the search runs in CRUST's own database. That needs no setup and is the right choice for most sites.
+By default, the search runs in ferrotta's own database. That needs no setup and is the right choice for most sites.
 
 A search service such as [Meilisearch](https://www.meilisearch.com) adds what a database can't do: it forgives typing mistakes, weighs results more finely, and stays fast with many thousands of pages. You run the service yourself or rent it. To switch:
 
@@ -67,19 +67,19 @@ A search service such as [Meilisearch](https://www.meilisearch.com) adds what a 
    MEILISEARCH_KEY=your-key
    ```
 
-2. Restart CRUST, then set up the service and give it every page: under **Settings**, select **Search**, then **Rebuild the search**. Or from the terminal:
+2. Restart ferrotta, then set up the service and give it every page: under **Settings**, select **Search**, then **Rebuild the search**. Or from the terminal:
 
    ```shell
    laravel search:rebuild
    ```
 
-Rebuilding creates the service's indexes, tells it how CRUST searches them, and sends it every page. Until you've done that, and whenever the service can't be reached, CRUST answers searches from its own database, so the search keeps working.
+Rebuilding creates the service's indexes, tells it how ferrotta searches them, and sends it every page. Until you've done that, and whenever the service can't be reached, ferrotta answers searches from its own database, so the search keeps working.
 
-CRUST keeps two indexes in the service: `search_documents` for your site's search and `admin_search_documents` for the [search in the admin](admin.md#search-the-admin). If other applications use the same service, set `SEARCH_PREFIX` in `.env`, such as `SEARCH_PREFIX=crust_`, before you rebuild; the indexes are then called `crust_search_documents` and `crust_admin_search_documents`.
+ferrotta keeps two indexes in the service: `search_documents` for your site's search and `admin_search_documents` for the [search in the admin](admin.md#search-the-admin). If other applications use the same service, set `SEARCH_PREFIX` in `.env`, such as `SEARCH_PREFIX=ferrotta_`, before you rebuild; the indexes are then called `ferrotta_search_documents` and `ferrotta_admin_search_documents`.
 
-From then on, CRUST sends the service every change to an entry. **Settings**, **Search** shows which service answers the searches. With a service, a search matches whole words and the beginnings of words, not parts in the middle of a word.
+From then on, ferrotta sends the service every change to an entry. **Settings**, **Search** shows which service answers the searches. With a service, a search matches whole words and the beginnings of words, not parts in the middle of a word.
 
-To go back, remove `SEARCH_ENGINE` from `.env` and restart CRUST.
+To go back, remove `SEARCH_ENGINE` from `.env` and restart ferrotta.
 
 `SEARCH_ENGINE=typesense` works the same way with `TYPESENSE_HOST`, `TYPESENSE_PORT`, `TYPESENSE_PROTOCOL`, and `TYPESENSE_API_KEY`.
 

@@ -1,6 +1,6 @@
-# CRUST documentation
+# ferrotta documentation
 
-This folder holds the user documentation for CRUST. It is written for the people who install CRUST and work in its admin, not for people changing CRUST's source code.
+This folder holds the user documentation for ferrotta. It is written for the people who install ferrotta and work in its admin, not for people changing ferrotta's source code.
 
 ## Languages
 
@@ -17,8 +17,8 @@ A translation keeps the headings of the English page in the same order, names th
 
 ## Writing a page
 
-- Document only what CRUST does today. Say plainly when something isn't possible yet, rather than leaving the reader to find out.
-- Write for someone who has never seen CRUST. Explain a term the first time a page uses it.
+- Document only what ferrotta does today. Say plainly when something isn't possible yet, rather than leaving the reader to find out.
+- Write for someone who has never seen ferrotta. Explain a term the first time a page uses it.
 - Name things exactly as the admin shows them, in bold, such as **Sign in** or **Remember me**.
 - Lead each page with what the reader can do there, then give the steps in the order they take them.
 - Use sentence case for headings, and one command per code block so it can be copied on its own.

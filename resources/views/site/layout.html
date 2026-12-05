@@ -1,3 +1,5 @@
+{%- set brand = globals.brand | default({}) -%}
+{%- set company = globals.company | default({}) -%}
 <!DOCTYPE html>
 <html lang="{{ site.locale }}">
     <head>
@@ -51,90 +53,180 @@
             {% endfor %}
         {% endif %}
         {{ vite("resources/css/site.css", "resources/js/site.ts") }}
+        {# Lets the stylesheet hide what the script will bring in, and nothing when there is no script. #}
+        <script>document.documentElement.classList.add("js")</script>
         {% block head %}{% endblock %}
     </head>
-    {# The page is at least as tall as the window, so the footer stays at its bottom on short pages. #}
-    <body class="flex min-h-svh flex-col bg-page font-sans text-[1.0625rem] leading-relaxed text-ink antialiased">
-        <header class="border-b border-line">
-            <div class="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-2 px-6 py-6">
-                <a class="font-semibold" href="{{ site.url }}">{{ site.name }}</a>
+    <body class="flex min-h-svh flex-col overflow-x-clip bg-page font-sans text-[1.0625rem] leading-relaxed text-ink antialiased">
+        <a class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent" href="#content">{{ trans("site.skip", site.locale) }}</a>
 
-                {# The menu with the handle `main`, if the site has one. #}
-                {% if nav.main is defined and nav.main %}
-                    <nav aria-label="{{ site.name }}">
-                        <ul class="flex flex-wrap gap-x-6 gap-y-1">
-                            {% for item in nav.main %}
-                                {# The items below an item open while the pointer or the keyboard focus is on it. #}
-                                <li class="group relative">
-                                    <a class="{{ 'text-ink' if item.active or item.open else 'text-muted' }} hover:text-ink" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}{% if item.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a>
-                                    {% if item.children %}
-                                        <ul class="absolute top-full -left-4 z-10 hidden min-w-48 flex-col gap-1 rounded-lg border border-line bg-page px-4 py-3 group-focus-within:flex group-hover:flex">
-                                            {% for child in item.children %}
-                                                <li><a class="{{ 'text-ink' if child.active else 'text-muted' }} hover:text-ink" href="{{ child.url }}"{% if child.active %} aria-current="page"{% endif %}{% if child.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ child.title }}</a></li>
-                                            {% endfor %}
-                                        </ul>
-                                    {% endif %}
-                                </li>
-                            {% endfor %}
-                        </ul>
-                    </nav>
-                {% endif %}
+        {# A short note above every page, from the global set `brand`. #}
+        {% if brand.announcement %}
+            <div class="bg-ink text-page">
+                <p class="shell flex items-center justify-center gap-3 py-2 text-center text-sm font-medium">
+                    <span class="hidden rounded-full bg-accent px-2 py-0.5 font-mono text-[0.65rem] font-bold tracking-widest text-on-accent uppercase sm:inline">News</span>
+                    {% if brand.announcement_link %}
+                        <a class="underline decoration-accent decoration-2 underline-offset-4" href="{{ brand.announcement_link.url }}">{{ brand.announcement }} →</a>
+                    {% else %}
+                        <span>{{ brand.announcement }}</span>
+                    {% endif %}
+                </p>
+            </div>
+        {% endif %}
 
-                {# The same page on the other websites, such as its other languages. #}
-                {% if translations is defined and translations|length > 1 %}
-                    <nav aria-label="{{ trans("site.websites", site.locale) }}">
-                        <ul class="flex flex-wrap gap-x-3 gap-y-1 text-sm">
-                            {% for translation in translations %}
-                                <li><a class="{{ 'text-ink' if translation.current else 'text-muted' }} hover:text-ink" href="{{ translation.url }}" hreflang="{{ translation.locale }}" lang="{{ translation.locale }}"{% if translation.current %} aria-current="true"{% endif %}>{{ translation.title }}</a></li>
-                            {% endfor %}
-                        </ul>
-                    </nav>
-                {% endif %}
+        <header class="site-header sticky top-0 z-40" data-header>
+            <div class="shell relative flex items-center justify-between gap-4 py-3.5">
+                <a class="group flex items-center gap-2.5 no-underline" href="{{ site.url }}" aria-label="{{ seo.site_name }}">
+                    {% include "site._logo" %}
+                    <span class="font-heading text-2xl leading-none font-extrabold tracking-[-0.045em]">{{ seo.site_name }}</span>
+                </a>
 
-                {# The search of the website. Its results are drawn by `site/search.html`. #}
-                {% if search_url is defined %}
-                    {# While a visitor types, `resources/js/site.ts` fills the list with the best matches. #}
-                    <form class="relative" action="{{ search_url }}" method="get" role="search" data-search-suggestions="{{ search_suggestions_url }}">
-                        <label class="sr-only" for="site-search">{{ trans("site.search", site.locale) }}</label>
-                        <input class="w-44 rounded-lg border border-line bg-page px-3 py-1.5 text-sm placeholder:text-muted" id="site-search" type="search" name="q" value="{{ search.query if search is defined else '' }}" placeholder="{{ trans("site.search.placeholder", site.locale) }}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="site-search-suggestions" aria-autocomplete="list">
-                        <ul class="absolute top-full right-0 z-20 mt-1 w-72 max-w-[calc(100vw-3rem)] list-none overflow-hidden rounded-lg border border-line bg-page py-1 pl-0 text-sm shadow-lg" id="site-search-suggestions" role="listbox" aria-label="{{ trans("site.search.suggestions", site.locale) }}" hidden>
-                            {# One suggestion, which the script copies for every match. #}
-                            <template>
-                                <li role="option" aria-selected="false" class="aria-selected:bg-line">
-                                    <a class="flex flex-col px-3 py-2 no-underline hover:bg-line" href="" tabindex="-1">
-                                        <span class="font-semibold" data-suggestion-title></span>
-                                        <span class="text-xs text-muted" data-suggestion-collection></span>
-                                    </a>
-                                </li>
-                            </template>
-                        </ul>
-                    </form>
-                {% endif %}
+                <button class="grid size-10 place-items-center rounded-full border-2 border-ink lg:hidden" type="button" aria-expanded="false" aria-controls="site-menu" data-menu-toggle>
+                    <span class="sr-only">{{ trans("site.menu", site.locale) }}</span>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+
+                <div class="site-menu lg:flex lg:flex-1 lg:items-center lg:justify-between lg:gap-4" id="site-menu">
+                    {# The menu with the handle `main`. #}
+                    {% if nav.main is defined and nav.main %}
+                        <nav class="lg:mx-auto" aria-label="{{ seo.site_name }}">
+                            <ul class="flex flex-col gap-1 lg:flex-row lg:items-center">
+                                {% for item in nav.main %}
+                                    <li class="group relative">
+                                        <a class="nav-link inline-block" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}{% if item.open %} data-open{% endif %}{% if item.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a>
+                                        {% if item.children %}
+                                            <ul class="top-full left-0 z-10 flex min-w-52 flex-col gap-1 pl-4 lg:absolute lg:hidden lg:rounded-2xl lg:border lg:border-line lg:bg-surface lg:p-2 lg:group-focus-within:flex lg:group-hover:flex">
+                                                {% for child in item.children %}
+                                                    <li><a class="nav-link inline-block" href="{{ child.url }}"{% if child.active %} aria-current="page"{% endif %}{% if child.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ child.title }}</a></li>
+                                                {% endfor %}
+                                            </ul>
+                                        {% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </nav>
+                    {% endif %}
+
+                    <div class="flex flex-wrap items-center gap-3">
+                        {# The search of the website. Its results are drawn by `site/search.html`. #}
+                        {% if search_url is defined %}
+                            {# While a visitor types, `resources/js/site.ts` fills the list with the best matches. #}
+                            <form class="relative" action="{{ search_url }}" method="get" role="search" data-search-suggestions="{{ search_suggestions_url }}">
+                                <label class="sr-only" for="site-search">{{ trans("site.search", site.locale) }}</label>
+                                <svg class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                                <input class="w-full rounded-full border border-line bg-surface py-1.5 pr-3 pl-9 text-sm transition-[width] duration-300 placeholder:text-muted lg:w-36 lg:focus:w-56" id="site-search" type="search" name="q" value="{{ search.query if search is defined else '' }}" placeholder="{{ trans("site.search", site.locale) }}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="site-search-suggestions" aria-autocomplete="list">
+                                <ul class="absolute top-full right-0 z-20 mt-2 w-80 max-w-[calc(100vw-2.5rem)] list-none overflow-hidden rounded-2xl border border-line bg-surface p-1 text-sm shadow-xl" id="site-search-suggestions" role="listbox" aria-label="{{ trans("site.search.suggestions", site.locale) }}" hidden>
+                                    {# One suggestion, which the script copies for every match. #}
+                                    <template>
+                                        <li role="option" aria-selected="false" class="rounded-xl aria-selected:bg-raised">
+                                            <a class="flex flex-col rounded-xl px-3 py-2 no-underline hover:bg-raised" href="" tabindex="-1">
+                                                <span class="font-semibold" data-suggestion-title></span>
+                                                <span class="text-xs text-muted" data-suggestion-collection></span>
+                                            </a>
+                                        </li>
+                                    </template>
+                                </ul>
+                            </form>
+                        {% endif %}
+
+                        {# The same page on the other websites: the language switcher. #}
+                        {% if translations is defined and translations|length > 1 %}
+                            <nav aria-label="{{ trans("site.websites", site.locale) }}">
+                                <ul class="flex rounded-full border border-line bg-surface p-0.5 font-mono text-xs font-semibold uppercase">
+                                    {% for translation in translations %}
+                                        <li><a class="{{ 'bg-ink text-page' if translation.current else 'text-muted hover:text-ink' }} block rounded-full px-2.5 py-1 no-underline" href="{{ translation.url }}" hreflang="{{ translation.locale }}" lang="{{ translation.locale }}" title="{{ translation.title }}"{% if translation.current %} aria-current="true"{% endif %}>{{ translation.locale }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </nav>
+                        {% endif %}
+
+                        {% if brand.github_url %}
+                            <a class="button button-primary px-4 py-2 text-sm" href="{{ brand.github_url }}" target="_blank" rel="noopener">
+                                GitHub <span aria-hidden="true">★</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
             </div>
         </header>
 
-        <main class="mx-auto w-full max-w-page flex-1 px-6 pt-12 pb-20">
-            {% block content %}{% endblock %}
+        <main class="flex-1" id="content">
+            {# A page that fills the whole width replaces `page`; every other one fills `content`. #}
+            {% block page %}
+                <div class="shell prose max-w-text section">
+                    {% block content %}{% endblock %}
+                </div>
+            {% endblock %}
         </main>
 
-        <footer class="border-t border-line text-[0.8125rem] text-muted">
-            <div class="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-2 px-6 py-5">
-                <p>&copy; {{ year() }} {{ site.name }}</p>
+        <footer class="relative mt-16 overflow-hidden border-t-2 border-ink bg-surface">
+            <div class="shell grid gap-12 py-16 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+                <div>
+                    <a class="flex items-center gap-2.5 no-underline" href="{{ site.url }}">
+                        {% include "site._logo" %}
+                        <span class="font-heading text-2xl leading-none font-extrabold tracking-[-0.045em]">{{ seo.site_name }}</span>
+                    </a>
+                    {% if brand.tagline %}<p class="mt-5 max-w-sm text-muted">{{ brand.tagline }}</p>{% endif %}
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        {% if brand.github_url %}<a class="chip no-underline" href="{{ brand.github_url }}" target="_blank" rel="noopener">{{ brand.github_label or "GitHub" }}</a>{% endif %}
+                        {% if brand.docs_url %}<a class="chip no-underline" href="{{ brand.docs_url }}" target="_blank" rel="noopener">{{ brand.docs_label or "Docs" }}</a>{% endif %}
+                    </div>
+                </div>
 
-                {# The menu with the handle `footer`, if the site has one. Items below an item follow it in the same row. #}
-                {% if nav.footer is defined and nav.footer %}
-                    <nav aria-label="{{ trans("site.footer_menu", site.locale) }}">
-                        <ul class="flex flex-wrap gap-x-5 gap-y-1">
-                            {% for item in nav.footer %}
-                                <li><a class="hover:text-ink aria-[current=page]:text-ink" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}{% if item.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>
-                                {% for child in item.children %}
-                                    <li><a class="hover:text-ink aria-[current=page]:text-ink" href="{{ child.url }}"{% if child.active %} aria-current="page"{% endif %}{% if child.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ child.title }}</a></li>
-                                {% endfor %}
+                {% if nav.main is defined and nav.main %}
+                    <nav aria-label="{{ trans("site.explore", site.locale) }}">
+                        <h2 class="font-mono text-xs font-semibold tracking-[0.2em] text-muted uppercase">{{ trans("site.explore", site.locale) }}</h2>
+                        <ul class="mt-4 flex flex-col gap-2.5">
+                            {% for item in nav.main %}
+                                <li><a class="no-underline hover:text-accent" href="{{ item.url }}">{{ item.title }}</a></li>
                             {% endfor %}
                         </ul>
                     </nav>
                 {% endif %}
+
+                {# The menu with the handle `footer`. Items below an item follow it. #}
+                {% if nav.footer is defined and nav.footer %}
+                    <nav aria-label="{{ trans("site.footer_menu", site.locale) }}">
+                        <h2 class="font-mono text-xs font-semibold tracking-[0.2em] text-muted uppercase">{{ trans("site.legal", site.locale) }}</h2>
+                        <ul class="mt-4 flex flex-col gap-2.5">
+                            {% for item in nav.footer %}
+                                <li><a class="no-underline hover:text-accent aria-[current=page]:text-accent" href="{{ item.url }}"{% if item.active %} aria-current="page"{% endif %}{% if item.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>
+                                {% for child in item.children %}
+                                    <li><a class="no-underline hover:text-accent aria-[current=page]:text-accent" href="{{ child.url }}"{% if child.active %} aria-current="page"{% endif %}{% if child.new_tab %} target="_blank" rel="noopener"{% endif %}>{{ child.title }}</a></li>
+                                {% endfor %}
+                            {% endfor %}
+                            {% if feeds is defined %}
+                                {% for feed in feeds %}
+                                    <li><a class="no-underline hover:text-accent" href="{{ feed.url }}">{{ trans("site.feed", site.locale) }}</a></li>
+                                {% endfor %}
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+
+                {# Who runs the website, from the global set `company`. #}
+                {% if company.name %}
+                    <div>
+                        <h2 class="font-mono text-xs font-semibold tracking-[0.2em] text-muted uppercase">{{ trans("site.operator", site.locale) }}</h2>
+                        <address class="mt-4 leading-relaxed text-muted not-italic">
+                            <strong class="font-semibold text-ink">{{ company.name }}</strong><br>
+                            {% if company.owner %}{{ company.owner }}<br>{% endif %}
+                            {% if company.street %}{{ company.street }}<br>{% endif %}
+                            {{ company.postal_code }} {{ company.city }}<br>
+                            {{ company.country }}
+                        </address>
+                    </div>
+                {% endif %}
             </div>
+
+            <div class="border-t border-line">
+                <div class="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-5 text-sm text-muted">
+                    <p>&copy; {{ year() }} {{ company.name or seo.site_name }}</p>
+                    {% if brand.made_with %}<p>{{ brand.made_with }} 🦀</p>{% endif %}
+                </div>
+            </div>
+
+            <p class="pointer-events-none -mb-[0.22em] text-center font-heading leading-none font-extrabold tracking-tighter text-line select-none" style="font-size: clamp(6rem, 27vw, 26rem)" aria-hidden="true">{{ seo.site_name }}</p>
         </footer>
     </body>
 </html>

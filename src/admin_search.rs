@@ -99,7 +99,7 @@ async fn gather(
         .filter_map(|document| {
             let (allowed, context, url) = match document.kind.as_str() {
                 ENTRY => (
-                    role.edits_entries_of(&document.scope) && workspace.includes(&document.site),
+                    role.views_entries_of(&document.scope) && workspace.includes(&document.site),
                     in_collection(&collections, &document, workspace, locale),
                     format!(
                         "/admin/collections/{}/entries/{}/edit",
@@ -107,7 +107,7 @@ async fn gather(
                     ),
                 ),
                 TERM => (
-                    role.allows("taxonomies.edit"),
+                    role.allows("taxonomies.view"),
                     taxonomies
                         .iter()
                         .find(|taxonomy| taxonomy.handle == document.scope)
@@ -116,7 +116,7 @@ async fn gather(
                     format!("/admin/taxonomies/{}/terms/{}/edit", document.scope, document.record_id),
                 ),
                 ASSET => (
-                    role.allows("assets.edit"),
+                    role.allows("assets.view"),
                     String::new(),
                     format!("/admin/assets/{}/edit", document.record_id),
                 ),
@@ -201,7 +201,7 @@ async fn sections(
     for collection in collections {
         let title = collection.title.in_locale(locale);
 
-        if role.edits_entries_of(&collection.handle) && fits(&title) {
+        if role.views_entries_of(&collection.handle) && fits(&title) {
             found.push(section(
                 "collection",
                 title,
@@ -210,7 +210,7 @@ async fn sections(
         }
     }
 
-    if role.allows("taxonomies.edit") {
+    if role.allows("taxonomies.view") {
         for taxonomy in taxonomies {
             let title = taxonomy.title.in_locale(locale);
 
@@ -224,7 +224,7 @@ async fn sections(
         }
     }
 
-    if role.allows("globals.edit") {
+    if role.allows("globals.view") {
         for set in GlobalSet::all().await? {
             let title = set.title.in_locale(locale);
 
@@ -234,7 +234,7 @@ async fn sections(
         }
     }
 
-    let form_page = if role.allows("forms.submissions") {
+    let form_page = if role.allows("forms.view") {
         Some("submissions")
     } else {
         role.allows("forms.manage").then_some("edit")

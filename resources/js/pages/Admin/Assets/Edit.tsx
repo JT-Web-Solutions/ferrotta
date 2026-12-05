@@ -35,6 +35,7 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import AdminLayout from '@/layouts/admin-layout';
 import { assetsUrl, fileSize, suggestAlt } from '@/lib/assets';
 import type { Crop, Focus } from '@/lib/crop';
+import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
 import type { Asset, AssetContainer } from '@/types';
 
@@ -62,6 +63,7 @@ interface Props {
 
 export default function Edit({ asset, entries, folders, containers, tags, suggestions, shared }: Props) {
     const { t, locale, message } = useTranslation();
+    const viewOnly = !useCan()('assets.edit');
     const replacement = useRef<HTMLInputElement>(null);
     const [replacing, setReplacing] = useState(false);
     const [replaceProblem, setReplaceProblem] = useState<string>();
@@ -122,7 +124,7 @@ export default function Edit({ asset, entries, folders, containers, tags, sugges
     }
 
     return (
-        <AdminLayout title={t('nav.assets')}>
+        <AdminLayout title={t('nav.assets')} viewOnly={viewOnly}>
             <Head title={asset.name} />
 
             <div className="flex flex-wrap items-center justify-between gap-4">

@@ -25,7 +25,8 @@ export default function Edit({ set, origin }: Props) {
     const { t } = useTranslation();
     const website = useWebsite();
     const { websites } = usePage<SharedProps>().props;
-    const administrator = useCan()('globals.manage');
+    const can = useCan();
+    const administrator = can('globals.manage');
     const blueprintUrl = `/admin/globals/${set.handle}/blueprint`;
 
     const form = useForm({
@@ -81,7 +82,7 @@ export default function Edit({ set, origin }: Props) {
     }
 
     return (
-        <AdminLayout title={t('globals.title')}>
+        <AdminLayout title={t('globals.title')} viewOnly={!can('globals.edit')}>
             <Head title={set.title} />
 
             <div className="flex flex-wrap items-center gap-3">

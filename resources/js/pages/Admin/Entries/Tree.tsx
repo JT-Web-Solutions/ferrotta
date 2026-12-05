@@ -10,7 +10,9 @@ import { ShortcutHint } from '@/components/shortcut-hint';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/admin-layout';
+import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
+import { useViewOnly } from '@/lib/view-only';
 import type { Collection } from '@/types';
 import { cn } from 'cn';
 
@@ -70,6 +72,7 @@ function withParents(items: Item[]) {
 
 export default function Tree({ collection, items: saved }: Props) {
     const { t } = useTranslation();
+    const viewOnly = !useCan()(`entries:${collection.handle}`);
     const sensors = useSortSensors();
     const [items, setItems] = useState(saved);
     const [changed, setChanged] = useState(false);
@@ -136,7 +139,7 @@ export default function Tree({ collection, items: saved }: Props) {
     }
 
     return (
-        <AdminLayout title={collection.title}>
+        <AdminLayout title={collection.title} viewOnly={viewOnly}>
             <Head title={t('entries.tree.title')} />
 
             <form onSubmit={submit} data-save className="flex flex-col gap-6">
@@ -203,6 +206,7 @@ interface RowProps {
 
 function Row({ item, entriesUrl, canIndent, onLevel }: RowProps) {
     const { t } = useTranslation();
+    const viewOnly = useViewOnly();
     const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
         id: item.id,
     });
@@ -248,7 +252,7 @@ function Row({ item, entriesUrl, canIndent, onLevel }: RowProps) {
                 >
                     <IndentIncreaseIcon />
                 </Button>
-                {!item.fixed && (
+                {!item.fixed && !viewOnly && (
                     <Button
                         variant="ghost"
                         size="icon"

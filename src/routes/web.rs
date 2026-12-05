@@ -6,7 +6,8 @@ use crate::http::handlers::{
     admin, form_submissions, forms, image_variants, locale, robots, shared_files, shared_previews, site, sitemap,
 };
 use crate::http::middleware::{
-    forget_pages_after_changes, limit_asset_uploads, permitted, permitted_to_edit_entries, record_activity,
+    forget_pages_after_changes, limit_asset_uploads, permitted, permitted_to_change, permitted_to_edit_entries,
+    permitted_to_view_entries, record_activity,
 };
 use crate::roles;
 
@@ -76,6 +77,7 @@ pub fn routes(route: &mut Router) {
                 // Every editor uploads from an entry's fields and chooses among what's there.
                 route
                     .post("/assets", admin::assets::store)
+                    .middleware(permitted_to_change)
                     .middleware(LimitUploads::none())
                     .middleware(limit_asset_uploads);
                 route.get("/asset-options", admin::asset_options::index);
@@ -89,9 +91,11 @@ pub fn routes(route: &mut Router) {
 
                 route
                     .get("/assets", admin::assets::index)
-                    .middleware(permitted(&["assets.edit", "assets.manage"]));
+                    .middleware(permitted(&["assets.view", "assets.manage"]));
+                route
+                    .get("/assets/{asset}/edit", admin::assets::edit)
+                    .middleware(permitted(&["assets.view"]));
                 route.middleware(permitted(&["assets.edit"])).group(|route| {
-                    route.get("/assets/{asset}/edit", admin::assets::edit);
                     route.put("/assets/{asset}", admin::assets::update);
                     route.delete("/assets/{asset}", admin::assets::destroy);
                     route
@@ -132,14 +136,16 @@ pub fn routes(route: &mut Router) {
 
                 route
                     .get("/forms", admin::forms::index)
-                    .middleware(permitted(&["forms.submissions", "forms.manage"]));
-                route.middleware(permitted(&["forms.submissions"])).group(|route| {
-                    route.get("/forms/{form}/submissions", admin::form_submissions::index);
-                    route.get("/forms/{form}/submissions/{submission}", admin::form_submissions::show);
-                    route.delete(
+                    .middleware(permitted(&["forms.view", "forms.manage"]));
+                route
+                    .delete(
                         "/forms/{form}/submissions/{submission}",
                         admin::form_submissions::destroy,
-                    );
+                    )
+                    .middleware(permitted(&["forms.submissions"]));
+                route.middleware(permitted(&["forms.view"])).group(|route| {
+                    route.get("/forms/{form}/submissions", admin::form_submissions::index);
+                    route.get("/forms/{form}/submissions/{submission}", admin::form_submissions::show);
                     route.get(
                         "/forms/{form}/submissions/{submission}/files/{field}",
                         admin::form_submission_files::show,
@@ -154,25 +160,29 @@ pub fn routes(route: &mut Router) {
                     route.delete("/forms/{form}", admin::forms::destroy);
                 });
 
-                route.middleware(permitted(&["redirects.edit"])).group(|route| {
+                route.middleware(permitted(&["redirects.view"])).group(|route| {
                     route.get("/redirects", admin::redirects::index);
-                    route.get("/redirects/create", admin::redirects::create);
                     route.get("/redirects/missing", admin::missing_pages::index);
+                    route.get("/redirects/{redirect}/edit", admin::redirects::edit);
+                });
+                route.middleware(permitted(&["redirects.edit"])).group(|route| {
+                    route.get("/redirects/create", admin::redirects::create);
                     route.delete("/redirects/missing", admin::missing_page_log::destroy);
                     route.delete("/redirects/missing/{page}", admin::missing_pages::destroy);
                     route.post("/redirects", admin::redirects::store);
-                    route.get("/redirects/{redirect}/edit", admin::redirects::edit);
                     route.put("/redirects/{redirect}", admin::redirects::update);
                     route.delete("/redirects/{redirect}", admin::redirects::destroy);
                 });
 
                 route
                     .get("/globals", admin::globals::index)
-                    .middleware(permitted(&["globals.edit", "globals.manage"]));
-                route.middleware(permitted(&["globals.edit"])).group(|route| {
-                    route.get("/globals/{set}/edit", admin::globals::edit);
-                    route.put("/globals/{set}", admin::globals::update);
-                });
+                    .middleware(permitted(&["globals.view", "globals.manage"]));
+                route
+                    .get("/globals/{set}/edit", admin::globals::edit)
+                    .middleware(permitted(&["globals.view"]));
+                route
+                    .put("/globals/{set}", admin::globals::update)
+                    .middleware(permitted(&["globals.edit"]));
                 route.middleware(permitted(&["globals.manage"])).group(|route| {
                     route.get("/globals/create", admin::globals::create);
                     route.post("/globals", admin::globals::store);
@@ -183,7 +193,11 @@ pub fn routes(route: &mut Router) {
 
                 route
                     .get("/taxonomies", admin::taxonomies::index)
-                    .middleware(permitted(&["taxonomies.edit", "taxonomies.manage"]));
+                    .middleware(permitted(&["taxonomies.view", "taxonomies.manage"]));
+                route.middleware(permitted(&["taxonomies.view"])).group(|route| {
+                    route.get("/taxonomies/{taxonomy}/terms", admin::terms::index);
+                    route.get("/taxonomies/{taxonomy}/terms/{term}/edit", admin::terms::edit);
+                });
                 route.middleware(permitted(&["taxonomies.manage"])).group(|route| {
                     route.get("/taxonomies/create", admin::taxonomies::create);
                     route.post("/taxonomies", admin::taxonomies::store);
@@ -192,9 +206,7 @@ pub fn routes(route: &mut Router) {
                     route.delete("/taxonomies/{taxonomy}", admin::taxonomies::destroy);
                 });
                 route.middleware(permitted(&["taxonomies.edit"])).group(|route| {
-                    route.get("/taxonomies/{taxonomy}/terms", admin::terms::index);
                     route.post("/taxonomies/{taxonomy}/terms", admin::terms::store);
-                    route.get("/taxonomies/{taxonomy}/terms/{term}/edit", admin::terms::edit);
                     route.put("/taxonomies/{taxonomy}/terms/{term}", admin::terms::update);
                     route.delete("/taxonomies/{taxonomy}/terms/{term}", admin::terms::destroy);
                     route.post("/taxonomies/{taxonomy}/term-options", admin::term_options::store);
@@ -202,9 +214,11 @@ pub fn routes(route: &mut Router) {
 
                 route
                     .get("/navigation", admin::navigation::index)
-                    .middleware(permitted(&["navigation.edit", "navigation.manage"]));
+                    .middleware(permitted(&["navigation.view", "navigation.manage"]));
+                route
+                    .get("/navigation/{menu}/edit", admin::navigation::edit)
+                    .middleware(permitted(&["navigation.view"]));
                 route.middleware(permitted(&["navigation.edit"])).group(|route| {
-                    route.get("/navigation/{menu}/edit", admin::navigation::edit);
                     route.put("/navigation/{menu}", admin::navigation::update);
                     route.delete("/navigation/{menu}/own", admin::website_menus::destroy);
                 });
@@ -294,24 +308,30 @@ pub fn routes(route: &mut Router) {
                     });
 
                 route
-                    .prefix("/collections/{collection}/tree")
-                    .middleware(permitted_to_edit_entries)
+                    .get("/collections/{collection}/tree", admin::entry_tree::edit)
+                    .middleware(permitted_to_view_entries);
+                route
+                    .put("/collections/{collection}/tree", admin::entry_tree::update)
+                    .middleware(permitted_to_edit_entries);
+
+                route
+                    .prefix("/collections/{collection}/entries")
+                    .middleware(permitted_to_view_entries)
                     .group(|route| {
-                        route.get("/", admin::entry_tree::edit);
-                        route.put("/", admin::entry_tree::update);
+                        route.get("/", admin::entries::index);
+                        route.get("/{entry}/edit", admin::entries::edit);
+                        route.get("/{entry}/preview", admin::entry_previews::show);
+                        route.get("/{entry}/revisions/{revision}", admin::entry_revisions::show);
                     });
 
                 route
                     .prefix("/collections/{collection}/entries")
                     .middleware(permitted_to_edit_entries)
                     .group(|route| {
-                        route.get("/", admin::entries::index);
                         route.get("/create", admin::entries::create);
                         route.post("/", admin::entries::store);
-                        route.get("/{entry}/edit", admin::entries::edit);
                         route.put("/{entry}", admin::entries::update);
                         route.delete("/{entry}", admin::entries::destroy);
-                        route.get("/{entry}/preview", admin::entry_previews::show);
                         route.post("/{entry}/preview", admin::entry_previews::store);
                         route.post("/{entry}/localizations", admin::entry_localizations::store);
                         route.delete("/{entry}/publication", admin::entry_publications::destroy);
@@ -319,7 +339,6 @@ pub fn routes(route: &mut Router) {
                         route.delete("/{entry}/review", admin::entry_reviews::destroy);
                         route.post("/{entry}/approval", admin::entry_approvals::store);
                         route.post("/{entry}/rejection", admin::entry_rejections::store);
-                        route.get("/{entry}/revisions/{revision}", admin::entry_revisions::show);
                         route.post(
                             "/{entry}/revisions/{revision}/restoration",
                             admin::entry_restorations::store,

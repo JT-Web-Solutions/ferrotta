@@ -18,7 +18,7 @@ export default function Index({ forms }: Props) {
     const { t } = useTranslation();
     const can = useCan();
     const manages = can('forms.manage');
-    const reads = can('forms.submissions');
+    const reads = can('forms.view');
     const [search, setSearch] = useState('');
     const term = search.trim().toLowerCase();
     const matching = forms.filter((form) => form.title.toLowerCase().includes(term) || form.handle.includes(term));

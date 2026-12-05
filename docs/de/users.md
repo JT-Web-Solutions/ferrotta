@@ -29,6 +29,14 @@ Der Admin blendet die Schaltflächen und Einträge der Seitenleiste aus, die ein
 | Weitere Inhalte | **Assets verwalten** | Dateien und Ordner durchsehen, bearbeiten, verschieben und löschen |
 | Weitere Inhalte | **Einsendungen lesen** | Lesen, exportieren und löschen, was Besucher über [Formulare](forms.md) gesendet haben |
 | Weitere Inhalte | **Weiterleitungen verwalten** | [Weiterleitungen](redirects.md) anlegen, ändern und löschen |
+| Nur ansehen | **Einträge aller Sammlungen ansehen** | Einträge, ihre Versionen und ihre Vorschau öffnen, auch in Sammlungen, die später dazukommen |
+| Nur ansehen | **Einträge von „…“ ansehen** | Dasselbe für eine Sammlung. Es gibt ein Kästchen je Sammlung |
+| Nur ansehen | **Menüs ansehen** | Die Menüs und ihre Punkte öffnen |
+| Nur ansehen | **Globals ansehen** | Die Global-Sets und ihre Werte öffnen |
+| Nur ansehen | **Begriffe ansehen** | Die Taxonomien und ihre Begriffe öffnen |
+| Nur ansehen | **Assets ansehen** | Dateien und Ordner durchsehen und die Angaben einer Datei öffnen |
+| Nur ansehen | **Einsendungen nur lesen** | Lesen und exportieren, was Besucher über Formulare gesendet haben, ohne etwas zu löschen |
+| Nur ansehen | **Weiterleitungen ansehen** | Die Weiterleitungen und die nicht gefundenen Adressen öffnen |
 | Struktur | **Sammlungen verwalten** | Sammlungen anlegen und löschen, ihre Felder und Einstellungen ändern und [Freigabe-Workflows](versions.md) festlegen |
 | Struktur | **Menüs anlegen und löschen** | Ganze Menüs hinzufügen und entfernen |
 | Struktur | **Global-Sets verwalten** | Sets anlegen und löschen und ihre Felder ändern |
@@ -42,12 +50,21 @@ Der Admin blendet die Schaltflächen und Einträge der Seitenleiste aus, die ein
 Ein paar Details, die du kennen solltest:
 
 - Jeder Benutzer kann das Dashboard und diese Dokumentation öffnen und sein eigenes Passwort ändern.
-- Jeder Benutzer, der an Einträgen arbeitet, kann aus einem Eintrag Dateien hochladen und vorhandene auswählen, auch ohne **Assets verwalten**.
-- Eine Rolle sieht nur die Sammlungen, an deren Einträgen sie arbeiten darf. Mit **Sammlungen verwalten** sieht sie alle.
+- Jeder Benutzer, der an Einträgen arbeitet, kann aus einem Eintrag Dateien hochladen und vorhandene auswählen, auch ohne **Assets verwalten**. Eine Rolle, die nur Rechte unter **Nur ansehen** hat, kann nichts hochladen.
+- Eine Rolle sieht nur die Sammlungen, an deren Einträgen sie arbeiten oder die sie ansehen darf. Mit **Sammlungen verwalten** sieht sie alle.
+- Ein Recht, an etwas zu arbeiten, schließt das Ansehen ein. **Assets verwalten** braucht kein **Assets ansehen** daneben.
 - Die Rechte unter **Struktur** schließen die unter **Weitere Inhalte** nicht ein. Eine Rolle, die Menüs anlegen und ihre Punkte anordnen soll, braucht beide.
 
 > [!WARNING]
 > Wer **Benutzer und Rollen** hat, kann sich selbst jedes andere Recht geben. Gib es nur Personen, die du auch zum Administrator machen würdest.
+
+### Einen Gast einrichten, der nur ansieht
+
+Damit jemand Inhalte sehen kann, ohne sie zu ändern, lege eine Rolle an, die nur Rechte aus der Gruppe **Nur ansehen** hat, und gib sie dem Benutzer.
+
+So ein Benutzer öffnet dieselben Seiten wie ein Redakteur. Auf der Seite eines einzelnen Eintrags, einer Datei oder eines Menüs sagt ein Hinweis oben **Du kannst das ansehen, aber nicht ändern**, die Felder sind gesperrt, und die Schaltflächen zum Anlegen, Speichern, Veröffentlichen oder Löschen fehlen oder sind gesperrt. Was so ein Benutzer trotzdem zu ändern versucht, wird mit der Seite **Du hast keinen Zugriff auf diese Seite** abgelehnt.
+
+Wer Einträge ansehen darf, kann auch die Seite hinter **Ansehen** und die Vorschau eines Eintrags öffnen und sieht damit Entwürfe, die noch nicht öffentlich sind.
 
 ### Eine Rolle auf Websites beschränken
 
@@ -173,6 +190,7 @@ Ist die Adresse schon vergeben, meldet der Befehl das und legt nichts an. ferrot
 
 - **Rechte je Eintrag, je Global-Set, je Menü oder je Asset-Container.** Einträge lassen sich je Sammlung erlauben, die anderen Rechte gelten für ihren ganzen Bereich.
 - **Einer Rolle erlauben, Einträge zu bearbeiten, aber nicht zu veröffentlichen oder zu löschen.**
+- **Einer Rolle erlauben, die Struktur, die Einstellungen oder die Benutzer zu sehen, ohne sie zu ändern.** Die Rechte unter **Struktur** und **System** haben kein Gegenstück unter **Nur ansehen**.
 - **Einem Benutzer mehr als eine Rolle geben.**
 - **Den eigenen Namen oder die eigene E-Mail-Adresse ändern** ohne das Recht **Benutzer und Rollen**. Wer es hat, ändert sie unter **Benutzer**.
 - **Eine Einladung erneut senden.** Die Person fordert auf der Anmeldeseite mit **Passwort vergessen?** einen neuen Link an.

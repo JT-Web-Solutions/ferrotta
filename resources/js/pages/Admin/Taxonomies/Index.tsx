@@ -16,7 +16,7 @@ export default function Index({ taxonomies }: Props) {
     const { t } = useTranslation();
     const can = useCan();
     const administrator = can('taxonomies.manage');
-    const editor = can('taxonomies.edit');
+    const viewer = can('taxonomies.view');
 
     const createButton = administrator && (
         <Button nativeButton={false} render={<Link href="/admin/taxonomies/create" />}>
@@ -59,7 +59,7 @@ export default function Index({ taxonomies }: Props) {
                             </TableHeader>
                             <TableBody>
                                 {taxonomies.map((taxonomy) => {
-                                    const home = editor
+                                    const home = viewer
                                         ? `/admin/taxonomies/${taxonomy.handle}/terms`
                                         : `/admin/taxonomies/${taxonomy.handle}/edit`;
 

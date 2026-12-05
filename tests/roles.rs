@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use app::models::User;
+use app::models::{Entry, User};
 use app::roles::Role;
 use laravel::testing::prelude::*;
 use serde_json::json;
@@ -186,6 +186,100 @@ async fn a_role_opens_only_what_it_allows(app: Application) -> laravel::Result<(
         .json(json!({ "title": "Mine" }))
         .await
         .assert_session_has("status", "entries.created");
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_own_content)]
+async fn a_role_that_only_views_changes_nothing(app: Application) -> laravel::Result<()> {
+    Role::parse(
+        "guest",
+        "title: Guest\npermissions:\n- entries.view:articles\n- assets.view\n- redirects.view\n",
+    )
+    .map_err(laravel::Error::msg)?
+    .save()
+    .await?;
+
+    let admin = user_with_role("admin").await?;
+    let guest = user_with_role("guest").await?;
+
+    app.post("/admin/collections/articles/entries")
+        .acting_as(&admin)
+        .json(json!({ "title": "Hello" }))
+        .await
+        .assert_session_has("status", "entries.created");
+
+    let entry = Entry::query().first().await?.expect("the entry was created").id;
+    let entry_url = format!("/admin/collections/articles/entries/{entry}");
+
+    app.get("/admin/collections")
+        .acting_as(&guest)
+        .await
+        .assert_inertia()
+        .equals("collections.0.handle", "articles")
+        .missing("collections.1");
+
+    for (path, status) in [
+        ("/admin/collections/articles/entries".to_owned(), 200),
+        (format!("{entry_url}/edit"), 200),
+        ("/admin/collections/articles/entries/create".to_owned(), 403),
+        ("/admin/collections/articles/import".to_owned(), 403),
+        ("/admin/collections/pages/entries".to_owned(), 403),
+        ("/admin/assets".to_owned(), 200),
+        ("/admin/redirects".to_owned(), 200),
+        ("/admin/redirects/create".to_owned(), 403),
+        ("/admin/navigation".to_owned(), 403),
+        ("/admin/globals".to_owned(), 403),
+    ] {
+        let response = app.get(&path).acting_as(&guest).await;
+
+        assert_eq!(response.status(), status, "{path}");
+    }
+
+    app.post("/admin/collections/articles/entries")
+        .acting_as(&guest)
+        .json(json!({ "title": "Not allowed" }))
+        .await
+        .assert_forbidden();
+    app.put(&entry_url)
+        .acting_as(&guest)
+        .json(json!({ "title": "Changed" }))
+        .await
+        .assert_forbidden();
+    app.delete(&entry_url).acting_as(&guest).await.assert_forbidden();
+    app.post("/admin/redirects")
+        .acting_as(&guest)
+        .json(json!({ "source": "/old", "target": "/new" }))
+        .await
+        .assert_forbidden();
+    // Uploading from an entry is for those who work on something.
+    app.post("/admin/assets").acting_as(&guest).await.assert_forbidden();
+
+    app.assert_database_has("entries", json!({ "title": "Hello" })).await;
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_own_content)]
+async fn working_on_something_includes_seeing_it(_app: Application) -> laravel::Result<()> {
+    let editor = Role::parse(
+        "editor",
+        "title: Editor\npermissions:\n- entries:articles\n- assets.edit\n- forms.submissions\n",
+    )
+    .map_err(laravel::Error::msg)?;
+
+    assert!(editor.allows("entries.view:articles"));
+    assert!(!editor.allows("entries.view:pages"));
+    assert!(editor.allows("assets.view"));
+    assert!(editor.allows("forms.view"));
+    assert!(!editor.allows("globals.view"));
+    assert!(editor.changes_something());
+
+    let guest = Role::parse("guest", "title: Guest\npermissions:\n- entries.view\n").map_err(laravel::Error::msg)?;
+
+    assert!(guest.allows("entries.view:pages"));
+    assert!(!guest.allows("entries:pages"));
+    assert!(!guest.changes_something());
 
     Ok(())
 }

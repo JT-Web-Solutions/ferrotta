@@ -15,7 +15,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AdminLayout from '@/layouts/admin-layout';
+import { useCan } from '@/lib/auth';
 import { useTranslation } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 
 interface Props {
     form: { handle: string; title: string };
@@ -29,6 +31,7 @@ interface Props {
 
 export default function Show({ form, submission }: Props) {
     const { t, locale } = useTranslation();
+    const deletes = useCan()('forms.submissions');
     const sent = new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeStyle: 'short' }).format(
         new Date(submission.created_at),
     );
@@ -71,7 +74,7 @@ export default function Show({ form, submission }: Props) {
                         <Button variant="outline" nativeButton={false} render={<Link href={list} />}>
                             {t('forms.submission.back')}
                         </Button>
-                        <div className="ml-auto">
+                        <div className={cn('ml-auto', !deletes && 'hidden')}>
                             <AlertDialog>
                                 <AlertDialogTrigger render={<Button type="button" variant="ghost" />}>
                                     <Trash2Icon />

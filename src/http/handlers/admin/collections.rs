@@ -179,7 +179,7 @@ pub async fn index(Authenticated(user): Authenticated<User>, request: Request) -
     let mut collections = Vec::new();
 
     for collection in Collection::all().await? {
-        if !role.allows("collections.manage") && !role.edits_entries_of(&collection.handle) {
+        if !role.allows("collections.manage") && !role.views_entries_of(&collection.handle) {
             continue;
         }
 

@@ -11,6 +11,7 @@ pub async fn store() -> laravel::Result<Redirect> {
         return Ok(Redirect::back().with("status", "settings.cache.disabled"));
     }
 
+    pages::queue_warming().await?;
     WarmPages.dispatch().await?;
 
     Ok(Redirect::back().with("status", "settings.cache.warming"))

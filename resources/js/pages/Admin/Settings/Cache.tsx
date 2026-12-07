@@ -1,6 +1,6 @@
-import { router, useForm } from '@inertiajs/react';
+import { Deferred, router, useForm, usePoll } from '@inertiajs/react';
 import { FlameIcon, Trash2Icon } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 
 import { FormField } from '@/components/form-field';
 import { SettingsPage } from '@/components/settings-page';
@@ -15,10 +15,37 @@ interface Props {
     cache: { enabled: boolean; minutes: number };
     /** The longest a page may be kept, in minutes. */
     max_minutes: number;
+    /** A warming waiting for the queue (`total` 0) or under way. */
+    warming: { done: number; total: number; since: number } | null;
+    warmed: { pages: number; at: number; seconds: number } | null;
+    stored?: { pages: number; of: number };
+    variants?: { variants: number; pictures: number };
 }
 
-export default function Cache({ cache, max_minutes }: Props) {
-    const { t } = useTranslation();
+export default function Cache({ cache, max_minutes, warming, warmed, stored, variants }: Props) {
+    const { t, locale } = useTranslation();
+    const numbers = new Intl.NumberFormat(locale);
+    const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
+    const { start, stop } = usePoll(2000, { only: ['warming', 'warmed'] }, { autoStart: false });
+    const isWarming = warming !== null;
+    const wasWarming = useRef(isWarming);
+
+    useEffect(() => {
+        if (isWarming) {
+            start();
+        } else {
+            stop();
+
+            // The pages the warming stored are worth counting again once it's done.
+            if (wasWarming.current) {
+                router.reload({ only: ['stored'] });
+            }
+        }
+
+        wasWarming.current = isWarming;
+        // `start` and `stop` change with every render, and only the warming starting or ending matters.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isWarming]);
     const form = useForm({ enabled: cache.enabled, minutes: String(cache.minutes) });
     const [working, setWorking] = useState(false);
 
@@ -96,7 +123,7 @@ export default function Cache({ cache, max_minutes }: Props) {
                         <Button
                             type="button"
                             variant="outline"
-                            disabled={working || !cache.enabled}
+                            disabled={working || !cache.enabled || isWarming}
                             onClick={() => act('post')}
                         >
                             <FlameIcon />
@@ -106,6 +133,86 @@ export default function Cache({ cache, max_minutes }: Props) {
                     {!cache.enabled && (
                         <p className="text-sm text-muted-foreground">{t('settings.cache.warm.unavailable')}</p>
                     )}
+                </CardContent>
+            </Card>
+            <Card className="w-full max-w-2xl">
+                <CardHeader>
+                    <CardTitle>{t('settings.cache.status')}</CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-4 text-sm">
+                    <div className="flex flex-col gap-1">
+                        <span className="font-medium">{t('settings.cache.status.pages')}</span>
+                        <Deferred
+                            data="stored"
+                            fallback={
+                                <span className="text-muted-foreground">{t('settings.cache.status.counting')}</span>
+                            }
+                        >
+                            <span>
+                                {stored &&
+                                    t('settings.cache.status.stored', {
+                                        pages: numbers.format(stored.pages),
+                                        of: numbers.format(stored.of),
+                                    })}
+                            </span>
+                        </Deferred>
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                        <span className="font-medium">{t('settings.cache.status.warming')}</span>
+                        {warming && warming.total === 0 && (
+                            <span>
+                                {t('settings.cache.status.waiting', { since: dates.format(warming.since * 1000) })}
+                            </span>
+                        )}
+                        {warming && warming.total > 0 && (
+                            <>
+                                <span>
+                                    {t('settings.cache.status.progress', {
+                                        done: numbers.format(warming.done),
+                                        total: numbers.format(warming.total),
+                                    })}
+                                </span>
+                                <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                                    <div
+                                        className="h-full bg-primary transition-all"
+                                        style={{ width: `${(100 * warming.done) / warming.total}%` }}
+                                    />
+                                </div>
+                            </>
+                        )}
+                        {!warming && warmed && (
+                            <span>
+                                {t('settings.cache.status.warmed', {
+                                    at: dates.format(warmed.at * 1000),
+                                    pages: numbers.format(warmed.pages),
+                                    seconds: numbers.format(warmed.seconds),
+                                })}
+                            </span>
+                        )}
+                        {!warming && !warmed && (
+                            <span className="text-muted-foreground">{t('settings.cache.status.never')}</span>
+                        )}
+                    </div>
+
+                    <div className="flex flex-col gap-1">
+                        <span className="font-medium">{t('settings.cache.status.images')}</span>
+                        <Deferred
+                            data="variants"
+                            fallback={
+                                <span className="text-muted-foreground">{t('settings.cache.status.counting')}</span>
+                            }
+                        >
+                            <span>
+                                {variants &&
+                                    t('settings.cache.status.variants', {
+                                        variants: numbers.format(variants.variants),
+                                        pictures: numbers.format(variants.pictures),
+                                    })}
+                            </span>
+                        </Deferred>
+                        <span className="text-muted-foreground">{t('settings.cache.status.images.description')}</span>
+                    </div>
                 </CardContent>
             </Card>
         </SettingsPage>

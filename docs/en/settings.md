@@ -52,6 +52,16 @@ From the terminal:
 cargo run -- pages:warm
 ```
 
+### See what the cache holds
+
+Below the buttons, **What the cache holds** shows:
+
+- **Pages**: how many of the site's pages are stored right now, out of all it has. Counting takes a moment on a large site, so the number appears shortly after the page.
+- **Warming**: while a warming waits for the queue worker or runs, how far it has got, updated every few seconds; afterwards, when the last one finished, how many pages it stored, and how long it took. **Warm cache** can't be selected again until a warming is done.
+- **Pictures**: how many smaller copies of pictures are kept, and of how many pictures. They aren't part of the page cache: a copy is made the first time a browser asks for it and kept from then on, so clearing the page cache leaves them in place. See [Smaller and cropped pictures](site.md#smaller-and-cropped-pictures) for where they're kept.
+
+A warming that waits for longer than an hour, because no queue worker is running, is no longer shown.
+
 ### What is kept
 
 - The pages of published entries and the overview pages of collections.

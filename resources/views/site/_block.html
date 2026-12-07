@@ -56,6 +56,17 @@
         </div>
     </section>
 
+{% elif block.type == "form" %}
+    <section class="section pt-6">
+        <div class="shell max-w-text">
+            <div class="card" style="box-shadow: 8px 8px 0 var(--color-ink); border: 2px solid var(--color-ink)" data-reveal>
+                {% if block.heading %}<h2 class="text-3xl font-bold tracking-tight">{{ block.heading }}</h2>{% endif %}
+                {% if block.body %}<div class="prose mt-3 text-muted">{{ block.body|safe }}</div>{% endif %}
+                {{ form(block.form) }}
+            </div>
+        </div>
+    </section>
+
 {% elif block.type == "cta" %}
     <section class="section">
         <div class="shell">

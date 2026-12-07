@@ -93,6 +93,25 @@ pages:
                 body: |-
                     <p>Auch diese Seite ist ein Beispiel. Erzähle deinen Besuchern hier, wer du bist und worum es auf deiner Website geht.</p>
                     <p>Der Text steht in einem Block „Text“. Füge darunter weitere Blöcke hinzu, etwa Karten oder einen Aufruf, oder lösche die Seite und fang von vorn an.</p>
+    - key: contact
+      en:
+          title: Contact
+          slug: contact
+          blocks:
+              - type: form
+                heading: Get in touch
+                body: |-
+                    <p>This is the form “Contact”. What visitors send arrives under “Forms” in the admin, where you also change its fields and turn on a CAPTCHA.</p>
+                form: contact
+      de:
+          title: Kontakt
+          slug: kontakt
+          blocks:
+              - type: form
+                heading: Schreib uns
+                body: |-
+                    <p>Das ist das Formular „Kontakt“. Was Besucher senden, kommt im Admin unter „Formulare“ an. Dort änderst du auch seine Felder und schaltest ein CAPTCHA ein.</p>
+                form: contact
     - key: imprint
       en:
           title: Imprint
@@ -134,7 +153,7 @@ pages:
 menus:
     - handle: main
       title: { de: Hauptmenü, en: Main menu }
-      pages: [home, about]
+      pages: [home, about, contact]
     - handle: footer
       title: { de: Fußzeile, en: Footer }
       pages: [imprint, privacy]

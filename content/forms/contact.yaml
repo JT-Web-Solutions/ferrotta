@@ -1,0 +1,13 @@
+title:
+  de: Kontakt
+  en: Contact
+fields:
+- {handle: name, type: text, required: true, width: 50, label: {de: Name, en: Name}}
+- {handle: email, type: email, required: true, width: 50, label: {de: E-Mail-Adresse, en: Email address}}
+- {handle: message, type: textarea, required: true, label: {de: Nachricht, en: Message}}
+- handle: consent
+  type: toggle
+  required: true
+  label: {de: 'Ich bin einverstanden, dass meine Angaben zur Beantwortung meiner Anfrage gespeichert werden.', en: I agree that my details are kept to answer my request.}
+submit: {de: Nachricht senden, en: Send message}
+success: {de: Danke! Deine Nachricht ist angekommen. Wir melden uns so schnell wie möglich., en: 'Thank you! Your message has arrived. We''ll get back to you as soon as we can.'}

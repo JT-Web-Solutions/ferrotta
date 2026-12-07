@@ -40,6 +40,12 @@ fields:
       required: true
       label: {de: Karten, en: Cards}
       instructions: {de: 'Je Zeile eine Karte: Zeichen, Titel, Text.', en: 'One card per row: sign, title, text.'}
+  - handle: form
+    label: {de: Formular, en: Form}
+    fields:
+    - {handle: heading, type: text, label: {de: Überschrift, en: Heading}}
+    - {handle: body, type: richtext, label: {de: Text, en: Text}}
+    - {handle: form, type: form, required: true, label: {de: Formular, en: Form}}
   - handle: cta
     label: {de: Aufruf, en: Call to action}
     fields:

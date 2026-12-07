@@ -1,0 +1,36 @@
+title:
+  de: Suchmaschinen
+  en: Search engines
+fields:
+- handle: site_name
+  type: text
+  label:
+    de: Name der Website
+    en: Site name
+  instructions:
+    de: Steht hinter dem Titel jeder Seite, wie in „Über uns – Name der Website“. Bleibt das Feld leer, wird der Name der Anwendung verwendet.
+    en: Follows the title of every page, as in “About us – Site name”. Left empty, the application's name is used.
+- handle: meta_description
+  type: textarea
+  label:
+    de: Beschreibung
+    en: Description
+  instructions:
+    de: Ein bis zwei Sätze, die Suchmaschinen unter dem Titel zeigen. Gilt für jede Seite, die keine eigene Beschreibung hat.
+    en: One or two sentences that search engines show below the title. Used for every page that has no description of its own.
+- handle: og_image
+  type: image
+  label:
+    de: Bild für geteilte Links
+    en: Picture for shared links
+  instructions:
+    de: Wird gezeigt, wenn jemand eine Seite in einem sozialen Netzwerk oder Messenger teilt.
+    en: Shown when someone shares a page on a social network or in a messenger.
+- handle: noindex
+  type: toggle
+  label:
+    de: Website vor Suchmaschinen verbergen
+    en: Hide the site from search engines
+  instructions:
+    de: Bittet Suchmaschinen, keine Seite der Website aufzuführen.
+    en: Asks search engines not to list any page of the site.

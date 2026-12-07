@@ -65,7 +65,7 @@ The admin's own language can't be changed in the admin later; each person choose
 
 ## Start with an example website
 
-A fresh installation can start with a small example website instead of an empty one. It has four pages in the **Pages** collection, **Home**, **About**, **Imprint**, and **Privacy**, and two [menus](navigation.md): **Main menu** at the top of every page and **Footer** at its bottom. The pages are built from [content blocks](collections.md#kinds-of-blocks), so they show how a page is put together. Everything can be changed or deleted in the admin.
+A fresh installation can start with a small example website instead of an empty one. It has five pages in the **Pages** collection, **Home**, **About**, **Contact**, **Imprint**, and **Privacy**, and two [menus](navigation.md): **Main menu** at the top of every page and **Footer** at its bottom. The pages are built from [content blocks](collections.md#kinds-of-blocks), so they show how a page is put together. **Contact** shows the [form](forms.md) **Contact**, which every installation comes with. Everything can be changed or deleted in the admin.
 
 - On **Create the first user** in the browser, leave **Start with a small example website** turned on.
 - `ferrotta:install` asks `Start with a small example website?` after it created the user. Answer `yes`.

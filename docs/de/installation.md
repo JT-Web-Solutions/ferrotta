@@ -65,7 +65,7 @@ Die Sprache des Admins selbst lässt sich später nicht im Admin ändern; stattd
 
 ## Mit einer Beispiel-Website starten
 
-Eine frische Installation kann mit einer kleinen Beispiel-Website starten statt mit einer leeren. Sie hat vier Seiten in der Sammlung **Seiten**, **Startseite**, **Über uns**, **Impressum** und **Datenschutz**, und zwei [Menüs](navigation.md): das **Hauptmenü** oben auf jeder Seite und die **Fußzeile** an ihrem Ende. Die Seiten bestehen aus [Inhaltsblöcken](collections.md#blocktypen) und zeigen so, wie eine Seite aufgebaut ist. Alles lässt sich im Admin ändern oder löschen.
+Eine frische Installation kann mit einer kleinen Beispiel-Website starten statt mit einer leeren. Sie hat fünf Seiten in der Sammlung **Seiten**, **Startseite**, **Über uns**, **Kontakt**, **Impressum** und **Datenschutz**, und zwei [Menüs](navigation.md): das **Hauptmenü** oben auf jeder Seite und die **Fußzeile** an ihrem Ende. Die Seiten bestehen aus [Inhaltsblöcken](collections.md#blocktypen) und zeigen so, wie eine Seite aufgebaut ist. **Kontakt** zeigt das [Formular](forms.md) **Kontakt**, das jede Installation mitbringt. Alles lässt sich im Admin ändern oder löschen.
 
 - Lass im Browser unter **Ersten Benutzer anlegen** die Option **Mit einer kleinen Beispiel-Website starten** eingeschaltet.
 - `ferrotta:install` fragt `Start with a small example website?`, nachdem der Benutzer angelegt ist. Antworte mit `yes`.

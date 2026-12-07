@@ -21,11 +21,15 @@ fn fresh_installation() -> Application {
 
     let _ = std::fs::remove_dir_all(&folder);
     std::fs::create_dir_all(folder.join("collections")).unwrap();
-    std::fs::copy(
-        concat!(env!("CARGO_MANIFEST_DIR"), "/content/collections/pages.yaml"),
-        folder.join("collections/pages.yaml"),
-    )
-    .unwrap();
+    std::fs::create_dir_all(folder.join("forms")).unwrap();
+
+    for file in ["collections/pages.yaml", "forms/contact.yaml"] {
+        std::fs::copy(
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("content").join(file),
+            folder.join(file),
+        )
+        .unwrap();
+    }
 
     app::testing::configure()
         .with_env("CONTENT_PATH", folder.to_str().unwrap())
@@ -80,7 +84,7 @@ async fn the_first_user_can_start_with_an_example_website(app: Application) -> l
         .await
         .assert_redirect_to("/admin");
 
-    assert_eq!(Entry::query().filter(Entry::published.eq(true)).count().await?, 4);
+    assert_eq!(Entry::query().filter(Entry::published.eq(true)).count().await?, 5);
 
     let menu = |handle: &'static str| async move {
         Navigation::find(handle)
@@ -88,7 +92,7 @@ async fn the_first_user_can_start_with_an_example_website(app: Application) -> l
             .map(|menu| menu.map(|menu| menu.items.len()))
     };
 
-    assert_eq!(menu("main").await?, Some(2));
+    assert_eq!(menu("main").await?, Some(3));
     assert_eq!(menu("footer").await?, Some(2));
 
     app.get("/")
@@ -98,6 +102,10 @@ async fn the_first_user_can_start_with_an_example_website(app: Application) -> l
         .assert_see("href=\"/about\"")
         .assert_see("href=\"/imprint\"");
     app.get("/privacy").await.assert_ok().assert_see("Privacy");
+    app.get("/contact")
+        .await
+        .assert_ok()
+        .assert_see("name=\"data[message]\"");
 
     Ok(())
 }

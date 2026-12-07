@@ -107,10 +107,12 @@ interface Props {
     invalid?: boolean;
     describedBy?: string;
     onChange: (html: string) => void;
+    /** More buttons for the end of the toolbar. */
+    tools?: ReactNode;
 }
 
 /** A WYSIWYG editor that hands back its content as HTML. */
-export function RichtextEditor({ id, value, invalid = false, describedBy, onChange }: Props) {
+export function RichtextEditor({ id, value, invalid = false, describedBy, onChange, tools }: Props) {
     const { t, message } = useTranslation();
     const { max_upload_mb: maxUpload } = usePage<SharedProps>().props;
     const file = useRef<HTMLInputElement>(null);
@@ -336,6 +338,12 @@ export function RichtextEditor({ id, value, invalid = false, describedBy, onChan
                         disabled={!state?.canRedo}
                         onClick={() => editor?.chain().focus().redo().run()}
                     />
+                    {tools && (
+                        <>
+                            <Divider />
+                            {tools}
+                        </>
+                    )}
                 </div>
                 <EditorContent editor={editor} />
             </div>

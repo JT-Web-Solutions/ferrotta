@@ -3,6 +3,7 @@ import { PanelRightIcon, SendIcon, UploadIcon } from 'lucide-react';
 import { type FormEvent, type ReactNode, useState } from 'react';
 
 import { FieldGrid } from '@/components/entry-field';
+import { WrittenFor } from '@/components/text-generator';
 import { EntryLivePreview } from '@/components/entry-live-preview';
 import { FormField } from '@/components/form-field';
 import { SeoPreview } from '@/components/seo-preview';
@@ -335,16 +336,18 @@ export function EntryForm({
                                             hidden={form.data.data.noindex === true}
                                         />
                                     )}
-                                    <FieldGrid
-                                        fields={tab.fields}
-                                        path="data"
-                                        values={form.data.data}
-                                        errors={errors}
-                                        onChange={(handle, value) =>
-                                            form.setData('data', { ...form.data.data, [handle]: value })
-                                        }
-                                        inheritance={origin ? { own, onChange: inherit } : undefined}
-                                    />
+                                    <WrittenFor value={form.data.title}>
+                                        <FieldGrid
+                                            fields={tab.fields}
+                                            path="data"
+                                            values={form.data.data}
+                                            errors={errors}
+                                            onChange={(handle, value) =>
+                                                form.setData('data', { ...form.data.data, [handle]: value })
+                                            }
+                                            inheritance={origin ? { own, onChange: inherit } : undefined}
+                                        />
+                                    </WrittenFor>
                                 </div>
                             ))}
 

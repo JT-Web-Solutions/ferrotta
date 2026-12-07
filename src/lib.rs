@@ -1,5 +1,6 @@
 pub mod activity;
 pub mod admin_search;
+pub mod ai;
 pub mod api;
 mod app;
 pub mod assets;

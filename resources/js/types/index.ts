@@ -11,6 +11,8 @@ export interface SharedProps {
     locales: Locale[];
     /** The largest file the asset library takes, in megabytes. */
     max_upload_mb: number;
+    /** Whether an AI service is set up, so that texts can be written for fields. */
+    ai: boolean;
     /** The address of the uploaded logo. Without one, the admin shows its name. */
     logo: string | null;
     /** The websites the user's role works on, the default one first where it's among them. */

@@ -10,6 +10,7 @@ import {
     TextQuoteIcon,
 } from 'lucide-react';
 import { marked } from 'marked';
+import type { ReactNode } from 'react';
 import { useMemo, useRef, useState } from 'react';
 
 import { ToolbarButton } from '@/components/toolbar-button';
@@ -22,10 +23,12 @@ interface Props {
     invalid?: boolean;
     describedBy?: string;
     onChange: (markdown: string) => void;
+    /** More buttons for the end of the toolbar. */
+    tools?: ReactNode;
 }
 
 /** A Markdown editor: a plain text box with shortcuts for common syntax and a preview. */
-export function MarkdownEditor({ id, value, invalid = false, describedBy, onChange }: Props) {
+export function MarkdownEditor({ id, value, invalid = false, describedBy, onChange, tools }: Props) {
     const { t } = useTranslation();
     const textarea = useRef<HTMLTextAreaElement>(null);
     const [previewing, setPreviewing] = useState(false);
@@ -127,6 +130,12 @@ export function MarkdownEditor({ id, value, invalid = false, describedBy, onChan
                     disabled={previewing}
                     onClick={() => prefixLines(() => '> ')}
                 />
+                {tools && (
+                    <>
+                        <span aria-hidden="true" className="mx-1 h-5 w-px bg-border" />
+                        {tools}
+                    </>
+                )}
 
                 <div className="ml-auto flex gap-0.5 rounded-md bg-muted p-0.5 text-sm">
                     <ModeButton active={!previewing} onClick={() => setPreviewing(false)}>

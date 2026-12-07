@@ -283,7 +283,7 @@ It applies to the **Assets** page and to the **Image**, **Images**, and **Files*
 
 ## Set up the AI service
 
-ferrotta can ask an AI service what a picture shows. This is optional, and nothing is sent anywhere until you set it up. Any service that offers OpenAI's chat API works, as long as its model can look at pictures.
+ferrotta can ask an AI service what a picture shows, and have it [write texts for the fields of entries](entries.md#let-an-ai-service-write-a-text). This is optional, and nothing is sent anywhere until you set it up. Any service that offers OpenAI's chat API works. For descriptions of pictures its model has to be one that can look at pictures; for texts any model will do.
 
 Add the service to the `.env` file of your installation and restart ferrotta:
 
@@ -297,7 +297,7 @@ AI_MODEL=gpt-4o-mini
 | --- | --- |
 | `AI_API_URL` | The address of the service's API up to its version, without `/chat/completions` |
 | `AI_API_KEY` | The key the service gave you. Leave it empty for a service that needs none, such as a model on your own computer |
-| `AI_MODEL` | The name of a model that understands pictures |
+| `AI_MODEL` | The name of the model, which is used for both descriptions and texts. Choose one that understands pictures if you want descriptions |
 | `AI_TIMEOUT` | How many seconds the service gets to answer; 120 unless you set it |
 
 Some addresses to start from; your provider's documentation lists the current address and the models that understand pictures:
@@ -312,9 +312,10 @@ Some addresses to start from; your provider's documentation lists the current ad
 Good to know:
 
 - Each suggestion sends a copy of the picture, at most 1024 pixels wide, and a short instruction to the service. Nothing else about your site is sent. Check that this fits your privacy rules before you set up a service outside your own computers.
-- The service may charge for each suggestion.
-- A suggestion is only made when someone selects **Suggest a description**; ferrotta never describes pictures on its own.
-- With `AI_API_URL` or `AI_MODEL` empty, the feature is off and the button is hidden.
+- Each text that's written sends what the person typed about it, the entry's title, the field's label, and a short instruction to the service. What the entry's fields hold isn't sent.
+- The service may charge for each suggestion and each text.
+- A suggestion is only made when someone selects **Suggest a description**, and a text only when someone asks for one in a field; ferrotta never does either on its own.
+- With `AI_API_URL` or `AI_MODEL` empty, both features are off and their buttons are hidden.
 
 ## Add files that are already on the disk
 

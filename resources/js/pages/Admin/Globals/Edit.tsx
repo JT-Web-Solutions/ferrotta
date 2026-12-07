@@ -3,6 +3,7 @@ import { SlidersHorizontalIcon } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 
 import { FieldGrid } from '@/components/entry-field';
+import { WrittenFor } from '@/components/text-generator';
 import { ShortcutHint } from '@/components/shortcut-hint';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -136,16 +137,18 @@ export default function Edit({ set, origin }: Props) {
                         {set.tabs.map((tab, index) => (
                             // Every tab stays mounted so that what was typed on one survives a visit to another.
                             <div key={tab.title} role="tabpanel" hidden={index !== activeTab}>
-                                <FieldGrid
-                                    fields={tab.fields}
-                                    path="data"
-                                    values={form.data.data}
-                                    errors={errors}
-                                    onChange={(handle, value) =>
-                                        form.setData('data', { ...form.data.data, [handle]: value })
-                                    }
-                                    inheritance={origin ? { own, onChange: inherit } : undefined}
-                                />
+                                <WrittenFor value={set.title}>
+                                    <FieldGrid
+                                        fields={tab.fields}
+                                        path="data"
+                                        values={form.data.data}
+                                        errors={errors}
+                                        onChange={(handle, value) =>
+                                            form.setData('data', { ...form.data.data, [handle]: value })
+                                        }
+                                        inheritance={origin ? { own, onChange: inherit } : undefined}
+                                    />
+                                </WrittenFor>
                             </div>
                         ))}
 

@@ -2,7 +2,7 @@ use laravel::inertia::{self, Props, props};
 use laravel::prelude::*;
 use serde_json::json;
 
-use crate::config::services::Assets;
+use crate::config::services::{Ai, Assets};
 use crate::http::handlers::admin::user_impersonations::SESSION_KEY;
 use crate::locale;
 use crate::models::User;
@@ -50,6 +50,8 @@ impl inertia::Middleware for HandleInertiaRequests {
             locale => locale::resolve(request),
             locales => locale::SUPPORTED,
             max_upload_mb => laravel::config().section::<Assets>().max_upload_mb,
+            // Whether an AI service is set up, so that texts can be written for fields.
+            ai => laravel::config().section::<Ai>().is_set_up(),
             auth => json!({
                 "user": user.map(|user| json!({
                     "id": user.id,

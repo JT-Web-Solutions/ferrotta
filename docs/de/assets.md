@@ -283,7 +283,7 @@ Sie gilt für die Seite **Assets** und für die Felder vom Typ **Bild**, **Bilde
 
 ## Den KI-Dienst einrichten
 
-ferrotta kann einen KI-Dienst fragen, was ein Bild zeigt. Das ist optional, und nichts wird irgendwohin gesendet, bevor du es einrichtest. Jeder Dienst, der die Chat-API von OpenAI anbietet, funktioniert, sofern sein Modell Bilder ansehen kann.
+ferrotta kann einen KI-Dienst fragen, was ein Bild zeigt, und ihn [Texte für die Felder von Einträgen schreiben lassen](entries.md#einen-text-von-einem-ki-dienst-schreiben-lassen). Das ist optional, und nichts wird irgendwohin gesendet, bevor du es einrichtest. Jeder Dienst, der die Chat-API von OpenAI anbietet, funktioniert. Für Beschreibungen von Bildern muss sein Modell Bilder ansehen können; für Texte genügt jedes Modell.
 
 Trage den Dienst in die Datei `.env` deiner Installation ein und starte ferrotta neu:
 
@@ -297,7 +297,7 @@ AI_MODEL=gpt-4o-mini
 | --- | --- |
 | `AI_API_URL` | Die Adresse der API des Dienstes bis zu ihrer Version, ohne `/chat/completions` |
 | `AI_API_KEY` | Der Schlüssel, den du vom Dienst bekommen hast. Lass ihn leer bei einem Dienst, der keinen braucht, etwa einem Modell auf deinem eigenen Computer |
-| `AI_MODEL` | Der Name eines Modells, das Bilder versteht |
+| `AI_MODEL` | Der Name des Modells, das für Beschreibungen und für Texte verwendet wird. Wähle eines, das Bilder versteht, wenn du Beschreibungen möchtest |
 | `AI_TIMEOUT` | Wie viele Sekunden der Dienst für die Antwort hat; 120, wenn du nichts angibst |
 
 Einige Adressen für den Anfang; die Dokumentation deines Anbieters nennt die aktuelle Adresse und die Modelle, die Bilder verstehen:
@@ -312,9 +312,10 @@ Einige Adressen für den Anfang; die Dokumentation deines Anbieters nennt die ak
 Gut zu wissen:
 
 - Jeder Vorschlag sendet eine Kopie des Bildes, höchstens 1024 Pixel breit, und eine kurze Anweisung an den Dienst. Sonst wird nichts über deine Website gesendet. Prüfe, ob das zu deinen Datenschutzregeln passt, bevor du einen Dienst außerhalb deiner eigenen Computer einrichtest.
-- Der Dienst kann für jeden Vorschlag Kosten berechnen.
-- Ein Vorschlag entsteht nur, wenn jemand **Beschreibung vorschlagen** wählt; ferrotta beschreibt Bilder nie von sich aus.
-- Ist `AI_API_URL` oder `AI_MODEL` leer, ist die Funktion aus und die Schaltfläche verborgen.
+- Jeder Text, der geschrieben wird, sendet das, was die Person dazu eingegeben hat, den Titel des Eintrags, die Beschriftung des Feldes und eine kurze Anweisung an den Dienst. Was in den Feldern des Eintrags steht, wird nicht gesendet.
+- Der Dienst kann für jeden Vorschlag und jeden Text Kosten berechnen.
+- Ein Vorschlag entsteht nur, wenn jemand **Beschreibung vorschlagen** wählt, und ein Text nur, wenn jemand ihn an einem Feld anfordert; ferrotta tut beides nie von sich aus.
+- Ist `AI_API_URL` oder `AI_MODEL` leer, sind beide Funktionen aus und ihre Schaltflächen verborgen.
 
 ## Dateien hinzufügen, die schon auf der Disk liegen
 

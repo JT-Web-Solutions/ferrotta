@@ -129,3 +129,64 @@
               <li>The search at the top, the sitemap, and what search engines are told come without a line of code.</li>
               <li>All screenshots are assets and are served in the right size as WebP.</li>
               </ul>
+- key: ai-writes-the-first-draft
+  published_at: '2026-12-07T08:00:00Z'
+  de:
+      title: Die KI schreibt den ersten Entwurf
+      slug: ki-schreibt-den-ersten-entwurf
+      data:
+          meta_title: 'KI-Texte im CMS: der erste Entwurf auf Knopfdruck'
+          meta_description: 'ferrotta lässt einen KI-Dienst Texte für Felder schreiben: kurz beschreiben, Entwurf lesen, übernehmen. Optional, mit jedem OpenAI-kompatiblen Dienst.'
+          excerpt: Kurz beschreiben, worum es geht, Entwurf lesen, übernehmen – ferrotta lässt auf Wunsch einen KI-Dienst Texte für deine Felder schreiben.
+          cover: '@asset:entry'
+          topics: ['@term:topics/releases']
+          body: |-
+              <p>Wer Inhalte pflegt, kennt das: Die Seite steht, die Bilder sind da, und dann blinkt der Cursor in einem leeren Feld. ferrotta nimmt dir jetzt den Anfang ab. An Textfeldern gibt es eine neue Schaltfläche, <strong>Text schreiben lassen</strong>.</p>
+              <h2>So läuft es ab</h2>
+              <ol>
+              <li>Du wählst die Schaltfläche mit den Funken, neben dem Feld oder in der Werkzeugleiste des Editors.</li>
+              <li>Im Fenster beschreibst du kurz, worum es gehen soll, etwa „Unsere Bäckerei backt jeden Morgen frisch, mit Mehl aus der Region“.</li>
+              <li>Nach ein paar Sekunden liest du den Entwurf. Gefällt er dir nicht, änderst du deine Beschreibung und lässt neu schreiben.</li>
+              <li>Du übernimmst den Entwurf. Steht im Feld schon Text, entscheidest du, ob der Entwurf ihn ersetzt oder dahinter angehängt wird.</li>
+              </ol>
+              <p>Gespeichert ist damit noch nichts. Der Text steht im Feld wie jeder andere: Du korrigierst ihn und speicherst den Eintrag, wenn er passt.</p>
+              <h2>Der Entwurf passt zum Feld</h2>
+              <ul>
+              <li><strong>Text:</strong> eine einzelne Zeile, zum Beispiel für eine Überschrift.</li>
+              <li><strong>Textbereich:</strong> einfache Absätze, zum Beispiel für einen Anreißer.</li>
+              <li><strong>Formatierter Text und Markdown:</strong> mit Zwischenüberschriften, Listen und Hervorhebungen.</li>
+              </ul>
+              <p>Geschrieben wird in der Sprache der Website, an der du gerade arbeitest. Auf der deutschen Website bekommst du also einen deutschen Text, auf der englischen einen englischen. Die Schaltfläche gibt es in Einträgen, in Gruppen und Content-Blöcken, in den SEO-Feldern und in globalen Sets.</p>
+              <h2>Du behältst die Kontrolle</h2>
+              <p>Die Funktion ist optional. Ohne Einrichtung gibt es keine Schaltfläche, und nichts wird irgendwohin gesendet. Du trägst in der <code>.env</code>-Datei einen Dienst ein, der die Chat-API von OpenAI spricht: OpenAI, Mistral, ein Hoster in Europa oder ein Modell auf deinem eigenen Rechner. Es ist dieselbe Einrichtung, die schon Beschreibungen für <a href="/de/features/assets">Bilder</a> vorschlägt.</p>
+              <p>An den Dienst gehen deine Beschreibung, der Titel des Eintrags und der Name des Feldes. Was sonst in den Feldern des Eintrags steht, bleibt bei dir.</p>
+              <h2>Ehrlich bleiben</h2>
+              <p>Ein KI-Dienst schreibt flüssig, aber er weiß nichts über dein Unternehmen. Was du ihm nicht sagst, erfindet er im Zweifel. Prüfe deshalb Namen, Zahlen und Preise, bevor du veröffentlichst. Was noch nicht geht: einen vorhandenen Text umformulieren oder kürzen lassen, und einen Eintrag auf Knopfdruck übersetzen. Der Entwurf ist ein Anfang, nicht mehr – aber oft ist der Anfang das Schwerste.</p>
+  en:
+      title: AI writes the first draft
+      data:
+          meta_title: 'AI texts in your CMS: a first draft at the press of a button'
+          meta_description: 'ferrotta has an AI service write texts for fields: say what it is about, read the draft, take it over. Optional, with any OpenAI-compatible service.'
+          excerpt: Say what it's about, read the draft, take it over – ferrotta can have an AI service write texts for your fields.
+          body: |-
+              <p>Anyone who looks after content knows the moment: the page is there, the pictures are in, and then the cursor blinks in an empty field. ferrotta now gets you started. Text fields have a new button, <strong>Have a text written</strong>.</p>
+              <h2>How it works</h2>
+              <ol>
+              <li>Select the button with the sparkles, next to the field or in the editor's toolbar.</li>
+              <li>In the window, say in a few words what the text is about, such as “Our bakery bakes fresh every morning, with flour from the region”.</li>
+              <li>A few seconds later you read the draft. If you don't like it, change your words and have it written anew.</li>
+              <li>Take the draft over. If the field holds text already, you decide whether the draft replaces it or is added after it.</li>
+              </ol>
+              <p>Nothing is saved at that point. The text sits in the field like any other: correct it, and save the entry when it fits.</p>
+              <h2>The draft fits the field</h2>
+              <ul>
+              <li><strong>Text:</strong> a single line, such as a heading.</li>
+              <li><strong>Textarea:</strong> plain paragraphs, such as an excerpt.</li>
+              <li><strong>Rich text and Markdown:</strong> with subheadings, lists, and emphasis.</li>
+              </ul>
+              <p>The draft is written in the language of the website you're working on: a German text on the German website, an English one on the English website. The button is there in entries, in groups and content blocks, in the SEO fields, and in global sets.</p>
+              <h2>You stay in control</h2>
+              <p>The feature is optional. Without setup there is no button, and nothing is sent anywhere. In the <code>.env</code> file you name a service that speaks OpenAI's chat API: OpenAI, Mistral, a host in Europe, or a model on your own machine. It's the same setup that already suggests descriptions for <a href="/features/assets">pictures</a>.</p>
+              <p>The service gets your words, the entry's title, and the field's name. Whatever else the entry's fields hold stays with you.</p>
+              <h2>Staying honest</h2>
+              <p>An AI service writes fluently, but it knows nothing about your business. What you don't tell it, it may make up. So check names, numbers, and prices before you publish. What isn't possible yet: having an existing text rephrased or shortened, and translating an entry at the press of a button. The draft is a start and no more – but the start is often the hardest part.</p>

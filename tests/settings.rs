@@ -256,7 +256,7 @@ async fn a_test_email_is_sent_from_the_settings(app: Application) -> laravel::Re
 
     app.post("/admin/settings/email/tests")
         .acting_as(&user)
-        .header("accept-language", "de")
+        .with_session(json!({ "locale": "de" }))
         .json(json!({ "to": "ada@example.com" }))
         .header("x-inertia", "true")
         .await

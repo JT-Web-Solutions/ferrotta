@@ -115,7 +115,7 @@ async fn taxonomies_are_listed_for_those_who_work_on_them(app: Application) -> l
 
     app.get("/admin/taxonomies")
         .acting_as(&with_role("librarian").await?)
-        .header("accept-language", "de")
+        .with_session(json!({ "locale": "de" }))
         .await
         .assert_inertia()
         .component("Admin/Taxonomies/Index")

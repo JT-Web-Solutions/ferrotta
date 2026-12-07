@@ -37,19 +37,31 @@ Um ferrotta ohne Rust und Node.js zu betreiben, nimm statt dieser Seite sein [Do
 
 ## Den ersten Benutzer anlegen
 
-ferrotta hat keine Registrierungsseite, niemand kann sich also selbst registrieren. `ferrotta:install` legt den ersten Benutzer an, einen Administrator, und stellt drei Fragen:
+ferrotta hat keine Registrierungsseite, niemand kann sich also selbst registrieren. `ferrotta:install` legt den ersten Benutzer an, einen Administrator, und stellt vier Fragen:
 
 | Frage | Was du eingibst |
 | --- | --- |
 | Name | Den Namen, der im Admin angezeigt wird, zum Beispiel `Ada Lovelace` |
 | Email address | Die Adresse, mit der sich der Benutzer anmeldet |
 | Password | Das Passwort des Benutzers. Beim Tippen erscheint nichts auf dem Bildschirm |
+| Language of the admin and the website | `English` oder `Deutsch`; siehe [Die Sprache wählen](#die-sprache-wählen) |
 
 Sobald er `ferrotta is installed.` ausgibt, kann sich der Benutzer anmelden. Wie du später weitere Personen hinzufügst, steht unter [Benutzer](users.md).
 
-Eine Installation, die noch keinen Benutzer hat, fragt auch im Browser danach: Statt der Anmeldeseite zeigt `/admin` **Ersten Benutzer anlegen**, mit Feldern für den Namen, die E-Mail-Adresse und das Passwort. Wer sie als Erster ausfüllt, wird Administrator; lass eine neue Installation also nicht ohne Benutzer erreichbar.
+Eine Installation, die noch keinen Benutzer hat, fragt auch im Browser danach: Statt der Anmeldeseite zeigt `/admin` **Ersten Benutzer anlegen**, mit Feldern für den Namen, die E-Mail-Adresse, das Passwort und die Sprache. Wer sie als Erster ausfüllt, wird Administrator; lass eine neue Installation also nicht ohne Benutzer erreichbar.
 
 Du kannst `ferrotta:install` jederzeit erneut ausführen. Der Befehl bringt die Datenbank auf den neuesten Stand und lässt alles andere, wie es ist: Eine Installation, die Benutzer hat, bekommt keinen neuen, und einer, die Einträge hat, wird die Beispiel-Website nicht angeboten. Einen weiteren Administrator legst du im Terminal mit `cargo run -- user:create` an.
+
+## Die Sprache wählen
+
+Zusammen mit dem ersten Benutzer wählst du die Sprache der Installation: Englisch oder Deutsch. Im Browser ist das das Feld **Sprache** unter **Ersten Benutzer anlegen**; `ferrotta:install` fragt nach dem Passwort danach. Ohne Wahl ist es Englisch.
+
+Die Sprache entscheidet zweierlei:
+
+- **Den Admin.** Alle sehen den Admin in dieser Sprache, bis sie [ihre eigene wählen](admin.md#die-sprache-ändern). Die Sprache des Browsers spielt keine Rolle.
+- **Die Website.** Sie wird die Sprache deiner [Website](websites.md), und die Beispiel-Website unten ist in ihr geschrieben.
+
+Die Sprache des Admins selbst lässt sich später nicht im Admin ändern; stattdessen wählt jede Person ihre eigene. Um sie für alle zu ändern, setze `language` in `content/settings.yaml` auf `en` oder `de`. Die Sprache der Website änderst du unter **Einstellungen** › **Websites**.
 
 ## Mit einer Beispiel-Website starten
 
@@ -58,9 +70,9 @@ Eine frische Installation kann mit einer kleinen Beispiel-Website starten statt 
 - Lass im Browser unter **Ersten Benutzer anlegen** die Option **Mit einer kleinen Beispiel-Website starten** eingeschaltet.
 - `ferrotta:install` fragt `Start with a small example website?`, nachdem der Benutzer angelegt ist. Antworte mit `yes`.
 
-Die Seiten sind auf Deutsch geschrieben, wenn die [Sprache der Website](site.md#die-sprache-der-website) Deutsch ist, und sonst auf Englisch.
+Die Seiten sind in der [Sprache geschrieben, die du gewählt hast](#die-sprache-wählen).
 
-Die Beispiel-Website wird nur angelegt, solange die Installation noch gar keine Einträge hat, kein Menü namens `main` oder `footer` und noch die Sammlung **Seiten**, mit der sie ausgeliefert wurde. Später lässt sie sich nicht mehr in eine Installation laden.
+Die Beispiel-Website wird nur angelegt, solange die Installation noch gar keine Einträge hat und noch die Sammlung **Seiten**, mit der sie ausgeliefert wurde. Ein Menü namens `main` oder `footer`, das von einer früheren Datenbank übrig ist und deshalb nur zu Einträgen führt, die es nicht mehr gibt, wird ersetzt; eines, das zu einer Adresse oder zur Liste einer Sammlung führt, bleibt, wie es ist. Später lässt sie sich nicht mehr in eine Installation laden.
 
 ## ferrotta starten
 

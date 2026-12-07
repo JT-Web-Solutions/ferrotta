@@ -42,7 +42,7 @@ A website's address is what the addresses of all its pages start with:
 
 ### Change the default website
 
-Select **Settings**, then **Websites**, then the website marked **Default**. You can change its name and its language. Until you do, its language comes from `SITE_LOCALE` in `.env` and its name from `APP_NAME`.
+Select **Settings**, then **Websites**, then the website marked **Default**. You can change its name and its language. Until you do, its language is the one [chosen during installation](installation.md#choose-the-language), or `SITE_LOCALE` in `.env` where none was chosen, and its name comes from `APP_NAME`.
 
 ## Switch between websites
 

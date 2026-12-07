@@ -23,7 +23,7 @@ async fn collections_are_listed_with_their_entry_counts(app: Application) -> lar
 
     app.get("/admin/collections")
         .acting_as(&user)
-        .header("accept-language", "de")
+        .with_session(json!({ "locale": "de" }))
         .await
         .assert_inertia()
         .component("Admin/Collections/Index")
@@ -42,7 +42,7 @@ async fn fields_are_described_in_the_admins_language(app: Application) -> larave
 
     app.get("/admin/collections/articles/entries/create")
         .acting_as(&user)
-        .header("accept-language", "de")
+        .with_session(json!({ "locale": "de" }))
         .await
         .assert_inertia()
         .component("Admin/Entries/Create")

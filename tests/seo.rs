@@ -279,7 +279,7 @@ async fn the_set_for_search_engines_brings_fields_the_site_writes_out(app: Appli
     // The built-in fields follow the set's own, named in the admin's language.
     app.get("/admin/globals/seo/edit")
         .acting_as(&admin)
-        .header("accept-language", "de")
+        .with_session(json!({ "locale": "de" }))
         .await
         .assert_inertia()
         .equals("set.tabs.0.fields.0.handle", "site_name")

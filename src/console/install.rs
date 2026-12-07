@@ -3,6 +3,7 @@ use laravel::model::create;
 use laravel::process;
 
 use crate::models::{Entry, User};
+use crate::settings::Settings;
 use crate::{roles, search, starter};
 
 /// Set up a fresh installation: the application key, the database, and the first administrator.
@@ -47,6 +48,13 @@ async fn install(console: &mut Console) -> laravel::Result<u8> {
         .await?;
 
         console.success(format!("User `{}` created.", name.trim()));
+
+        let language = console
+            .choice("Language of the admin and the website", ["English", "Deutsch"])
+            .default("English")
+            .await?;
+
+        Settings::use_language(if language == "Deutsch" { "de" } else { "en" }).await?;
     }
 
     if !Entry::query().exists().await?
@@ -54,9 +62,12 @@ async fn install(console: &mut Console) -> laravel::Result<u8> {
             .confirm("Start with a small example website? It has a few pages and two menus you can change or delete.")
             .default(false)
             .await?
-        && starter::create().await?
     {
-        console.success("Example website created.");
+        if starter::create().await? {
+            console.success("Example website created.");
+        } else {
+            console.warn("The example website wasn't created, because there is no `pages` collection.");
+        }
     }
 
     search::rebuild().await?;

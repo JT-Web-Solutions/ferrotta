@@ -1202,6 +1202,8 @@
     "setup.description": "This installation has no users yet. Create the administrator who signs in first.",
     "setup.example_website": "Start with a small example website",
     "setup.example_website_hint": "A few pages and two menus that show how a site is put together. You can change or delete all of it.",
+    "setup.language": "Language",
+    "setup.language_hint": "The admin is shown in it until someone chooses their own, and the website is written in it.",
     "setup.password": "Password",
     "setup.password_confirmation": "Confirm password",
     "setup.submit": "Create user and sign in",

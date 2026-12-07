@@ -65,7 +65,7 @@ Laravel Cloud lässt dann den Worker von ferrotta laufen und startet ihn nach je
 
 ## Den ersten Benutzer anlegen
 
-Eine Installation ohne Benutzer zeigt statt der Anmeldeseite **Ersten Benutzer anlegen**. Gib einen Namen, eine E-Mail-Adresse und zweimal ein Passwort ein und wähle **Benutzer anlegen und anmelden**. Von da an bist du der Administrator, und die Seite ist verschwunden. Lass **Mit einer kleinen Beispiel-Website starten** eingeschaltet, um mit [ein paar Beispielseiten und zwei Menüs](installation.md#mit-einer-beispiel-website-starten) zu beginnen statt mit einer leeren Website.
+Eine Installation ohne Benutzer zeigt statt der Anmeldeseite **Ersten Benutzer anlegen**. Gib einen Namen, eine E-Mail-Adresse und zweimal ein Passwort ein, wähle die [Sprache](installation.md#die-sprache-wählen) und wähle **Benutzer anlegen und anmelden**. Von da an bist du der Administrator, und die Seite ist verschwunden. Lass **Mit einer kleinen Beispiel-Website starten** eingeschaltet, um mit [ein paar Beispielseiten und zwei Menüs](installation.md#mit-einer-beispiel-website-starten) zu beginnen statt mit einer leeren Website.
 
 Mach das gleich nach dem ersten Deployment: Bis dahin kann diesen Benutzer anlegen, wer `/admin` als Erster öffnet.
 

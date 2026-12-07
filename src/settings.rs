@@ -4,6 +4,8 @@ use laravel::storage;
 use serde::{Deserialize, Serialize};
 
 use crate::content_files;
+use crate::locale;
+use crate::websites::Website;
 
 /// The sign-in page shows the logo to people who aren't signed in, so it has to be public.
 pub const LOGO_DISK: &str = "public";
@@ -17,6 +19,10 @@ pub struct Settings {
     /// Where the uploaded logo is kept on the public disk. Without one, the admin shows its name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub logo: Option<String>,
+    /// The language the installation was set up in. The admin is shown in it until someone
+    /// chooses their own.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub language: Option<String>,
 }
 
 /// Who may read the site's content through the API.
@@ -77,6 +83,39 @@ impl Settings {
 }
 
 impl Settings {
+    /// The installation's language, for what can't wait for the settings to be read.
+    pub fn language_now() -> Option<&'static str> {
+        let yaml = content_files::read_now(FILE)?;
+        let settings: Self = serde_norway::from_str(&yaml).ok()?;
+
+        locale::supported(settings.language.as_deref()?)
+    }
+
+    /// Makes a language the installation's own: the admin's, and the default website's.
+    pub async fn use_language(language: &str) -> laravel::Result<()> {
+        let mut settings = Self::load().await?;
+        // English needs no line of its own, so an installation in English keeps its file as it is.
+        let chosen = locale::supported(language)
+            .filter(|language| *language != locale::DEFAULT)
+            .map(str::to_owned);
+
+        if settings.language != chosen {
+            settings.language = chosen;
+            settings.save().await?;
+        }
+
+        let mut websites = Website::all().await?;
+
+        if let Some(default) = websites.first_mut()
+            && default.lang != language
+        {
+            default.lang = language.to_owned();
+            Website::save_all(&websites).await?;
+        }
+
+        Ok(())
+    }
+
     /// The address of the logo, for the sign-in page and the admin's sidebar.
     pub async fn logo_url(&self) -> laravel::Result<Option<String>> {
         match &self.logo {

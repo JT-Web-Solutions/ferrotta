@@ -4,12 +4,13 @@ import { FormField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import GuestLayout from '@/layouts/guest-layout';
 import { useTranslation } from '@/lib/i18n';
 
 /** Shown instead of the sign-in page while the installation has no user at all. */
 export default function Setup() {
-    const { t } = useTranslation();
+    const { locale, t } = useTranslation();
 
     return (
         <GuestLayout title={t('setup.title')} description={t('setup.description')}>
@@ -53,6 +54,15 @@ export default function Setup() {
                             required
                             error={errors.password_confirmation}
                         />
+
+                        <div className="flex flex-col gap-1.5">
+                            <Label htmlFor="language">{t('setup.language')}</Label>
+                            <NativeSelect id="language" name="language" defaultValue={locale} className="w-full">
+                                <NativeSelectOption value="en">English</NativeSelectOption>
+                                <NativeSelectOption value="de">Deutsch</NativeSelectOption>
+                            </NativeSelect>
+                            <p className="text-sm text-muted-foreground">{t('setup.language_hint')}</p>
+                        </div>
 
                         <div className="flex flex-col gap-1.5">
                             <Label className="font-normal">

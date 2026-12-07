@@ -67,7 +67,7 @@ async fn a_global_set_is_created_given_fields_and_filled(app: Application) -> la
 
     app.get("/admin/globals/company/edit")
         .acting_as(&user)
-        .header("accept-language", "de")
+        .with_session(json!({ "locale": "de" }))
         .await
         .assert_inertia()
         .component("Admin/Globals/Edit")

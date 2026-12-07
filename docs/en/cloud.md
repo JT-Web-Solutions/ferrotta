@@ -65,7 +65,7 @@ Laravel Cloud then runs ferrotta's worker and restarts it after every deployment
 
 ## Create your first user
 
-An installation without users shows **Create the first user** instead of the sign-in page. Enter a name, an email address, and a password twice, and select **Create user and sign in**. You're the administrator from then on, and the page is gone. Leave **Start with a small example website** turned on to begin with [a few example pages and two menus](installation.md#start-with-an-example-website) rather than an empty site.
+An installation without users shows **Create the first user** instead of the sign-in page. Enter a name, an email address, and a password twice, choose the [language](installation.md#choose-the-language), and select **Create user and sign in**. You're the administrator from then on, and the page is gone. Leave **Start with a small example website** turned on to begin with [a few example pages and two menus](installation.md#start-with-an-example-website) rather than an empty site.
 
 Do this right after the first deployment: until then, whoever opens `/admin` first can create that user.
 

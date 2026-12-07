@@ -2,12 +2,13 @@ use app::mail::ResetPassword;
 use app::models::User;
 use laravel::mail;
 use laravel::testing::prelude::*;
+use serde_json::json;
 
 async fn request_reset_link(app: &Application, user: &User, language: &str) -> ResetPassword {
     let mail = mail::fake();
 
     app.post("/admin/forgot-password")
-        .header("accept-language", language)
+        .with_session(json!({ "locale": language }))
         .form([("email", user.email.as_str())])
         .await
         .assert_redirect()

@@ -42,7 +42,7 @@ Die Adresse einer Website ist das, womit die Adressen all ihrer Seiten beginnen:
 
 ### Die Standard-Website ändern
 
-Wähle **Einstellungen**, dann **Websites**, dann die mit **Standard** markierte Website. Du kannst ihren Namen und ihre Sprache ändern. Bis dahin kommt ihre Sprache aus `SITE_LOCALE` in `.env` und ihr Name aus `APP_NAME`.
+Wähle **Einstellungen**, dann **Websites**, dann die mit **Standard** markierte Website. Du kannst ihren Namen und ihre Sprache ändern. Bis dahin ist ihre Sprache die [bei der Installation gewählte](installation.md#die-sprache-wählen), oder `SITE_LOCALE` in `.env`, wenn dort keine gewählt wurde, und ihr Name kommt aus `APP_NAME`.
 
 ## Zwischen Websites wechseln
 

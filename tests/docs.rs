@@ -1,5 +1,6 @@
 use app::models::User;
 use laravel::testing::prelude::*;
+use serde_json::json;
 
 #[laravel::test]
 async fn the_documentation_is_available_in_the_admin(app: Application) -> laravel::Result<()> {
@@ -29,7 +30,7 @@ async fn the_documentation_follows_the_admins_language(app: Application) -> lara
 
     app.get("/admin/docs/entries")
         .acting_as(&user)
-        .header("accept-language", "de")
+        .with_session(json!({ "locale": "de" }))
         .await
         .assert_ok()
         .assert_json_path("locale", "de")
@@ -37,7 +38,7 @@ async fn the_documentation_follows_the_admins_language(app: Application) -> lara
 
     app.get("/admin/docs/entries")
         .acting_as(&user)
-        .header("accept-language", "fr")
+        .with_session(json!({ "locale": "fr" }))
         .await
         .assert_ok()
         .assert_json_path("locale", "en")
@@ -79,7 +80,7 @@ async fn the_documentation_can_be_searched(app: Application) -> laravel::Result<
 
     app.get("/admin/docs?search=Fokuspunkt")
         .acting_as(&user)
-        .header("accept-language", "de")
+        .with_session(json!({ "locale": "de" }))
         .await
         .assert_ok()
         .assert_json_path("0.page", "assets");

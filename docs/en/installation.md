@@ -37,19 +37,31 @@ To run ferrotta without Rust and Node.js, use its [Docker image or a ready-made 
 
 ## Create your first user
 
-ferrotta has no sign-up page, so nobody can register themselves. `ferrotta:install` creates the first user, an administrator, and asks three questions:
+ferrotta has no sign-up page, so nobody can register themselves. `ferrotta:install` creates the first user, an administrator, and asks four questions:
 
 | Question | What to enter |
 | --- | --- |
 | Name | The name shown in the admin, such as `Ada Lovelace` |
 | Email address | The address the user signs in with |
 | Password | The user's password. Nothing appears on screen while you type |
+| Language of the admin and the website | `English` or `Deutsch`; see [Choose the language](#choose-the-language) |
 
 When it prints `ferrotta is installed.`, the user can sign in. To add more people later, see [Users](users.md).
 
-An installation that has no user yet also asks for one in the browser: instead of the sign-in page, `/admin` shows **Create the first user**, with fields for the name, the email address, and the password. Whoever fills it in first becomes the administrator, so don't leave a new installation reachable without a user.
+An installation that has no user yet also asks for one in the browser: instead of the sign-in page, `/admin` shows **Create the first user**, with fields for the name, the email address, the password, and the language. Whoever fills it in first becomes the administrator, so don't leave a new installation reachable without a user.
 
 You may run `ferrotta:install` again at any time. It brings the database up to date and leaves everything else as it is: an installation that has users gets no new one, and one that has entries isn't offered the example website. To create another administrator from the terminal, run `cargo run -- user:create`.
+
+## Choose the language
+
+Together with the first user, you choose the language of the installation: English or German. In the browser, that's the **Language** field of **Create the first user**; `ferrotta:install` asks for it after the password. Without a choice, it's English.
+
+The language decides two things:
+
+- **The admin.** Everyone sees the admin in this language until they [choose their own](admin.md#change-the-language). The language of someone's browser plays no part.
+- **The website.** It becomes the language of your [website](websites.md), and the example website below is written in it.
+
+The admin's own language can't be changed in the admin later; each person chooses theirs instead. To change it for everyone, set `language` to `en` or `de` in `content/settings.yaml`. The website's language is changed under **Settings** › **Websites**.
 
 ## Start with an example website
 
@@ -58,9 +70,9 @@ A fresh installation can start with a small example website instead of an empty 
 - On **Create the first user** in the browser, leave **Start with a small example website** turned on.
 - `ferrotta:install` asks `Start with a small example website?` after it created the user. Answer `yes`.
 
-The pages are written in German when the [language of the site](site.md#the-sites-language) is German, and in English otherwise.
+The pages are written in the [language you chose](#choose-the-language).
 
-The example website is only created while the installation has no entries at all, no menu named `main` or `footer`, and still has the **Pages** collection it came with. It can't be loaded into an installation later.
+The example website is only created while the installation has no entries at all and still has the **Pages** collection it came with. A menu named `main` or `footer` that's left from an earlier database, and so only leads to entries that are gone, is replaced; one that leads to an address or a collection's list is kept as it is. It can't be loaded into an installation later.
 
 ## Start ferrotta
 

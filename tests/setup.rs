@@ -3,6 +3,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use app::models::{Entry, User};
 use app::navigation::Navigation;
+use app::settings::Settings;
+use app::websites::Website;
 use laravel::testing::prelude::*;
 use serde_json::json;
 
@@ -31,7 +33,12 @@ fn fresh_installation() -> Application {
 }
 
 fn first_user(example_website: bool) -> serde_json::Value {
+    first_user_in("en", example_website)
+}
+
+fn first_user_in(language: &str, example_website: bool) -> serde_json::Value {
     json!({
+        "language": language,
         "name": "Ada Lovelace",
         "email": "ada@example.com",
         "password": "correct horse battery",
@@ -91,6 +98,71 @@ async fn the_first_user_can_start_with_an_example_website(app: Application) -> l
         .assert_see("href=\"/about\"")
         .assert_see("href=\"/imprint\"");
     app.get("/privacy").await.assert_ok().assert_see("Privacy");
+
+    Ok(())
+}
+
+#[laravel::test(app = fresh_installation)]
+async fn the_chosen_language_is_the_admins_and_the_websites(app: Application) -> laravel::Result<()> {
+    app.get("/admin/setup").await.assert_inertia().equals("locale", "en");
+
+    app.post("/admin/setup")
+        .json(first_user_in("de", true))
+        .await
+        .assert_redirect_to("/admin");
+
+    assert_eq!(Settings::load().await?.language.as_deref(), Some("de"));
+    assert_eq!(Website::all().await?[0].lang, "de");
+
+    // Someone who never chose a language gets the installation's, whatever their browser says.
+    app.get("/admin/login")
+        .header("accept-language", "en")
+        .await
+        .assert_inertia()
+        .equals("locale", "de");
+
+    app.get("/").await.assert_ok().assert_see("Es läuft.");
+    app.get("/impressum").await.assert_ok();
+
+    Ok(())
+}
+
+#[laravel::test(app = fresh_installation)]
+async fn an_unknown_language_is_refused(app: Application) -> laravel::Result<()> {
+    app.post("/admin/setup")
+        .json(first_user_in("fr", false))
+        .header("x-inertia", "true")
+        .await
+        .assert_invalid(&["language"]);
+
+    assert!(!User::query().exists().await?);
+
+    Ok(())
+}
+
+#[laravel::test(app = fresh_installation)]
+async fn menus_left_from_an_earlier_database_make_way(app: Application) -> laravel::Result<()> {
+    let save = |handle: &'static str, items: &'static str| async move {
+        Navigation::parse(handle, &format!("title: Old\nitems:\n{items}"))
+            .map_err(laravel::Error::msg)?
+            .save()
+            .await
+    };
+
+    save("main", "- entry: 149\n- entry: 139\n").await?;
+    save("footer", "- url: /contact\n  title: Contact\n").await?;
+
+    app.post("/admin/setup")
+        .json(first_user(true))
+        .await
+        .assert_redirect_to("/admin");
+
+    app.get("/").await.assert_ok().assert_see("href=\"/about\"");
+
+    // A menu that leads somewhere of its own is somebody's work.
+    let footer = Navigation::find("footer").await?.expect("the footer");
+
+    assert_eq!(footer.items[0].url.as_deref(), Some("/contact"));
 
     Ok(())
 }

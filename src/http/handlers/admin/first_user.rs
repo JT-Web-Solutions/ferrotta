@@ -6,7 +6,8 @@ use laravel::prelude::*;
 
 use crate::http::handlers::admin::session;
 use crate::models::User;
-use crate::{roles, starter};
+use crate::settings::Settings;
+use crate::{locale, roles, starter};
 
 #[laravel::input]
 #[validate(anyone)]
@@ -22,6 +23,9 @@ pub struct FirstUser {
         confirmed.message("validation.confirmed")
     )]
     password: Password,
+    /// The language of the admin and of the website, which is English when none is chosen.
+    #[validate(one_of("en", "de"))]
+    language: Option<String>,
     /// Whether the installation starts with the small example website.
     #[serde(default)]
     example_website: bool,
@@ -50,6 +54,8 @@ pub async fn store(auth: Auth<User>, form: Valid<FirstUser>) -> laravel::Result<
         password: &form.password,
     })
     .await?;
+
+    Settings::use_language(form.language.as_deref().unwrap_or(locale::DEFAULT)).await?;
 
     if form.example_website {
         starter::create().await?;

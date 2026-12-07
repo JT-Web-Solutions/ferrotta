@@ -1202,6 +1202,8 @@
     "setup.description": "Diese Installation hat noch keine Benutzer. Lege den Administrator an, der sich als Erster anmeldet.",
     "setup.example_website": "Mit einer kleinen Beispiel-Website starten",
     "setup.example_website_hint": "Ein paar Seiten und zwei Menüs, die zeigen, wie eine Website aufgebaut ist. Du kannst alles ändern oder löschen.",
+    "setup.language": "Sprache",
+    "setup.language_hint": "In ihr wird der Admin gezeigt, bis jemand seine eigene wählt, und in ihr ist die Website geschrieben.",
     "setup.password": "Passwort",
     "setup.password_confirmation": "Passwort bestätigen",
     "setup.submit": "Benutzer anlegen und anmelden",

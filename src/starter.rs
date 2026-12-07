@@ -56,7 +56,7 @@ struct Menu {
 }
 
 /// Creates the example website on the default website, and says whether it did. An installation
-/// that has entries already, a menu of the same name, or no `pages` collection is left as it is.
+/// that has entries already or no `pages` collection is left as it is.
 pub async fn create() -> laravel::Result<bool> {
     let starter: Starter = serde_norway::from_str(include_str!("../resources/starter.yaml"))
         .map_err(|problem| laravel::Error::msg(format!("the example website: {problem}")))?;
@@ -67,12 +67,6 @@ pub async fn create() -> laravel::Result<bool> {
 
     if Entry::query().exists().await? {
         return Ok(false);
-    }
-
-    for menu in &starter.menus {
-        if Navigation::find(&menu.handle).await?.is_some() {
-            return Ok(false);
-        }
     }
 
     let Some(website) = Website::all().await?.into_iter().next() else {
@@ -113,6 +107,14 @@ pub async fn create() -> laravel::Result<bool> {
     }
 
     for menu in starter.menus {
+        // A menu left from an earlier database leads to entries that are gone, and makes way.
+        // One that leads anywhere else is somebody's work and stays.
+        if let Some(existing) = Navigation::find(&menu.handle).await?
+            && !leads_only_to_entries(&existing)
+        {
+            continue;
+        }
+
         let items = menu
             .pages
             .iter()
@@ -138,6 +140,14 @@ pub async fn create() -> laravel::Result<bool> {
     pages::clear().await?;
 
     Ok(true)
+}
+
+fn leads_only_to_entries(menu: &Navigation) -> bool {
+    std::iter::once(&menu.items)
+        .chain(menu.websites.values())
+        .flatten()
+        .flat_map(|item| std::iter::once(item).chain(&item.children))
+        .all(|item| item.entry.is_some())
 }
 
 /// A value with every `@page:about` in it replaced by the id of that page's entry.

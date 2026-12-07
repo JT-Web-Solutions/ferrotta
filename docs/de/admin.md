@@ -109,7 +109,7 @@ Den Admin gibt es auf Englisch und Deutsch.
 
 Die Seite wechselt sofort, und deine Wahl bleibt auch nach dem Abmelden erhalten. Du kannst die Sprache auch schon auf der Anmeldeseite ändern, bevor du dich anmeldest.
 
-Solange du selbst keine Sprache gewählt hast, verwendet ferrotta die Sprache deines Browsers, wenn sie Englisch oder Deutsch ist, und sonst Englisch.
+Solange du selbst keine Sprache gewählt hast, ist der Admin in der Sprache, in der die [Installation eingerichtet wurde](installation.md#die-sprache-wählen): Englisch, wenn damals nicht Deutsch gewählt wurde.
 
 > [!NOTE]
 > Deine Wahl merkt sich der Browser, in dem du sie getroffen hast, nicht dein Konto. Auf einem anderen Gerät oder in einem anderen Browser wählst du sie noch einmal.

@@ -109,7 +109,7 @@ The admin is available in English and German.
 
 The page switches right away, and your choice is kept after you sign out. You can also change the language on the sign-in page, before signing in.
 
-Until you choose a language yourself, ferrotta uses your browser's language if it's English or German, and English otherwise.
+Until you choose a language yourself, the admin is in the language the [installation was set up in](installation.md#choose-the-language), which is English unless German was chosen then.
 
 > [!NOTE]
 > Your choice is remembered by the browser you made it in, not by your account. On another device or browser, choose it once more.

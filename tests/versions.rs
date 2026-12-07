@@ -227,7 +227,7 @@ async fn an_entry_passes_every_step_of_its_workflow_before_it_is_published(app: 
 
     app.get(format!("{address}/edit"))
         .acting_as(&editor)
-        .header("accept-language", "de")
+        .with_session(json!({ "locale": "de" }))
         .await
         .assert_inertia()
         .equals("versions.review.step", 0)
@@ -381,7 +381,7 @@ async fn workflows_are_laid_out_in_the_admin(app: Application) -> laravel::Resul
     app.get("/admin/workflows").acting_as(&writer).await.assert_forbidden();
     app.get("/admin/workflows")
         .acting_as(&admin)
-        .header("accept-language", "de")
+        .with_session(json!({ "locale": "de" }))
         .await
         .assert_inertia()
         .component("Admin/Workflows/Index")

@@ -152,7 +152,7 @@
                     {% for image in block.images %}
                         {% set caption = block.captions[loop.index0] if block.captions and loop.index0 < block.captions|length else image.alt %}
                         {% set parts = caption|split(": ", 1) %}
-                        <li>
+                        <li role="presentation">
                             <button class="tour-step" type="button" role="tab" aria-selected="{{ 'true' if loop.first else 'false' }}" data-tour-step>
                                 <b>{{ loop.index }}</b>
                                 {% if parts|length > 1 %}<strong class="block font-heading text-lg font-bold">{{ parts[0] }}</strong><span class="mt-1 block text-[0.95rem]">{{ parts[1] }}</span>{% else %}<span>{{ caption }}</span>{% endif %}

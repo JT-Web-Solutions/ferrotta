@@ -52,6 +52,16 @@ Aus dem Terminal:
 cargo run -- pages:warm
 ```
 
+### Sehen, was der Cache enthält
+
+Unter den Schaltflächen zeigt **Was der Cache enthält**:
+
+- **Seiten**: wie viele Seiten der Website gerade gespeichert sind, von allen, die sie hat. Auf einer großen Website dauert das Zählen einen Moment, deshalb erscheint die Zahl kurz nach der Seite.
+- **Vorwärmen**: solange ein Vorwärmen auf den Queue-Worker wartet oder läuft, wie weit es ist, alle paar Sekunden aktualisiert; danach, wann das letzte fertig wurde, wie viele Seiten es gespeichert hat und wie lange es gedauert hat. **Cache vorwärmen** lässt sich erst wieder auswählen, wenn ein Vorwärmen fertig ist.
+- **Bilder**: wie viele verkleinerte Kopien von Bildern gespeichert sind, und von wie vielen Bildern. Sie gehören nicht zum Seiten-Cache: Eine Kopie entsteht, wenn ein Browser sie zum ersten Mal anfragt, und bleibt danach erhalten. Das Leeren des Seiten-Caches lässt sie also stehen. Wo sie liegen, steht unter [Kleinere und zugeschnittene Bilder](site.md#kleinere-und-zugeschnittene-bilder).
+
+Ein Vorwärmen, das länger als eine Stunde wartet, weil kein Queue-Worker läuft, wird nicht mehr angezeigt.
+
 ### Was behalten wird
 
 - Die Seiten veröffentlichter Einträge und die Übersichtsseiten von Sammlungen.

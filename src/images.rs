@@ -8,6 +8,7 @@ use image::codecs::avif::AvifEncoder;
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::FilterType;
 use image::{DynamicImage, ImageFormat, ImageReader, Limits};
+use laravel::stream::TryStreamExt;
 use laravel::view::minijinja::value::{Kwargs, Value};
 use laravel::view::minijinja::{Error, ErrorKind};
 use sha2::Sha256;
@@ -734,9 +735,32 @@ pub fn carries(text: &str, given: &str) -> bool {
     })
 }
 
+/// The smaller copies of pictures kept on [`DISK`].
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct Kept {
+    pub variants: usize,
+    pub pictures: usize,
+}
+
+/// Counts the smaller copies kept so far, and the pictures they were made from.
+pub async fn kept() -> laravel::Result<Kept> {
+    let files: Vec<String> = laravel::storage::disk(DISK)?.all_files(FOLDER).try_collect().await?;
+    let pictures: std::collections::HashSet<&str> = files
+        .iter()
+        .filter_map(|file| file.strip_prefix(FOLDER)?.trim_start_matches('/').split('/').next())
+        .collect();
+
+    Ok(Kept {
+        variants: files.len(),
+        pictures: pictures.len(),
+    })
+}
+
+const FOLDER: &str = "asset-variants";
+
 /// Where the variants of an asset are kept on [`DISK`].
 pub fn folder(asset: i64) -> String {
-    format!("asset-variants/{asset}")
+    format!("{FOLDER}/{asset}")
 }
 
 fn signature(asset: i64, name: &str) -> laravel::Result<String> {

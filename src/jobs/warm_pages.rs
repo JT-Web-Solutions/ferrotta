@@ -15,7 +15,7 @@ impl WarmPages {
     pub async fn handle(self) -> laravel::Result<()> {
         // The cache may have been turned off while the job waited.
         if !Settings::load().await?.cache.enabled {
-            return Ok(());
+            return pages::forget_warming().await;
         }
 
         pages::clear().await?;

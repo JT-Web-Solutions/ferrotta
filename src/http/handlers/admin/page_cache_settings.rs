@@ -2,6 +2,7 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::validation::InvalidInput;
 
+use crate::images;
 use crate::pages;
 use crate::settings::{PageCache, Settings};
 
@@ -19,6 +20,11 @@ pub async fn edit() -> laravel::Result<Page> {
         props! {
             cache => Settings::load().await?.cache,
             max_minutes => PageCache::MAX_MINUTES,
+            warming => pages::warming().await?,
+            warmed => pages::warmed().await?,
+            // Counting looks at every page of the site, so it mustn't hold up the page.
+            stored => inertia::defer(async move || pages::stored().await),
+            variants => inertia::defer(async move || images::kept().await),
         },
     ))
 }

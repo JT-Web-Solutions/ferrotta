@@ -3,6 +3,7 @@
 
 use laravel::cache;
 use laravel::prelude::*;
+use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
@@ -23,6 +24,15 @@ const PER_PAGE: u64 = 10;
 /// Counts how often the cache was cleared. Pages are stored under the count they were drawn at,
 /// so raising it leaves every stored page behind at once.
 const GENERATION: &str = "site-pages:generation";
+
+/// How far a warming that's waiting or under way has got.
+const WARMING: &str = "site-pages:warming";
+
+/// What the last warming that finished stored.
+const WARMED: &str = "site-pages:warmed";
+
+/// How many pages a warming draws before it says again how far it got.
+const PROGRESS_EVERY: usize = 25;
 
 /// Where a website's search lives, unless a page of its own is at that address.
 pub const SEARCH: &str = "/search";
@@ -188,20 +198,133 @@ pub async fn clear() -> laravel::Result<()> {
     Ok(())
 }
 
-/// Draws every page the site has and stores it, and says how many there were.
-pub async fn warm() -> laravel::Result<usize> {
-    let settings = Settings::load().await?.cache;
-    let mut drawn = 0;
+/// A warming that's waiting for the queue or under way. `total` is 0 until the queue starts it.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Warming {
+    pub done: usize,
+    pub total: usize,
+    /// When it was asked for, in seconds since 1970.
+    pub since: i64,
+}
+
+/// What the last warming that finished did.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Warmed {
+    pub pages: usize,
+    /// When it finished, in seconds since 1970.
+    pub at: i64,
+    pub seconds: i64,
+}
+
+/// How many of the pages the site has are in the cache right now.
+#[derive(Clone, Debug, Serialize)]
+pub struct Stored {
+    pub pages: usize,
+    pub of: usize,
+}
+
+/// Notes that a warming was handed to the queue, so the admin can show it waiting.
+pub async fn queue_warming() -> laravel::Result<()> {
+    let waiting = Warming {
+        done: 0,
+        total: 0,
+        since: laravel::now().timestamp().as_second(),
+    };
+
+    // A worker that never comes leaves no note behind for longer than a warming may take.
+    cache::put(WARMING, waiting, 1.hours()).await?;
+
+    Ok(())
+}
+
+/// Forgets a warming that was asked for but won't run.
+pub async fn forget_warming() -> laravel::Result<()> {
+    cache::forget(WARMING).await?;
+
+    Ok(())
+}
+
+/// The warming that's waiting or under way, if there is one.
+pub async fn warming() -> laravel::Result<Option<Warming>> {
+    cache::get(WARMING).await
+}
+
+/// The last warming that finished, if there was one.
+pub async fn warmed() -> laravel::Result<Option<Warmed>> {
+    cache::get(WARMED).await
+}
+
+/// Counts the pages of the site the cache holds.
+pub async fn stored() -> laravel::Result<Stored> {
+    let generation = generation().await?;
+    let mut stored = Stored { pages: 0, of: 0 };
 
     for website in Website::all().await? {
         for (path, page) in addresses(&website).await? {
-            if let Some(Drawn { html, .. }) = draw_on(&website, &path, page).await? {
-                let key = key(&website, &path, page).await?;
+            stored.of += 1;
 
-                cache::put(&key, html, i64::from(settings.minutes).minutes()).await?;
-                drawn += 1;
+            if cache::has(&key_in(generation, &website, &path, page)).await? {
+                stored.pages += 1;
             }
         }
+    }
+
+    Ok(stored)
+}
+
+/// Draws every page the site has and stores it, and says how many there were.
+pub async fn warm() -> laravel::Result<usize> {
+    let since = match warming().await? {
+        Some(warming) => warming.since,
+        None => laravel::now().timestamp().as_second(),
+    };
+    let drawn = warm_all(since).await;
+
+    cache::forget(WARMING).await?;
+
+    let drawn = drawn?;
+    let now = laravel::now().timestamp().as_second();
+    let warmed = Warmed {
+        pages: drawn,
+        at: now,
+        seconds: now - since,
+    };
+
+    cache::put(WARMED, warmed, 3650.days()).await?;
+
+    Ok(drawn)
+}
+
+async fn warm_all(since: i64) -> laravel::Result<usize> {
+    let settings = Settings::load().await?.cache;
+    let mut addresses = Vec::new();
+
+    for website in Website::all().await? {
+        for (path, page) in self::addresses(&website).await? {
+            addresses.push((website.clone(), path, page));
+        }
+    }
+
+    let mut progress = Warming {
+        done: 0,
+        total: addresses.len(),
+        since,
+    };
+    let mut drawn = 0;
+
+    for (website, path, page) in &addresses {
+        if progress.done.is_multiple_of(PROGRESS_EVERY) {
+            cache::put(WARMING, &progress, 1.hours()).await?;
+        }
+
+        if let Some(Drawn { html, .. }) = draw_on(website, path, *page).await? {
+            let key = key(website, path, *page).await?;
+
+            cache::put(&key, html, i64::from(settings.minutes).minutes()).await?;
+            drawn += 1;
+        }
+
+        progress.done += 1;
     }
 
     Ok(drawn)
@@ -219,8 +342,28 @@ async fn addresses(website: &Website) -> laravel::Result<Vec<(String, u64)>> {
 
         addresses.push((list.to_owned(), 1));
 
+        // Each term's pages depend on how many entries hold it, so the entries are read once
+        // for all of the taxonomy's terms.
+        let mut tagged = Vec::new();
+
+        for collection in &collections {
+            let fields = taxonomy.fields_of(collection);
+
+            if !fields.is_empty() {
+                tagged.push((fields, published_on(collection, website).await?));
+            }
+        }
+
         for term in Term::query().filter(Term::taxonomy.eq(&taxonomy.handle)).get().await? {
-            let held = entries_with(&collections, &taxonomy, &term, website).await?.len() as u64;
+            let held = tagged
+                .iter()
+                .map(|(fields, entries)| {
+                    entries
+                        .iter()
+                        .filter(|entry| fields.iter().any(|field| lists::holds(entry.data.get(*field), term.id)))
+                        .count()
+                })
+                .sum::<usize>() as u64;
             let pages = held.div_ceil(PER_PAGE).max(1);
 
             addresses.extend(
@@ -253,16 +396,23 @@ async fn addresses(website: &Website) -> laravel::Result<Vec<(String, u64)>> {
 }
 
 async fn key(website: &Website, path: &str, page: u64) -> laravel::Result<String> {
-    let generation: u64 = cache::get(GENERATION).await?.unwrap_or_default();
+    Ok(key_in(generation().await?, website, path, page))
+}
+
+async fn generation() -> laravel::Result<u64> {
+    Ok(cache::get(GENERATION).await?.unwrap_or_default())
+}
+
+fn key_in(generation: u64, website: &Website, path: &str, page: u64) -> String {
     // Paths can be longer than a cache key may be, so the key holds their fingerprint.
     let fingerprint = Sha256::digest(normalized(path).as_bytes());
     let fingerprint: String = fingerprint.iter().map(|byte| format!("{byte:02x}")).collect();
 
-    Ok(format!(
+    format!(
         "site-pages:{generation}{}:{}:{page}:{fingerprint}",
         process(),
         website.handle
-    ))
+    )
 }
 
 /// While Vite's dev server runs, a page carries its tags and the ID of this process, and the
@@ -356,13 +506,7 @@ pub async fn entries_with(
             continue;
         }
 
-        let entries = Entry::query()
-            .filter(Entry::collection.eq(&collection.handle))
-            .filter(Entry::site.eq(&website.handle))
-            .filter(Entry::published.eq(true))
-            .get()
-            .await?;
-        let entries = Entry::inherited(entries).await?;
+        let entries = published_on(collection, website).await?;
 
         found.extend(
             entries
@@ -374,6 +518,18 @@ pub async fn entries_with(
     found.sort_by_key(|entry| std::cmp::Reverse((entry.publish_at, entry.id)));
 
     Ok(found)
+}
+
+/// The published entries of a collection on a website, with what they inherit.
+async fn published_on(collection: &Collection, website: &Website) -> laravel::Result<Vec<Entry>> {
+    let entries = Entry::query()
+        .filter(Entry::collection.eq(&collection.handle))
+        .filter(Entry::site.eq(&website.handle))
+        .filter(Entry::published.eq(true))
+        .get()
+        .await?;
+
+    Entry::inherited(entries).await
 }
 
 /// Draws one part of a term's page: the published entries that hold the term, newest first.

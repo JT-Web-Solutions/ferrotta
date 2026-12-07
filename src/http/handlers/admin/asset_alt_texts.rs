@@ -1,11 +1,11 @@
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
-use laravel::http::client;
 use laravel::prelude::*;
 use laravel::storage;
 use laravel::validation::InvalidInput;
 use serde_json::{Value, json};
 
+use crate::ai::{self, Problem};
 use crate::assets::Container;
 use crate::config::services::{Ai, Site};
 use crate::images::Format;
@@ -56,70 +56,31 @@ pub async fn store(Params(asset): Params<i64>) -> laravel::Result<Json<Value>> {
     }
 }
 
-/// Sends the picture to the service's chat API and reads the description from its answer.
+/// Sends the picture to the service and reads the description from its answer.
 async fn describe(ai: &Ai, picture: &[u8]) -> Result<String, &'static str> {
-    let language = match laravel::config().section::<Site>().locale.as_str() {
-        "de" => "German".to_owned(),
-        "en" => "English".to_owned(),
-        other => format!("the language with the code `{other}`"),
-    };
+    let language = ai::language(&laravel::config().section::<Site>().locale);
     let task = format!(
         "Describe this picture in {language} for visitors of a website who can't see it. \
          Write one sentence of at most 150 characters. Don't open with words like \"Picture of\". \
          Mention text that's visible in the picture if it matters. Answer with the description only."
     );
+    let messages = json!([{
+        "role": "user",
+        "content": [
+            { "type": "text", "text": task },
+            { "type": "image_url", "image_url": {
+                "url": format!("data:image/jpeg;base64,{}", STANDARD.encode(picture)),
+            } },
+        ],
+    }]);
 
-    // Only what every OpenAI-compatible service understands is sent, so that any of them answers.
-    let mut request = client::post(format!("{}/chat/completions", ai.url.trim().trim_end_matches('/')))
-        .timeout(ai.timeout.max(1).seconds())
-        .json(json!({
-            "model": ai.model.trim(),
-            "messages": [{
-                "role": "user",
-                "content": [
-                    { "type": "text", "text": task },
-                    { "type": "image_url", "image_url": {
-                        "url": format!("data:image/jpeg;base64,{}", STANDARD.encode(picture)),
-                    } },
-                ],
-            }],
-        }));
-
-    if let Some(key) = ai.key.as_deref().map(str::trim).filter(|key| !key.is_empty()) {
-        request = request.token(key);
-    }
-
-    let response = match request.await {
-        Ok(response) if response.successful() => response,
-        Ok(response) => {
-            tracing::warn!(status = %response.status(), answer = %response.text(), "The AI service turned the picture down");
-
-            return Err(match response.status().as_u16() {
-                401 | 403 => "assets.alt.suggest.unauthorized",
-                429 => "assets.alt.suggest.busy",
-                _ => "assets.alt.suggest.rejected",
-            });
-        }
-        Err(error) => {
-            tracing::warn!(%error, "The AI service couldn't be reached");
-
-            return Err("assets.alt.suggest.unreachable");
-        }
-    };
-
-    let answer: Value = response.json().map_err(|_| FAILED)?;
-    let content = &answer["choices"][0]["message"]["content"];
-
-    // Most services answer with text; some split it into parts.
-    let text = match content {
-        Value::String(text) => text.clone(),
-        Value::Array(parts) => parts
-            .iter()
-            .filter_map(|part| part["text"].as_str())
-            .collect::<Vec<_>>()
-            .join(" "),
-        _ => return Err(FAILED),
-    };
+    let text = ai::ask(ai, messages).await.map_err(|problem| match problem {
+        Problem::Unauthorized => "assets.alt.suggest.unauthorized",
+        Problem::Busy => "assets.alt.suggest.busy",
+        Problem::Rejected => "assets.alt.suggest.rejected",
+        Problem::Unreachable => "assets.alt.suggest.unreachable",
+        Problem::Empty => FAILED,
+    })?;
 
     tidy(&text).ok_or(FAILED)
 }

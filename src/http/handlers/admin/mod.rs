@@ -34,6 +34,7 @@ pub mod form_exports;
 pub mod form_submission_files;
 pub mod form_submissions;
 pub mod forms;
+pub mod generated_texts;
 pub mod global_blueprints;
 pub mod globals;
 pub mod license;

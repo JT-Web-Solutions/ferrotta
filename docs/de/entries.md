@@ -80,6 +80,23 @@ Ein Bild in einem Text ist eines deiner [Assets](assets.md). Deine Website holt 
 
 Steht der Cursor in einer Zelle, fügt das Menü **Tabelle** eine Zeile darüber oder darunter ein, eine Spalte links oder rechts, löscht die Zeile oder die Spalte, schaltet die Kopfzeile an oder aus und löscht die ganze Tabelle.
 
+### Einen Text von einem KI-Dienst schreiben lassen
+
+Ist ein KI-Dienst eingerichtet, haben Felder vom Typ **Text**, **Textbereich**, **Formatierter Text** und **Markdown** eine Schaltfläche mit Funken, **Text schreiben lassen**: neben dem Feld oder am Ende der Werkzeugleiste des Editors.
+
+1. Wähle die Schaltfläche. Ein Fenster öffnet sich.
+2. Beschreibe unter **Worum soll es gehen?** kurz, was du brauchst, etwa „Unsere Bäckerei backt jeden Morgen frisch, mit Mehl aus der Region“. Nenne die Fakten, die im Text stehen sollen, und Länge oder Ton, wenn sie wichtig sind.
+3. Wähle **Text schreiben**. Nach einigen Sekunden erscheint darunter der **Entwurf**.
+4. Lies den Entwurf. Für einen anderen änderst du bei Bedarf deine Beschreibung und wählst **Neu schreiben**.
+5. In einem leeren Feld wählst du **Übernehmen**. In einem Feld, das schon Text enthält, entscheidest du zwischen **Text im Feld ersetzen** und **An den Text im Feld anhängen**.
+6. Korrigiere den Text im Feld wie jeden anderen und speichere den Eintrag. Bis dahin wird nichts übernommen.
+
+Der Entwurf ist in der Sprache der [Website](websites.md) geschrieben, an der du gerade arbeitest, und im Format des Feldes: eine Zeile für ein Feld vom Typ **Text**, einfache Absätze für einen **Textbereich**, Überschriften, Listen und Hervorhebungen für **Formatierter Text** und **Markdown**. Neben deiner Beschreibung erfährt der Dienst den Titel des Eintrags und die Beschriftung des Feldes, damit der Text zur Seite passt. Was in den Feldern des Eintrags steht, erfährt er nicht.
+
+Ein KI-Dienst kann sich bei Fakten irren und erfindet, was man ihm nicht sagt. Prüfe deshalb Namen, Zahlen und Preise, bevor du veröffentlichst. Kommt kein Entwurf zustande, nennt eine Meldung im Fenster den Grund: Der Dienst hat den Schlüssel nicht akzeptiert, ist ausgelastet, hat die Anfrage abgelehnt oder nicht rechtzeitig geantwortet.
+
+Die Schaltfläche fehlt, solange kein Dienst eingerichtet ist, und für Personen, deren Rolle nur das Ansehen erlaubt; siehe [Den KI-Dienst einrichten](assets.md#den-ki-dienst-einrichten). Dieselbe Schaltfläche gibt es an den Feldern von [Globals](globals.md).
+
 ### Bilder
 
 Ein Feld vom Typ **Bild** enthält ein einzelnes Bild. Wähle **Bild hochladen** und suche eine JPEG-, PNG-, GIF-, BMP-, WebP- oder SVG-Datei mit bis zu 20 MB aus (deine Installation kann [eine andere Grenze](assets.md#die-maximale-upload-größe-ändern) festlegen), oder wähle **Aus Assets wählen**, um ein Bild zu nehmen, das du schon hochgeladen hast. Das Bild erscheint sofort, gehört aber erst zum Eintrag, wenn du speicherst. **Bild ersetzen** tauscht es gegen eine andere Datei aus, und **Bild entfernen** leert das Feld.

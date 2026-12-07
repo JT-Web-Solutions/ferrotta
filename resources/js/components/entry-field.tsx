@@ -27,6 +27,7 @@ import { MarkdownEditor } from '@/components/markdown-editor';
 import { RichtextEditor } from '@/components/richtext-editor';
 import { TableField } from '@/components/table-field';
 import { TermsPicker } from '@/components/terms-picker';
+import { TextGenerator } from '@/components/text-generator';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -137,6 +138,7 @@ export function EntryField({ field, path, value, errors, onChange }: Props) {
     const error = errors[path];
     const hint = field.instructions;
     const text = typeof value === 'string' ? value : typeof value === 'number' ? String(value) : '';
+    const [written, setWritten] = useState(0);
 
     if (field.type === 'section') {
         return (
@@ -178,7 +180,10 @@ export function EntryField({ field, path, value, errors, onChange }: Props) {
                 </div>
             )}
             {field.type === 'text' && (
-                <Input {...control} value={text} onChange={(event) => onChange(event.target.value)} />
+                <div className="flex gap-2">
+                    <Input {...control} value={text} onChange={(event) => onChange(event.target.value)} />
+                    <TextGenerator kind="text" field={field.label} current={text} onApply={onChange} />
+                </div>
             )}
             {field.type === 'date' && (
                 <Input
@@ -334,7 +339,10 @@ export function EntryField({ field, path, value, errors, onChange }: Props) {
                 />
             )}
             {field.type === 'textarea' && (
-                <Textarea {...control} value={text} onChange={(event) => onChange(event.target.value)} />
+                <div className="flex items-start gap-2">
+                    <Textarea {...control} value={text} onChange={(event) => onChange(event.target.value)} />
+                    <TextGenerator kind="textarea" field={field.label} current={text} onApply={onChange} />
+                </div>
             )}
             {field.type === 'number' && (
                 <Input
@@ -352,15 +360,32 @@ export function EntryField({ field, path, value, errors, onChange }: Props) {
                     invalid={error !== undefined}
                     describedBy={describedBy}
                     onChange={onChange}
+                    tools={
+                        <TextGenerator kind="markdown" field={field.label} current={text} onApply={onChange} toolbar />
+                    }
                 />
             )}
             {field.type === 'richtext' && (
                 <RichtextEditor
+                    // The editor reads its text once, so a text that's written for it starts it afresh.
+                    key={written}
                     id={id}
                     value={text}
                     invalid={error !== undefined}
                     describedBy={describedBy}
                     onChange={onChange}
+                    tools={
+                        <TextGenerator
+                            kind="richtext"
+                            field={field.label}
+                            current={text}
+                            onApply={(html) => {
+                                onChange(html);
+                                setWritten(written + 1);
+                            }}
+                            toolbar
+                        />
+                    }
                 />
             )}
             {(field.type === 'select' || field.type === 'form') && (

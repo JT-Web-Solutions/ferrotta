@@ -15,6 +15,7 @@
               - 'Einträge sofort oder zu einem Datum veröffentlichen'
               - 'CSV-Import mit bis zu 2.000 Zeilen pro Datei'
               - 'Listen durchsuchen, filtern und mehrere Einträge auf einmal ändern'
+              - 'Optional: Ein KI-Dienst schreibt den ersten Entwurf für Textfelder'
           body: |
               <h2>Erst die Struktur, dann der Inhalt</h2>
               <p>Jeder Eintrag bringt Titel, Slug und Veröffentlichungsstatus schon mit. Alles andere bestimmst du: Im Blueprint wählst du unter <strong>Feld hinzufügen</strong> einen Feldtyp, gibst ihm Label und Hinweistext und markierst ihn bei Bedarf als Pflichtfeld. Für Redakteure ändert sich erst etwas, wenn du speicherst.</p>
@@ -26,6 +27,8 @@
                 <li>Teile lange Formulare in Tabs wie „Inhalt“ und „SEO“.</li>
                 <li>Labels und Hinweise gibt es auf Englisch und optional auf Deutsch.</li>
               </ul>
+              <h2>Optional: den ersten Entwurf schreiben lassen</h2>
+              <p>Das leere Feld ist oft das Schwerste. Wenn du einen KI-Dienst mit OpenAI-kompatibler API einrichtest, haben Felder vom Typ Text, Textbereich, Formatierter Text und Markdown die Schaltfläche <strong>Text schreiben lassen</strong>. Du beschreibst kurz, worum es geht, und liest einen Entwurf in der Sprache der Website: mit Überschriften und Listen, wo das Feld sie kennt. Ins Feld kommt er erst, wenn du ihn übernimmst, und einen vorhandenen Text ersetzt oder ergänzt er nur auf deinen Klick. Wie das im Alltag aussieht, steht im <a href="/de/blog/ki-schreibt-den-ersten-entwurf">Blog</a>.</p>
               <h2>Vom Eintrag zur Seite</h2>
               <p>Trag im Blueprint eine Adresse wie <code>/blog/{slug}</code> ein, und jeder veröffentlichte Eintrag hat eine Seite. Übersichtsseite, Feed und Seitenbaum schaltest du an derselben Stelle ein. Einträge gehen sofort live oder zu einem Datum, das du festlegst.</p>
               <h2>Struktur als Datei</h2>
@@ -52,6 +55,7 @@
               - 'Publish entries right away or on a date'
               - 'CSV import with up to 2,000 rows per file'
               - 'Search and filter lists, and change several entries at once'
+              - 'Optional: an AI service writes the first draft for text fields'
           body: |
               <h2>Structure first, content second</h2>
               <p>Every entry already has a title, a slug, and a publication status. The rest is up to you: in the blueprint, pick a field type under <strong>Add a field</strong>, give it a label and a hint, and mark it as required if it has to be filled in. Nothing changes for editors until you save.</p>
@@ -63,6 +67,8 @@
                 <li>Split a long form into tabs such as “Content” and “SEO”.</li>
                 <li>Labels and hints are written in English and, if you like, in German.</li>
               </ul>
+              <h2>Optional: have the first draft written</h2>
+              <p>The empty field is often the hardest part. Set up an AI service with an OpenAI-compatible API, and Text, Textarea, Rich text, and Markdown fields get a button: <strong>Have a text written</strong>. You say in a few words what the text is about and read a draft in the website's language, with headings and lists where the field knows them. It only reaches the field when you take it over, and it replaces or extends a text that's already there only at your click. The <a href="/blog/ai-writes-the-first-draft">blog</a> shows what that looks like day to day.</p>
               <h2>From entry to page</h2>
               <p>Enter an address such as <code>/blog/{slug}</code> in the blueprint and every published entry gets a page. The overview page, the feed, and the page tree are switched on in the same place. Entries go live right away or on a date you set.</p>
               <h2>Structure as a file</h2>
@@ -241,7 +247,7 @@
                 <li>SVG-Dateien werden beim Hochladen von Skripten befreit.</li>
               </ul>
               <h2>Optional: Bildbeschreibungen vorschlagen lassen</h2>
-              <p>Wenn du einen KI-Dienst mit OpenAI-kompatibler API einrichtest, schlägt ferrotta auf Knopfdruck eine Beschreibung für ein Bild vor. Ohne Einrichtung wird nichts irgendwohin gesendet, und gespeichert wird erst, wenn du es sagst.</p>
+              <p>Wenn du einen KI-Dienst mit OpenAI-kompatibler API einrichtest, schlägt ferrotta auf Knopfdruck eine Beschreibung für ein Bild vor. Ohne Einrichtung wird nichts irgendwohin gesendet, und gespeichert wird erst, wenn du es sagst. Derselbe Dienst schreibt auf Wunsch auch Entwürfe für die <a href="/de/features/sammlungen">Textfelder deiner Einträge</a>.</p>
           icon: image
           accent: '#2f7d6d'
           order: 4
@@ -278,7 +284,7 @@
                 <li>SVG files are cleaned of scripts while they're uploaded.</li>
               </ul>
               <h2>Optional: let a service suggest descriptions</h2>
-              <p>Set up an AI service with an OpenAI-compatible API and ferrotta suggests a description for a picture at the press of a button. Without that setup nothing is sent anywhere, and nothing is kept until you save.</p>
+              <p>Set up an AI service with an OpenAI-compatible API and ferrotta suggests a description for a picture at the press of a button. Without that setup nothing is sent anywhere, and nothing is kept until you save. The same service also writes drafts for the <a href="/features/collections">text fields of your entries</a> when you ask it to.</p>
 
 - key: versions
   de:

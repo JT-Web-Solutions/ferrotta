@@ -74,13 +74,18 @@ pub fn routes(route: &mut Router) {
                 route.get("/docs", admin::docs::index);
                 route.get("/docs/{page}", admin::docs::show);
 
-                // Every editor uploads from an entry's fields and chooses among what's there.
+                // Every editor uploads from an entry's fields, has texts written for them, and chooses among
+                // what's there.
                 route
                     .post("/assets", admin::assets::store)
                     .middleware(permitted_to_change)
                     .middleware(LimitUploads::none())
                     .middleware(limit_asset_uploads);
                 route.get("/asset-options", admin::asset_options::index);
+                route
+                    .post("/generated-texts", admin::generated_texts::store)
+                    .middleware(permitted_to_change)
+                    .middleware(Throttle::per_minute(30));
                 route.get("/assets/{asset}/file", admin::asset_files::show);
                 route.get("/collections/{collection}/entry-options", admin::entry_options::index);
                 route.get("/taxonomies/{taxonomy}/term-options", admin::term_options::index);

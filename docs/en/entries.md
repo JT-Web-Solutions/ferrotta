@@ -80,6 +80,23 @@ A picture in a text is one of your [assets](assets.md). Your site takes its desc
 
 With the cursor in a cell, the **Table** menu adds a row above or below, adds a column to the left or right, deletes the row or the column, switches the header row on or off, and deletes the whole table.
 
+### Let an AI service write a text
+
+If an AI service is set up, **Text**, **Textarea**, **Rich text**, and **Markdown** fields have a button with sparkles, **Have a text written**: next to the field, or at the end of the editor's toolbar.
+
+1. Select the button. A window opens.
+2. Under **What is the text about?**, say in a few words what you need, such as “Our bakery bakes fresh every morning, with flour from the region”. Mention the facts that should be in the text, and its length or tone if they matter.
+3. Select **Write the text**. After a few seconds the **Draft** appears below.
+4. Read the draft. To get another one, change your words if you like and select **Write it anew**.
+5. In an empty field, select **Take over**. In a field that holds text already, choose between **Replace the field's text** and **Add after the field's text**.
+6. Correct the text in the field as you would any other, and save the entry. Until then nothing is kept.
+
+The draft is written in the language of the [website](websites.md) you're working on, and in the field's format: one line for a **Text** field, plain paragraphs for a **Textarea**, and headings, lists, and emphasis for **Rich text** and **Markdown**. Besides your words, the service is told the entry's title and the field's label, so that the text fits the page. It isn't told what the entry's fields hold.
+
+An AI service can get facts wrong and makes up what it isn't told, so check names, numbers, and prices before you publish. If no draft can be written, a message in the window says why: the service didn't accept the key, is busy, turned the request down, or didn't answer in time.
+
+The button is missing until a service is set up, and for people whose role only lets them look; see [Set up the AI service](assets.md#set-up-the-ai-service). The same button is there for the fields of [globals](globals.md).
+
 ### Pictures
 
 An **image** field holds one picture. Select **Upload image** and choose a JPEG, PNG, GIF, BMP, WebP, or SVG file of up to 20 MB (your installation may set [another limit](assets.md#change-the-largest-upload)), or select **Choose from assets** to take a picture you've already uploaded. The picture appears right away, but it belongs to the entry only once you save. **Replace image** swaps it for another file, and **Remove image** empties the field.

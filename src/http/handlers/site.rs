@@ -7,6 +7,9 @@ use crate::http::handlers::welcome;
 use crate::pages::{self, Shown};
 use crate::redirects;
 
+/// Says whether a page came from the page cache, so the cache can be checked from outside.
+const PAGE_CACHE: &str = "x-page-cache";
+
 #[laravel::query]
 pub struct Wanted {
     /// The part of a collection's list to show. Anything that's no number means the first part.
@@ -22,7 +25,11 @@ pub async fn show(Query(wanted): Query<Wanted>, request: Request) -> laravel::Re
 
     match pages::show(request.header("host"), path, page).await? {
         Some(Shown::Drawn(view)) => return Ok((*view).into_response()),
-        Some(Shown::Stored(html)) => return Ok(Html::raw(html).into_response()),
+        Some(Shown::Stored { html, hit }) => {
+            return Ok(Html::raw(html)
+                .with_header(PAGE_CACHE, if hit { "hit" } else { "miss" })
+                .into_response());
+        }
         None => {}
     }
 

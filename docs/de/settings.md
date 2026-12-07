@@ -55,6 +55,20 @@ cargo run -- pages:warm
 - Die Seiten veröffentlichter Einträge und die Übersichtsseiten von Sammlungen.
 - Nicht der Admin, nicht Bilder und andere Dateien und nicht die Seite „Nicht gefunden“.
 
+### Prüfen, ob der Cache arbeitet
+
+Jede Seite der Website sagt in einem Antwort-Header, ob sie aus dem Cache kam. Öffne die Entwicklerwerkzeuge deines Browsers, lade eine Seite und suche unter den Antwort-Headern nach `x-page-cache`, oder frage im Terminal:
+
+```sh
+curl -sI https://example.com/ | grep -i x-page-cache
+```
+
+- `miss` heißt, die Seite wurde für diesen Aufruf aufgebaut und bleibt ab jetzt im Cache.
+- `hit` heißt, die Seite kam aus dem Cache.
+- Fehlt der Header, ist der Cache aus, oder die Adresse wird nie im Cache behalten.
+
+ferrotta weist weder Browser noch ein CDN an, Seiten zu behalten. Eine Änderung ist deshalb für alle Besucher sofort sichtbar.
+
 Der Cache liegt im Cache-Speicher deiner Installation. Das ist die Datenbank, solange `CACHE_STORE` in `.env` nichts anderes sagt. Die Einstellungen selbst stehen in `content/settings.yaml`.
 
 > [!NOTE]

@@ -39,7 +39,11 @@ const RESULTS: u64 = 10;
 /// A page of the site, either drawn for this request or taken from the cache.
 pub enum Shown {
     Drawn(Box<Drawn>),
-    Stored(String),
+    /// A page the cache keeps, and whether it was there before this request.
+    Stored {
+        html: String,
+        hit: bool,
+    },
 }
 
 /// The page at an address of the site, from the cache when the site keeps one. `host` is the
@@ -60,7 +64,7 @@ pub async fn show(host: Option<&str>, path: &str, page: u64) -> laravel::Result<
     let key = key(website, path, page).await?;
 
     if let Some(html) = cache::get::<String>(&key).await? {
-        return Ok(Some(Shown::Stored(html)));
+        return Ok(Some(Shown::Stored { html, hit: true }));
     }
 
     let Some(drawn) = draw_on(website, path, page).await? else {
@@ -69,7 +73,10 @@ pub async fn show(host: Option<&str>, path: &str, page: u64) -> laravel::Result<
 
     cache::put(&key, &drawn.html, i64::from(settings.minutes).minutes()).await?;
 
-    Ok(Some(Shown::Stored(drawn.html)))
+    Ok(Some(Shown::Stored {
+        html: drawn.html,
+        hit: false,
+    }))
 }
 
 /// The page that shows what a search found on a website, when the path is the search's address.

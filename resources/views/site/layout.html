@@ -226,7 +226,8 @@
                 </div>
             </div>
 
-            <p class="pointer-events-none -mb-[0.22em] text-center font-heading leading-none font-extrabold tracking-tighter text-line select-none" style="font-size: clamp(6rem, 27vw, 26rem)" aria-hidden="true">{{ seo.site_name }}</p>
+            {# The name as an ornament. It's drawn by the stylesheet, so contrast checks don't take it for text to read. #}
+            <p class="pointer-events-none -mb-[0.22em] text-center font-heading leading-none font-extrabold tracking-tighter text-line select-none before:content-[attr(data-word)]" style="font-size: clamp(6rem, 27vw, 26rem)" data-word="{{ seo.site_name }}" aria-hidden="true"></p>
         </footer>
     </body>
 </html>

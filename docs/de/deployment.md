@@ -151,6 +151,12 @@ ferrotta antwortet nur unter der Adresse aus `APP_URL` und ihren Subdomains. Unt
     sudo systemctl restart ferrotta ferrotta-queue
     ```
 
+6. Leere den [Seiten-Cache](settings.md#seiten-cache), falls er eingeschaltet ist. Seiten, die vor dem Update gespeichert wurden, würden sonst verdecken, was die neue Version an Templates geändert hat:
+
+    ```sh
+    ./ferrotta pages:clear
+    ```
+
 ## Deine Website sichern
 
 Ein Backup ist eine Datei, die alles enthält, was du aus den Dateien von ferrotta selbst nicht zurückbekommst:

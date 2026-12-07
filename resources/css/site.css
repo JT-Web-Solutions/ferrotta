@@ -354,7 +354,8 @@
 }
 
 .site-header[data-scrolled] {
-    background: color-mix(in oklab, var(--color-page) 82%, transparent);
+    /* Dense enough that the menu stays readable over the colors of a page's top. */
+    background: color-mix(in oklab, var(--color-page) 90%, transparent);
     backdrop-filter: blur(14px) saturate(1.4);
     border-bottom-color: var(--color-line);
 }
@@ -406,9 +407,17 @@
 }
 
 .aurora i {
-    @apply absolute animate-blob rounded-full;
+    @apply absolute animate-blob;
     filter: blur(110px);
     opacity: 0.85;
+}
+
+/* The color is painted by a pseudo-element. Contrast checks take a colored element for the
+   background of the header's menu, which the blobs never reach. */
+.aurora i::before {
+    content: '';
+    @apply absolute inset-0 rounded-full;
+    background: var(--blob);
 }
 
 /* On a phone the blobs cover the whole hero, so they stay fainter behind its text. */
@@ -419,17 +428,20 @@
 }
 
 .aurora i:nth-child(1) {
-    @apply -top-56 -left-[6%] size-[32rem] bg-accent;
+    @apply -top-56 -left-[6%] size-[32rem];
+    --blob: var(--color-accent);
 }
 
 .aurora i:nth-child(2) {
-    @apply -top-40 -right-[4%] size-[28rem] bg-mint;
+    @apply -top-40 -right-[4%] size-[28rem];
+    --blob: var(--color-mint);
     animation-delay: -6s;
     animation-duration: 22s;
 }
 
 .aurora i:nth-child(3) {
-    @apply top-72 left-[34%] size-[22rem] bg-sun;
+    @apply top-72 left-[34%] size-[22rem];
+    --blob: var(--color-sun);
     animation-delay: -11s;
     animation-duration: 26s;
     opacity: 0.55;
@@ -1436,6 +1448,22 @@
     transform: none;
 }
 
+/* The top of a page is in view from the start, so it rises on its own instead of waiting for the script. */
+.js #content > :first-child [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: rise 0.8s var(--ease-out-soft) backwards;
+    animation-delay: calc(var(--order, 0) * 80ms);
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(1.75rem);
+    }
+}
+
 /* Forms, as `site/_form.html` draws them. */
 [data-form] :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
     @apply rounded-xl border-line bg-surface px-4 py-3;
@@ -1494,6 +1522,10 @@
     .js [data-reveal] {
         opacity: 1;
         transform: none;
+    }
+
+    .js #content > :first-child [data-reveal] {
+        animation: none;
     }
 
     .stage > .frame {

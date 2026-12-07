@@ -37,9 +37,10 @@
     ```sh
     /var/www/bin/ferrotta migrate --force
     /var/www/bin/ferrotta content:import
+    /var/www/bin/ferrotta pages:clear
     ```
 
-    The first one brings the database up to date. The second one brings the files of the repository's `content/` folder into the database, as described under [The structure of your site](#the-structure-of-your-site).
+    The first one brings the database up to date. The second one brings the files of the repository's `content/` folder into the database, as described under [The structure of your site](#the-structure-of-your-site). The third one empties the [page cache](settings.md#page-cache), so pages that were kept before the deployment don't hide its changes to templates.
 
 6. Start the queue worker, which sends email and webhooks and publishes scheduled entries. It doesn't run on its own; see [The queue worker](#the-queue-worker).
 

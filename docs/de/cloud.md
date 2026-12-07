@@ -37,9 +37,10 @@
     ```sh
     /var/www/bin/ferrotta migrate --force
     /var/www/bin/ferrotta content:import
+    /var/www/bin/ferrotta pages:clear
     ```
 
-    Der erste bringt die Datenbank auf den neuesten Stand. Der zweite bringt die Dateien aus dem Ordner `content/` des Repositorys in die Datenbank, wie unter [Die Struktur deiner Website](#die-struktur-deiner-website) beschrieben.
+    Der erste bringt die Datenbank auf den neuesten Stand. Der zweite bringt die Dateien aus dem Ordner `content/` des Repositorys in die Datenbank, wie unter [Die Struktur deiner Website](#die-struktur-deiner-website) beschrieben. Der dritte leert den [Seiten-Cache](settings.md#seiten-cache), damit Seiten, die vor dem Deployment gespeichert wurden, dessen Änderungen an Templates nicht verdecken.
 
 6. Starte den Queue-Worker, der E-Mails und Webhooks versendet und geplante Einträge veröffentlicht. Von selbst läuft er nicht; siehe [Der Queue-Worker](#der-queue-worker).
 

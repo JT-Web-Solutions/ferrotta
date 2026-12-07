@@ -151,6 +151,12 @@ ferrotta answers only at the address in `APP_URL` and its subdomains. At any oth
     sudo systemctl restart ferrotta ferrotta-queue
     ```
 
+6. Empty the [page cache](settings.md#page-cache), if it's turned on. Pages that were kept before the update would otherwise hide what the new version changed in templates:
+
+    ```sh
+    ./ferrotta pages:clear
+    ```
+
 ## Back up your site
 
 A backup is one file that holds everything you can't get back from ferrotta's own files:

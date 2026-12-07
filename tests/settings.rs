@@ -92,14 +92,27 @@ async fn a_cached_page_is_kept_until_something_changes_in_the_admin(app: Applica
     let user = User::factory().create().await?;
     let mut about = page("about", "About us").await?;
 
+    app.get("/about")
+        .await
+        .assert_ok()
+        .assert_header_missing("x-page-cache");
+
     turn_cache_on(&app, &user).await;
 
-    app.get("/about").await.assert_ok().assert_see("About us");
+    app.get("/about")
+        .await
+        .assert_ok()
+        .assert_see("About us")
+        .assert_header("x-page-cache", "miss");
 
     // A change that goes past the admin doesn't reach the page that was kept.
     about.update().title("Who we are").await?;
 
-    app.get("/about").await.assert_ok().assert_see("About us");
+    app.get("/about")
+        .await
+        .assert_ok()
+        .assert_see("About us")
+        .assert_header("x-page-cache", "hit");
     app.get("/about/").await.assert_ok().assert_see("About us");
 
     app.put(format!("/admin/collections/pages/entries/{}", about.id))

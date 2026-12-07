@@ -55,6 +55,20 @@ cargo run -- pages:warm
 - The pages of published entries and the overview pages of collections.
 - Not the admin, not pictures and other files, and not "not found" pages.
 
+### Check that the cache works
+
+Every page of the site says in a response header whether it came from the cache. Open your browser's developer tools, load a page, and look for `x-page-cache` among the response headers, or ask from the terminal:
+
+```sh
+curl -sI https://example.com/ | grep -i x-page-cache
+```
+
+- `miss` means the page was built for this request and is kept from now on.
+- `hit` means the page came from the cache.
+- Without the header, the cache is off, or the address is one that is never kept.
+
+ferrotta doesn't tell browsers or a CDN to keep pages, so a change shows up for every visitor right away.
+
 The cache lives in the cache store your installation uses, which is the database unless `CACHE_STORE` in `.env` says otherwise. The settings themselves are kept in `content/settings.yaml`.
 
 > [!NOTE]

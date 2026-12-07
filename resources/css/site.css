@@ -1436,6 +1436,22 @@
     transform: none;
 }
 
+/* The top of a page is in view from the start, so it rises on its own instead of waiting for the script. */
+.js #content > :first-child [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: rise 0.8s var(--ease-out-soft) backwards;
+    animation-delay: calc(var(--order, 0) * 80ms);
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(1.75rem);
+    }
+}
+
 /* Forms, as `site/_form.html` draws them. */
 [data-form] :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
     @apply rounded-xl border-line bg-surface px-4 py-3;
@@ -1494,6 +1510,10 @@
     .js [data-reveal] {
         opacity: 1;
         transform: none;
+    }
+
+    .js #content > :first-child [data-reveal] {
+        animation: none;
     }
 
     .stage > .frame {

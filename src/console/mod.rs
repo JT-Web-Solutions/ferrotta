@@ -14,7 +14,6 @@ use laravel::schedule::{self, Schedule};
 
 #[schedule::tasks]
 fn schedule(schedule: &mut Schedule) {
-    schedule.command("inspire").hourly();
     schedule.command("forms:prune-uploads").daily();
     schedule.command("activity:prune").daily();
 }

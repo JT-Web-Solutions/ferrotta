@@ -1,0 +1,140 @@
+# The small example website a fresh installation can start with: a few pages of the `pages`
+# collection and the two menus the stock layout shows. `src/starter.rs` creates them once, in
+# German on a German website and in English on every other one. `@page:about` stands for the
+# page with that key.
+pages:
+    - key: home
+      en:
+          title: Home
+          blocks:
+              - type: hero
+                eyebrow: Your new website
+                heading: It works.
+                highlight: Now make it yours.
+                text: This is the example website of a fresh installation. Every word on it can be changed in the admin, and every page can be replaced by your own.
+                primary_label: About this website
+                primary_link: 'entry::@page:about'
+              - type: cards
+                eyebrow: First steps
+                heading: Three things to try
+                items:
+                    - [
+                          '✏️',
+                          Change this page,
+                          'Open “Pages” in the admin and edit “Home”. The page is built from blocks you add, fill in, and drag into order.',
+                      ]
+                    - [
+                          '📄',
+                          Add a page,
+                          'Create an entry in “Pages” and publish it. It gets an address of its own right away.',
+                      ]
+                    - [
+                          '🧭',
+                          Arrange the menus,
+                          'Under “Navigation” you decide what the menu at the top and the one in the footer lead to.',
+                      ]
+              - type: cta
+                heading: Ready when you are.
+                text: Delete what you don't need, keep what helps, and build the website you have in mind.
+                primary_label: Read more
+                primary_link: 'entry::@page:about'
+      de:
+          title: Startseite
+          blocks:
+              - type: hero
+                eyebrow: Deine neue Website
+                heading: Es läuft.
+                highlight: Jetzt mach sie zu deiner.
+                text: Das ist die Beispiel-Website einer frischen Installation. Jedes Wort darauf lässt sich im Admin ändern, und jede Seite durch deine eigene ersetzen.
+                primary_label: Über diese Website
+                primary_link: 'entry::@page:about'
+              - type: cards
+                eyebrow: Erste Schritte
+                heading: Drei Dinge zum Ausprobieren
+                items:
+                    - [
+                          '✏️',
+                          Diese Seite ändern,
+                          'Öffne im Admin „Seiten“ und bearbeite „Startseite“. Die Seite besteht aus Blöcken, die du hinzufügst, ausfüllst und in die richtige Reihenfolge ziehst.',
+                      ]
+                    - [
+                          '📄',
+                          Eine Seite anlegen,
+                          'Lege unter „Seiten“ einen Eintrag an und veröffentliche ihn. Er hat sofort seine eigene Adresse.',
+                      ]
+                    - [
+                          '🧭',
+                          Die Menüs ordnen,
+                          'Unter „Navigation“ bestimmst du, wohin das Menü oben und das in der Fußzeile führen.',
+                      ]
+              - type: cta
+                heading: Bereit, wenn du es bist.
+                text: Lösche, was du nicht brauchst, behalte, was dir hilft, und baue die Website, die du im Kopf hast.
+                primary_label: Mehr erfahren
+                primary_link: 'entry::@page:about'
+    - key: about
+      en:
+          title: About
+          slug: about
+          blocks:
+              - type: text
+                eyebrow: About
+                heading: A place for your story
+                body: |-
+                    <p>This page is an example, too. Tell your visitors here who you are and what your website is about.</p>
+                    <p>The text is written in a “Text” block. Add more blocks below it, such as cards or a call to action, or remove the page and start from scratch.</p>
+      de:
+          title: Über uns
+          slug: ueber-uns
+          blocks:
+              - type: text
+                eyebrow: Über uns
+                heading: Platz für deine Geschichte
+                body: |-
+                    <p>Auch diese Seite ist ein Beispiel. Erzähle deinen Besuchern hier, wer du bist und worum es auf deiner Website geht.</p>
+                    <p>Der Text steht in einem Block „Text“. Füge darunter weitere Blöcke hinzu, etwa Karten oder einen Aufruf, oder lösche die Seite und fang von vorn an.</p>
+    - key: imprint
+      en:
+          title: Imprint
+          slug: imprint
+          blocks:
+              - type: text
+                eyebrow: Legal
+                heading: Imprint
+                body: |-
+                    <p>Say here who runs this website and how to reach them: name, address, and email address.</p>
+      de:
+          title: Impressum
+          slug: impressum
+          blocks:
+              - type: text
+                eyebrow: Rechtliches
+                heading: Impressum
+                body: |-
+                    <p>Nenne hier, wer diese Website betreibt und wie man dich erreicht: Name, Anschrift und E-Mail-Adresse.</p>
+    - key: privacy
+      en:
+          title: Privacy
+          slug: privacy
+          blocks:
+              - type: text
+                eyebrow: Legal
+                heading: Privacy
+                body: |-
+                    <p>Explain here which data of your visitors this website handles, and what for.</p>
+      de:
+          title: Datenschutz
+          slug: datenschutz
+          blocks:
+              - type: text
+                eyebrow: Rechtliches
+                heading: Datenschutz
+                body: |-
+                    <p>Erkläre hier, welche Daten deiner Besucher diese Website verarbeitet und wozu.</p>
+menus:
+    - handle: main
+      title: { de: Hauptmenü, en: Main menu }
+      pages: [home, about]
+    - handle: footer
+      title: { de: Fußzeile, en: Footer }
+      pages: [imprint, privacy]

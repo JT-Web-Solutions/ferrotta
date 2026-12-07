@@ -2,6 +2,8 @@ import { Form } from '@inertiajs/react';
 
 import { FormField } from '@/components/form-field';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import GuestLayout from '@/layouts/guest-layout';
 import { useTranslation } from '@/lib/i18n';
 
@@ -51,6 +53,14 @@ export default function Setup() {
                             required
                             error={errors.password_confirmation}
                         />
+
+                        <div className="flex flex-col gap-1.5">
+                            <Label className="font-normal">
+                                <Checkbox name="example_website" defaultChecked />
+                                {t('setup.example_website')}
+                            </Label>
+                            <p className="text-sm text-muted-foreground">{t('setup.example_website_hint')}</p>
+                        </div>
 
                         <Button type="submit" disabled={processing}>
                             {t('setup.submit')}

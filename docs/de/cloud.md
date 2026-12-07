@@ -65,7 +65,7 @@ Laravel Cloud lässt dann den Worker von ferrotta laufen und startet ihn nach je
 
 ## Den ersten Benutzer anlegen
 
-Eine Installation ohne Benutzer zeigt statt der Anmeldeseite **Ersten Benutzer anlegen**. Gib einen Namen, eine E-Mail-Adresse und zweimal ein Passwort ein und wähle **Benutzer anlegen und anmelden**. Von da an bist du der Administrator, und die Seite ist verschwunden.
+Eine Installation ohne Benutzer zeigt statt der Anmeldeseite **Ersten Benutzer anlegen**. Gib einen Namen, eine E-Mail-Adresse und zweimal ein Passwort ein und wähle **Benutzer anlegen und anmelden**. Von da an bist du der Administrator, und die Seite ist verschwunden. Lass **Mit einer kleinen Beispiel-Website starten** eingeschaltet, um mit [ein paar Beispielseiten und zwei Menüs](installation.md#mit-einer-beispiel-website-starten) zu beginnen statt mit einer leeren Website.
 
 Mach das gleich nach dem ersten Deployment: Bis dahin kann diesen Benutzer anlegen, wer `/admin` als Erster öffnet.
 
@@ -78,17 +78,6 @@ Auf Laravel Cloud hält ferrotta Sammlungen, Menüs, Rollen, Formulare, globale 
 Soll stattdessen das Repository gelten, führe den Befehl einmal mit `--overwrite` aus. Er ersetzt, was in der Datenbank steht, durch die Dateien aus dem Ordner `content/` und holt auch Dateien zurück, die im Admin gelöscht wurden. Änderungen, die im Admin an diesen Dateien gemacht wurden, gehen verloren. Nutze ihn deshalb gezielt und nicht als Deploy-Befehl: etwa, um eine Struktur in eine Demo zu laden, die du auf deinem eigenen Rechner umgebaut hast.
 
 Auf einem anderen Hoster, dessen Platte nicht von Dauer ist, trage `CONTENT_STORE=database` in dessen Einstellungen ein, um dasselbe zu bekommen.
-
-## Die Demo-Website laden
-
-Das Repository enthält den Inhalt der Website von ferrotta selbst: Seiten, Funktionen, Vergleiche, Artikel, Menüs und Bilder, auf Englisch und Deutsch. Um ihn in eine Installation auf Laravel Cloud zu laden, führe nach einem Deployment diese beiden Befehle unter **Commands** der Umgebung aus:
-
-```sh
-/var/www/bin/ferrotta content:import --overwrite
-/var/www/bin/ferrotta db:seed website --force
-```
-
-Der erste bringt die Sammlungen, Websites und globalen Werte des Repositorys in die Datenbank. Der zweite legt die Einträge an und lädt die Bilder in den Bucket. Ein weiterer Lauf aktualisiert die Einträge, die er angelegt hat, und erzeugt keine Duplikate. Einträge, die du selbst angelegt hast, bleiben erhalten; einer mit der Adresse einer Demo-Seite wird aber mit dem Inhalt der Demo gefüllt.
 
 ## Was anders ist
 

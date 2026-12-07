@@ -208,10 +208,7 @@ async fn an_entry_can_choose_the_template_of_its_page(app: Application) -> larav
         .acting_as(&user)
         .await
         .assert_inertia()
-        .equals(
-            "templates",
-            json!(["articles", "comparisons", "entry", "features", "pages"]),
-        );
+        .equals("templates", json!(["entry", "pages"]));
 
     // The layout frames pages and is no page itself; other names must be files in the folder.
     for template in ["layout", "missing", "../app"] {
@@ -254,7 +251,7 @@ async fn a_page_falls_back_when_its_template_is_gone(app: Application) -> larave
 
     let drawn = app::pages::draw("/articles/hello", 1).await?.unwrap();
 
-    assert_eq!(drawn.template, "site.articles");
+    assert_eq!(drawn.template, "site.entry");
 
     Ok(())
 }
@@ -292,7 +289,7 @@ async fn a_collection_lists_its_published_entries_newest_first(app: Application)
 
     let drawn = app::pages::draw("/articles", 1).await?.unwrap();
 
-    assert_eq!(drawn.template, "site.articles-list");
+    assert_eq!(drawn.template, "site.list");
     assert_eq!(drawn.data.pointer("/collection/url"), Some(&json!("/articles")));
     assert_eq!(drawn.data.pointer("/entries/0/title"), Some(&json!("Article 12")));
     assert_eq!(
@@ -335,7 +332,7 @@ async fn a_list_without_entries_is_still_a_page(app: Application) -> laravel::Re
 
     let drawn = app::pages::draw("/articles", 1).await?.unwrap();
 
-    assert_eq!(drawn.template, "site.articles-list");
+    assert_eq!(drawn.template, "site.list");
     assert_eq!(drawn.data.pointer("/pagination/total"), Some(&json!(0)));
 
     Ok(())

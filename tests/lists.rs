@@ -106,7 +106,7 @@ async fn pages_without_lists_are_answered_as_before(app: Application) -> laravel
 
     let drawn = app::pages::draw("/articles/hello", 1).await?.unwrap();
 
-    assert_eq!(drawn.template, "site.articles");
+    assert_eq!(drawn.template, "site.entry");
     assert_eq!(drawn.data.pointer("/entry/title"), Some(&json!("Hello")));
 
     Ok(())

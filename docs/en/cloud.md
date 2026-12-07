@@ -65,7 +65,7 @@ Laravel Cloud then runs ferrotta's worker and restarts it after every deployment
 
 ## Create your first user
 
-An installation without users shows **Create the first user** instead of the sign-in page. Enter a name, an email address, and a password twice, and select **Create user and sign in**. You're the administrator from then on, and the page is gone.
+An installation without users shows **Create the first user** instead of the sign-in page. Enter a name, an email address, and a password twice, and select **Create user and sign in**. You're the administrator from then on, and the page is gone. Leave **Start with a small example website** turned on to begin with [a few example pages and two menus](installation.md#start-with-an-example-website) rather than an empty site.
 
 Do this right after the first deployment: until then, whoever opens `/admin` first can create that user.
 
@@ -78,17 +78,6 @@ On Laravel Cloud, ferrotta keeps collections, menus, roles, forms, global values
 To make the repository win instead, run the command once with `--overwrite`. It replaces what the database holds with the files of the `content/` folder, and brings back files that were deleted in the admin. Changes made in the admin to those files are lost, so use it on purpose and not as a deploy command: for example to load a structure you rebuilt on your own computer into a demo.
 
 On another host whose disk doesn't last, add `CONTENT_STORE=database` to its settings to get the same.
-
-## Load the demo website
-
-The repository holds the content of ferrotta's own website: pages, features, comparisons, articles, menus, and pictures, in English and German. To load it into an installation on Laravel Cloud, run these two under **Commands** of the environment after a deployment:
-
-```sh
-/var/www/bin/ferrotta content:import --overwrite
-/var/www/bin/ferrotta db:seed website --force
-```
-
-The first one brings the collections, websites, and global values of the repository into the database. The second one creates the entries and uploads the pictures to the bucket. Running it again updates the entries it created and adds no duplicates. Entries you created yourself stay, but one that has the address of a demo page is filled with the demo's content.
 
 ## What's different
 

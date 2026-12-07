@@ -49,7 +49,18 @@ Sobald er `ferrotta is installed.` ausgibt, kann sich der Benutzer anmelden. Wie
 
 Eine Installation, die noch keinen Benutzer hat, fragt auch im Browser danach: Statt der Anmeldeseite zeigt `/admin` **Ersten Benutzer anlegen**, mit Feldern für den Namen, die E-Mail-Adresse und das Passwort. Wer sie als Erster ausfüllt, wird Administrator; lass eine neue Installation also nicht ohne Benutzer erreichbar.
 
-Du kannst `ferrotta:install` jederzeit erneut ausführen. Der Befehl bringt die Datenbank auf den neuesten Stand und lässt alles andere, wie es ist: Eine Installation, die Benutzer hat, bekommt keinen neuen. Einen weiteren Administrator legst du im Terminal mit `cargo run -- user:create` an.
+Du kannst `ferrotta:install` jederzeit erneut ausführen. Der Befehl bringt die Datenbank auf den neuesten Stand und lässt alles andere, wie es ist: Eine Installation, die Benutzer hat, bekommt keinen neuen, und einer, die Einträge hat, wird die Beispiel-Website nicht angeboten. Einen weiteren Administrator legst du im Terminal mit `cargo run -- user:create` an.
+
+## Mit einer Beispiel-Website starten
+
+Eine frische Installation kann mit einer kleinen Beispiel-Website starten statt mit einer leeren. Sie hat vier Seiten in der Sammlung **Seiten**, **Startseite**, **Über uns**, **Impressum** und **Datenschutz**, und zwei [Menüs](navigation.md): das **Hauptmenü** oben auf jeder Seite und die **Fußzeile** an ihrem Ende. Die Seiten bestehen aus [Inhaltsblöcken](collections.md#blocktypen) und zeigen so, wie eine Seite aufgebaut ist. Alles lässt sich im Admin ändern oder löschen.
+
+- Lass im Browser unter **Ersten Benutzer anlegen** die Option **Mit einer kleinen Beispiel-Website starten** eingeschaltet.
+- `ferrotta:install` fragt `Start with a small example website?`, nachdem der Benutzer angelegt ist. Antworte mit `yes`.
+
+Die Seiten sind auf Deutsch geschrieben, wenn die [Sprache der Website](site.md#die-sprache-der-website) Deutsch ist, und sonst auf Englisch.
+
+Die Beispiel-Website wird nur angelegt, solange die Installation noch gar keine Einträge hat, kein Menü namens `main` oder `footer` und noch die Sammlung **Seiten**, mit der sie ausgeliefert wurde. Später lässt sie sich nicht mehr in eine Installation laden.
 
 ## ferrotta starten
 

@@ -2,8 +2,8 @@ use laravel::console::{Console, command};
 use laravel::model::create;
 use laravel::process;
 
-use crate::models::User;
-use crate::{roles, search};
+use crate::models::{Entry, User};
+use crate::{roles, search, starter};
 
 /// Set up a fresh installation: the application key, the database, and the first administrator.
 /// Running it again on an installation that's set up changes nothing but the database's tables.
@@ -47,6 +47,16 @@ async fn install(console: &mut Console) -> laravel::Result<u8> {
         .await?;
 
         console.success(format!("User `{}` created.", name.trim()));
+    }
+
+    if !Entry::query().exists().await?
+        && console
+            .confirm("Start with a small example website? It has a few pages and two menus you can change or delete.")
+            .default(false)
+            .await?
+        && starter::create().await?
+    {
+        console.success("Example website created.");
     }
 
     search::rebuild().await?;

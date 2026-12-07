@@ -37,6 +37,7 @@ pub mod search;
 pub mod seeders;
 pub mod settings;
 pub mod site;
+pub mod starter;
 pub mod svg;
 pub mod taxonomies;
 pub mod testing;

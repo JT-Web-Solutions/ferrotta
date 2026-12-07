@@ -1,19 +1,11 @@
 {#
     A page of the `pages` collection, which is built from content blocks. Each block is drawn by
-    `site/_block.html`; a shared block brings the blocks of an entry of the `blocks` collection.
+    `site/_block.html`.
 #}
 {% extends "site.layout" %}
 
 {% block page %}
     {% for block in entry.blocks | default([]) %}
-        {% if block.type == "shared" %}
-            {% for shared in entries("blocks") %}
-                {% if block.block and shared.id == block.block[0].id %}
-                    {% for block in shared.content %}{% include "site._block" %}{% endfor %}
-                {% endif %}
-            {% endfor %}
-        {% else %}
-            {% include "site._block" %}
-        {% endif %}
+        {% include "site._block" %}
     {% endfor %}
 {% endblock %}

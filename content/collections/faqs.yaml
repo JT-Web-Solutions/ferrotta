@@ -1,6 +1,0 @@
-title:
-  de: Fragen und Antworten
-  en: Questions and answers
-fields:
-- {handle: answer, type: richtext, required: true, label: {de: Antwort, en: Answer}}
-- {handle: order, type: number, width: 33, label: {de: Reihenfolge, en: Order}}

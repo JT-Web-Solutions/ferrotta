@@ -6,7 +6,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::admin::session;
 use crate::models::User;
-use crate::roles;
+use crate::{roles, starter};
 
 #[laravel::input]
 #[validate(anyone)]
@@ -22,6 +22,9 @@ pub struct FirstUser {
         confirmed.message("validation.confirmed")
     )]
     password: Password,
+    /// Whether the installation starts with the small example website.
+    #[serde(default)]
+    example_website: bool,
 }
 
 /// Whether the installation has nobody yet who could sign in, and so offers to create the
@@ -47,6 +50,10 @@ pub async fn store(auth: Auth<User>, form: Valid<FirstUser>) -> laravel::Result<
         password: &form.password,
     })
     .await?;
+
+    if form.example_website {
+        starter::create().await?;
+    }
 
     session::sign_in(&auth, &user, false).await
 }

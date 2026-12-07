@@ -40,7 +40,7 @@ ferrotta comes ready-made in two forms, so you need neither Rust nor Node.js to 
 
     The first start generates the application key and creates the database.
 
-3. Open <http://localhost:8000/admin>. A new installation asks for its first user there: enter a name, an email address, and a password, and you're signed in as the administrator.
+3. Open <http://localhost:8000/admin>. A new installation asks for its first user there: enter a name, an email address, and a password, and you're signed in as the administrator. Leave **Start with a small example website** turned on to begin with [a few example pages](installation.md#start-with-an-example-website).
 
 The container runs everything ferrotta consists of: the server, the queue worker, and the scheduler. There's nothing else to start.
 

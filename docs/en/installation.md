@@ -49,7 +49,18 @@ When it prints `ferrotta is installed.`, the user can sign in. To add more peopl
 
 An installation that has no user yet also asks for one in the browser: instead of the sign-in page, `/admin` shows **Create the first user**, with fields for the name, the email address, and the password. Whoever fills it in first becomes the administrator, so don't leave a new installation reachable without a user.
 
-You may run `ferrotta:install` again at any time. It brings the database up to date and leaves everything else as it is: an installation that has users gets no new one. To create another administrator from the terminal, run `cargo run -- user:create`.
+You may run `ferrotta:install` again at any time. It brings the database up to date and leaves everything else as it is: an installation that has users gets no new one, and one that has entries isn't offered the example website. To create another administrator from the terminal, run `cargo run -- user:create`.
+
+## Start with an example website
+
+A fresh installation can start with a small example website instead of an empty one. It has four pages in the **Pages** collection, **Home**, **About**, **Imprint**, and **Privacy**, and two [menus](navigation.md): **Main menu** at the top of every page and **Footer** at its bottom. The pages are built from [content blocks](collections.md#kinds-of-blocks), so they show how a page is put together. Everything can be changed or deleted in the admin.
+
+- On **Create the first user** in the browser, leave **Start with a small example website** turned on.
+- `ferrotta:install` asks `Start with a small example website?` after it created the user. Answer `yes`.
+
+The pages are written in German when the [language of the site](site.md#the-sites-language) is German, and in English otherwise.
+
+The example website is only created while the installation has no entries at all, no menu named `main` or `footer`, and still has the **Pages** collection it came with. It can't be loaded into an installation later.
 
 ## Start ferrotta
 

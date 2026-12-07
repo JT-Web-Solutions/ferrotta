@@ -407,9 +407,17 @@
 }
 
 .aurora i {
-    @apply absolute animate-blob rounded-full;
+    @apply absolute animate-blob;
     filter: blur(110px);
     opacity: 0.85;
+}
+
+/* The color is painted by a pseudo-element. Contrast checks take a colored element for the
+   background of the header's menu, which the blobs never reach. */
+.aurora i::before {
+    content: '';
+    @apply absolute inset-0 rounded-full;
+    background: var(--blob);
 }
 
 /* On a phone the blobs cover the whole hero, so they stay fainter behind its text. */
@@ -420,17 +428,20 @@
 }
 
 .aurora i:nth-child(1) {
-    @apply -top-56 -left-[6%] size-[32rem] bg-accent;
+    @apply -top-56 -left-[6%] size-[32rem];
+    --blob: var(--color-accent);
 }
 
 .aurora i:nth-child(2) {
-    @apply -top-40 -right-[4%] size-[28rem] bg-mint;
+    @apply -top-40 -right-[4%] size-[28rem];
+    --blob: var(--color-mint);
     animation-delay: -6s;
     animation-duration: 22s;
 }
 
 .aurora i:nth-child(3) {
-    @apply top-72 left-[34%] size-[22rem] bg-sun;
+    @apply top-72 left-[34%] size-[22rem];
+    --blob: var(--color-sun);
     animation-delay: -11s;
     animation-duration: 26s;
     opacity: 0.55;

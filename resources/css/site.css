@@ -354,7 +354,8 @@
 }
 
 .site-header[data-scrolled] {
-    background: color-mix(in oklab, var(--color-page) 82%, transparent);
+    /* Dense enough that the menu stays readable over the colors of a page's top. */
+    background: color-mix(in oklab, var(--color-page) 90%, transparent);
     backdrop-filter: blur(14px) saturate(1.4);
     border-bottom-color: var(--color-line);
 }

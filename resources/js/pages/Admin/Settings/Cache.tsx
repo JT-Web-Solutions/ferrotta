@@ -19,7 +19,14 @@ interface Props {
     warming: { done: number; total: number; since: number } | null;
     warmed: { pages: number; at: number; seconds: number } | null;
     /** The last time the smaller copies of pictures were made ahead of time; `finished` is null while it runs. */
-    pictures: { done: number; failed: number; total: number; since: number; finished: number | null } | null;
+    pictures: {
+        done: number;
+        failed: number;
+        total: number;
+        since: number;
+        finished: number | null;
+        cancelled: boolean;
+    } | null;
     stored?: { pages: number; of: number };
     variants?: { variants: number; pictures: number };
 }
@@ -242,7 +249,16 @@ export default function Cache({ cache, max_minutes, warming, warmed, pictures, s
                                 </div>
                             </>
                         )}
-                        {pictures && pictures.finished !== null && (
+                        {pictures && pictures.cancelled && pictures.finished !== null && (
+                            <span>
+                                {t('settings.cache.status.pictures.cancelled', {
+                                    at: dates.format(pictures.finished * 1000),
+                                    done: numbers.format(pictures.done),
+                                    total: numbers.format(pictures.total),
+                                })}
+                            </span>
+                        )}
+                        {pictures && !pictures.cancelled && pictures.finished !== null && (
                             <span>
                                 {t('settings.cache.status.pictures.warmed', {
                                     at: dates.format(pictures.finished * 1000),

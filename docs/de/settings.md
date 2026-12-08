@@ -69,7 +69,7 @@ Unter den Schaltflächen zeigt **Was der Cache enthält**:
 
 - **Seiten**: wie viele Seiten der Website gerade gespeichert sind, von allen, die sie hat. Auf einer großen Website dauert das Zählen einen Moment, deshalb erscheint die Zahl kurz nach der Seite.
 - **Vorwärmen**: solange ein Vorwärmen auf den Queue-Worker wartet oder läuft, wie weit es ist, alle paar Sekunden aktualisiert; danach, wann das letzte fertig wurde, wie viele Seiten es gespeichert hat und wie lange es gedauert hat. **Cache vorwärmen** lässt sich erst wieder auswählen, wenn ein Vorwärmen und die Bilder, die es weitergibt, fertig sind.
-- **Bilder**: wie viele verkleinerte Kopien von Bildern gespeichert sind, und von wie vielen Bildern. Sie gehören nicht zum Seiten-Cache: Eine Kopie entsteht, wenn ein Browser sie zum ersten Mal anfragt, oder [im Voraus](#die-kleineren-bilder-im-voraus-erzeugen), und bleibt danach erhalten. Das Leeren des Seiten-Caches lässt sie also stehen. Während Kopien im Voraus entstehen, steht hier, wie viele Bilder fertig sind; danach, wann das zuletzt fertig wurde, für wie viele Bilder, und wie viele sich nicht lesen ließen. Wo sie liegen, steht unter [Kleinere und zugeschnittene Bilder](site.md#kleinere-und-zugeschnittene-bilder).
+- **Bilder**: wie viele verkleinerte Kopien von Bildern gespeichert sind, und von wie vielen Bildern. Sie gehören nicht zum Seiten-Cache: Eine Kopie entsteht, wenn ein Browser sie zum ersten Mal anfragt, oder [im Voraus](#die-kleineren-bilder-im-voraus-erzeugen), und bleibt danach erhalten. Das Leeren des Seiten-Caches lässt sie also stehen. Während Kopien im Voraus entstehen, steht hier, wie viele Bilder fertig sind; danach, wann das zuletzt fertig wurde, für wie viele Bilder, und wie viele sich nicht lesen ließen. Warten beim erneuten Vorwärmen noch Kopien eines früheren, entfallen sie, damit das neue nicht in der Warteschlange hinter ihnen wartet; es erzeugt die noch fehlenden Kopien selbst. Wo sie liegen, steht unter [Kleinere und zugeschnittene Bilder](site.md#kleinere-und-zugeschnittene-bilder).
 
 Ein Vorwärmen, das länger als eine Stunde wartet, weil kein Queue-Worker läuft, wird nicht mehr angezeigt.
 
@@ -92,7 +92,7 @@ curl -sI https://example.com/ | grep -i x-page-cache
 
 ferrotta weist weder Browser noch ein CDN an, Seiten zu behalten. Eine Änderung ist deshalb für alle Besucher sofort sichtbar.
 
-Der Cache liegt im Cache-Speicher deiner Installation. Das ist die Datenbank, solange `CACHE_STORE` in `.env` nichts anderes sagt. Die Einstellungen selbst stehen in `content/settings.yaml`.
+Der Cache liegt im Cache-Speicher deiner Installation. Das ist die Datenbank, solange `CACHE_STORE` in `.env` nichts anderes sagt, auch wenn `.env` keinen nennt. Die Einstellungen selbst stehen in `content/settings.yaml`.
 
 > [!NOTE]
 > Mit `CACHE_STORE=memory` hat jeder Prozess seinen eigenen Cache. Leeren aus dem Terminal oder das Veröffentlichen eines geplanten Eintrags erreicht dann die Seiten nicht, die der Webserver behält. Bleib beim Standard `database` oder verwende `redis`.

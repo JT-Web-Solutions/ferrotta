@@ -864,6 +864,25 @@ pub struct Warming {
     /// When it was started and when it finished, in seconds since 1970.
     pub since: i64,
     pub finished: Option<i64>,
+    /// Stopped by a newer warming, which makes the copies still missing.
+    pub cancelled: bool,
+}
+
+/// Stops a picture warming that hasn't finished, so a new warming doesn't wait in the queue
+/// behind the copies of the last one. Workers skip the jobs left over.
+pub async fn cancel_warming() -> laravel::Result<()> {
+    let Some(id) = cache::get::<BatchId>(WARMING).await? else {
+        return Ok(());
+    };
+
+    if let Some(batch) = queue::find_batch(id).await?
+        && !batch.is_finished()
+        && !batch.is_cancelled()
+    {
+        queue::cancel_batch(id).await?;
+    }
+
+    Ok(())
 }
 
 /// The last picture warming, if there was one.
@@ -877,7 +896,8 @@ pub async fn warming() -> laravel::Result<Option<Warming>> {
         failed: batch.failed_jobs(),
         total: batch.total_jobs(),
         since: batch.created_at().as_second(),
-        finished: batch.finished_at().map(|at| at.as_second()),
+        finished: batch.finished_at().or(batch.cancelled_at()).map(|at| at.as_second()),
+        cancelled: batch.is_cancelled(),
     }))
 }
 

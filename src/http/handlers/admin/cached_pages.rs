@@ -1,5 +1,6 @@
 use laravel::prelude::*;
 
+use crate::images;
 use crate::jobs::WarmPages;
 use crate::pages;
 use crate::settings::Settings;
@@ -11,6 +12,7 @@ pub async fn store() -> laravel::Result<Redirect> {
         return Ok(Redirect::back().with("status", "settings.cache.disabled"));
     }
 
+    images::cancel_warming().await?;
     pages::queue_warming().await?;
     WarmPages.dispatch().await?;
 

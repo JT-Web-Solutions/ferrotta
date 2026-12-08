@@ -10,6 +10,7 @@ const sections: { title: TranslationKey; href: string }[] = [
     { title: 'settings.tabs.logo', href: '/admin/settings/logo' },
     { title: 'settings.tabs.websites', href: '/admin/settings/websites' },
     { title: 'settings.tabs.search', href: '/admin/settings/search' },
+    { title: 'settings.tabs.tracking', href: '/admin/settings/tracking' },
     { title: 'settings.tabs.email', href: '/admin/settings/email' },
     { title: 'settings.tabs.api', href: '/admin/settings/api' },
     { title: 'settings.tabs.backups', href: '/admin/settings/backups' },

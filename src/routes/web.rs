@@ -248,6 +248,8 @@ pub fn routes(route: &mut Router) {
                     route.get("/settings/websites/{website}/edit", admin::websites::edit);
                     route.put("/settings/websites/{website}", admin::websites::update);
                     route.delete("/settings/websites/{website}", admin::websites::destroy);
+                    route.get("/settings/tracking", admin::tracking_settings::edit);
+                    route.put("/settings/tracking", admin::tracking_settings::update);
                     route.get("/settings/email", admin::mail_settings::show);
                     route
                         .post("/settings/email/tests", admin::test_emails::store)

@@ -181,9 +181,15 @@
             <div class="border-t border-line">
                 <div class="shell flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-5 text-sm text-muted">
                     <p>&copy; {{ year() }} {{ seo.site_name }}</p>
+                    {# Opens the consent notice again, so a visitor can change what they allowed. #}
+                    {% if trackers() and not preview %}
+                        <button class="cursor-pointer underline-offset-4 hover:text-accent hover:underline" type="button" data-consent-open hidden>{{ trans("site.consent.title", site.locale) }}</button>
+                    {% endif %}
                 </div>
             </div>
 
         </footer>
+
+        {% include "site._consent" %}
     </body>
 </html>

@@ -1,0 +1,40 @@
+{# Asks visitors whether the services from Settings → Tracking may count them. It's written
+   into the page only while a service is set up, and `resources/js/consent.ts` shows it and loads
+   what a visitor allows. #}
+{% set services = trackers() %}
+{% if services and not preview %}
+    {% set privacy = privacy_url(site.handle) %}
+    <section class="fixed inset-x-3 bottom-3 z-50 mx-auto max-h-[calc(100svh-1.5rem)] max-w-2xl overflow-y-auto rounded-2xl border-2 border-ink bg-surface p-5 shadow-xl outline-none sm:p-6" role="dialog" aria-labelledby="consent-title" tabindex="-1" data-consent hidden>
+        <h2 class="font-heading text-xl leading-tight font-extrabold" id="consent-title">{{ trans("site.consent.title", site.locale) }}</h2>
+        <p class="mt-2 text-sm">
+            {{ trans("site.consent.text", site.locale) }}
+            {% if privacy %}<a class="underline underline-offset-4 hover:text-accent" href="{{ privacy }}">{{ trans("site.consent.privacy", site.locale) }}</a>{% endif %}
+        </p>
+
+        <ul class="mt-4 flex list-none flex-col gap-3 border-t border-line pt-4 text-sm" id="consent-choices" data-consent-choices hidden>
+            <li>
+                <label class="flex items-start gap-3">
+                    <input class="mt-1 size-4 shrink-0 accent-accent" type="checkbox" checked disabled>
+                    <span><span class="font-semibold">{{ trans("site.consent.necessary", site.locale) }}</span><br><span class="text-muted">{{ trans("site.consent.necessary.description", site.locale) }}</span></span>
+                </label>
+            </li>
+            {# `data-ask` marks a service that waits for consent; one without it counts until a visitor objects. #}
+            {% for service in services %}
+                <li>
+                    <label class="flex cursor-pointer items-start gap-3">
+                        <input class="mt-1 size-4 shrink-0 accent-accent" type="checkbox" data-consent-service="{{ service.service }}" data-id="{{ service.id }}"{% if service.url %} data-url="{{ service.url }}"{% endif %}{% if service.consent %} data-ask{% endif %}>
+                        <span><span class="font-semibold">{{ service.name }}</span><br><span class="text-muted">{{ trans("site.consent." ~ service.service, site.locale) }}</span></span>
+                    </label>
+                </li>
+            {% endfor %}
+        </ul>
+
+        {# Agreeing and refusing look alike, so neither is the easier choice. #}
+        <div class="mt-5 flex flex-wrap items-center gap-2 text-sm">
+            <button class="cursor-pointer rounded-full bg-accent px-4 py-2 font-semibold text-on-accent hover:opacity-90" type="button" data-consent-accept>{{ trans("site.consent.accept", site.locale) }}</button>
+            <button class="cursor-pointer rounded-full bg-accent px-4 py-2 font-semibold text-on-accent hover:opacity-90" type="button" data-consent-reject>{{ trans("site.consent.reject", site.locale) }}</button>
+            <button class="cursor-pointer rounded-full border border-line px-4 py-2 font-semibold hover:border-ink" type="button" aria-expanded="false" aria-controls="consent-choices" data-consent-more>{{ trans("site.consent.more", site.locale) }}</button>
+            <button class="cursor-pointer rounded-full border border-line px-4 py-2 font-semibold hover:border-ink" type="button" data-consent-save hidden>{{ trans("site.consent.save", site.locale) }}</button>
+        </div>
+    </section>
+{% endif %}

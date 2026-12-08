@@ -1114,6 +1114,7 @@
     "settings.cache.status.images.description": "Eine verkleinerte Kopie entsteht, wenn ein Browser sie zum ersten Mal anfragt, oder beim Vorwärmen, wenn das eingeschaltet ist, und bleibt danach erhalten. Das Leeren des Seiten-Caches lässt sie stehen.",
     "settings.cache.status.never": "Noch nicht vorgewärmt.",
     "settings.cache.status.pages": "Seiten",
+    "settings.cache.status.pictures.cancelled": "Am :at nach :done von :total Bildern abgebrochen, weil erneut vorgewärmt wurde. Dieses Vorwärmen erzeugt die noch fehlenden Kopien.",
     "settings.cache.status.pictures.failed": ":failed davon ließen sich nicht lesen.",
     "settings.cache.status.pictures.progress": "Kleinere Kopien von :done von :total Bildern erzeugt …",
     "settings.cache.status.pictures.warmed": "Zuletzt im Voraus erzeugt am :at, für :total Bilder.",

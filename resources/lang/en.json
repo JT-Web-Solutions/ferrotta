@@ -1114,6 +1114,7 @@
     "settings.cache.status.images.description": "A smaller copy is made the first time a browser asks for it, or ahead of time while warming if that's turned on, and kept from then on. Clearing the page cache leaves them in place.",
     "settings.cache.status.never": "Not warmed yet.",
     "settings.cache.status.pages": "Pages",
+    "settings.cache.status.pictures.cancelled": "Stopped at :at after :done of :total pictures, because the cache was warmed again. That warming makes the copies still missing.",
     "settings.cache.status.pictures.failed": ":failed of them couldn't be read.",
     "settings.cache.status.pictures.progress": "Smaller copies of :done of :total pictures made…",
     "settings.cache.status.pictures.warmed": "Last made ahead of time at :at, for :total pictures.",

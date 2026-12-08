@@ -82,6 +82,7 @@ On another host whose disk doesn't last, add `CONTENT_STORE=database` to its set
 ## What's different
 
 - **Backups.** **Settings** › **Backups** and the `backup:` commands work with the SQLite file only. Back up the MySQL database with Laravel Cloud's own backups.
+- **The cache.** ferrotta keeps its cache in the database, which the web server and the queue worker share. Leave `CACHE_STORE` unset, or set it to `database` or `redis`, never to `memory`: the worker would then warm a cache of its own that the site never sees.
 - **Settings.** Wherever these pages tell you to add a setting to `.env`, add it to the environment's variables in Laravel Cloud instead.
 - **Templates.** Change them in the repository and deploy.
 - **Commands.** Run them in Laravel Cloud's **Commands** section, as `/var/www/bin/ferrotta …`. Commands that ask questions, such as `ferrotta:install` and `user:create`, don't work there.

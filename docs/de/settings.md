@@ -40,15 +40,27 @@ cargo run -- pages:clear
 
 ### Den Cache vorwärmen
 
-Direkt nach dem Leeren wartet der erste Besucher jeder Seite, bis sie aufgebaut ist. Vorwärmen erledigt diese Arbeit im Voraus: Wähle **Cache vorwärmen**, und ferrotta baut jetzt jede Seite der Website auf und speichert sie. Dazu gehören die Seite jedes veröffentlichten Eintrags und jeder Teil jeder Übersichtsseite.
+Direkt nach dem Leeren wartet der erste Besucher jeder Seite, bis sie aufgebaut ist. Vorwärmen erledigt diese Arbeit im Voraus: Wähle **Cache vorwärmen**, und ferrotta baut jede Seite der Website auf und speichert sie. Dazu gehören die Seite jedes veröffentlichten Eintrags und jeder Teil jeder Übersichtsseite.
 
-Bei einer großen Website dauert das einen Moment; warte, bis die Meldung erscheint. Die Schaltfläche steht zur Verfügung, sobald der Cache eingeschaltet und gespeichert ist.
+Das geschieht im Hintergrund, du kannst also sofort im Admin weiterarbeiten; bei einer Website mit vielen Seiten dauert es einige Minuten. Solange eine Seite noch nicht gespeichert ist, wird sie für ihren Besucher wie bisher aufgebaut. Die Schaltfläche steht zur Verfügung, sobald der Cache eingeschaltet und gespeichert ist.
+
+Die Arbeit im Hintergrund erledigt der [Queue-Worker](deployment.md#der-server-und-der-queue-worker), der auch E-Mails verschickt und geplante Einträge veröffentlicht. Solange er nicht läuft, wird der Cache nicht vorgewärmt.
 
 Aus dem Terminal:
 
 ```sh
 cargo run -- pages:warm
 ```
+
+### Sehen, was der Cache enthält
+
+Unter den Schaltflächen zeigt **Was der Cache enthält**:
+
+- **Seiten**: wie viele Seiten der Website gerade gespeichert sind, von allen, die sie hat. Auf einer großen Website dauert das Zählen einen Moment, deshalb erscheint die Zahl kurz nach der Seite.
+- **Vorwärmen**: solange ein Vorwärmen auf den Queue-Worker wartet oder läuft, wie weit es ist, alle paar Sekunden aktualisiert; danach, wann das letzte fertig wurde, wie viele Seiten es gespeichert hat und wie lange es gedauert hat. **Cache vorwärmen** lässt sich erst wieder auswählen, wenn ein Vorwärmen fertig ist.
+- **Bilder**: wie viele verkleinerte Kopien von Bildern gespeichert sind, und von wie vielen Bildern. Sie gehören nicht zum Seiten-Cache: Eine Kopie entsteht, wenn ein Browser sie zum ersten Mal anfragt, und bleibt danach erhalten. Das Leeren des Seiten-Caches lässt sie also stehen. Wo sie liegen, steht unter [Kleinere und zugeschnittene Bilder](site.md#kleinere-und-zugeschnittene-bilder).
+
+Ein Vorwärmen, das länger als eine Stunde wartet, weil kein Queue-Worker läuft, wird nicht mehr angezeigt.
 
 ### Was behalten wird
 

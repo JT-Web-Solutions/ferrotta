@@ -1,5 +1,7 @@
 //! What the admin's settings page changes, kept in `content/settings.yaml`.
 
+use std::collections::BTreeMap;
+
 use laravel::storage;
 use serde::{Deserialize, Serialize};
 
@@ -14,6 +16,8 @@ pub struct Settings {
     pub cache: PageCache,
     #[serde(skip_serializing_if = "is_default")]
     pub api: Api,
+    #[serde(skip_serializing_if = "is_default")]
+    pub tracking: Tracking,
     /// Where the uploaded logo is kept on the public disk. Without one, the admin shows its name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub logo: Option<String>,
@@ -31,8 +35,93 @@ pub struct Api {
     pub preview_url: Option<String>,
 }
 
-fn is_default(api: &Api) -> bool {
-    *api == Api::default()
+fn is_default<T: Default + PartialEq>(value: &T) -> bool {
+    *value == T::default()
+}
+
+/// The services that count the site's visitors, and what its pages ask visitors about them.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct Tracking {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub matomo: Option<Matomo>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fathom: Option<Fathom>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub google_analytics: Option<GoogleAnalytics>,
+    /// Where each website explains what it does with visitors' data, by the website's handle.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub privacy: BTreeMap<String, String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Matomo {
+    /// The address of the Matomo installation, ending in a slash.
+    pub url: String,
+    pub site_id: String,
+    /// Whether visits are counted before a visitor agrees. Matomo then sets no cookies.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub without_consent: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Fathom {
+    pub site_id: String,
+    /// Whether visits are counted before a visitor agrees. Fathom sets no cookies either way.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub without_consent: bool,
+}
+
+/// Google Analytics sets cookies and sends data to Google, so it always waits for consent.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct GoogleAnalytics {
+    pub id: String,
+}
+
+impl Tracking {
+    /// The services in use as the pages' consent notice lists them, for a template that asks
+    /// while it's drawn.
+    pub fn for_template() -> Vec<serde_json::Value> {
+        let Some(tracking) = Settings::now().map(|settings| settings.tracking) else {
+            return Vec::new();
+        };
+
+        let matomo = tracking.matomo.map(|matomo| {
+            serde_json::json!({
+                "service": "matomo",
+                "name": "Matomo",
+                "url": matomo.url,
+                "id": matomo.site_id,
+                "consent": !matomo.without_consent,
+            })
+        });
+        let fathom = tracking.fathom.map(|fathom| {
+            serde_json::json!({
+                "service": "fathom",
+                "name": "Fathom Analytics",
+                "id": fathom.site_id,
+                "consent": !fathom.without_consent,
+            })
+        });
+        let google = tracking.google_analytics.map(|google| {
+            serde_json::json!({
+                "service": "google_analytics",
+                "name": "Google Analytics",
+                "id": google.id,
+                "consent": true,
+            })
+        });
+
+        [matomo, fathom, google].into_iter().flatten().collect()
+    }
+
+    /// The address of a website's privacy policy, for a template that asks while it's drawn.
+    pub fn privacy_for_template(website: &str) -> Option<String> {
+        Settings::now()?.tracking.privacy.remove(website)
+    }
 }
 
 /// Whether and how long the site keeps the pages it has drawn.
@@ -80,6 +169,11 @@ impl Settings {
 }
 
 impl Settings {
+    /// The settings for what can't wait for them to be read.
+    fn now() -> Option<Self> {
+        serde_norway::from_str(&content_files::read_now(FILE)?).ok()
+    }
+
     /// The address of the logo, for the sign-in page and the admin's sidebar.
     pub async fn logo_url(&self) -> laravel::Result<Option<String>> {
         match &self.logo {

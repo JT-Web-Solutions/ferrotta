@@ -29,6 +29,7 @@ ferrotta is a content management system. You install it on a server, sign in to 
 - [Navigation](navigation.md): build your site's menus and put their items in order.
 - [Globals](globals.md): set values every page shares, such as the site's name and description for search engines.
 - [Search engines](seo.md): see what your pages tell search engines and social networks, change it for one entry, and find pictures without a description.
+- [Tracking and consent](tracking.md): count your visitors with Matomo, Fathom Analytics, or Google Analytics, and ask them for their consent first.
 - [Redirects](redirects.md): send visitors of an old address on to a new one, and keep addresses working when an entry moves.
 - [Taxonomies](taxonomies.md): sort entries by topics or tags, and give each term a page that lists its entries.
 - [Forms](forms.md): let visitors write to you with forms in one or several pages, and read, export, and pass on what they sent.

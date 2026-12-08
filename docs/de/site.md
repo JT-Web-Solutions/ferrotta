@@ -191,6 +191,7 @@ Wird ein gewähltes Template gelöscht oder umbenannt, fällt die Seite des Eint
 | `breadcrumbs`, `parent`, `children` | Wo die Seite im [Seitenbaum](tree.md#der-baum-in-templates) ihrer Sammlung steht, und der Weg von oben zu ihr |
 | `translations` | Dieselbe Seite auf jeder [Website](websites.md#die-fassungen-einer-seite-verlinken), die sie hat, für einen Sprachumschalter |
 | `form("contact")` | Das [Formular](forms.md#ein-formular-auf-deine-website-setzen) mit diesem Handle, bereit zum Ausfüllen |
+| `trackers()`, `privacy_url(site.handle)` | Die unter [Tracking](tracking.md#in-deinem-eigenen-layout) eingerichteten Dienste und die Adresse der Datenschutzerklärung der Website, für den Hinweis zur Einwilligung |
 | `year()` | Das aktuelle Jahr, wie es die Fußzeile von `layout.html` zeigt: `&copy; {{ year() }} {{ site.name }}` |
 
 Was der Wert eines Feldes ist, hängt von seinem Typ ab:

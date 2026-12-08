@@ -341,3 +341,123 @@ async fn the_system_and_the_license_are_shown(app: Application) -> laravel::Resu
 
     Ok(())
 }
+
+#[laravel::test(app = app_with_own_content)]
+async fn trackers_are_set_up_in_the_settings(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    app.get("/admin/settings/tracking")
+        .await
+        .assert_redirect_to("/admin/login");
+    app.get("/admin/settings/tracking")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .component("Admin/Settings/Tracking")
+        .equals("websites.0.handle", "default");
+
+    app.put("/admin/settings/tracking")
+        .acting_as(&user)
+        .json(json!({
+            "matomo_url": "stats.example.com",
+            "matomo_site_id": "three",
+            "fathom_site_id": "AB CD",
+            "google_analytics_id": "UA-123",
+            "privacy": { "default": "privacy" },
+        }))
+        .header("x-inertia", "true")
+        .await
+        .assert_invalid(&[
+            "matomo_url",
+            "matomo_site_id",
+            "fathom_site_id",
+            "google_analytics_id",
+            "privacy.default",
+        ]);
+
+    // An address without its ID is half a service.
+    app.put("/admin/settings/tracking")
+        .acting_as(&user)
+        .json(json!({ "matomo_url": "https://stats.example.com" }))
+        .header("x-inertia", "true")
+        .await
+        .assert_invalid(&["matomo_site_id"]);
+
+    assert_eq!(Settings::load().await?.tracking, Default::default());
+
+    app.put("/admin/settings/tracking")
+        .acting_as(&user)
+        .json(json!({
+            "matomo_url": "https://stats.example.com",
+            "matomo_site_id": "3",
+            "google_analytics_id": "g-ab12cd34ef",
+            "privacy": { "default": "/privacy", "unknown": "/elsewhere" },
+        }))
+        .header("x-inertia", "true")
+        .await
+        .assert_session_has("status", "settings.tracking.updated");
+
+    let tracking = Settings::load().await?.tracking;
+    let matomo = tracking.matomo.expect("Matomo is set up");
+
+    assert_eq!(matomo.url, "https://stats.example.com/");
+    assert_eq!(matomo.site_id, "3");
+    assert!(!matomo.without_consent);
+    assert_eq!(tracking.fathom, None);
+    assert_eq!(
+        tracking.google_analytics.map(|google| google.id).as_deref(),
+        Some("G-AB12CD34EF")
+    );
+    assert_eq!(tracking.privacy.len(), 1);
+    assert_eq!(tracking.privacy["default"], "/privacy");
+
+    // Emptying the fields takes the services away again.
+    app.put("/admin/settings/tracking")
+        .acting_as(&user)
+        .json(json!({ "matomo_url": "", "matomo_site_id": "", "google_analytics_id": "" }))
+        .header("x-inertia", "true")
+        .await
+        .assert_session_has("status", "settings.tracking.updated");
+
+    assert_eq!(Settings::load().await?.tracking, Default::default());
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_own_content)]
+async fn pages_ask_for_consent_only_while_a_tracker_is_set_up(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+
+    page("about", "About us").await?;
+    turn_cache_on(&app, &user).await;
+
+    app.get("/about").await.assert_ok().assert_dont_see("data-consent");
+
+    app.put("/admin/settings/tracking")
+        .acting_as(&user)
+        .json(json!({
+            "matomo_url": "https://stats.example.com/",
+            "matomo_site_id": "3",
+            "fathom_site_id": "ABCDEFGH",
+            "fathom_without_consent": true,
+            "privacy": { "default": "/privacy" },
+        }))
+        .header("x-inertia", "true")
+        .await
+        .assert_session_has("status", "settings.tracking.updated");
+
+    // Saving empties the page cache, so the page kept without the notice is drawn again. A service
+    // is only described to the script, which loads it once the visitor has agreed.
+    app.get("/about")
+        .await
+        .assert_ok()
+        .assert_header("x-page-cache", "miss")
+        .assert_see(r#"data-consent-service="matomo" data-id="3" data-url="https://stats.example.com/" data-ask>"#)
+        .assert_see(r#"data-consent-service="fathom" data-id="ABCDEFGH">"#)
+        .assert_see(r#"href="/privacy""#)
+        .assert_see("data-consent-open")
+        .assert_dont_see("matomo.js")
+        .assert_dont_see("usefathom");
+
+    Ok(())
+}

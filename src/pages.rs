@@ -1,6 +1,8 @@
 //! Draws the pages of the site and keeps them in the cache, so a page that was asked for once
 //! is answered without touching the database again.
 
+use std::collections::BTreeSet;
+
 use laravel::cache;
 use laravel::prelude::*;
 use serde::{Deserialize, Serialize};
@@ -8,6 +10,7 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
 use crate::content::Collection;
+use crate::images;
 use crate::lists::{self, Drawn};
 use crate::locale;
 use crate::models::{Entry, Term};
@@ -272,13 +275,18 @@ pub async fn stored() -> laravel::Result<Stored> {
     Ok(stored)
 }
 
-/// Draws every page the site has and stores it, and says how many there were.
+/// Draws every page the site has and stores it, and says how many there were. With the setting
+/// on, the queue then makes the smaller copies of pictures the pages offer.
 pub async fn warm() -> laravel::Result<usize> {
     let since = match warming().await? {
         Some(warming) => warming.since,
         None => laravel::now().timestamp().as_second(),
     };
-    let drawn = warm_all(since).await;
+    // The pictures are handed on before the warming ends, so the admin never sees a gap between the two.
+    let drawn = match warm_all(since).await {
+        Ok((drawn, pictures)) => images::warm(pictures).await.map(|_| drawn),
+        Err(error) => Err(error),
+    };
 
     cache::forget(WARMING).await?;
 
@@ -295,7 +303,8 @@ pub async fn warm() -> laravel::Result<usize> {
     Ok(drawn)
 }
 
-async fn warm_all(since: i64) -> laravel::Result<usize> {
+/// Draws every page, and says how many were stored and which copies of pictures they offer.
+async fn warm_all(since: i64) -> laravel::Result<(usize, BTreeSet<(i64, String)>)> {
     let settings = Settings::load().await?.cache;
     let mut addresses = Vec::new();
 
@@ -311,6 +320,7 @@ async fn warm_all(since: i64) -> laravel::Result<usize> {
         since,
     };
     let mut drawn = 0;
+    let mut pictures = BTreeSet::new();
 
     for (website, path, page) in &addresses {
         if progress.done.is_multiple_of(PROGRESS_EVERY) {
@@ -320,6 +330,10 @@ async fn warm_all(since: i64) -> laravel::Result<usize> {
         if let Some(Drawn { html, .. }) = draw_on(website, path, *page).await? {
             let key = key(website, path, *page).await?;
 
+            if settings.pictures {
+                pictures.extend(images::variants_in(&html));
+            }
+
             cache::put(&key, html, i64::from(settings.minutes).minutes()).await?;
             drawn += 1;
         }
@@ -327,7 +341,7 @@ async fn warm_all(since: i64) -> laravel::Result<usize> {
         progress.done += 1;
     }
 
-    Ok(drawn)
+    Ok((drawn, pictures))
 }
 
 /// Every path a website answers: each published entry's page and each part of each list.

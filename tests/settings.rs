@@ -69,7 +69,8 @@ async fn the_page_cache_is_set_up_in_the_settings(app: Application) -> laravel::
         .assert_inertia()
         .component("Admin/Settings/Cache")
         .equals("cache.enabled", false)
-        .equals("cache.minutes", 60);
+        .equals("cache.minutes", 60)
+        .equals("cache.pictures", false);
 
     for minutes in [json!(0), json!(-5), json!(999_999), json!(null)] {
         app.put("/admin/settings/cache")
@@ -170,6 +171,7 @@ async fn the_page_cache_can_be_cleared_and_warmed(app: Application) -> laravel::
         .assert_inertia()
         .equals("warming.total", 0)
         .equals("warmed", serde_json::Value::Null)
+        .equals("pictures", serde_json::Value::Null)
         .missing("stored")
         .deferred("default", &["stored", "variants"])
         .load_deferred_props()

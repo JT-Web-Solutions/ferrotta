@@ -1,17 +1,29 @@
 //! Variants of the pictures in the asset library: smaller or cropped copies, made the first time a
 //! page asks for one and kept from then on.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::io::Cursor;
+use std::sync::LazyLock;
 
 use hmac::{Hmac, KeyInit, Mac};
 use image::codecs::avif::AvifEncoder;
 use image::codecs::jpeg::JpegEncoder;
 use image::imageops::FilterType;
 use image::{DynamicImage, ImageFormat, ImageReader, Limits};
+use laravel::cache;
+use laravel::prelude::*;
+use laravel::queue::{self, BatchId};
+use laravel::storage;
 use laravel::stream::TryStreamExt;
 use laravel::view::minijinja::value::{Kwargs, Value};
 use laravel::view::minijinja::{Error, ErrorKind};
 use sha2::Sha256;
+use tokio::sync::Semaphore;
+
+use crate::assets::Container;
+use crate::config::services::Assets;
+use crate::jobs::WarmPicture;
+use crate::models::Asset;
 
 /// The longest side a variant may have, in pixels.
 pub const MAX_SIDE: u32 = 4000;
@@ -733,6 +745,140 @@ pub fn carries(text: &str, given: &str) -> bool {
     sign(text).is_ok_and(|expected| {
         expected.len() == given.len() && expected.bytes().zip(given.bytes()).fold(0, |all, (a, b)| all | (a ^ b)) == 0
     })
+}
+
+/// How many pictures are resized at once. Each one holds its whole picture in memory, and more
+/// of them than there are processors wouldn't be done any sooner.
+static RESIZING: LazyLock<Semaphore> = LazyLock::new(|| {
+    let processors = std::thread::available_parallelism().map_or(1, usize::from);
+
+    Semaphore::new(processors.min(4))
+});
+
+/// A variant's file: the one kept, or else made now and kept from then on. `None` if the asset
+/// or its container is gone.
+pub async fn file(asset: i64, variant: &Variant) -> laravel::Result<Option<Vec<u8>>> {
+    let kept = storage::disk(DISK)?;
+    let path = format!("{}/{}", folder(asset), variant.name());
+
+    if kept.exists(&path).await? {
+        return Ok(Some(kept.get_with_limit(&path, u64::MAX).await?.to_vec()));
+    }
+
+    let _turn = RESIZING
+        .acquire()
+        .await
+        .map_err(|error| laravel::Error::msg(error.to_string()))?;
+
+    // Whoever asked for the same variant a moment earlier has made it by now.
+    if kept.exists(&path).await? {
+        return Ok(Some(kept.get_with_limit(&path, u64::MAX).await?.to_vec()));
+    }
+
+    let Some(asset) = Asset::find(asset).await? else {
+        return Ok(None);
+    };
+    let Some(container) = Container::find(&asset.container).await? else {
+        return Ok(None);
+    };
+    let limit = laravel::config().section::<Assets>().max_upload_mb.max(64) * 1024 * 1024;
+    let picture = storage::disk(&container.disk)?
+        .get_with_limit(&asset.path, limit)
+        .await?;
+    let variant = *variant;
+
+    // Resizing keeps a processor busy, so it stays off the threads that answer requests.
+    let file = tokio::task::spawn_blocking(move || variant.render(&picture))
+        .await
+        .map_err(|error| laravel::Error::msg(error.to_string()))??;
+
+    kept.put(&path, file.clone()).await?;
+
+    Ok(Some(file))
+}
+
+/// The widest copy that warming makes ahead of time. Only large screens ask for wider ones, and
+/// those are made the first time one does.
+const LARGEST_WARMED: u32 = 1280;
+
+/// Where the batch of the last picture warming is noted.
+const WARMING: &str = "asset-variants:warming";
+
+/// The copies of pictures a drawn page offers, as each asset with the name of a copy, leaving
+/// out those wider than warming makes.
+pub fn variants_in(html: &str) -> Vec<(i64, String)> {
+    html.split("/img/")
+        .skip(1)
+        .filter_map(|rest| {
+            let address: String = rest
+                .chars()
+                .take_while(|character| character.is_ascii_alphanumeric() || "/._-".contains(*character))
+                .collect();
+            let mut parts = address.splitn(3, '/');
+            let asset: i64 = parts.next()?.parse().ok()?;
+            let signature = parts.next()?;
+            let name = parts.next()?;
+            let variant = Variant::parse(name)?;
+
+            (is_signed(asset, name, signature) && variant.width.or(variant.height)? <= LARGEST_WARMED)
+                .then(|| (asset, name.to_owned()))
+        })
+        .collect()
+}
+
+/// Hands the copies that aren't kept yet to the queue, one job per picture, and says for how
+/// many pictures.
+pub async fn warm(variants: BTreeSet<(i64, String)>) -> laravel::Result<usize> {
+    let kept = storage::disk(DISK)?;
+    let mut missing: BTreeMap<i64, Vec<String>> = BTreeMap::new();
+
+    for (asset, name) in variants {
+        if !kept.exists(&format!("{}/{name}", folder(asset))).await? {
+            missing.entry(asset).or_default().push(name);
+        }
+    }
+
+    if missing.is_empty() {
+        return Ok(0);
+    }
+
+    let pictures = missing.len();
+    let jobs = missing
+        .into_iter()
+        .map(|(asset_id, names)| WarmPicture { asset_id, names });
+    // One picture that can't be read mustn't keep the others from being made.
+    let batch = queue::batch(jobs).name("Warm pictures").allow_failures().await?;
+
+    cache::put(WARMING, batch, 3650.days()).await?;
+
+    Ok(pictures)
+}
+
+/// How the last picture warming went, or how far it has got.
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct Warming {
+    /// The pictures whose copies are made, or failed.
+    pub done: u64,
+    pub failed: u64,
+    pub total: u64,
+    /// When it was started and when it finished, in seconds since 1970.
+    pub since: i64,
+    pub finished: Option<i64>,
+}
+
+/// The last picture warming, if there was one.
+pub async fn warming() -> laravel::Result<Option<Warming>> {
+    let Some(id) = cache::get::<BatchId>(WARMING).await? else {
+        return Ok(None);
+    };
+
+    Ok(queue::find_batch(id).await?.map(|batch| Warming {
+        done: batch.processed_jobs() + batch.failed_jobs(),
+        failed: batch.failed_jobs(),
+        total: batch.total_jobs(),
+        since: batch.created_at().as_second(),
+        finished: batch.finished_at().map(|at| at.as_second()),
+    }))
 }
 
 /// The smaller copies of pictures kept on [`DISK`].

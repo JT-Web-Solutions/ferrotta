@@ -22,8 +22,6 @@ export default defineConfig({
             // The admin, and the stylesheet and script of the site's own pages.
             input: ['resources/js/app.tsx', 'resources/css/site.css', 'resources/js/site.ts'],
             refresh: ['resources/views/**'],
-            // The Rust server uses HTTP by default.
-            detectTls: 'crust.test',
         }),
         inertia(),
         react(),
@@ -31,7 +29,6 @@ export default defineConfig({
         wgslVitePlugin(),
     ]),
     server: {
-        host: 'crust.test',
         // The app writes to storage/ and content/, and Cargo to target/: none is a change to the frontend.
         watch: { ignored: ['**/storage/**', '**/content/**', '**/target/**'] },
     },

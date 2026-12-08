@@ -106,7 +106,7 @@ Run them with `cargo run -- <command>`, or with the built binary on a server.
 
 ## Development
 
-`npm run dev` runs the server, the queue worker, and Vite with hot reloading. Vite is configured for the hostname `crust.test`, so that name must resolve to your machine, for example through Laravel Herd or an `/etc/hosts` entry.
+`npm run dev` runs the server, the queue worker, and Vite with hot reloading. Vite serves on the host of `APP_URL`, over HTTPS when `VITE_DEV_SERVER_KEY` and `VITE_DEV_SERVER_CERT` point to a certificate for it (Flock sets both for a secured site; Laravel Herd and Valet certificates are found on their own). Without one, Vite runs on `localhost`.
 
 ```sh
 cargo test                  # Run the tests

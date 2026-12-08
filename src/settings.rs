@@ -48,6 +48,8 @@ pub struct PageCache {
     pub enabled: bool,
     /// How many minutes a page is kept before it's drawn again.
     pub minutes: u32,
+    /// Whether warming the cache also makes the smaller copies of pictures the pages offer.
+    pub pictures: bool,
 }
 
 impl PageCache {
@@ -60,6 +62,7 @@ impl Default for PageCache {
         Self {
             enabled: false,
             minutes: 60,
+            pictures: false,
         }
     }
 }

@@ -12,22 +12,25 @@ import { Switch } from '@/components/ui/switch';
 import { useTranslation } from '@/lib/i18n';
 
 interface Props {
-    cache: { enabled: boolean; minutes: number };
+    cache: { enabled: boolean; minutes: number; pictures: boolean };
     /** The longest a page may be kept, in minutes. */
     max_minutes: number;
     /** A warming waiting for the queue (`total` 0) or under way. */
     warming: { done: number; total: number; since: number } | null;
     warmed: { pages: number; at: number; seconds: number } | null;
+    /** The last time the smaller copies of pictures were made ahead of time; `finished` is null while it runs. */
+    pictures: { done: number; failed: number; total: number; since: number; finished: number | null } | null;
     stored?: { pages: number; of: number };
     variants?: { variants: number; pictures: number };
 }
 
-export default function Cache({ cache, max_minutes, warming, warmed, stored, variants }: Props) {
+export default function Cache({ cache, max_minutes, warming, warmed, pictures, stored, variants }: Props) {
     const { t, locale } = useTranslation();
     const numbers = new Intl.NumberFormat(locale);
     const dates = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' });
-    const { start, stop } = usePoll(2000, { only: ['warming', 'warmed'] }, { autoStart: false });
-    const isWarming = warming !== null;
+    const { start, stop } = usePoll(2000, { only: ['warming', 'warmed', 'pictures'] }, { autoStart: false });
+    const isMakingPictures = pictures !== null && pictures.finished === null;
+    const isWarming = warming !== null || isMakingPictures;
     const wasWarming = useRef(isWarming);
 
     useEffect(() => {
@@ -36,9 +39,9 @@ export default function Cache({ cache, max_minutes, warming, warmed, stored, var
         } else {
             stop();
 
-            // The pages the warming stored are worth counting again once it's done.
+            // The pages and pictures the warming stored are worth counting again once it's done.
             if (wasWarming.current) {
-                router.reload({ only: ['stored'] });
+                router.reload({ only: ['stored', 'variants'] });
             }
         }
 
@@ -46,7 +49,7 @@ export default function Cache({ cache, max_minutes, warming, warmed, stored, var
         // `start` and `stop` change with every render, and only the warming starting or ending matters.
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isWarming]);
-    const form = useForm({ enabled: cache.enabled, minutes: String(cache.minutes) });
+    const form = useForm({ enabled: cache.enabled, minutes: String(cache.minutes), pictures: cache.pictures });
     const [working, setWorking] = useState(false);
 
     function submit(event: FormEvent) {
@@ -98,6 +101,18 @@ export default function Cache({ cache, max_minutes, warming, warmed, stored, var
                             />
                         </div>
                         <p className="-mt-3 text-sm text-muted-foreground">{t('settings.cache.minutes.description')}</p>
+
+                        <div className="flex flex-col gap-2">
+                            <div className="flex items-center gap-3">
+                                <Switch
+                                    id="pictures"
+                                    checked={form.data.pictures}
+                                    onCheckedChange={(pictures) => form.setData('pictures', pictures)}
+                                />
+                                <Label htmlFor="pictures">{t('settings.cache.pictures')}</Label>
+                            </div>
+                            <p className="text-sm text-muted-foreground">{t('settings.cache.pictures.description')}</p>
+                        </div>
 
                         <div>
                             <Button type="submit" disabled={form.processing}>
@@ -211,6 +226,32 @@ export default function Cache({ cache, max_minutes, warming, warmed, stored, var
                                     })}
                             </span>
                         </Deferred>
+                        {pictures && pictures.finished === null && (
+                            <>
+                                <span>
+                                    {t('settings.cache.status.pictures.progress', {
+                                        done: numbers.format(pictures.done),
+                                        total: numbers.format(pictures.total),
+                                    })}
+                                </span>
+                                <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+                                    <div
+                                        className="h-full bg-primary transition-all"
+                                        style={{ width: `${(100 * pictures.done) / pictures.total}%` }}
+                                    />
+                                </div>
+                            </>
+                        )}
+                        {pictures && pictures.finished !== null && (
+                            <span>
+                                {t('settings.cache.status.pictures.warmed', {
+                                    at: dates.format(pictures.finished * 1000),
+                                    total: numbers.format(pictures.total),
+                                })}
+                                {pictures.failed > 0 &&
+                                    ` ${t('settings.cache.status.pictures.failed', { failed: numbers.format(pictures.failed) })}`}
+                            </span>
+                        )}
                         <span className="text-muted-foreground">{t('settings.cache.status.images.description')}</span>
                     </div>
                 </CardContent>

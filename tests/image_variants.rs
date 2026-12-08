@@ -1,8 +1,10 @@
 use std::path::PathBuf;
 
 use app::images::{self, Format, Variant};
+use app::jobs::WarmPicture;
 use app::models::{Asset, Entry, User};
 use laravel::http::client::Attachment;
+use laravel::queue;
 use laravel::storage;
 use laravel::testing::prelude::*;
 use laravel::view::minijinja::{Environment, context};
@@ -451,6 +453,123 @@ async fn a_variant_can_be_an_avif_file(app: Application) -> laravel::Result<()> 
         .await
         .assert_ok()
         .assert_header("content-type", "image/avif");
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_pictures)]
+async fn warming_can_make_the_copies_a_page_offers(app: Application) -> laravel::Result<()> {
+    let _files = storage::fake("public")?;
+    let kept = storage::fake("local")?;
+    let user = User::factory().create().await?;
+    let asset = picture(&app, &user).await?;
+    let asset_id = asset.id;
+
+    Entry::factory()
+        .state(move |entry, _| {
+            entry
+                .collection("stories")
+                .slug("photo")
+                .published(true)
+                .data(json!({ "cover": asset_id }))
+        })
+        .create()
+        .await?;
+
+    let queue = queue::fake();
+    let cache = |pictures: bool| json!({ "enabled": true, "minutes": 30, "pictures": pictures });
+
+    app.put("/admin/settings/cache")
+        .acting_as(&user)
+        .json(cache(false))
+        .await
+        .assert_session_has("status", "settings.cache.updated");
+    app::pages::warm().await?;
+
+    queue.assert_nothing_batched();
+
+    app.put("/admin/settings/cache")
+        .acting_as(&user)
+        .json(cache(true))
+        .await
+        .assert_session_has("status", "settings.cache.updated");
+    app::pages::warm().await?;
+
+    // The picture is 64 pixels wide, so that's the one copy the page offers.
+    let copy = "w64-f50x50-q82.webp";
+
+    queue.assert_batched(|batch| {
+        batch.jobs().len() == 1
+            && batch
+                .jobs()
+                .get::<WarmPicture>(0)
+                .is_some_and(|job| job.asset_id == asset_id && job.names == [copy])
+    });
+
+    app.job(WarmPicture {
+        asset_id,
+        names: vec![copy.to_owned()],
+    })
+    .await
+    .assert_succeeded();
+
+    assert!(kept.exists(&format!("{}/{copy}", images::folder(asset_id))).await?);
+
+    // What's kept already isn't made again.
+    app::pages::warm().await?;
+
+    queue.assert_batch_count(1);
+
+    // Without the fake the queue makes the copy right away, and the cache settings say how it went.
+    drop(queue);
+    kept.delete(&format!("{}/{copy}", images::folder(asset_id))).await?;
+    app::pages::warm().await?;
+
+    assert!(kept.exists(&format!("{}/{copy}", images::folder(asset_id))).await?);
+
+    app.get("/admin/settings/cache")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("pictures.total", 1)
+        .equals("pictures.done", 1)
+        .equals("pictures.failed", 0)
+        .satisfies("pictures.finished", |finished: Option<i64>| finished.is_some());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn warming_leaves_out_wide_copies_and_addresses_not_signed(_app: Application) -> laravel::Result<()> {
+    let copy = |width: u32| {
+        let mut variant = Variant::new(Format::Webp);
+        variant.width = Some(width);
+        variant
+    };
+    let small = copy(640);
+    let html = format!(
+        r#"<img src="{}" srcset="{} 640w, {} 1920w"><img src="/img/7/0000000000000000/{}">"#,
+        copy(1920).url(7)?,
+        small.url(7)?,
+        copy(1920).url(7)?,
+        copy(320).name(),
+    );
+
+    assert_eq!(images::variants_in(&html), [(7, small.name())]);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_warmed_picture_that_was_deleted_is_left_alone(app: Application) -> laravel::Result<()> {
+    let _kept = storage::fake("local")?;
+
+    app.job(WarmPicture {
+        asset_id: 404,
+        names: vec!["w64-f50x50-q82.webp".to_owned()],
+    })
+    .await
+    .assert_succeeded();
 
     Ok(())
 }

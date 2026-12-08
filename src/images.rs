@@ -1,7 +1,7 @@
 //! Variants of the pictures in the asset library: smaller or cropped copies, made the first time a
 //! page asks for one and kept from then on.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::io::Cursor;
 use std::sync::LazyLock;
 
@@ -829,11 +829,12 @@ pub fn variants_in(html: &str) -> Vec<(i64, String)> {
 /// Hands the copies that aren't kept yet to the queue, one job per picture, and says for how
 /// many pictures.
 pub async fn warm(variants: BTreeSet<(i64, String)>) -> laravel::Result<usize> {
-    let kept = storage::disk(DISK)?;
+    // One listing instead of a question per copy: in a bucket, each question is a request of its own.
+    let kept: HashSet<String> = storage::disk(DISK)?.all_files(FOLDER).try_collect().await?;
     let mut missing: BTreeMap<i64, Vec<String>> = BTreeMap::new();
 
     for (asset, name) in variants {
-        if !kept.exists(&format!("{}/{name}", folder(asset))).await? {
+        if !kept.contains(&format!("{}/{name}", folder(asset))) {
             missing.entry(asset).or_default().push(name);
         }
     }
@@ -911,7 +912,7 @@ pub struct Kept {
 /// Counts the smaller copies kept so far, and the pictures they were made from.
 pub async fn kept() -> laravel::Result<Kept> {
     let files: Vec<String> = laravel::storage::disk(DISK)?.all_files(FOLDER).try_collect().await?;
-    let pictures: std::collections::HashSet<&str> = files
+    let pictures: HashSet<&str> = files
         .iter()
         .filter_map(|file| file.strip_prefix(FOLDER)?.trim_start_matches('/').split('/').next())
         .collect();

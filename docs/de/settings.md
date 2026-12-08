@@ -40,9 +40,11 @@ cargo run -- pages:clear
 
 ### Den Cache vorwärmen
 
-Direkt nach dem Leeren wartet der erste Besucher jeder Seite, bis sie aufgebaut ist. Vorwärmen erledigt diese Arbeit im Voraus: Wähle **Cache vorwärmen**, und ferrotta baut jetzt jede Seite der Website auf und speichert sie. Dazu gehören die Seite jedes veröffentlichten Eintrags und jeder Teil jeder Übersichtsseite.
+Direkt nach dem Leeren wartet der erste Besucher jeder Seite, bis sie aufgebaut ist. Vorwärmen erledigt diese Arbeit im Voraus: Wähle **Cache vorwärmen**, und ferrotta baut jede Seite der Website auf und speichert sie. Dazu gehören die Seite jedes veröffentlichten Eintrags und jeder Teil jeder Übersichtsseite.
 
-Bei einer großen Website dauert das einen Moment; warte, bis die Meldung erscheint. Die Schaltfläche steht zur Verfügung, sobald der Cache eingeschaltet und gespeichert ist.
+Das geschieht im Hintergrund, du kannst also sofort im Admin weiterarbeiten; bei einer Website mit vielen Seiten dauert es einige Minuten. Solange eine Seite noch nicht gespeichert ist, wird sie für ihren Besucher wie bisher aufgebaut. Die Schaltfläche steht zur Verfügung, sobald der Cache eingeschaltet und gespeichert ist.
+
+Die Arbeit im Hintergrund erledigt der [Queue-Worker](deployment.md#der-server-und-der-queue-worker), der auch E-Mails verschickt und geplante Einträge veröffentlicht. Solange er nicht läuft, wird der Cache nicht vorgewärmt.
 
 Aus dem Terminal:
 

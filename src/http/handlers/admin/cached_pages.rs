@@ -1,19 +1,19 @@
 use laravel::prelude::*;
 
+use crate::jobs::WarmPages;
 use crate::pages;
 use crate::settings::Settings;
 
-/// Warms the cache: draws every page of the site, so the first visitor already gets a stored one.
+/// Warms the cache in the background: the queue draws every page of the site, so the first
+/// visitor already gets a stored one.
 pub async fn store() -> laravel::Result<Redirect> {
     if !Settings::load().await?.cache.enabled {
         return Ok(Redirect::back().with("status", "settings.cache.disabled"));
     }
 
-    pages::clear().await?;
+    WarmPages.dispatch().await?;
 
-    pages::warm().await?;
-
-    Ok(Redirect::back().with("status", "settings.cache.warmed"))
+    Ok(Redirect::back().with("status", "settings.cache.warming"))
 }
 
 /// Clears the cache, so every page is drawn again the next time it's asked for.

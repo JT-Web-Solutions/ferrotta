@@ -40,9 +40,11 @@ cargo run -- pages:clear
 
 ### Warm the cache
 
-Right after the cache was emptied, the first visitor to each page waits for it to be built. Warming does that work in advance: select **Warm cache**, and ferrotta builds every page of the site now and stores it. That covers each published entry's page and every part of each overview page.
+Right after the cache was emptied, the first visitor to each page waits for it to be built. Warming does that work in advance: select **Warm cache**, and ferrotta builds every page of the site and stores it. That covers each published entry's page and every part of each overview page.
 
-On a large site this takes a moment; wait until the message appears. The button is available once the cache is turned on and saved.
+The work runs in the background, so you can go on in the admin right away; on a site with many pages it takes a few minutes. Until a page is stored, it's drawn for its visitor as before. The button is available once the cache is turned on and saved.
+
+The background work is done by the [queue worker](deployment.md#the-server-and-the-queue-worker), which also sends email and publishes scheduled entries. While it isn't running, the cache isn't warmed.
 
 From the terminal:
 

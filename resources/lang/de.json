@@ -1110,7 +1110,7 @@
     "settings.cache.updated": "Cache-Einstellungen gespeichert. Der Cache wurde geleert.",
     "settings.cache.warm": "Cache vorwärmen",
     "settings.cache.warm.unavailable": "Schalte den Cache ein und speichere, um ihn vorzuwärmen.",
-    "settings.cache.warmed": "Der Seiten-Cache ist vorgewärmt: Jede Seite der Website ist gespeichert.",
+    "settings.cache.warming": "Der Cache wird im Hintergrund vorgewärmt. Bei einer großen Website dauert das einige Minuten; Seiten, die noch nicht gespeichert sind, werden für ihre Besucher wie bisher aufgebaut.",
     "settings.description": "Wie diese Installation eingerichtet ist und wie sie läuft.",
     "settings.email.description": "Wie ferrotta E-Mails versendet, so wie es in der Datei .env auf dem Server steht. Passwörter und Schlüssel werden nie angezeigt. Um einen Wert zu ändern, bearbeite die Datei .env und starte die Anwendung neu.",
     "settings.email.log": "Der Mailer ist „log“: E-Mails werden ins Log geschrieben und an niemanden versendet.",

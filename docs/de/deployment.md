@@ -72,7 +72,7 @@ ferrotta besteht aus drei Dingen, die laufen müssen:
 | Was | Befehl | Wozu |
 | --- | --- | --- |
 | Der Server | `./ferrotta` | Antwortet deinen Besuchern und dem Admin |
-| Der Queue-Worker | `./ferrotta queue:work` | Versendet E-Mails und Webhooks und veröffentlicht geplante Einträge |
+| Der Queue-Worker | `./ferrotta queue:work` | Versendet E-Mails und Webhooks, veröffentlicht geplante Einträge und wärmt den Seiten-Cache vor |
 | Der Scheduler | `./ferrotta schedule:run`, einmal pro Minute | Räumt auf, löscht etwa Uploads abgebrochener Formulare |
 
 Starte alle aus dem Ordner, der `public/`, `resources/` und `storage/` enthält.

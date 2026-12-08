@@ -12,6 +12,7 @@ use crate::settings::{PageCache, Settings};
 pub struct SavePageCache {
     enabled: Option<bool>,
     minutes: Option<i64>,
+    pictures: Option<bool>,
 }
 
 pub async fn edit() -> laravel::Result<Page> {
@@ -24,6 +25,7 @@ pub async fn edit() -> laravel::Result<Page> {
             warmed => pages::warmed().await?,
             // Counting looks at every page of the site, so it mustn't hold up the page.
             stored => inertia::defer(async move || pages::stored().await),
+            pictures => images::warming().await?,
             variants => inertia::defer(async move || images::kept().await),
         },
     ))
@@ -48,6 +50,7 @@ pub async fn update(form: Valid<SavePageCache>) -> laravel::Result<Redirect> {
     settings.cache = PageCache {
         enabled: form.enabled.unwrap_or(false),
         minutes,
+        pictures: form.pictures.unwrap_or(false),
     };
     settings.save().await?;
 

@@ -52,13 +52,24 @@ From the terminal:
 cargo run -- pages:warm
 ```
 
+### Make the smaller pictures in advance
+
+A page offers each picture in several widths, and a browser loads the one that fits its screen. Each of these smaller copies is made the first time a browser asks for it, so the first visitor waits a little for every new picture. Warming can make them in advance:
+
+1. Turn on **Also make the smaller copies of pictures when warming** above **Save**.
+2. Select **Save**, then **Warm cache**.
+
+Once the pages are stored, the queue worker makes the copies they offer up to 1280 pixels wide, one picture after the other. Wider copies are only asked for by large screens and are still made the first time one does. Copies that are kept already aren't made again, so the next warming only makes those of new or replaced pictures.
+
+On a site with many pictures this takes a while and keeps the server busy, which is why it's off unless you turn it on. Warming from the terminal makes the copies as well when the setting is on.
+
 ### See what the cache holds
 
 Below the buttons, **What the cache holds** shows:
 
 - **Pages**: how many of the site's pages are stored right now, out of all it has. Counting takes a moment on a large site, so the number appears shortly after the page.
-- **Warming**: while a warming waits for the queue worker or runs, how far it has got, updated every few seconds; afterwards, when the last one finished, how many pages it stored, and how long it took. **Warm cache** can't be selected again until a warming is done.
-- **Pictures**: how many smaller copies of pictures are kept, and of how many pictures. They aren't part of the page cache: a copy is made the first time a browser asks for it and kept from then on, so clearing the page cache leaves them in place. See [Smaller and cropped pictures](site.md#smaller-and-cropped-pictures) for where they're kept.
+- **Warming**: while a warming waits for the queue worker or runs, how far it has got, updated every few seconds; afterwards, when the last one finished, how many pages it stored, and how long it took. **Warm cache** can't be selected again until a warming, and the pictures it hands on, are done.
+- **Pictures**: how many smaller copies of pictures are kept, and of how many pictures. They aren't part of the page cache: a copy is made the first time a browser asks for it, or [in advance](#make-the-smaller-pictures-in-advance), and kept from then on, so clearing the page cache leaves them in place. While copies are made in advance, it shows how many pictures are done; afterwards, when that last finished and for how many pictures, and how many couldn't be read. See [Smaller and cropped pictures](site.md#smaller-and-cropped-pictures) for where they're kept.
 
 A warming that waits for longer than an hour, because no queue worker is running, is no longer shown.
 

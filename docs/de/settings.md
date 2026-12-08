@@ -52,13 +52,24 @@ Aus dem Terminal:
 cargo run -- pages:warm
 ```
 
+### Die kleineren Bilder im Voraus erzeugen
+
+Eine Seite bietet jedes Bild in mehreren Breiten an, und ein Browser lädt die, die zu seinem Bildschirm passt. Jede dieser kleineren Kopien entsteht, wenn ein Browser sie zum ersten Mal anfragt, der erste Besucher wartet also bei jedem neuen Bild ein wenig. Das Vorwärmen kann sie im Voraus erzeugen:
+
+1. Schalte über **Speichern** **Beim Vorwärmen auch kleinere Kopien von Bildern erzeugen** ein.
+2. Wähle **Speichern** und dann **Cache vorwärmen**.
+
+Sobald die Seiten gespeichert sind, erzeugt der Queue-Worker die Kopien, die sie anbieten, bis 1280 Pixel Breite, ein Bild nach dem anderen. Breitere Kopien fragen nur große Bildschirme an, und sie entstehen weiterhin, wenn einer das zum ersten Mal tut. Kopien, die schon gespeichert sind, werden nicht neu erzeugt, das nächste Vorwärmen erzeugt also nur die von neuen oder ersetzten Bildern.
+
+Bei einer Website mit vielen Bildern dauert das eine Weile und beschäftigt den Server, deshalb ist es aus, bis du es einschaltest. Auch das Vorwärmen aus dem Terminal erzeugt die Kopien, wenn die Einstellung eingeschaltet ist.
+
 ### Sehen, was der Cache enthält
 
 Unter den Schaltflächen zeigt **Was der Cache enthält**:
 
 - **Seiten**: wie viele Seiten der Website gerade gespeichert sind, von allen, die sie hat. Auf einer großen Website dauert das Zählen einen Moment, deshalb erscheint die Zahl kurz nach der Seite.
-- **Vorwärmen**: solange ein Vorwärmen auf den Queue-Worker wartet oder läuft, wie weit es ist, alle paar Sekunden aktualisiert; danach, wann das letzte fertig wurde, wie viele Seiten es gespeichert hat und wie lange es gedauert hat. **Cache vorwärmen** lässt sich erst wieder auswählen, wenn ein Vorwärmen fertig ist.
-- **Bilder**: wie viele verkleinerte Kopien von Bildern gespeichert sind, und von wie vielen Bildern. Sie gehören nicht zum Seiten-Cache: Eine Kopie entsteht, wenn ein Browser sie zum ersten Mal anfragt, und bleibt danach erhalten. Das Leeren des Seiten-Caches lässt sie also stehen. Wo sie liegen, steht unter [Kleinere und zugeschnittene Bilder](site.md#kleinere-und-zugeschnittene-bilder).
+- **Vorwärmen**: solange ein Vorwärmen auf den Queue-Worker wartet oder läuft, wie weit es ist, alle paar Sekunden aktualisiert; danach, wann das letzte fertig wurde, wie viele Seiten es gespeichert hat und wie lange es gedauert hat. **Cache vorwärmen** lässt sich erst wieder auswählen, wenn ein Vorwärmen und die Bilder, die es weitergibt, fertig sind.
+- **Bilder**: wie viele verkleinerte Kopien von Bildern gespeichert sind, und von wie vielen Bildern. Sie gehören nicht zum Seiten-Cache: Eine Kopie entsteht, wenn ein Browser sie zum ersten Mal anfragt, oder [im Voraus](#die-kleineren-bilder-im-voraus-erzeugen), und bleibt danach erhalten. Das Leeren des Seiten-Caches lässt sie also stehen. Während Kopien im Voraus entstehen, steht hier, wie viele Bilder fertig sind; danach, wann das zuletzt fertig wurde, für wie viele Bilder, und wie viele sich nicht lesen ließen. Wo sie liegen, steht unter [Kleinere und zugeschnittene Bilder](site.md#kleinere-und-zugeschnittene-bilder).
 
 Ein Vorwärmen, das länger als eine Stunde wartet, weil kein Queue-Worker läuft, wird nicht mehr angezeigt.
 

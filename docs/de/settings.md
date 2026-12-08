@@ -71,7 +71,7 @@ Unter den Schaltflächen zeigt **Was der Cache enthält**:
 - **Vorwärmen**: solange ein Vorwärmen auf den Queue-Worker wartet oder läuft, wie weit es ist, alle paar Sekunden aktualisiert; danach, wann das letzte fertig wurde, wie viele Seiten es gespeichert hat und wie lange es gedauert hat. **Cache vorwärmen** lässt sich erst wieder auswählen, wenn ein Vorwärmen und die Bilder, die es weitergibt, fertig sind.
 - **Bilder**: wie viele verkleinerte Kopien von Bildern gespeichert sind, und von wie vielen Bildern. Sie gehören nicht zum Seiten-Cache: Eine Kopie entsteht, wenn ein Browser sie zum ersten Mal anfragt, oder [im Voraus](#die-kleineren-bilder-im-voraus-erzeugen), und bleibt danach erhalten. Das Leeren des Seiten-Caches lässt sie also stehen. Während Kopien im Voraus entstehen, steht hier, wie viele Bilder fertig sind; danach, wann das zuletzt fertig wurde, für wie viele Bilder, und wie viele sich nicht lesen ließen. Wo sie liegen, steht unter [Kleinere und zugeschnittene Bilder](site.md#kleinere-und-zugeschnittene-bilder).
 
-Ein Vorwärmen, das länger als eine Stunde wartet, weil kein Queue-Worker läuft, wird nicht mehr angezeigt.
+Ein Vorwärmen, das länger als eine Stunde wartet, weil kein Queue-Worker läuft, wird nicht mehr angezeigt. Ebenso eines, das zehn Minuten lang nichts mehr gemeldet hat, etwa weil ein Deployment es mittendrin beendet hat: **Cache vorwärmen** lässt sich dann wieder auswählen, und das Vorwärmen beginnt von vorn.
 
 ### Was behalten wird
 

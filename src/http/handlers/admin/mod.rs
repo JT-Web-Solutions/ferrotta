@@ -60,6 +60,7 @@ pub mod taxonomies;
 pub mod term_options;
 pub mod terms;
 pub mod test_emails;
+pub mod tracking_settings;
 pub mod two_factor;
 pub mod two_factor_challenge;
 pub mod two_factor_recovery_codes;

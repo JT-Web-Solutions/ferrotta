@@ -1,5 +1,6 @@
 use laravel::config::mail::MailerConfig;
 use laravel::foundation::ApplicationBuilder;
+use laravel::view::minijinja::Value;
 use laravel::{Application, inertia, model};
 
 use crate::config::services::{Mailgun, Proxies, Smtp};
@@ -12,6 +13,7 @@ use crate::mail::mailgun::MailgunTransport;
 use crate::mail::smtp::SmtpTransport;
 use crate::models::User;
 use crate::routes;
+use crate::settings::Tracking;
 use crate::site;
 
 laravel::db::migrations!(fn migrations = "database/migrations");
@@ -53,6 +55,8 @@ pub fn configure() -> ApplicationBuilder {
                 environment.add_function("form", form_pages::for_template);
                 environment.add_function("srcset", images::srcset_for_template);
                 environment.add_function("picture", images::tag_for_template);
+                environment.add_function("trackers", || Value::from_serialize(Tracking::for_template()));
+                environment.add_function("privacy_url", |website: &str| Tracking::privacy_for_template(website));
                 environment.add_filter("filesize", site::file_size);
             });
         })

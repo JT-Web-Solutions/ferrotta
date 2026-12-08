@@ -1,6 +1,6 @@
 # Settings
 
-**Settings** in the sidebar is where you look after the installation itself: the page cache that makes your site fast, the logo, the websites, the search, how email is sent, the API, what the server runs on, and the license. It has eight sections, which you switch between at the top of the page.
+**Settings** in the sidebar is where you look after the installation itself: the page cache that makes your site fast, the logo, the websites, the search, tracking, how email is sent, the API, backups, what the server runs on, and the license. It has ten sections, which you switch between at the top of the page.
 
 > [!NOTE]
 > **Settings** is open to administrators and to roles with the right **Settings**; see [Roles](users.md#roles).
@@ -135,6 +135,10 @@ The **Websites** section lists the websites your installation serves, such as on
 ## Search
 
 The **Search** section shows what searches your site, the database or a search service, and how many pages the search knows. **Rebuild the search** writes all of it anew, which is only needed after files or the database were changed by hand. See [Search and feeds](search.md).
+
+## Tracking
+
+The **Tracking** section sets up the services that count your visitors: Matomo, Fathom Analytics, and Google Analytics. Your pages then ask visitors for their consent. See [Tracking and consent](tracking.md).
 
 ## Email
 

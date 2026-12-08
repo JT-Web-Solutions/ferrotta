@@ -37,6 +37,10 @@ const WARMED: &str = "site-pages:warmed";
 /// How many pages a warming draws before it says again how far it got.
 const PROGRESS_EVERY: usize = 25;
 
+/// How long a warming that says nothing more counts as running. A deployment or a crash ends the
+/// worker without a word, and the admin mustn't wait for the hour that a waiting one may take.
+const SILENT_FOR: i64 = 10;
+
 /// Where a website's search lives, unless a page of its own is at that address.
 pub const SEARCH: &str = "/search";
 
@@ -324,7 +328,7 @@ async fn warm_all(since: i64) -> laravel::Result<(usize, BTreeSet<(i64, String)>
 
     for (website, path, page) in &addresses {
         if progress.done.is_multiple_of(PROGRESS_EVERY) {
-            cache::put(WARMING, &progress, 1.hours()).await?;
+            cache::put(WARMING, &progress, SILENT_FOR.minutes()).await?;
         }
 
         if let Some(Drawn { html, .. }) = draw_on(website, path, *page).await? {
@@ -340,6 +344,9 @@ async fn warm_all(since: i64) -> laravel::Result<(usize, BTreeSet<(i64, String)>
 
         progress.done += 1;
     }
+
+    // Handing the pictures on gets a window of its own.
+    cache::put(WARMING, &progress, SILENT_FOR.minutes()).await?;
 
     Ok((drawn, pictures))
 }

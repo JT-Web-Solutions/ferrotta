@@ -71,7 +71,7 @@ Below the buttons, **What the cache holds** shows:
 - **Warming**: while a warming waits for the queue worker or runs, how far it has got, updated every few seconds; afterwards, when the last one finished, how many pages it stored, and how long it took. **Warm cache** can't be selected again until a warming, and the pictures it hands on, are done.
 - **Pictures**: how many smaller copies of pictures are kept, and of how many pictures. They aren't part of the page cache: a copy is made the first time a browser asks for it, or [in advance](#make-the-smaller-pictures-in-advance), and kept from then on, so clearing the page cache leaves them in place. While copies are made in advance, it shows how many pictures are done; afterwards, when that last finished and for how many pictures, and how many couldn't be read. See [Smaller and cropped pictures](site.md#smaller-and-cropped-pictures) for where they're kept.
 
-A warming that waits for longer than an hour, because no queue worker is running, is no longer shown.
+A warming that waits for longer than an hour, because no queue worker is running, is no longer shown. Neither is one that has said nothing for ten minutes, such as one a deployment stopped halfway: **Warm cache** can be selected again then, and warming starts over.
 
 ### What is kept
 

@@ -1,4 +1,5 @@
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicU32, Ordering};
 
 use app::images::{self, Format, Variant};
 use app::jobs::WarmPicture;
@@ -12,7 +13,14 @@ use serde_json::json;
 
 /// An application whose only collection has an image field and pages on the site.
 fn app_with_pictures() -> Application {
-    let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("image-variants-{}", std::process::id()));
+    static NEXT: AtomicU32 = AtomicU32::new(0);
+
+    // A folder for each test, since warming tests save the cache settings into it.
+    let folder = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!(
+        "image-variants-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    ));
 
     std::fs::create_dir_all(folder.join("collections")).unwrap();
     std::fs::write(
@@ -534,6 +542,59 @@ async fn warming_can_make_the_copies_a_page_offers(app: Application) -> laravel:
         .equals("pictures.total", 1)
         .equals("pictures.done", 1)
         .equals("pictures.failed", 0)
+        .satisfies("pictures.finished", |finished: Option<i64>| finished.is_some());
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_pictures)]
+async fn warming_again_stops_the_copies_still_waiting(app: Application) -> laravel::Result<()> {
+    let _files = storage::fake("public")?;
+    let _kept = storage::fake("local")?;
+    let user = User::factory().create().await?;
+    let asset = picture(&app, &user).await?;
+    let asset_id = asset.id;
+
+    Entry::factory()
+        .state(move |entry, _| {
+            entry
+                .collection("stories")
+                .slug("photo")
+                .published(true)
+                .data(json!({ "cover": asset_id }))
+        })
+        .create()
+        .await?;
+
+    let queue = queue::fake();
+
+    app.put("/admin/settings/cache")
+        .acting_as(&user)
+        .json(json!({ "enabled": true, "minutes": 30, "pictures": true }))
+        .await
+        .assert_session_has("status", "settings.cache.updated");
+    app::pages::warm().await?;
+
+    queue.assert_batch_count(1);
+
+    app.get("/admin/settings/cache")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("pictures.cancelled", false)
+        .equals("pictures.finished", serde_json::Value::Null);
+
+    // A new warming would otherwise wait in the queue behind every copy of the last one.
+    app.post("/admin/settings/cache/pages")
+        .acting_as(&user)
+        .await
+        .assert_session_has("status", "settings.cache.warming");
+
+    app.get("/admin/settings/cache")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("pictures.cancelled", true)
         .satisfies("pictures.finished", |finished: Option<i64>| finished.is_some());
 
     Ok(())

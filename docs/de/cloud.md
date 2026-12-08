@@ -93,6 +93,7 @@ Der erste bringt die Sammlungen, Websites und globalen Werte des Repositorys in 
 ## Was anders ist
 
 - **Backups.** **Einstellungen** › **Backups** und die `backup:`-Befehle funktionieren nur mit der SQLite-Datei. Sichere die MySQL-Datenbank mit den Backups von Laravel Cloud.
+- **Der Cache.** ferrotta hält seinen Cache in der Datenbank, die Webserver und Queue-Worker teilen. Lass `CACHE_STORE` leer oder setze es auf `database` oder `redis`, nie auf `memory`: Der Worker würde sonst einen eigenen Cache vorwärmen, den die Website nie sieht.
 - **Einstellungen.** Wo immer diese Seiten dich eine Einstellung in `.env` eintragen lassen, trage sie stattdessen bei den Variablen der Umgebung in Laravel Cloud ein.
 - **Templates.** Ändere sie im Repository und deploye.
 - **Befehle.** Führe sie in Laravel Cloud unter **Commands** aus, als `/var/www/bin/ferrotta …`. Befehle, die Fragen stellen, etwa `ferrotta:install` und `user:create`, funktionieren dort nicht.

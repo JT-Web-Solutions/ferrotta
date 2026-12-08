@@ -2,6 +2,8 @@
 // It makes forms work without leaving the page and offers matches while a visitor types into the
 // search. Add your own below.
 
+import './consent';
+
 /** Where a browser tab remembers that a form is under way, so a reload shows where it stands. */
 const underWay = (handle: string) => `form:${handle}`;
 
@@ -356,5 +358,3 @@ for (const card of document.querySelectorAll<HTMLElement>('[data-glow]')) {
         card.style.setProperty('--my', `${event.clientY - box.top}px`);
     });
 }
-
-export {};

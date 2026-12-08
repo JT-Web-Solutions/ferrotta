@@ -83,7 +83,7 @@ Setze für das große Bild oben auf einer Seite `loading="eager"`. Der Browser h
 
 - Andere Arten strukturierter Daten, etwa Produkte, Veranstaltungen, Rezepte oder Fragen und Antworten. Ein Template kann sein eigenes `<script type="application/ld+json">` schreiben.
 - Bilder in AVIF.
-- Scripts für Statistik oder Werbung, etwa Google Analytics oder ein Tag-Manager. Füge sie in dein Layout ein.
+- Scripts für Werbung oder ein Tag-Manager. Füge sie in dein Layout ein. Matomo, Fathom Analytics und Google Analytics richtest du unter [Tracking und Einwilligung](tracking.md) ein.
 - Bewertungen oder Ratschläge zu einem Text, etwa die Prüfung auf ein Stichwort.
 - Sehen, wie ein geteilter Link in einem sozialen Netzwerk aussieht.
 - Ein eigener Titel und eine eigene Beschreibung für soziale Netzwerke.

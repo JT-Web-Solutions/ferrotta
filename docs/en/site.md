@@ -191,6 +191,7 @@ If a chosen template is deleted or renamed, the entry's page falls back to the c
 | `breadcrumbs`, `parent`, `children` | Where the page is in its collection's [tree of pages](tree.md#the-tree-in-templates), and the way to it from the top |
 | `translations` | The same page on every [website](websites.md#link-the-versions-of-a-page) that has it, for a language switcher |
 | `form("contact")` | The [form](forms.md#put-a-form-on-your-site) with that handle, ready to be filled in |
+| `trackers()`, `privacy_url(site.handle)` | The services set up under [Tracking](tracking.md#in-your-own-layout) and the address of the website's privacy policy, for the consent notice |
 | `year()` | The current year, as the footer of `layout.html` shows it: `&copy; {{ year() }} {{ site.name }}` |
 
 What a field's value is depends on its type:

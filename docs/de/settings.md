@@ -1,6 +1,6 @@
 # Einstellungen
 
-Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installation selbst: den Seiten-Cache, der deine Website schnell macht, das Logo, die Websites, die Suche, den Versand von E-Mails, die API, das System, auf dem der Server läuft, und die Lizenz. Es gibt acht Bereiche, zwischen denen du oben auf der Seite wechselst.
+Unter **Einstellungen** in der Seitenleiste kümmerst du dich um die Installation selbst: den Seiten-Cache, der deine Website schnell macht, das Logo, die Websites, die Suche, das Tracking, den Versand von E-Mails, die API, die Backups, das System, auf dem der Server läuft, und die Lizenz. Es gibt zehn Bereiche, zwischen denen du oben auf der Seite wechselst.
 
 > [!NOTE]
 > **Einstellungen** steht Administratoren offen und Rollen mit dem Recht **Einstellungen**; siehe [Rollen](users.md#rollen).
@@ -135,6 +135,10 @@ Der Bereich **Websites** listet die Websites auf, die deine Installation auslief
 ## Suche
 
 Der Bereich **Suche** zeigt, was deine Website durchsucht, die Datenbank oder ein Suchdienst, und wie viele Seiten die Suche kennt. **Suche neu aufbauen** schreibt alles neu, was nur nötig ist, nachdem Dateien oder die Datenbank von Hand geändert wurden. Siehe [Suche und Feeds](search.md).
+
+## Tracking
+
+Im Bereich **Tracking** richtest du die Dienste ein, die deine Besucher zählen: Matomo, Fathom Analytics und Google Analytics. Deine Seiten fragen die Besucher dann nach ihrer Einwilligung. Siehe [Tracking und Einwilligung](tracking.md).
 
 ## E-Mail
 

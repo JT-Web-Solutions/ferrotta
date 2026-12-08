@@ -83,7 +83,7 @@ For the large picture at the top of a page, set `loading="eager"`. The browser t
 
 - Other kinds of structured data, such as products, events, recipes, or questions and answers. A template can write its own `<script type="application/ld+json">`.
 - Pictures in AVIF.
-- Scripts for statistics or advertising, such as Google Analytics or a tag manager. Add them to your layout.
+- Scripts for advertising or a tag manager. Add them to your layout. Matomo, Fathom Analytics, and Google Analytics are set up under [Tracking and consent](tracking.md).
 - Scores or advice for a text, such as checking for a keyword.
 - Seeing how a shared link looks on a social network.
 - A separate title and description for social networks.

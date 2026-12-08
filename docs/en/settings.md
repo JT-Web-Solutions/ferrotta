@@ -40,15 +40,27 @@ cargo run -- pages:clear
 
 ### Warm the cache
 
-Right after the cache was emptied, the first visitor to each page waits for it to be built. Warming does that work in advance: select **Warm cache**, and ferrotta builds every page of the site now and stores it. That covers each published entry's page and every part of each overview page.
+Right after the cache was emptied, the first visitor to each page waits for it to be built. Warming does that work in advance: select **Warm cache**, and ferrotta builds every page of the site and stores it. That covers each published entry's page and every part of each overview page.
 
-On a large site this takes a moment; wait until the message appears. The button is available once the cache is turned on and saved.
+The work runs in the background, so you can go on in the admin right away; on a site with many pages it takes a few minutes. Until a page is stored, it's drawn for its visitor as before. The button is available once the cache is turned on and saved.
+
+The background work is done by the [queue worker](deployment.md#the-server-and-the-queue-worker), which also sends email and publishes scheduled entries. While it isn't running, the cache isn't warmed.
 
 From the terminal:
 
 ```sh
 cargo run -- pages:warm
 ```
+
+### See what the cache holds
+
+Below the buttons, **What the cache holds** shows:
+
+- **Pages**: how many of the site's pages are stored right now, out of all it has. Counting takes a moment on a large site, so the number appears shortly after the page.
+- **Warming**: while a warming waits for the queue worker or runs, how far it has got, updated every few seconds; afterwards, when the last one finished, how many pages it stored, and how long it took. **Warm cache** can't be selected again until a warming is done.
+- **Pictures**: how many smaller copies of pictures are kept, and of how many pictures. They aren't part of the page cache: a copy is made the first time a browser asks for it and kept from then on, so clearing the page cache leaves them in place. See [Smaller and cropped pictures](site.md#smaller-and-cropped-pictures) for where they're kept.
+
+A warming that waits for longer than an hour, because no queue worker is running, is no longer shown.
 
 ### What is kept
 

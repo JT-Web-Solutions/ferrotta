@@ -1,10 +1,13 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use app::jobs::WarmPages;
 use app::mail::TestEmail;
 use app::models::{Entry, User};
 use app::settings::Settings;
 use laravel::mail;
+use laravel::queue;
+use laravel::storage;
 use laravel::testing::prelude::*;
 use serde_json::json;
 
@@ -146,19 +149,58 @@ async fn the_page_cache_can_be_cleared_and_warmed(app: Application) -> laravel::
 
     turn_cache_on(&app, &user).await;
 
+    // The pages are drawn by the queue, as a large site takes longer than a request may.
+    let queue = queue::fake();
+    let kept = storage::fake("local")?;
+
+    kept.put("asset-variants/7/w-400.webp", "small").await?;
+    kept.put("asset-variants/7/w-800.webp", "larger").await?;
+
     app.post("/admin/settings/cache/pages")
         .acting_as(&user)
         .await
-        .assert_session_has("status", "settings.cache.warmed");
+        .assert_session_has("status", "settings.cache.warming");
+
+    queue.assert_pushed_times::<WarmPages>(1);
+
+    // Until a worker takes it, the warming waits; counting the pages comes after the page.
+    app.get("/admin/settings/cache")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("warming.total", 0)
+        .equals("warmed", serde_json::Value::Null)
+        .missing("stored")
+        .deferred("default", &["stored", "variants"])
+        .load_deferred_props()
+        .await
+        .equals("stored", json!({ "pages": 0, "of": 14 }))
+        .equals("variants", json!({ "variants": 2, "pictures": 1 }));
+
+    WarmPages.handle().await?;
+
+    app.get("/admin/settings/cache")
+        .acting_as(&user)
+        .await
+        .assert_inertia()
+        .equals("warming", serde_json::Value::Null)
+        .equals("warmed.pages", 14)
+        .load_deferred_props()
+        .await
+        .equals("stored", json!({ "pages": 14, "of": 14 }));
+
+    // A change that goes past the admin doesn't reach the pages the job stored.
+    about.update().title("Who we are").await?;
+
+    app.get("/about")
+        .await
+        .assert_see("About us")
+        .assert_header("x-page-cache", "hit");
+    app.get("/articles?page=2").await.assert_ok();
+    app.get("/articles?page=3").await.assert_not_found();
 
     // One page, eleven articles, and the two parts of their list.
     assert_eq!(app::pages::warm().await?, 14);
-
-    about.update().title("Who we are").await?;
-
-    app.get("/about").await.assert_ok().assert_see("About us");
-    app.get("/articles?page=2").await.assert_ok();
-    app.get("/articles?page=3").await.assert_not_found();
 
     app.delete("/admin/settings/cache/pages")
         .acting_as(&user)

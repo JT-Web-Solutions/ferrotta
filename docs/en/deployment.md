@@ -72,7 +72,7 @@ ferrotta consists of three things that have to run:
 | What | Command | What it's for |
 | --- | --- | --- |
 | The server | `./ferrotta` | Answers your visitors and the admin |
-| The queue worker | `./ferrotta queue:work` | Sends email and webhooks, and publishes scheduled entries |
+| The queue worker | `./ferrotta queue:work` | Sends email and webhooks, publishes scheduled entries, and warms the page cache |
 | The scheduler | `./ferrotta schedule:run`, once a minute | Tidies up, such as deleting uploads of abandoned forms |
 
 Start all of them from the folder that holds `public/`, `resources/`, and `storage/`.

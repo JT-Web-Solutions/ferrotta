@@ -348,6 +348,21 @@ async fn a_bot_that_fills_in_the_hidden_field_is_thanked_and_ignored(app: Applic
 }
 
 #[laravel::test(app = app_with_forms)]
+async fn a_form_that_was_open_for_too_long_says_that_it_expired(app: Application) -> laravel::Result<()> {
+    app.post("/forms/contact")
+        .header("sec-fetch-site", "cross-site")
+        .form([("data[name]", "Ada")])
+        .await
+        .assert_forbidden()
+        .assert_see("This page has expired")
+        .assert_dont_see("You don't have access");
+
+    assert_eq!(FormSubmission::query().count().await?, 0);
+
+    Ok(())
+}
+
+#[laravel::test(app = app_with_forms)]
 async fn a_form_closes_after_its_last_day_or_when_it_is_full(app: Application) -> laravel::Result<()> {
     app.get("/forms/raffle")
         .await

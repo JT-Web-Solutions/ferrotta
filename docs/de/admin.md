@@ -52,7 +52,7 @@ Kann eine Seite nicht gezeigt werden, erklärt ferrotta auf einer eigenen Seite,
 | 500 | **Etwas ist schiefgelaufen** | Der Server konnte die Anfrage nicht abschließen. Die Ursache steht im Log unter `storage/logs` |
 | 503 | **Gleich wieder da** | An der Website wird gerade gearbeitet |
 
-**Zurück** führt dorthin, woher du gekommen bist, **Zum Dashboard** öffnet das Dashboard. Besucher deiner Website sehen dieselben Seiten, mit **Zur Startseite** stattdessen.
+**Zurück** führt dorthin, woher du gekommen bist, **Zum Dashboard** öffnet das Dashboard. Besucher deiner Website sehen dieselben Seiten, mit **Zur Startseite** stattdessen. Wer auf deiner Website ein Formular absendet, das zu lange geöffnet war, sieht unter der Nummer 403 **Diese Seite ist abgelaufen** mit **Seite neu laden**.
 
 Solange `APP_DEBUG` auf `true` steht, wie während der Entwicklung, zeigt ein Serverfehler statt **Etwas ist schiefgelaufen** eine technische Seite mit der Ursache.
 

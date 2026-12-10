@@ -1,5 +1,7 @@
 use laravel::config::mail::MailerConfig;
 use laravel::foundation::ApplicationBuilder;
+use laravel::http::middleware::TokenMismatch;
+use laravel::prelude::*;
 use laravel::view::minijinja::Value;
 use laravel::{Application, inertia, model};
 
@@ -58,6 +60,19 @@ pub fn configure() -> ApplicationBuilder {
                 environment.add_function("trackers", || Value::from_serialize(Tracking::for_template()));
                 environment.add_function("privacy_url", |website: &str| Tracking::privacy_for_template(website));
                 environment.add_filter("filesize", site::file_size);
+            });
+        })
+        .with_errors(|errors, _| {
+            // A form that was open for too long is refused with the same status as someone
+            // without access, so the page has to be told which of the two it explains.
+            errors.render(|_: &TokenMismatch, request, status| {
+                if request.wants_json() {
+                    return None;
+                }
+
+                let page = view("errors.page", data! { status => status.as_u16(), expired => true });
+
+                Some((status, page).into_response())
             });
         })
         .with_middleware(|middleware, config| {

@@ -52,7 +52,7 @@ When a page can't be shown, ferrotta explains why on a page of its own, with the
 | 500 | **Something went wrong** | The server couldn't finish the request. The cause is in the log under `storage/logs` |
 | 503 | **Back in a moment** | The site is being worked on |
 
-**Go back** returns to where you came from, **To the dashboard** opens the dashboard. Visitors of your website see the same pages, with **To the home page** instead.
+**Go back** returns to where you came from, **To the dashboard** opens the dashboard. Visitors of your website see the same pages, with **To the home page** instead. A visitor who sends a form that was open for too long sees **This page has expired** under the number 403, with **Reload the page**.
 
 While `APP_DEBUG` is `true`, as it is during development, a server error shows a technical page with the cause instead of **Something went wrong**.
 

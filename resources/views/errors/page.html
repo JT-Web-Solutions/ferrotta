@@ -1,6 +1,6 @@
 {#- Stands in for the admin's error page when that one can't be drawn, so it needs nothing but itself. -#}
-{%- set known = [403, 404, 419, 429, 500, 503] -%}
-{%- set text = status|string if status in known else ("5xx" if status >= 500 else "4xx") -%}
+{%- set known = [403, 404, 429, 500, 503] -%}
+{%- set text = "expired" if expired else (status|string if status in known else ("5xx" if status >= 500 else "4xx")) -%}
 <!DOCTYPE html>
 <html lang="en">
 <head>

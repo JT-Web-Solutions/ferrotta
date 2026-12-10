@@ -38,6 +38,8 @@ At the bottom of every page, the footer shows the copyright notice and the versi
 
 When you save, create, or delete something, a short message appears at the bottom right of the window and disappears again after five seconds. A green check mark confirms that it worked. A red mark means nothing was saved because something is missing or not valid; the fields to correct are marked in the form.
 
+When a page was open for too long, your next step isn't carried out and the message **This page has expired** appears. It stays until you select **Reload the page**; then repeat your last step. What you had typed is lost on reloading, so copy it first if you need it.
+
 ## Error pages
 
 When a page can't be shown, ferrotta explains why on a page of its own, with the error's number above the explanation:
@@ -46,7 +48,6 @@ When a page can't be shown, ferrotta explains why on a page of its own, with the
 | --- | --- | --- |
 | 403 | **You don't have access to this page** | Your [role](users.md#roles) doesn't include this area |
 | 404 | **This page doesn't exist** | The address is wrong, or what it led to was deleted |
-| 419 | **This page has expired** | The page was open for too long. Select **Reload the page** and repeat your last step |
 | 429 | **Too many requests** | Too much happened in a short time, such as several sign-in attempts. Wait a moment |
 | 500 | **Something went wrong** | The server couldn't finish the request. The cause is in the log under `storage/logs` |
 | 503 | **Back in a moment** | The site is being worked on |

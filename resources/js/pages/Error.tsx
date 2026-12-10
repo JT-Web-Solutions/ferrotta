@@ -1,7 +1,6 @@
 import { Head, usePage } from '@inertiajs/react';
 import {
     ArrowLeftIcon,
-    ClockIcon,
     CompassIcon,
     GaugeIcon,
     type LucideIcon,
@@ -27,7 +26,6 @@ interface Props {
 const known: Record<number, LucideIcon> = {
     403: ShieldOffIcon,
     404: CompassIcon,
-    419: ClockIcon,
     429: GaugeIcon,
     500: ServerCrashIcon,
     503: WrenchIcon,
@@ -41,8 +39,6 @@ export default function Error({ error }: Props) {
     const text = status in known ? status : status >= 500 ? '5xx' : '4xx';
     const title = t(`errors.${text}.title` as TranslationKey);
     const inAdmin = url.startsWith('/admin');
-    // A page that expired works again once it's loaded anew, so that's the way out of it.
-    const expired = status === 419;
 
     return (
         <div className="flex min-h-svh flex-col bg-muted/40">
@@ -70,22 +66,14 @@ export default function Error({ error }: Props) {
                     </div>
 
                     <div className="flex flex-wrap justify-center gap-3">
-                        {expired ? (
-                            <Button size="lg" onClick={() => window.location.reload()}>
-                                {t('errors.reload')}
-                            </Button>
-                        ) : (
-                            <>
-                                <Button size="lg" variant="outline" onClick={() => window.history.back()}>
-                                    <ArrowLeftIcon />
-                                    {t('errors.back')}
-                                </Button>
-                                {/* A full page load, so nothing of the page that failed is kept. */}
-                                <Button size="lg" nativeButton={false} render={<a href={inAdmin ? '/admin' : '/'} />}>
-                                    {t(inAdmin ? 'errors.dashboard' : 'errors.home')}
-                                </Button>
-                            </>
-                        )}
+                        <Button size="lg" variant="outline" onClick={() => window.history.back()}>
+                            <ArrowLeftIcon />
+                            {t('errors.back')}
+                        </Button>
+                        {/* A full page load, so nothing of the page that failed is kept. */}
+                        <Button size="lg" nativeButton={false} render={<a href={inAdmin ? '/admin' : '/'} />}>
+                            {t(inAdmin ? 'errors.dashboard' : 'errors.home')}
+                        </Button>
                     </div>
                 </div>
             </main>

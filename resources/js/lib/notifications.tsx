@@ -18,8 +18,8 @@ function announce(page: { component: string; props: unknown }) {
 }
 
 /**
- * Shows what a request led to as a toast: the one-time `status` a handler flashed, or a hint that
- * the form has fields to correct. Toasts sit outside the page, so nothing on it moves.
+ * Shows what a request led to as a toast: the one-time `status` a handler flashed, a hint that
+ * the form has fields to correct, or a notice that the page has expired. Toasts sit outside the page, so nothing on it moves.
  */
 export function registerNotifications() {
     if (typeof document === 'undefined') {
@@ -52,5 +52,26 @@ export function registerNotifications() {
         if (current && !pagesWithoutToasts.includes(current.component)) {
             toast.error(translateMessage((current.props as SharedProps).locale, 'common.check_fields'));
         }
+    });
+
+    // A page that was open for too long is refused, which says nothing about what the user may do.
+    // The notice stays until it's answered, and the page with what was typed into it stays too.
+    router.on('httpException', (event) => {
+        if (!current || event.detail.response.headers['x-csrf-error'] !== 'token-mismatch') {
+            return;
+        }
+
+        event.preventDefault();
+
+        const { locale } = current.props as SharedProps;
+
+        toast.error(translateMessage(locale, 'errors.expired.title'), {
+            description: translateMessage(locale, 'errors.expired.description'),
+            duration: Infinity,
+            action: {
+                label: translateMessage(locale, 'errors.reload'),
+                onClick: () => window.location.reload(),
+            },
+        });
     });
 }

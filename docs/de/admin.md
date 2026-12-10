@@ -38,6 +38,8 @@ Am unteren Rand jeder Seite zeigt die Fußzeile den Copyright-Hinweis und die Ve
 
 Wenn du etwas speicherst, anlegst oder löschst, erscheint unten rechts im Fenster eine kurze Meldung, die nach fünf Sekunden wieder verschwindet. Ein grünes Häkchen bestätigt, dass es geklappt hat. Ein rotes Zeichen bedeutet, dass nichts gespeichert wurde, weil etwas fehlt oder ungültig ist; die Felder, die du korrigieren musst, sind im Formular markiert.
 
+War eine Seite zu lange geöffnet, wird dein nächster Schritt nicht ausgeführt, und die Meldung **Diese Seite ist abgelaufen** erscheint. Sie bleibt stehen, bis du **Seite neu laden** wählst; wiederhole danach deinen letzten Schritt. Was du eingetippt hattest, geht beim Neuladen verloren, kopiere es also vorher, wenn du es brauchst.
+
 ## Fehlerseiten
 
 Kann eine Seite nicht gezeigt werden, erklärt ferrotta auf einer eigenen Seite, warum, mit der Nummer des Fehlers über der Erklärung:
@@ -46,7 +48,6 @@ Kann eine Seite nicht gezeigt werden, erklärt ferrotta auf einer eigenen Seite,
 | --- | --- | --- |
 | 403 | **Du hast keinen Zugriff auf diese Seite** | Deine [Rolle](users.md#rollen) umfasst diesen Bereich nicht |
 | 404 | **Diese Seite gibt es nicht** | Die Adresse stimmt nicht, oder ihr Ziel wurde gelöscht |
-| 419 | **Diese Seite ist abgelaufen** | Die Seite war zu lange geöffnet. Wähle **Seite neu laden** und wiederhole deinen letzten Schritt |
 | 429 | **Zu viele Anfragen** | Zu viel in kurzer Zeit, etwa mehrere Anmeldeversuche. Warte einen Moment |
 | 500 | **Etwas ist schiefgelaufen** | Der Server konnte die Anfrage nicht abschließen. Die Ursache steht im Log unter `storage/logs` |
 | 503 | **Gleich wieder da** | An der Website wird gerade gearbeitet |

@@ -7,8 +7,7 @@ use std::path::{Path, PathBuf};
 use flate2::Compression;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
-use laravel::db::sqlx::{AssertSqlSafe, Row, Sqlite};
-use laravel::db::{self};
+use laravel::db::{self, AssertSqlSafe, Driver, Row};
 use laravel::prelude::Dates;
 use laravel::storage::{self, Bytes};
 use laravel::stream::Stream;
@@ -38,7 +37,7 @@ const KEPT_TABLES: [&str; 4] = ["migrations", "sessions", "cache", "cache_locks"
 /// Whether ferrotta can back up its database, which it can for SQLite's single file only. Other
 /// databases are backed up by the service that runs them.
 pub fn are_possible() -> bool {
-    db::default_connection_for::<Sqlite>().is_ok()
+    db::default_connection().is_ok_and(|connection| matches!(connection.driver(), Driver::Sqlite))
 }
 
 fn ensure_possible() -> laravel::Result<()> {
@@ -292,12 +291,12 @@ pub async fn restore_live(archive: &Path) -> laravel::Result<()> {
 /// Replaces the rows of the open database with those of another database file. A table or a
 /// column only one of the two has is left as it is, so a backup from before an update still fits.
 async fn take_over(file: &Path) -> laravel::Result<()> {
-    let connection = db::default_connection_for::<Sqlite>()?;
+    let connection = db::default_connection()?;
     let other = format!("restored_{}", laravel::str::random(8).to_lowercase());
     let file = file.to_string_lossy().into_owned();
-    let names = |rows: Vec<<Sqlite as laravel::db::sqlx::Database>::Row>| -> Vec<String> {
+    let names = |rows: Vec<Row>| -> Vec<String> {
         rows.iter()
-            .filter_map(|row| row.try_get::<String, _>("name").ok())
+            .filter_map(|row| row.try_get::<String>("name").ok())
             .filter(|name| is_plain(name))
             .collect()
     };

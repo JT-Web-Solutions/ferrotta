@@ -765,7 +765,7 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | enhanced-resolve | 5.26.0 | MIT | https://www.npmjs.com/package/enhanced-resolve |
 | enquirer | 2.4.1 | MIT | https://www.npmjs.com/package/enquirer |
 | env-paths | 2.2.1 | MIT | https://www.npmjs.com/package/env-paths |
-| es-toolkit | 1.52.0 | MIT | https://www.npmjs.com/package/es-toolkit |
+| es-toolkit | 1.54.0 | MIT | https://www.npmjs.com/package/es-toolkit |
 | escalade | 3.2.0 | MIT | https://www.npmjs.com/package/escalade |
 | esprima | 4.0.1 | BSD-2-Clause | https://www.npmjs.com/package/esprima |
 | execa | 5.1.1 | MIT | https://www.npmjs.com/package/execa |
@@ -920,7 +920,7 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | run-parallel | 1.2.0 | MIT | https://www.npmjs.com/package/run-parallel |
 | scheduler | 0.28.0 | MIT | https://www.npmjs.com/package/scheduler |
 | semver | 6.3.2 | ISC | https://www.npmjs.com/package/semver |
-| semver | 7.8.5 | ISC | https://www.npmjs.com/package/semver |
+| semver | 7.8.6 | ISC | https://www.npmjs.com/package/semver |
 | shadcn | 4.23.1 | MIT | https://www.npmjs.com/package/shadcn |
 | shebang-command | 2.0.0 | MIT | https://www.npmjs.com/package/shebang-command |
 | shebang-regex | 3.0.0 | MIT | https://www.npmjs.com/package/shebang-regex |

@@ -24,7 +24,7 @@ pub struct FirstUser {
     )]
     password: Password,
     /// The language of the admin and of the website, which is English when none is chosen.
-    #[validate(one_of("en", "de"))]
+    #[validate(one_of(["en", "de"]))]
     language: Option<String>,
     /// Whether the installation starts with the small example website.
     #[serde(default)]

@@ -36,7 +36,7 @@ pub async fn create() -> laravel::Result<Response> {
 
 pub async fn store(auth: Auth<User>, session: Session, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
     let limit = Limit::per_minute(5);
-    let key = format!("login:{}|{}", login.email, login.request().ip());
+    let key = format!("login:{}|{}", login.email, login.request().ip_network());
 
     if rate_limit::check(&key, limit).await?.is_err() {
         invalid!(email => "auth.throttle");

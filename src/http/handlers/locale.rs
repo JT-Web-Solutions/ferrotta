@@ -5,7 +5,7 @@ use crate::locale;
 #[laravel::input]
 #[validate(anyone)]
 pub struct UpdateLocale {
-    #[validate(required, one_of("en", "de"))]
+    #[validate(required, one_of(["en", "de"]))]
     locale: String,
 }
 

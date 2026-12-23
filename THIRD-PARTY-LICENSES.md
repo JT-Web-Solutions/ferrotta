@@ -6,7 +6,7 @@ source, which the links lead to.
 
 This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand.
 
-## Rust packages (532)
+## Rust packages (556)
 
 | Package | Version | License | Source |
 | --- | --- | --- | --- |
@@ -16,7 +16,8 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | aes | 0.9.4 | MIT OR Apache-2.0 | https://github.com/RustCrypto/block-ciphers |
 | aes-gcm | 0.11.1 | Apache-2.0 OR MIT | https://github.com/RustCrypto/AEADs |
 | aho-corasick | 1.1.5 | Unlicense OR MIT | https://github.com/BurntSushi/aho-corasick |
-| allocator-api2 | 0.2.22 | MIT OR Apache-2.0 | https://github.com/zakarumych/allocator-api2 |
+| aligned | 0.4.3 | MIT OR Apache-2.0 | https://github.com/rust-embedded-community/aligned |
+| aligned-vec | 0.6.4 | MIT | https://github.com/sarah-ek/aligned-vec/ |
 | ambient-authority | 0.0.2 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/sunfishcode/ambient-authority |
 | ammonia | 4.2.5 | MIT OR Apache-2.0 | https://github.com/rust-ammonia/ammonia |
 | anstream | 1.0.0 | MIT OR Apache-2.0 | https://github.com/rust-cli/anstyle.git |
@@ -25,17 +26,25 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | anstyle-query | 1.1.5 | MIT OR Apache-2.0 | https://github.com/rust-cli/anstyle.git |
 | anstyle-wincon | 3.0.11 | MIT OR Apache-2.0 | https://github.com/rust-cli/anstyle.git |
 | anyhow | 1.0.105 | MIT OR Apache-2.0 | https://github.com/dtolnay/anyhow |
+| arbitrary | 1.5.0 | MIT OR Apache-2.0 | https://github.com/rust-fuzz/arbitrary/ |
 | arc-swap | 1.9.5 | MIT OR Apache-2.0 | https://github.com/vorner/arc-swap |
 | arcstr | 1.2.0 | Apache-2.0 OR MIT OR Zlib | https://github.com/thomcc/arcstr |
+| arg_enum_proc_macro | 0.3.4 | MIT | https://github.com/lu-zero/arg_enum_proc_macro |
+| arrayvec | 0.7.9 | MIT OR Apache-2.0 | https://github.com/bluss/arrayvec |
+| as-slice | 0.2.1 | MIT OR Apache-2.0 | https://github.com/japaric/as-slice |
 | async-lock | 3.5.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/async-lock |
 | async-stream | 0.3.6 | MIT | https://github.com/tokio-rs/async-stream |
 | async-stream-impl | 0.3.6 | MIT | https://github.com/tokio-rs/async-stream |
 | async-trait | 0.1.92 | MIT OR Apache-2.0 | https://github.com/dtolnay/async-trait |
-| atoi | 2.0.0 | MIT | https://github.com/pacman82/atoi-rs |
 | atomic-waker | 1.1.2 | Apache-2.0 OR MIT | https://github.com/smol-rs/atomic-waker |
 | autocfg | 1.5.1 | Apache-2.0 OR MIT | https://github.com/cuviper/autocfg |
+| av-scenechange | 0.14.1 | MIT | https://github.com/rust-av/av-scenechange |
+| av1-grain | 0.2.5 | BSD-2-Clause | https://github.com/rust-av/av1-grain |
+| avif-serialize | 0.8.9 | BSD-3-Clause | https://github.com/kornelski/avif-serialize |
 | aws-config | 1.13.4 | Apache-2.0 | https://github.com/smithy-lang/smithy-rs |
 | aws-credential-types | 1.3.1 | Apache-2.0 | https://github.com/smithy-lang/smithy-rs |
+| aws-lc-rs | 1.20.0 | ISC AND (Apache-2.0 OR ISC) | https://github.com/aws/aws-lc-rs |
+| aws-lc-sys | 0.48.0 | ISC AND (Apache-2.0 OR ISC) AND Apache-2.0 AND MIT AND BSD-3-Clause AND (Apache-2.0 OR ISC OR MIT) AND (Apache-2.0 OR ISC OR MIT-0) | https://github.com/aws/aws-lc-rs |
 | aws-runtime | 1.10.4 | Apache-2.0 | https://github.com/smithy-lang/smithy-rs |
 | aws-sdk-s3 | 1.163.0 | Apache-2.0 | https://github.com/awslabs/aws-sdk-rust |
 | aws-sdk-sqs | 1.123.0 | Apache-2.0 | https://github.com/awslabs/aws-sdk-rust |
@@ -71,10 +80,13 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | bcrypt | 0.19.3 | MIT | https://github.com/Keats/rust-bcrypt |
 | bigdecimal | 0.4.11 | MIT/Apache-2.0 | https://github.com/akubera/bigdecimal-rs |
 | bitflags | 2.13.2 | MIT OR Apache-2.0 | https://github.com/bitflags/bitflags |
+| bitstream-io | 4.10.0 | MIT/Apache-2.0 | https://github.com/tuffy/bitstream-io |
 | block-buffer | 0.10.4 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils |
 | block-buffer | 0.12.1 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils |
 | block-padding | 0.4.2 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils |
 | blowfish | 0.10.0 | MIT OR Apache-2.0 | https://github.com/RustCrypto/block-ciphers |
+| btoi | 0.5.0 | MIT OR Apache-2.0 | https://github.com/niklasf/rust-btoi |
+| built | 0.8.1 | MIT | https://github.com/lukaslueg/built |
 | bumpalo | 3.20.4 | MIT OR Apache-2.0 | https://github.com/fitzgen/bumpalo |
 | bytemuck | 1.25.2 | Zlib OR Apache-2.0 OR MIT | https://github.com/Lokathor/bytemuck |
 | byteorder | 1.5.1 | Unlicense OR MIT | https://github.com/BurntSushi/byteorder |
@@ -94,6 +106,7 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | clap_derive | 4.6.9 | MIT OR Apache-2.0 | https://github.com/clap-rs/clap |
 | clap_lex | 1.1.2 | MIT OR Apache-2.0 | https://github.com/clap-rs/clap |
 | cliclack | 0.5.7 | MIT | https://github.com/fadeevab/cliclack |
+| cmake | 0.1.58 | MIT OR Apache-2.0 | https://github.com/rust-lang/cmake-rs |
 | cmov | 0.5.4 | Apache-2.0 OR MIT | https://github.com/RustCrypto/utils |
 | color_quant | 1.1.0 | MIT | https://github.com/image-rs/color_quant.git |
 | colorchoice | 1.0.5 | MIT OR Apache-2.0 | https://github.com/rust-cli/anstyle.git |
@@ -110,13 +123,13 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | cpubits | 0.1.1 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils |
 | cpufeatures | 0.2.17 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils |
 | cpufeatures | 0.3.1 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils |
-| crc | 3.4.0 | MIT OR Apache-2.0 | https://github.com/mrhooray/crc-rs.git |
-| crc-catalog | 2.5.0 | MIT OR Apache-2.0 | https://github.com/akhilles/crc-catalog.git |
 | crc-fast | 1.10.0 | MIT OR Apache-2.0 | https://github.com/awesomized/crc-fast-rust |
 | crc16 | 0.4.0 | MIT | https://github.com/blackbeam/rust-crc16 |
 | crc32fast | 1.5.6 | MIT OR Apache-2.0 | https://github.com/srijs/rust-crc32fast |
-| cronexpr | 1.7.2 | Apache-2.0 | https://github.com/fast/cronexpr |
+| cronexpr | 2.0.0 | Apache-2.0 | https://github.com/fast/cronexpr |
 | crossbeam-channel | 0.5.17 | MIT OR Apache-2.0 | https://github.com/crossbeam-rs/crossbeam |
+| crossbeam-deque | 0.8.8 | MIT OR Apache-2.0 | https://github.com/crossbeam-rs/crossbeam |
+| crossbeam-epoch | 0.9.21 | MIT OR Apache-2.0 | https://github.com/crossbeam-rs/crossbeam |
 | crossbeam-queue | 0.3.14 | MIT OR Apache-2.0 | https://github.com/crossbeam-rs/crossbeam |
 | crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 | https://github.com/crossbeam-rs/crossbeam |
 | crossterm | 0.29.0 | MIT | https://github.com/crossterm-rs/crossterm |
@@ -139,6 +152,7 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | dotenvy | 0.15.7 | MIT | https://github.com/allan2/dotenvy |
 | dtoa | 1.0.11 | MIT OR Apache-2.0 | https://github.com/dtolnay/dtoa |
 | dtoa-short | 0.3.5 | MPL-2.0 | https://github.com/upsuper/dtoa-short |
+| dunce | 1.0.5 | CC0-1.0 OR MIT-0 OR Apache-2.0 | https://gitlab.com/kornelski/dunce |
 | ecdsa | 0.17.0 | Apache-2.0 OR MIT | https://github.com/RustCrypto/signatures |
 | either | 1.19.0 | MIT OR Apache-2.0 | https://github.com/rayon-rs/either |
 | elliptic-curve | 0.14.3 | Apache-2.0 OR MIT | https://github.com/RustCrypto/traits |
@@ -146,27 +160,28 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | encode_unicode | 1.0.0 | Apache-2.0 OR MIT | https://github.com/tormol/encode_unicode |
 | encodify | 1.0.3 | Apache-2.0 OR MIT | https://github.com/stalwartlabs/encodify |
 | encoding_rs | 0.8.44 | (Apache-2.0 OR MIT) AND BSD-3-Clause | https://github.com/hsivonen/encoding_rs |
+| equator | 0.4.2 | MIT | https://github.com/sarah-ek/equator/ |
+| equator-macro | 0.4.2 | MIT | https://github.com/sarah-ek/equator/ |
 | equivalent | 1.0.3 | Apache-2.0 OR MIT | https://github.com/indexmap-rs/equivalent |
 | errno | 0.3.15 | MIT OR Apache-2.0 | https://github.com/lambda-fairy/rust-errno |
-| etcetera | 0.11.0 | MIT OR Apache-2.0 | https://github.com/lunacookies/etcetera |
 | event-listener | 5.4.2 | Apache-2.0 OR MIT | https://github.com/smol-rs/event-listener |
 | event-listener-strategy | 0.5.4 | Apache-2.0 OR MIT | https://github.com/smol-rs/event-listener-strategy |
 | fake | 5.1.0 | MIT OR Apache-2.0 | https://github.com/cksac/fake-rs |
+| fallible-iterator | 0.3.0 | MIT/Apache-2.0 | https://github.com/sfackler/rust-fallible-iterator |
+| fallible-streaming-iterator | 0.1.9 | MIT/Apache-2.0 | https://github.com/sfackler/fallible-streaming-iterator |
 | fastrand | 2.5.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/fastrand |
 | fdeflate | 0.3.7 | MIT OR Apache-2.0 | https://github.com/image-rs/fdeflate |
 | ff | 0.14.0 | MIT/Apache-2.0 | https://github.com/zkcrypto/ff |
 | filetime | 0.2.30 | MIT/Apache-2.0 | https://github.com/alexcrichton/filetime |
 | find-msvc-tools | 0.1.16 | MIT OR Apache-2.0 | https://github.com/rust-lang/cc-rs |
+| fixed_decimal | 0.7.3 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
 | flate2 | 1.1.11 | MIT OR Apache-2.0 | https://github.com/rust-lang/flate2-rs |
-| flume | 0.12.0 | Apache-2.0/MIT | https://github.com/zesterer/flume |
 | fnv | 1.0.7 | Apache-2.0 / MIT | https://github.com/servo/rust-fnv |
 | foldhash | 0.2.0 | Zlib | https://github.com/orlp/foldhash |
 | form_urlencoded | 1.2.3 | MIT OR Apache-2.0 | https://github.com/servo/rust-url |
 | fs-set-times | 0.20.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/bytecodealliance/fs-set-times |
 | futures-channel | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |
 | futures-core | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |
-| futures-executor | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |
-| futures-intrusive | 0.5.0 | MIT OR Apache-2.0 | https://github.com/Matthias247/futures-intrusive |
 | futures-io | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |
 | futures-macro | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |
 | futures-sink | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/futures-rs |
@@ -182,12 +197,10 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | glob | 0.3.4 | MIT OR Apache-2.0 | https://github.com/rust-lang/glob |
 | group | 0.14.0 | MIT/Apache-2.0 | https://github.com/zkcrypto/group |
 | h2 | 0.4.21 | MIT | https://github.com/hyperium/h2 |
-| hashbrown | 0.16.1 | MIT OR Apache-2.0 | https://github.com/rust-lang/hashbrown |
 | hashbrown | 0.17.2 | MIT OR Apache-2.0 | https://github.com/rust-lang/hashbrown |
-| hashlink | 0.11.1 | MIT OR Apache-2.0 | https://github.com/djc/hashlink |
+| hashlink | 0.12.3 | MIT OR Apache-2.0 | https://github.com/djc/hashlink |
 | heck | 0.5.0 | MIT OR Apache-2.0 | https://github.com/withoutboats/heck |
 | hex | 0.4.3 | MIT OR Apache-2.0 | https://github.com/KokaKiwi/rust-hex |
-| hkdf | 0.13.0 | MIT OR Apache-2.0 | https://github.com/RustCrypto/KDFs/ |
 | hmac | 0.13.0 | MIT OR Apache-2.0 | https://github.com/RustCrypto/MACs |
 | hostname | 0.4.2 | MIT | https://github.com/djc/hostname |
 | html5ever | 0.40.1 | MIT OR Apache-2.0 | https://github.com/servo/html5ever |
@@ -207,6 +220,8 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | icu_locale_fallback_data | 2.4.0 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
 | icu_normalizer | 2.4.0 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
 | icu_normalizer_data | 2.4.0 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
+| icu_plurals | 2.4.0 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
+| icu_plurals_data | 2.4.0 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
 | icu_properties | 2.4.0 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
 | icu_properties_data | 2.4.0 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
 | icu_provider | 2.4.0 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
@@ -216,28 +231,26 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | idna_adapter | 1.2.2 | Apache-2.0 OR MIT | https://github.com/hsivonen/idna_adapter |
 | image | 0.25.10 | MIT OR Apache-2.0 | https://github.com/image-rs/image |
 | image-webp | 0.2.5 | MIT OR Apache-2.0 | https://github.com/image-rs/image-webp |
+| imgref | 1.12.3 | CC0-1.0 OR Apache-2.0 | https://github.com/kornelski/imgref |
 | indexmap | 2.14.2 | Apache-2.0 OR MIT | https://github.com/indexmap-rs/indexmap |
 | indicatif | 0.18.6 | MIT | https://github.com/console-rs/indicatif |
-| inertia-laravel-rust | 0.1.1 | MIT | https://github.com/inertiajs/inertia-laravel-rust |
+| inertia-laravel-rust | 0.1.2 | MIT | https://github.com/inertiajs/inertia-laravel-rust |
 | inertia-laravel-rust-macros | 0.1.0 | MIT | https://github.com/inertiajs/inertia-laravel-rust |
 | infer | 0.19.0 | MIT | https://github.com/bojand/infer |
 | inout | 0.2.6 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils |
+| interpolate_name | 0.2.4 | MIT | https://github.com/lu-zero/interpolate_name |
 | inventory | 0.3.25 | MIT OR Apache-2.0 | https://github.com/dtolnay/inventory |
 | io-extras | 0.19.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/sunfishcode/io-extras |
 | io-lifetimes | 2.0.4 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/sunfishcode/io-lifetimes |
 | io-lifetimes | 3.0.2 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/sunfishcode/io-lifetimes |
 | ipnet | 2.12.3 | MIT OR Apache-2.0 | https://github.com/krisprice/ipnet |
 | is_terminal_polyfill | 1.70.2 | MIT OR Apache-2.0 | https://github.com/polyfill-rs/is_terminal_polyfill |
+| itertools | 0.14.0 | MIT OR Apache-2.0 | https://github.com/rust-itertools/itertools |
 | itoa | 1.0.19 | MIT OR Apache-2.0 | https://github.com/dtolnay/itoa |
-| jiff | 0.2.46 | Unlicense OR MIT | https://github.com/BurntSushi/jiff |
 | jiff | 1.1.0 | Unlicense OR MIT | https://github.com/BurntSushi/jiff |
-| jiff-core | 0.1.8 | Unlicense OR MIT | https://github.com/BurntSushi/jiff |
 | jiff-core | 1.1.0 | Unlicense OR MIT | https://github.com/BurntSushi/jiff |
-| jiff-static | 0.2.46 | Unlicense OR MIT | https://github.com/BurntSushi/jiff |
 | jiff-static | 1.1.0 | Unlicense OR MIT | https://github.com/BurntSushi/jiff |
-| jiff-tzdb | 0.1.10 | Unlicense OR MIT | https://github.com/BurntSushi/jiff |
 | jiff-tzdb | 1.0.0 | Unlicense OR MIT | https://github.com/BurntSushi/jiff |
-| jiff-tzdb-platform | 0.1.3 | Unlicense OR MIT | https://github.com/BurntSushi/jiff |
 | jiff-tzdb-platform | 1.0.0 | Unlicense OR MIT | https://github.com/BurntSushi/jiff |
 | jni | 0.22.4 | MIT OR Apache-2.0 | https://github.com/jni-rs/jni-rs |
 | jni-macros | 0.22.4 | MIT OR Apache-2.0 | https://github.com/jni-rs/jni-rs |
@@ -245,35 +258,38 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | jni-sys-macros | 0.4.1 | MIT OR Apache-2.0 | https://github.com/jni-rs/jni-sys |
 | jobserver | 0.1.35 | MIT OR Apache-2.0 | https://github.com/rust-lang/jobserver-rs |
 | js-sys | 0.3.107 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys |
-| laravel-rust | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-cache | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-client | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-console | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-core | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-database | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-database-macros | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-events | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-feature | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-http | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-http-macros | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-macro-support | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-macros | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-model-macros | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-notifications | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-queue | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-queue-macros | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-redis | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-schedule | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-search | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-validation-macros | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-workflow | 0.2.0 | MIT | https://github.com/laravel/rust-framework |
+| keyed_priority_queue | 0.4.2 | MIT | https://github.com/AngelicosPhosphoros/keyed_priority_queue |
+| laravel-rust | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-ai | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-ai-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-cache | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-client | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-console | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-core | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-database | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-database-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-events | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-feature | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-http | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-http-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-macro-support | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-model-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-notifications | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-queue | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-queue-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-redis | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-schedule | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-search | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-validation-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-workflow | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
 | laravel-vite-rust | 0.1.1 | MIT | https://github.com/laravel/vite-rust |
 | lazy_static | 1.5.1 | MIT OR Apache-2.0 | https://github.com/rust-lang-nursery/lazy-static.rs |
 | lettre | 0.11.24 | MIT | https://github.com/lettre/lettre |
 | libc | 0.2.191 | MIT OR Apache-2.0 | https://github.com/rust-lang/libc |
+| libfuzzer-sys | 0.4.13 | (MIT OR Apache-2.0) AND NCSA | https://github.com/rust-fuzz/libfuzzer |
 | libm | 0.2.16 | MIT | https://github.com/rust-lang/compiler-builtins |
 | libmimalloc-sys | 0.1.49 | MIT | https://github.com/purpleprotocol/mimalloc_rust/tree/master/libmimalloc-sys |
-| libredox | 0.1.25 | MIT | https://gitlab.redox-os.org/redox-os/libredox.git |
 | libsqlite3-sys | 0.40.0 | MIT | https://github.com/rusqlite/rusqlite |
 | libwebp-sys | 0.9.6 | MIT | https://github.com/NoXF/libwebp-sys |
 | linux-raw-sys | 0.12.1 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/sunfishcode/linux-raw-sys |
@@ -281,6 +297,7 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | litrs | 1.1.0 | MIT OR Apache-2.0 | https://github.com/LukasKalbertodt/litrs |
 | lock_api | 0.4.14 | MIT OR Apache-2.0 | https://github.com/Amanieu/parking_lot |
 | log | 0.4.35 | MIT OR Apache-2.0 | https://github.com/rust-lang/log |
+| loop9 | 0.1.5 | MIT | https://gitlab.com/kornelski/loop9.git |
 | lru | 0.18.5 | MIT | https://github.com/jeromefroe/lru-rs.git |
 | mail-builder | 2.0.1 | Apache-2.0 OR MIT | https://github.com/stalwartlabs/mail-builder |
 | maplit | 1.0.2 | MIT/Apache-2.0 | https://github.com/bluss/maplit |
@@ -289,6 +306,7 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | matchers | 0.2.0 | MIT | https://github.com/hawkw/matchers |
 | matchit | 0.8.4 | MIT AND BSD-3-Clause | https://github.com/ibraheemdev/matchit |
 | maybe-owned | 0.3.4 | MIT OR Apache-2.0 | https://github.com/rustonaut/maybe-owned |
+| maybe-rayon | 0.1.1 | MIT | https://github.com/shssoichiro/maybe-rayon |
 | md-5 | 0.11.0 | MIT OR Apache-2.0 | https://github.com/RustCrypto/hashes |
 | memchr | 2.8.3 | Unlicense OR MIT | https://github.com/BurntSushi/memchr |
 | memo-map | 0.3.4 | Apache-2.0 | https://github.com/mitsuhiko/memo-map |
@@ -302,16 +320,20 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | moxcms | 0.8.1 | BSD-3-Clause OR Apache-2.0 | https://github.com/awxkee/moxcms.git |
 | multer | 4.0.0-rc.1 | MIT | https://github.com/rwf2/multer |
 | multiversion_no_op | 1.0.0 | Apache-2.0 OR MIT | https://github.com/hsivonen/multiversion_no_op |
+| mysql_async | 0.37.1 | MIT OR Apache-2.0 | https://github.com/blackbeam/mysql_async |
+| mysql_common | 0.37.3 | MIT OR Apache-2.0 | https://github.com/blackbeam/rust_mysql_common |
 | new_debug_unreachable | 1.0.6 | MIT | https://github.com/mbrubeck/rust-debug-unreachable |
+| no_std_io2 | 0.9.4 | Apache-2.0 OR MIT | https://github.com/wcampbell0x2a/no-std-io2 |
 | nom | 8.0.0 | MIT | https://github.com/rust-bakery/nom |
+| noop_proc_macro | 0.3.0 | MIT | https://github.com/lu-zero/noop_proc_macro |
 | nu-ansi-term | 0.50.3 | MIT | https://github.com/nushell/nu-ansi-term |
 | num-bigint | 0.4.8 | MIT OR Apache-2.0 | https://github.com/rust-num/num-bigint |
 | num-bigint | 0.5.1 | MIT OR Apache-2.0 | https://github.com/rust-num/num-bigint |
 | num-conv | 0.2.2 | MIT OR Apache-2.0 | https://github.com/jhpratt/num-conv |
+| num-derive | 0.4.2 | MIT OR Apache-2.0 | https://github.com/rust-num/num-derive |
 | num-integer | 0.1.47 | MIT OR Apache-2.0 | https://github.com/rust-num/num-integer |
+| num-rational | 0.4.2 | MIT OR Apache-2.0 | https://github.com/rust-num/num-rational |
 | num-traits | 0.2.19 | MIT OR Apache-2.0 | https://github.com/rust-num/num-traits |
-| objc2-core-foundation | 0.3.2 | Zlib OR Apache-2.0 OR MIT | https://github.com/madsmtm/objc2 |
-| objc2-system-configuration | 0.3.2 | Zlib OR Apache-2.0 OR MIT | https://github.com/madsmtm/objc2 |
 | object | 0.40.0 | Apache-2.0 OR MIT | https://github.com/gimli-rs/object |
 | once_cell | 1.21.4 | MIT OR Apache-2.0 | https://github.com/matklad/once_cell |
 | once_cell_polyfill | 1.70.2 | MIT OR Apache-2.0 | https://github.com/polyfill-rs/once_cell_polyfill |
@@ -321,6 +343,8 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | parking | 2.2.1 | Apache-2.0 OR MIT | https://github.com/smol-rs/parking |
 | parking_lot | 0.12.5 | MIT OR Apache-2.0 | https://github.com/Amanieu/parking_lot |
 | parking_lot_core | 0.9.12 | MIT OR Apache-2.0 | https://github.com/Amanieu/parking_lot |
+| paste | 1.0.15 | MIT OR Apache-2.0 | https://github.com/dtolnay/paste |
+| pastey | 0.1.1 | MIT OR Apache-2.0 | https://github.com/as1100k/pastey |
 | pem-rfc7468 | 1.0.0 | Apache-2.0 OR MIT | https://github.com/RustCrypto/formats |
 | percent-encoding | 2.3.2 | MIT OR Apache-2.0 | https://github.com/servo/rust-url/ |
 | phf | 0.14.0 | MIT | https://github.com/rust-phf/rust-phf |
@@ -342,6 +366,8 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | primefield | 0.14.0 | Apache-2.0 OR MIT | https://github.com/RustCrypto/elliptic-curves |
 | primeorder | 0.14.0 | Apache-2.0 OR MIT | https://github.com/RustCrypto/elliptic-curves |
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | https://github.com/dtolnay/proc-macro2 |
+| profiling | 1.0.18 | MIT OR Apache-2.0 | https://github.com/aclysma/profiling |
+| profiling-procmacros | 1.0.18 | MIT OR Apache-2.0 | https://github.com/aclysma/profiling |
 | pxfm | 0.1.30 | BSD-3-Clause OR Apache-2.0 | https://github.com/awxkee/pxfm |
 | qrcode | 0.15.0 | MIT OR Apache-2.0 | https://github.com/kennytm/qrcode-rust |
 | quick-error | 2.0.1 | MIT/Apache-2.0 | http://github.com/tailhook/quick-error |
@@ -354,6 +380,10 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | rand_chacha | 0.9.0 | MIT OR Apache-2.0 | https://github.com/rust-random/rand |
 | rand_core | 0.10.1 | MIT OR Apache-2.0 | https://github.com/rust-random/rand_core |
 | rand_core | 0.9.5 | MIT OR Apache-2.0 | https://github.com/rust-random/rand |
+| rav1e | 0.8.1 | BSD-2-Clause | https://github.com/xiph/rav1e/ |
+| ravif | 0.13.0 | BSD-3-Clause | https://github.com/kornelski/cavif-rs |
+| rayon | 1.12.0 | MIT OR Apache-2.0 | https://github.com/rayon-rs/rayon |
+| rayon-core | 1.13.0 | MIT OR Apache-2.0 | https://github.com/rayon-rs/rayon |
 | redis | 1.8.3 | BSD-3-Clause | https://github.com/redis-rs/redis-rs |
 | redox_syscall | 0.5.18 | MIT | https://gitlab.redox-os.org/redox-os/syscall |
 | regex | 1.13.2 | MIT OR Apache-2.0 | https://github.com/rust-lang/regex |
@@ -362,7 +392,9 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | regex-syntax | 0.8.12 | MIT OR Apache-2.0 | https://github.com/rust-lang/regex |
 | reqwest | 0.13.5 | MIT OR Apache-2.0 | https://github.com/seanmonstar/reqwest |
 | rfc6979 | 0.6.0 | Apache-2.0 OR MIT | https://github.com/RustCrypto/signatures |
+| rgb | 0.8.53 | MIT | https://github.com/kornelski/rust-rgb |
 | ring | 0.17.14 | Apache-2.0 AND ISC | https://github.com/briansmith/ring |
+| rusqlite | 0.43.0 | MIT | https://github.com/rusqlite/rusqlite |
 | rustc-demangle | 0.1.28 | MIT/Apache-2.0 | https://github.com/rust-lang/rustc-demangle |
 | rustc_version | 0.4.1 | MIT OR Apache-2.0 | https://github.com/djc/rustc-version-rs |
 | rustix | 1.1.6 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/bytecodealliance/rustix |
@@ -376,6 +408,7 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | rustversion | 1.0.23 | MIT OR Apache-2.0 | https://github.com/dtolnay/rustversion |
 | ryu | 1.0.23 | Apache-2.0 OR BSL-1.0 | https://github.com/dtolnay/ryu |
 | same-file | 1.0.6 | Unlicense/MIT | https://github.com/BurntSushi/same-file |
+| saturating | 0.1.0 | MIT | https://github.com/breeswish/saturating-rs |
 | schannel | 0.1.30 | MIT | https://github.com/steffengy/schannel-rs |
 | scopeguard | 1.2.0 | MIT OR Apache-2.0 | https://github.com/bluss/scopeguard |
 | sec1 | 0.8.1 | Apache-2.0 OR MIT | https://github.com/RustCrypto/formats |
@@ -393,6 +426,7 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | sha1 | 0.10.7 | MIT OR Apache-2.0 | https://github.com/RustCrypto/hashes |
 | sha1 | 0.11.0 | MIT OR Apache-2.0 | https://github.com/RustCrypto/hashes |
 | sha1_smol | 1.0.1 | BSD-3-Clause | https://github.com/mitsuhiko/sha1-smol |
+| sha2 | 0.10.9 | MIT OR Apache-2.0 | https://github.com/RustCrypto/hashes |
 | sha2 | 0.11.3 | MIT OR Apache-2.0 | https://github.com/RustCrypto/hashes |
 | sharded-slab | 0.1.7 | MIT | https://github.com/hawkw/sharded-slab |
 | shlex | 2.0.1 | MIT OR Apache-2.0 | https://github.com/comex/rust-shlex |
@@ -401,6 +435,7 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | signature | 3.0.0 | Apache-2.0 OR MIT | https://github.com/RustCrypto/traits |
 | simd-adler32 | 0.3.10 | MIT | https://github.com/mcountryman/simd-adler32 |
 | simd_cesu8 | 1.2.0 | Apache-2.0 OR MIT | https://github.com/seancroach/simd_cesu8 |
+| simd_helpers | 0.1.1 | MIT | https://github.com/lu-zero/simd_helpers |
 | simdutf8 | 0.1.5 | MIT OR Apache-2.0 | https://github.com/rusticstuff/simdutf8 |
 | siphasher | 1.0.4 | MIT OR Apache-2.0 | https://github.com/jedisct1/rust-siphash |
 | slab | 0.4.12 | MIT | https://github.com/tokio-rs/slab |
@@ -410,17 +445,9 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | spin | 0.10.1 | MIT | https://github.com/mvdnes/spin-rs.git |
 | spin | 0.9.9 | MIT | https://github.com/mvdnes/spin-rs.git |
 | spki | 0.8.1 | Apache-2.0 OR MIT | https://github.com/RustCrypto/formats |
-| sqlx | 0.9.1 | MIT OR Apache-2.0 | https://github.com/launchbadge/sqlx |
-| sqlx-core | 0.9.1 | MIT OR Apache-2.0 | https://github.com/launchbadge/sqlx |
-| sqlx-macros | 0.9.1 | MIT OR Apache-2.0 | https://github.com/launchbadge/sqlx |
-| sqlx-macros-core | 0.9.1 | MIT OR Apache-2.0 | https://github.com/launchbadge/sqlx |
-| sqlx-mysql | 0.9.1 | MIT OR Apache-2.0 | https://github.com/launchbadge/sqlx |
-| sqlx-postgres | 0.9.1 | MIT OR Apache-2.0 | https://github.com/launchbadge/sqlx |
-| sqlx-sqlite | 0.9.1 | MIT OR Apache-2.0 | https://github.com/launchbadge/sqlx |
 | stable_deref_trait | 1.2.1 | MIT OR Apache-2.0 | https://github.com/storyyeller/stable_deref_trait |
 | string_cache | 0.11.0 | MIT OR Apache-2.0 | https://github.com/servo/string-cache |
 | string_cache_codegen | 0.11.2 | MIT OR Apache-2.0 | https://github.com/servo/string-cache |
-| stringprep | 0.1.5 | MIT/Apache-2.0 | https://github.com/sfackler/rust-stringprep |
 | strsim | 0.11.1 | MIT | https://github.com/rapidfuzz/strsim-rs |
 | subtle | 2.6.1 | BSD-3-Clause | https://github.com/dalek-cryptography/subtle |
 | symlink | 0.1.0 | MIT/Apache-2.0 | https://gitlab.com/chris-morgan/symlink |
@@ -440,11 +467,9 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | time-core | 0.1.9 | MIT OR Apache-2.0 | https://github.com/time-rs/time |
 | time-macros | 0.2.32 | MIT OR Apache-2.0 | https://github.com/time-rs/time |
 | tinystr | 0.8.5 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
-| tinyvec | 1.13.3 | Zlib OR Apache-2.0 OR MIT | https://github.com/Lokathor/tinyvec |
 | tokio | 1.54.1 | MIT | https://github.com/tokio-rs/tokio |
 | tokio-macros | 2.7.2 | MIT | https://github.com/tokio-rs/tokio |
 | tokio-rustls | 0.26.6 | MIT OR Apache-2.0 | https://github.com/rustls/tokio-rustls |
-| tokio-stream | 0.1.19 | MIT | https://github.com/tokio-rs/tokio |
 | tokio-util | 0.7.20 | MIT | https://github.com/tokio-rs/tokio |
 | totp-rs | 6.0.0 | MIT | https://github.com/constantoine/totp-rs |
 | tower | 0.5.3 | MIT | https://github.com/tower-rs/tower |
@@ -460,14 +485,12 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | tracing-serde | 0.2.0 | MIT | https://github.com/tokio-rs/tracing |
 | tracing-subscriber | 0.3.23 | MIT | https://github.com/tokio-rs/tracing |
 | try-lock | 0.2.5 | MIT | https://github.com/seanmonstar/try-lock |
+| twox-hash | 2.1.5 | MIT | https://github.com/shepmaster/twox-hash |
 | typenum | 1.20.1 | MIT OR Apache-2.0 | https://github.com/paholg/typenum |
-| ulid | 1.2.1 | MIT | https://github.com/dylanhart/ulid-rs |
+| ulid | 3.0.0 | MIT | https://github.com/dylanhart/ulid-rs |
 | unicase | 2.10.0 | MIT OR Apache-2.0 | https://github.com/seanmonstar/unicase |
-| unicode-bidi | 0.3.18 | MIT OR Apache-2.0 | https://github.com/servo/unicode-bidi |
 | unicode-id | 0.3.7 | MIT OR Apache-2.0 | https://github.com/Boshen/unicode-id |
 | unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | https://github.com/dtolnay/unicode-ident |
-| unicode-normalization | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | https://github.com/unicode-rs/unicode-normalization |
-| unicode-properties | 0.1.5 | (MIT OR Apache-2.0) AND Unicode-3.0 | https://github.com/unicode-rs/unicode-properties |
 | unicode-segmentation | 1.13.3 | MIT OR Apache-2.0 | https://github.com/unicode-rs/unicode-segmentation |
 | unicode-width | 0.2.3 | MIT OR Apache-2.0 | https://github.com/unicode-rs/unicode-width |
 | unit-prefix | 0.5.2 | MIT | https://codeberg.org/commons-rs/unit-prefix |
@@ -480,6 +503,7 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | utf8parse | 0.2.2 | Apache-2.0 OR MIT | https://github.com/alacritty/vte |
 | utf_types | 1.0.0 | Apache-2.0 OR MIT | https://github.com/hsivonen/utf_types |
 | uuid | 1.29.3 | Apache-2.0 OR MIT | https://github.com/uuid-rs/uuid |
+| v_frame | 0.3.9 | BSD-2-Clause | https://github.com/rust-av/v_frame |
 | valuable | 0.1.1 | MIT | https://github.com/tokio-rs/valuable |
 | vcpkg | 0.2.15 | MIT/Apache-2.0 | https://github.com/mcgoo/vcpkg-rs |
 | version_check | 0.9.5 | MIT/Apache-2.0 | https://github.com/SergioBenitez/version_check |
@@ -501,7 +525,6 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | webpki-root-certs | 1.0.12 | CDLA-Permissive-2.0 | https://github.com/rustls/webpki-roots |
 | webpki-roots | 1.0.12 | CDLA-Permissive-2.0 | https://github.com/rustls/webpki-roots |
 | weezl | 0.1.12 | MIT OR Apache-2.0 | https://github.com/image-rs/weezl |
-| whoami | 2.1.3 | Apache-2.0 OR BSL-1.0 OR MIT | https://github.com/ardaku/whoami |
 | winapi | 0.3.9 | MIT/Apache-2.0 | https://github.com/retep998/winapi-rs |
 | winapi-i686-pc-windows-gnu | 0.4.0 | MIT/Apache-2.0 | https://github.com/retep998/winapi-rs |
 | winapi-util | 0.1.11 | Unlicense OR MIT | https://github.com/BurntSushi/winapi-util |
@@ -527,6 +550,7 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | xattr | 1.7.0 | MIT OR Apache-2.0 | https://github.com/Stebalien/xattr |
 | xmlparser | 0.13.6 | MIT/Apache-2.0 | https://github.com/RazrFalcon/xmlparser |
 | xxhash-rust | 0.8.21 | BSL-1.0 | https://github.com/DoumanAsh/xxhash-rust |
+| y4m | 0.8.0 | MIT | https://github.com/image-rs/y4m.git |
 | yoke | 0.8.4 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
 | yoke-derive | 0.8.4 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
 | zerocopy | 0.8.66 | BSD-2-Clause OR Apache-2.0 OR MIT | https://github.com/google/zerocopy |
@@ -591,7 +615,9 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | @floating-ui/dom | 1.8.0 | MIT | https://www.npmjs.com/package/@floating-ui/dom |
 | @floating-ui/react-dom | 2.1.9 | MIT | https://www.npmjs.com/package/@floating-ui/react-dom |
 | @floating-ui/utils | 0.2.12 | MIT | https://www.npmjs.com/package/@floating-ui/utils |
+| @fontsource-variable/bricolage-grotesque | 5.3.0 | OFL-1.1 | https://www.npmjs.com/package/@fontsource-variable/bricolage-grotesque |
 | @fontsource-variable/geist | 5.3.0 | OFL-1.1 | https://www.npmjs.com/package/@fontsource-variable/geist |
+| @fontsource-variable/jetbrains-mono | 5.3.0 | OFL-1.1 | https://www.npmjs.com/package/@fontsource-variable/jetbrains-mono |
 | @inertiajs/core | 3.8.0 | MIT | https://www.npmjs.com/package/@inertiajs/core |
 | @inertiajs/react | 3.8.0 | MIT | https://www.npmjs.com/package/@inertiajs/react |
 | @inertiajs/vite | 3.8.0 | MIT | https://www.npmjs.com/package/@inertiajs/vite |
@@ -601,9 +627,7 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | @jridgewell/resolve-uri | 3.1.2 | MIT | https://www.npmjs.com/package/@jridgewell/resolve-uri |
 | @jridgewell/sourcemap-codec | 1.6.0 | MIT | https://www.npmjs.com/package/@jridgewell/sourcemap-codec |
 | @jridgewell/trace-mapping | 0.3.31 | MIT | https://www.npmjs.com/package/@jridgewell/trace-mapping |
-| @modelcontextprotocol/core | 2.0.0 | MIT | https://www.npmjs.com/package/@modelcontextprotocol/core |
 | @modelcontextprotocol/core | 2.4.0 | Apache-2.0 | https://www.npmjs.com/package/@modelcontextprotocol/core |
-| @modelcontextprotocol/server | 2.0.0 | MIT | https://www.npmjs.com/package/@modelcontextprotocol/server |
 | @modelcontextprotocol/server | 2.4.0 | Apache-2.0 | https://www.npmjs.com/package/@modelcontextprotocol/server |
 | @napi-rs/wasm-runtime | 1.1.4 | MIT | https://www.npmjs.com/package/@napi-rs/wasm-runtime |
 | @nodelib/fs.scandir | 2.1.5 | MIT | https://www.npmjs.com/package/@nodelib/fs.scandir |

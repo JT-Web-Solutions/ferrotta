@@ -2,8 +2,7 @@ use laravel::auth::Auth;
 use laravel::hash::Password;
 use laravel::inertia::{self, Inertia, props};
 use laravel::prelude::*;
-use laravel::rate_limit::{self, Limit};
-use laravel::validation::{ValidRequest, invalid};
+use laravel::validation::invalid;
 
 use crate::activity::{self, Actor, Subject};
 use crate::http::handlers::admin::two_factor_challenge::{self, Pending};
@@ -34,21 +33,14 @@ pub async fn create() -> laravel::Result<Response> {
     Ok(inertia::render("Admin/Login", props! {}).into_response())
 }
 
-pub async fn store(auth: Auth<User>, session: Session, login: ValidRequest<Login>) -> laravel::Result<Redirect> {
-    let limit = Limit::per_minute(5);
-    let key = format!("login:{}|{}", login.email, login.request().ip_network());
-
-    if rate_limit::check(&key, limit).await?.is_err() {
-        invalid!(email => "auth.throttle");
-    }
-
-    let Some(user) = auth.validate(&login.email, &login.password).await? else {
-        rate_limit::hit(&key, limit).await?;
-
-        invalid!(email => "auth.failed");
+pub async fn store(auth: Auth<User>, session: Session, login: Valid<Login>) -> laravel::Result<Redirect> {
+    let user = match auth.validate(&login.email, &login.password).await {
+        Ok(Some(user)) => user,
+        Ok(None) => invalid!(email => "auth.failed"),
+        // The framework limits the attempts, but its message isn't one of our translation keys.
+        Err(error) if error.status() == 429 => invalid!(email => "auth.throttle"),
+        Err(error) => return Err(error),
     };
-
-    rate_limit::clear(&key).await?;
 
     if user.has_two_factor() {
         session.put(

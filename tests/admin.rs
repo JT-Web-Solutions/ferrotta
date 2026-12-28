@@ -67,7 +67,7 @@ async fn repeated_failures_lock_the_login(app: Application) -> laravel::Result<(
     app.post("/admin/login")
         .form([("email", user.email.as_str()), ("password", "password")])
         .await
-        .assert_invalid(&["email"])
+        .assert_invalid_messages(&[("email", "auth.throttle")])
         .assert_guest();
 
     Ok(())

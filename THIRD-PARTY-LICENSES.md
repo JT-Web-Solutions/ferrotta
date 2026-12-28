@@ -6,7 +6,7 @@ source, which the links lead to.
 
 This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand.
 
-## Rust packages (556)
+## Rust packages (557)
 
 | Package | Version | License | Source |
 | --- | --- | --- | --- |
@@ -259,31 +259,32 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | jobserver | 0.1.35 | MIT OR Apache-2.0 | https://github.com/rust-lang/jobserver-rs |
 | js-sys | 0.3.107 | MIT OR Apache-2.0 | https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys |
 | keyed_priority_queue | 0.4.2 | MIT | https://github.com/AngelicosPhosphoros/keyed_priority_queue |
-| laravel-rust | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-ai | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-ai-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-cache | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-client | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-console | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-core | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-database | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-database-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-events | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-feature | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-http | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-http-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-macro-support | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-model-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-notifications | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-queue | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-queue-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-redis | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-schedule | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-search | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-validation-macros | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-rust-workflow | 0.5.0 | MIT | https://github.com/laravel/rust-framework |
-| laravel-vite-rust | 0.1.1 | MIT | https://github.com/laravel/vite-rust |
+| laravel-rust | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-ai | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-ai-macros | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-cache | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-client | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-console | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-core | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-database | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-database-macros | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-events | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-feature | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-http | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-http-macros | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-inflector | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-macro-support | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-macros | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-model-macros | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-notifications | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-queue | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-queue-macros | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-redis | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-schedule | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-search | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-validation-macros | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-rust-workflow | 0.7.0 | MIT | https://github.com/laravel/rust-framework |
+| laravel-vite-rust | 0.1.2 | MIT | https://github.com/laravel/vite-rust |
 | lazy_static | 1.5.1 | MIT OR Apache-2.0 | https://github.com/rust-lang-nursery/lazy-static.rs |
 | lettre | 0.11.24 | MIT | https://github.com/lettre/lettre |
 | libc | 0.2.191 | MIT OR Apache-2.0 | https://github.com/rust-lang/libc |
@@ -354,7 +355,6 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | pin-project-lite | 0.2.18 | Apache-2.0 OR MIT | https://github.com/taiki-e/pin-project-lite |
 | pkcs8 | 0.11.0 | Apache-2.0 OR MIT | https://github.com/RustCrypto/formats |
 | pkg-config | 0.3.34 | MIT OR Apache-2.0 | https://github.com/rust-lang/pkg-config-rs |
-| pluralizer | 0.6.0 | MIT OR Apache-2.0 | https://github.com/KennethGomez/pluralizer |
 | png | 0.18.1 | MIT OR Apache-2.0 | https://github.com/image-rs/image-png |
 | polyval | 0.7.3 | Apache-2.0 OR MIT | https://github.com/RustCrypto/universal-hashes |
 | portable-atomic | 1.15.0 | Apache-2.0 OR MIT | https://github.com/taiki-e/portable-atomic |
@@ -369,6 +369,7 @@ This file is written by `scripts/third-party-licenses.py`. Don't edit it by hand
 | profiling | 1.0.18 | MIT OR Apache-2.0 | https://github.com/aclysma/profiling |
 | profiling-procmacros | 1.0.18 | MIT OR Apache-2.0 | https://github.com/aclysma/profiling |
 | pxfm | 0.1.30 | BSD-3-Clause OR Apache-2.0 | https://github.com/awxkee/pxfm |
+| qrcode | 0.14.1 | MIT OR Apache-2.0 | https://github.com/kennytm/qrcode-rust |
 | qrcode | 0.15.0 | MIT OR Apache-2.0 | https://github.com/kennytm/qrcode-rust |
 | quick-error | 2.0.1 | MIT/Apache-2.0 | http://github.com/tailhook/quick-error |
 | quick-xml | 0.42.0 | MIT | https://github.com/tafia/quick-xml |
